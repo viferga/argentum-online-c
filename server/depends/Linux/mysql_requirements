@@ -1,0 +1,4 @@
+mysql: MySQL client programs and shared library
+mysqlclient: Backlevel MySQL shared libraries (old libs)
+mysql-devel: Files for development of MySQL applications (a must have)
+mysql-server: Mysql server itself
