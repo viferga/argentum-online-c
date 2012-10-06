@@ -2,6 +2,7 @@
 development/
 web/old
 include/
+data/
 
 # C language ignore
 
@@ -92,11 +93,10 @@ $RECYCLE.BIN/
 
 # Build results
 
+*.sln
+
 [Dd]ebug*/
 [Rr]elease/
-
-build/
-
 
 [Tt]est[Rr]esult
 [Bb]uild[Ll]og.*
@@ -191,3 +191,17 @@ UpgradeLog*.XML
 # NuGet
 packages/
 
+# Makefile ignore
+
+CMakeCache.txt
+CMakeFiles
+Makefile
+cmake_install.cmake
+install_manifest.txt
+
+# CodeBlocks ignore
+
+*.layout
+*.workspace
+*.backup
+*.depend
