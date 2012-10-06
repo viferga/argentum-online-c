@@ -1,6 +1,7 @@
 # Ignore directories and files
 development/
 web/old
+include/
 
 # C language ignore
 

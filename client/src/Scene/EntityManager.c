@@ -1,0 +1,155 @@
+////////////////////////////////////////////////////////////
+// Headers
+////////////////////////////////////////////////////////////
+#include <Scene/EntityManager.h>
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Creates an entity list
+////////////////////////////////////////////////////////////
+struct EntityList * EntityManagerCreate()
+{
+	struct EntityList * List = (struct EntityList*)(malloc(sizeof(struct EntityList)));
+
+	if (List)
+	{
+		EntityManagerReset(List);
+		return List;
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Reset an entity list
+////////////////////////////////////////////////////////////
+void EntityManagerReset(struct EntityList * List)
+{
+	List->First = List->Last = NULL;
+	List->Size = 0;
+}
+
+////////////////////////////////////////////////////////////
+/// Release all nodes of entity list
+////////////////////////////////////////////////////////////
+void EntityManagerRelease(struct EntityList * List, bool Remove)
+{
+	struct EntityNode * Iterator = List->First;
+
+	while (Iterator != NULL)
+	{
+		struct EntityNode * Next = Iterator->Next;
+
+		if (Remove)
+		{
+			EntityDestroy(Iterator->Data);
+		}
+
+		Delete(Iterator);
+
+		Iterator = Next;
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Clears an entity list
+////////////////////////////////////////////////////////////
+void EntityManagerClear(struct EntityList * List)
+{
+	EntityManagerRelease(List, false);
+	EntityManagerReset(List);
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy an entity list
+////////////////////////////////////////////////////////////
+void EntityManagerDestroy(struct EntityList * List)
+{
+	EntityManagerRelease(List, true);
+	Delete(List);
+}
+
+////////////////////////////////////////////////////////////
+/// Insert an entity into a list
+////////////////////////////////////////////////////////////
+void EntityManagerInsert(struct EntityList * List, struct EntityType * Entity)
+{
+	struct EntityNode * Node = (struct EntityNode*)(malloc(sizeof(struct EntityNode)));
+
+	Node->Data = Entity;
+	Node->Next = NULL;
+
+	if (List->First == NULL)
+	{
+		List->First = List->Last = Node;
+	}
+	else
+	{
+		List->Last->Next = Node;
+		List->Last = Node;
+	}
+
+	List->Size++;
+}
+
+////////////////////////////////////////////////////////////
+/// Remove an entity from a list
+////////////////////////////////////////////////////////////
+void EntityManagerRemove(struct EntityList * List, struct EntityType * Entity)
+{
+	struct EntityNode * Iterator = List->First;
+	struct EntityNode * Previous = NULL;
+
+	while (Iterator != NULL)
+	{
+		if (Iterator->Data == Entity)
+		{
+			if (Previous == NULL)
+			{
+				List->First = Iterator->Next;
+			}
+			else if (Iterator->Next == NULL)
+			{
+				List->Last = Previous;
+				List->Last->Next = NULL;
+			}
+			else
+			{
+				Previous->Next = Iterator->Next;
+			}
+
+			List->Size--;
+
+			Iterator->Data = NULL;
+			Iterator->Next = NULL;
+
+			Delete(Iterator);
+
+			return;
+		}
+
+		Previous = Iterator;
+		Iterator = Iterator->Next;
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Check if an entity exists in a list
+////////////////////////////////////////////////////////////
+bool EntityManagerExists(struct EntityList * List, struct EntityType * Entity)
+{
+	struct EntityNode * Iterator = List->First;
+
+	while (Iterator != NULL)
+	{
+		if (Iterator->Data == Entity)
+			return true;
+
+		Iterator = Iterator->Next;
+	}
+
+	return false;
+}

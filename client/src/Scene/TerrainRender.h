@@ -1,0 +1,15 @@
+#ifndef SCENE_TERRAIN_RENDER_H
+#define SCENE_TERRAIN_RENDER_H
+
+////////////////////////////////////////////////////////////
+// Headers
+////////////////////////////////////////////////////////////
+#include <Config.h>
+#include <Scene/Terrain.h>
+#include <Scene/Camera.h>
+
+
+
+
+
+#endif // SCENE_TERRAIN_RENDER_H

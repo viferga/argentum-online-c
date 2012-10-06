@@ -1,0 +1,359 @@
+////////////////////////////////////////////////////////////
+// Headers
+////////////////////////////////////////////////////////////
+#include <Scene/Entity.h>
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
+
+void EntityExtractAxes(struct EntityType * Entity)
+{
+	struct Matrix4f Matrix;
+	QuaternionToMatrix(&Entity->Orientation, &Matrix);
+
+	Vector3fSet(&Entity->Right, Matrix.m[0][0], Matrix.m[0][1], Matrix.m[0][2]);
+	Vector3fNormalize(&Entity->Right);
+    
+    Vector3fSet(&Entity->Up, Matrix.m[1][0], Matrix.m[1][1], Matrix.m[1][2]);
+    Vector3fNormalize(&Entity->Up);
+    
+	Vector3fSet(&Entity->Forward, -Matrix.m[2][0], -Matrix.m[2][1], -Matrix.m[2][2]);
+    Vector3fNormalize(&Entity->Forward);
+}
+
+struct EntityType * EntityCreate(uint32 Type)
+{
+	struct EntityType * Entity = (struct EntityType*)malloc(sizeof(struct EntityType));
+
+	if (Entity == NULL)
+		return NULL;
+
+	Matrix4fIdentity(&Entity->WorldMatrix);
+	QuaternionIdentity(&Entity->Orientation);
+	QuaternionIdentity(&Entity->Rotation);
+
+	Vector3fSet(&Entity->Right, 1.0f, 0.0f, 0.0f);
+	Vector3fSet(&Entity->Up, 0.0f, 1.0f, 0.0f);
+	Vector3fSet(&Entity->Forward, 0.0f, 0.0f, -1.0f);
+
+	Vector3fSetNull(&Entity->Position);
+	Vector3fSetNull(&Entity->Velocity);
+	Vector3fSetNull(&Entity->EulerOrient);
+	Vector3fSetNull(&Entity->EulerRotate);
+    
+    Entity->ConstrainedToWorldYAxis = false;
+
+	Entity->Type = Type;
+
+	Entity->Box = BoundingBoxCreate();
+
+	switch (Entity->Type)
+	{
+		case ENTITY_TERRAIN :
+		{
+			//TerrainCreate(Entity->Attr.Terrain);
+			break;
+		}
+
+		case ENTITY_TRIGGER :
+		{
+			//TriggerCreate(Entity->Attr.Trigger);
+			break;
+		}
+
+		case ENTITY_MODEL :
+		{
+			//ModelCreate(Entity->Attr.Trigger);
+			break;
+		}
+
+		case ENTITY_LIGHT :
+		{
+			//LightCreate(Entity->Attr.Light);
+			break;
+		}
+
+		case ENTITY_PARTICLE :
+		{
+			//ParticleCreate(Entity->Attr.Particle);
+			break;
+		}
+
+		case ENTITY_POINT :
+		{
+			Entity->Attr.Point = PointCreate(POINT_SIZE_DEFAULT, NULL);
+			break;
+		}
+	}
+
+	return Entity;
+}
+
+void EntityDestroy(struct EntityType * Entity)
+{
+	BoundingBoxDestroy(Entity->Box);
+
+	switch (Entity->Type)
+	{
+		case ENTITY_TERRAIN :
+		{
+			//TerrainDestroy(Entity->Attr.Terrain);
+			break;
+		}
+
+		case ENTITY_TRIGGER :
+		{
+			//TriggerDestroy(Entity->Attr.Trigger);
+			break;
+		}
+
+		case ENTITY_MODEL :
+		{
+			//ModelDestroy(Entity->Attr.Trigger);
+			break;
+		}
+
+		case ENTITY_LIGHT :
+		{
+			//LightDestroy(Entity->Attr.Light);
+			break;
+		}
+
+		case ENTITY_PARTICLE :
+		{
+			//ParticleDestroy(Entity->Attr.Particle);
+			break;
+		}
+
+		case ENTITY_POINT :
+		{
+			PointDestroy(Entity->Attr.Point);
+			break;
+		}
+	}
+
+	Delete(Entity);
+}
+
+void EntitySetVelocity(struct EntityType * Entity, float x, float y, float z)
+{
+	Vector3fSet(&Entity->Velocity, x, y, z);
+}
+
+void EntitySetPosition(struct EntityType * Entity, float x, float y, float z)
+{
+	Vector3fSet(&Entity->Position, x, y, z);
+}
+
+void EntityOrient(struct EntityType * Entity, float Heading, float Pitch, float Roll)
+{
+    Entity->EulerOrient.x += Pitch;
+    Entity->EulerOrient.y += Heading;
+    Entity->EulerOrient.z += Roll;
+
+    if (Entity->EulerOrient.x > 360.0f)
+        Entity->EulerOrient.x -= 360.0f;
+
+    if (Entity->EulerOrient.x < -360.0f)
+        Entity->EulerOrient.x += 360.0f;
+
+    if (Entity->EulerOrient.y > 360.0f)
+        Entity->EulerOrient.y -= 360.0f;
+
+    if (Entity->EulerOrient.y < -360.0f)
+        Entity->EulerOrient.y += 360.0f;
+
+    if (Entity->EulerOrient.z > 360.0f)
+        Entity->EulerOrient.z -= 360.0f;
+
+    if (Entity->EulerOrient.z < -360.0f)
+        Entity->EulerOrient.z += 360.0f;
+}
+
+void EntityRotate(struct EntityType * Entity, float Heading, float Pitch, float Roll)
+{
+    Entity->EulerRotate.x += Pitch;
+    Entity->EulerRotate.y += Heading;
+    Entity->EulerRotate.z += Roll;
+
+    if (Entity->EulerRotate.x > 360.0f)
+        Entity->EulerRotate.x -= 360.0f;
+
+    if (Entity->EulerRotate.x < -360.0f)
+        Entity->EulerRotate.x += 360.0f;
+
+    if (Entity->EulerRotate.y > 360.0f)
+        Entity->EulerRotate.y -= 360.0f;
+
+    if (Entity->EulerRotate.y < -360.0f)
+        Entity->EulerRotate.y += 360.0f;
+
+    if (Entity->EulerRotate.z > 360.0f)
+        Entity->EulerRotate.z -= 360.0f;
+
+    if (Entity->EulerRotate.z < -360.0f)
+        Entity->EulerRotate.z += 360.0f;
+}
+
+void EntitySetWorldMatrix(struct EntityType * Entity, struct Matrix4f * WorldMatrix)
+{
+	Matrix4fCopy(&Entity->WorldMatrix, WorldMatrix);
+	QuaternionFromMatrix(&Entity->Orientation, WorldMatrix);
+	Vector3fSet(&Entity->Position, WorldMatrix->m[3][0], WorldMatrix->m[3][1], WorldMatrix->m[3][2]);
+    EntityExtractAxes(Entity);
+}
+
+void EntityUpdate(struct EntityType * Entity, float ElapsedTime)
+{
+    struct Vector3f VelocityElapsed, EulerOrientElapsed, EulerRotateElapsed;
+    struct Vector3f OldPosition, Heading;
+    struct Quaternion TempQuat;
+	struct Matrix4f TempMatrix;
+
+	Vector3fMultiplyEx(&VelocityElapsed,	&Entity->Velocity,	  ElapsedTime);
+	Vector3fMultiplyEx(&EulerOrientElapsed, &Entity->EulerOrient, ElapsedTime);
+	Vector3fMultiplyEx(&EulerRotateElapsed, &Entity->EulerRotate, ElapsedTime);
+
+    // Update the entity's position
+    EntityExtractAxes(Entity);
+
+	Vector3fCopy(&OldPosition, &Entity->Position);
+
+	Vector3fIncrement(&Entity->Position, Entity->Right.x   * VelocityElapsed.x,
+										 Entity->Right.y   * VelocityElapsed.x,
+										 Entity->Right.z   * VelocityElapsed.x);
+	Vector3fIncrement(&Entity->Position, Entity->Up.x	   * VelocityElapsed.y,
+										 Entity->Up.y	   * VelocityElapsed.y,
+										 Entity->Up.z	   * VelocityElapsed.y);
+	Vector3fIncrement(&Entity->Position, Entity->Forward.x * VelocityElapsed.z,
+										 Entity->Forward.y * VelocityElapsed.z,
+										 Entity->Forward.z * VelocityElapsed.z);
+
+	Vector3fSubtractEx(&Heading, &Entity->Position, &OldPosition);
+	Vector3fNormalize(&Heading);
+
+    // Update the entity's orientation
+	// todo: check this!!
+	QuaternionToMatrix(&Entity->Orientation, &TempMatrix);
+	QuaternionFromEulerEx(&TempQuat, &TempMatrix, &EulerRotateElapsed, Entity->ConstrainedToWorldYAxis); 
+    
+    // When moving backwards invert rotations to match direction of travel
+	if (Vector3fDot(&Heading, &Entity->Forward) < 0.0f)
+	{
+		QuaternionInverse(&TempQuat);
+	}
+
+	QuaternionMultQuaternion(&Entity->Orientation, &TempQuat, &Entity->Orientation);
+	QuaternionNormalize(&Entity->Orientation);
+
+    // Update the entity's free rotation
+	QuaternionToMatrix(&Entity->Rotation, &TempMatrix);
+	QuaternionFromEulerEx(&TempQuat, &TempMatrix, &EulerRotateElapsed, Entity->ConstrainedToWorldYAxis);
+
+	QuaternionMultQuaternion(&Entity->Rotation, &TempQuat, &Entity->Rotation);
+	QuaternionNormalize(&Entity->Rotation);
+
+    // Update the entity's world matrix
+	QuaternionMultQuaternion(&Entity->Rotation, &Entity->Orientation, &TempQuat);
+	QuaternionNormalize(&TempQuat);
+
+	QuaternionToMatrix(&TempQuat, &Entity->WorldMatrix);
+    Entity->WorldMatrix.m[3][0] = Entity->Position.x;
+    Entity->WorldMatrix.m[3][1] = Entity->Position.y;
+    Entity->WorldMatrix.m[3][2] = Entity->Position.z;
+
+    // Clear the entity's cached euler rotations and velocity for this frame
+	Vector3fSetNull(&Entity->Velocity);
+	Vector3fSetNull(&Entity->EulerOrient);
+	Vector3fSetNull(&Entity->EulerRotate);
+
+	// Update specific entity type
+	switch (Entity->Type)
+	{
+		case ENTITY_TERRAIN :
+		{
+			//TerrainUpdate(Entity->Attr.Terrain, &Entity->Position);
+			break;
+		}
+
+		case ENTITY_TRIGGER :
+		{
+			//TriggerUpdate(Entity->Attr.Trigger, &Entity->Position);
+			break;
+		}
+
+		case ENTITY_MODEL :
+		{
+			//ModelUpdate(Entity->Attr.Trigger, &Entity->Position);
+			break;
+		}
+
+		case ENTITY_LIGHT :
+		{
+			//LightUpdate(Entity->Attr.Light, &Entity->Position);
+			break;
+		}
+
+		case ENTITY_PARTICLE :
+		{
+			//ParticleUpdate(Entity->Attr.Particle, &Entity->Position);
+			break;
+		}
+	
+		case ENTITY_POINT :
+		{
+			PointUpdate(Entity->Attr.Point, ElapsedTime);
+			break;
+		}
+	}
+}
+
+void EntityRender(struct EntityType * Entity)
+{
+	glPushMatrix();
+	glLoadMatrixf(&Entity->WorldMatrix.m[0][0]);
+
+	switch (Entity->Type)
+	{
+		case ENTITY_TERRAIN :
+		{
+			//TerrainRender(Entity->Attr.Terrain, &Entity->Position);
+			break;
+		}
+
+		case ENTITY_TRIGGER :
+		{
+			//TriggerRender(Entity->Attr.Trigger, &Entity->Position);
+			break;
+		}
+
+		case ENTITY_MODEL :
+		{
+			//ModelRender(Entity->Attr.Trigger, &Entity->Position);
+			break;
+		}
+
+		case ENTITY_LIGHT :
+		{
+			//LightRender(Entity->Attr.Light, &Entity->Position);
+			break;
+		}
+
+		case ENTITY_PARTICLE :
+		{
+			//ParticleRender(Entity->Attr.Particle, &Entity->Position);
+			break;
+		}
+
+		case ENTITY_POINT :
+		{
+			glTranslatef(Entity->Position.x, Entity->Position.y, Entity->Position.z);
+			PointRender(Entity->Attr.Point);
+			break;
+		}
+	}
+
+	glPopMatrix();
+}
+

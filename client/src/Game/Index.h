@@ -1,0 +1,85 @@
+#ifndef GAME_INDEX_H
+#define GAME_INDEX_H
+
+////////////////////////////////////////////////////////////
+/// Author comments:
+///	This module manages all grh index, animations, and others.
+///	The format it's a little bit HORRIBLE.. but i don't want
+/// to make a new tools (like indexer), and new format.
+/// It could be, in the near future.
+/// Remember, we have one index more in all lists.
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+// Headers
+////////////////////////////////////////////////////////////
+#include <Types.h>
+
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
+struct GrhData					///< Contains info about grh, size and animation
+{
+	int16 sX, sY;
+	int32 FileNumber;
+	int16 PixelWidth, PixelHeight;
+	float TileWidth, TileHeight;
+	uint16 FramesCounter;
+	uint32 Frames[0xFF];
+	float Speed;
+};
+
+struct Grh						///< Pointer to GrhData (animation)
+{
+	int16 Index;
+	float FrameCounter, Speed;
+	bool  Started;
+	int16 Loops;
+};
+
+struct BodyData					///< List of bodies
+{
+	struct Grh Walk[4];
+	int32 HeadOffsetX, HeadOffsetY;
+};
+
+struct BodyDataLoad				///< List of bodies used for load from ind
+{
+	int16 Body[4];
+	int16 HeadOffsetX, HeadOffsetY;
+};
+
+struct FxData					///< List of fx
+{
+	int16 Animation, OffsetX, OffsetY;
+};
+
+///< Walk loader and data struct
+struct WalkData { struct Grh Walk[4]; };
+struct WalkLoadData { int16 Walk[4]; };
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Initialize all data
+////////////////////////////////////////////////////////////
+bool IndexInitialize();
+
+////////////////////////////////////////////////////////////
+/// Sets up a grh to rendering
+////////////////////////////////////////////////////////////
+void IndexInitializeGrh(struct Grh * Data, int32 Index, int32 Started);
+
+////////////////////////////////////////////////////////////
+/// Get size of the rect
+////////////////////////////////////////////////////////////
+void IndexGetSize(int32 Index, int32 * Width, int32 * Height);
+
+////////////////////////////////////////////////////////////
+/// Get a grh from the list
+////////////////////////////////////////////////////////////
+struct GrhData * IndexGetGrh(uint32 Index);
+
+#endif // GAME_INDEX_H

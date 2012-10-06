@@ -1,0 +1,528 @@
+////////////////////////////////////////////////////////////
+// Headers
+////////////////////////////////////////////////////////////
+#include <Scene/ModelLoader.h>
+#include <System/IOHelper.h>
+
+////////////////////////////////////////////////////////////
+// Notes:
+//	This loader is designed to read form a file, it needs
+//	the implementation to load also from memory (from pak).
+//
+//	Also currently it has md5 format implemented, this have
+//	to be changed by our own binary format (making its
+//	respectives exporters and importers).
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define LOADER_BUFFER_SIZE		1024
+#define LOADER_MODEL_VERSION	10
+
+////////////////////////////////////////////////////////////
+// Internal data
+////////////////////////////////////////////////////////////
+FILE * LoaderFile = NULL;
+char LoaderBuffer[LOADER_BUFFER_SIZE];
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
+
+bool ModelReadVersion()
+{
+	int32 Version;
+
+	while (sscanf(LoaderBuffer, " MD5Version %d", &Version) != 1)
+	{
+		fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
+	}
+
+	if (Version != LOADER_MODEL_VERSION)
+	{
+		// Invalid version
+		return false;
+	}
+
+	return true;
+}
+
+bool ModelReadCommandLine()
+{
+	char CommandLine[LOADER_BUFFER_SIZE];
+
+	while (sscanf(LoaderBuffer, " commandline %s", CommandLine) != 1)
+	{
+		fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
+	}
+	
+	return true;
+}
+
+bool AnimationReadFrameCount(struct ModelAnimation * Animation)
+{
+	uint32 i;
+
+	while (sscanf(LoaderBuffer, " numFrames %d", &Animation->FrameCount) != 1)
+	{
+		fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
+	}
+
+	if (Animation->FrameCount == 0)
+	{
+		// Invalid number of frames
+		return false;
+	}
+
+	Animation->Joints = (struct ModelJoint**)malloc(sizeof(struct ModelJoint*) * Animation->FrameCount);
+
+	//Also allocate space for bounding boxes
+	Animation->BoxesCount = Animation->FrameCount;
+	Animation->Boxes = (struct BoundingBox*)malloc(sizeof(struct BoundingBox) * Animation->BoxesCount);
+	
+	for (i = 0; i < Animation->BoxesCount; i++)
+	{
+		BoundingBoxSetNull(&Animation->Boxes[i]);
+	}
+
+	return true;
+}
+
+bool AnimationReadJointCount(struct ModelAnimation * Animation)
+{
+	uint32 i;
+
+	while (sscanf(LoaderBuffer, " numJoints %d", &Animation->JointCount) != 1)
+	{
+		fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
+	}
+
+	if (Animation->JointCount == 0)
+	{
+		// Invalid number of joints
+		return false;
+	}
+	
+	for (i = 0; i < Animation->FrameCount; i++)
+	{
+		Animation->Joints[i] = (struct ModelJoint*)malloc(sizeof(struct ModelJoint) * Animation->JointCount);
+	}
+	
+	Animation->HierarchyCount = Animation->JointCount;
+	Animation->Hierarchy = (struct ModelJointInfo*)malloc(sizeof(struct ModelJointInfo) * Animation->HierarchyCount);
+
+	Animation->BaseFrameCount = Animation->JointCount;
+	Animation->BaseFrame = (struct ModelJoint*)malloc(sizeof(struct ModelJoint) * Animation->BaseFrameCount);
+
+	return true;
+}
+
+bool AnimationReadFrameRate(struct ModelAnimation * Animation)
+{
+	while (sscanf(LoaderBuffer, " frameRate %d", &Animation->FrameRate) != 1)
+	{
+		fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
+	}
+
+	if (Animation->FrameRate == 0)
+	{
+		// Invalid frame rate
+		return false;
+	}
+	
+	return true;
+}
+
+bool AnimationReadAnimatedComponents(struct ModelAnimation * Animation)
+{
+	uint32 i;
+
+	while (sscanf(LoaderBuffer, " numAnimatedComponents %d", &Animation->AnimatedComponents) != 1)
+	{
+		fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
+	}
+
+	if (Animation->AnimatedComponents == 0)
+	{
+		// Invalid animated components
+		return false;
+	}
+
+	Animation->Frames = (float**)malloc(sizeof(float*) * Animation->FrameCount);
+
+	for (i = 0; i < Animation->FrameCount; i++)
+	{
+		Animation->Frames[i] = (float*)malloc(sizeof(float) * Animation->AnimatedComponents);
+	}
+
+	return true;
+}
+
+bool AnimationReadHierarchy(struct ModelAnimation * Animation)
+{
+	uint32 i;
+
+	while (strncmp(LoaderBuffer, "hierarchy {", 8) != 0)
+	{
+		fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
+	}
+	
+	for (i = 0; i < Animation->HierarchyCount; i++)
+	{
+		fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
+		sscanf(LoaderBuffer, "%s%d%d%d // %*s",
+			   Animation->Hierarchy[i].Name, 
+			  &Animation->Hierarchy[i].Parent, 
+			  &Animation->Hierarchy[i].Flags,
+			  &Animation->Hierarchy[i].StartIndex );
+		
+		// Remove the trailing '"' character
+		Animation->Hierarchy[i].Name[strlen(Animation->Hierarchy[i].Name) - 1] = '\0';
+	}
+
+	return true;
+}
+
+bool AnimationReadBounds(struct ModelAnimation * Animation)
+{
+	uint32 i;
+
+	while (strncmp(LoaderBuffer, "bounds {", 8) != 0)
+	{
+		fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
+	}
+
+	for (i = 0; i < Animation->BoxesCount ; i++)
+	{
+		fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
+		sscanf(LoaderBuffer, " ( %f %f %f ) ( %f %f %f ) ",
+			  &Animation->Boxes[i].Bounds[0].x,
+			  &Animation->Boxes[i].Bounds[0].y,
+			  &Animation->Boxes[i].Bounds[0].z,
+   			  &Animation->Boxes[i].Bounds[1].x,
+			  &Animation->Boxes[i].Bounds[1].y,
+			  &Animation->Boxes[i].Bounds[1].z );
+	}
+	
+	return true;
+}
+
+bool AnimationReadBaseFrame(struct ModelAnimation * Animation)
+{
+	uint32 i;
+
+	while (strncmp(LoaderBuffer, "baseframe {", 8) != 0)
+	{
+		fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
+	}
+
+	for (i = 0 ; i < Animation->BaseFrameCount; i++)
+	{
+		fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
+		sscanf(LoaderBuffer, " ( %f%f%f ) (%f%f%f) ",
+			  &Animation->BaseFrame[i].Position.x,
+			  &Animation->BaseFrame[i].Position.y,
+			  &Animation->BaseFrame[i].Position.z,
+			  &Animation->BaseFrame[i].Orient.x,
+			  &Animation->BaseFrame[i].Orient.y,
+			  &Animation->BaseFrame[i].Orient.z );
+
+		QuaternionComputeW(&Animation->BaseFrame[i].Orient);
+	}
+
+	return true;
+}
+
+bool AnimationReadFrames(struct ModelAnimation * Animation)
+{
+	uint32 i, j;
+
+	for (i = 0; i < Animation->FrameCount; i++)
+	{
+		float * CurrentFrame = Animation->Frames[i];
+		
+		while (strncmp(LoaderBuffer, "frame ", 5) != 0)
+		{
+			fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
+		}
+
+		for (j = 0; j < Animation->AnimatedComponents; j++)
+		{
+			fscanf(LoaderFile, "%f", &CurrentFrame[j]);
+		}
+
+		while (strncmp(LoaderBuffer, "} ", 1) != 0)
+		{
+			fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
+		}
+	}
+
+	return true;
+}
+
+bool ModelLoadAnim(struct ModelType * Model, char * Filename)
+{
+	bool Result;
+
+	if (!fopen(&LoaderFile, Filename, "rb"))
+	{
+		// Couldn't open the file
+		return false;
+	}
+
+	Result = (ModelReadVersion() && ModelReadCommandLine()		&& // Common model file header
+			  AnimationReadFrameCount(Model->Animation)			&&
+			  AnimationReadJointCount(Model->Animation)			&&
+			  AnimationReadFrameRate(Model->Animation)			&&
+			  AnimationReadAnimatedComponents(Model->Animation) &&
+			  AnimationReadHierarchy(Model->Animation)			&&
+			  AnimationReadBounds(Model->Animation)				&&
+			  AnimationReadBaseFrame(Model->Animation)			&&
+			  AnimationReadFrames(Model->Animation)
+			 );
+
+	fclose(LoaderFile);
+	
+	return Result;
+}
+
+
+bool ModelReadJointCount(struct ModelType * Model)
+{	
+	while (sscanf(LoaderBuffer, " numJoints %d", &Model->JointCount) != 1)
+	{
+		fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
+	}
+
+	if (Model->JointCount == 0)
+	{
+		// Invalid number of joints
+		return false;
+	}
+
+	Model->Joints = (struct ModelJoint*)malloc(sizeof(struct ModelJoint) * Model->JointCount);
+	
+	return true;
+}
+
+bool ModelReadMeshCount(struct ModelType * Model)
+{
+	while (sscanf(LoaderBuffer, " numMeshes %d", &Model->MeshCount) != 1)
+	{
+		fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
+	}
+	
+	if (Model->MeshCount == 0)
+	{
+		// Invalid number of meshes
+		return false;
+	}
+	
+	// Perform memory allocation
+	Model->Meshes			= (struct ModelMesh*)malloc(sizeof(struct ModelMesh) * Model->MeshCount);
+	
+	Model->ElementsSkin		= (int32**)malloc(sizeof(int32*) * Model->MeshCount);
+	Model->VertexArraySkin  = (float**)malloc(sizeof(float*) * Model->MeshCount);
+	Model->NormalArraySkin  = (float**)malloc(sizeof(float*) * Model->MeshCount);
+	Model->TangentArraySkin = (float**)malloc(sizeof(float*) * Model->MeshCount);
+	Model->TextureArraySkin	= (float**)malloc(sizeof(float*) * Model->MeshCount);
+
+	Model->VertexVBO		= (GLuint*)malloc(sizeof(GLuint) * Model->MeshCount);
+	Model->NormalVBO		= (GLuint*)malloc(sizeof(GLuint) * Model->MeshCount);
+	Model->TextureVBO		= (GLuint*)malloc(sizeof(GLuint) * Model->MeshCount);
+	Model->ElementsVBO		= (GLuint*)malloc(sizeof(GLuint) * Model->MeshCount);
+
+	return true;
+}
+
+bool ModelReadJoints(struct ModelType * Model)
+{
+	uint32 i;
+
+	while (strncmp(LoaderBuffer, "joints {", 8) != 0)
+	{
+		fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
+	}
+
+	for (i = 0; i < Model->JointCount; i++)
+	{
+		fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
+		sscanf(LoaderBuffer, "%s %d ( %f %f %f ) ( %f %f %f )",
+			   Model->Joints[i].Name,
+			  &Model->Joints[i].Parent,
+			  &Model->Joints[i].Position.x,
+			  &Model->Joints[i].Position.y,
+			  &Model->Joints[i].Position.z,
+			  &Model->Joints[i].Orient.x,
+			  &Model->Joints[i].Orient.y,
+			  &Model->Joints[i].Orient.z );
+
+		QuaternionComputeW(&Model->Joints[i].Orient);
+	}
+
+	return true;
+}
+
+
+bool ModelReadMeshes(struct ModelType * Model)
+{
+	uint32 i, j;
+
+	for (i = 0; i < Model->MeshCount; i++)
+	{
+		struct ModelMesh * Mesh = &Model->Meshes[i];
+
+		while (strncmp(LoaderBuffer, "mesh {", 6) != 0)
+		{
+			fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
+		}
+
+		// Read shader name
+		while (sscanf(LoaderBuffer, " shader \"%s\" ", Mesh->Shader) != 1)
+		{
+			fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
+		}
+
+		Mesh->Shader[strlen(Mesh->Shader) - 1] = '\0';
+
+		// check if shader exist
+		// md5material* material= md5MaterialsLibrary::getInstance()->getMaterial(currentMesh->shaderName);
+
+		// Read vertices
+		while (sscanf(LoaderBuffer, " numverts %d", &Mesh->VertCount) != 1)
+		{
+			fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
+		}
+
+		Mesh->Vertices = (struct ModelVertex*)malloc(sizeof(struct ModelVertex) * Mesh->VertCount);
+
+		for (j = 0; j < Mesh->VertCount; )
+		{
+			int32 Result = sscanf(LoaderBuffer, " vert %*s ( %f %f ) %d %d",
+								 &Mesh->Vertices[j].Coords.x,
+								 &Mesh->Vertices[j].Coords.y,
+								 &Mesh->Vertices[j].Start,
+								 &Mesh->Vertices[j].Count);
+
+			fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
+			
+			if (Result != 0)
+			{
+				j++;
+			}
+		}
+
+		// Read triangles
+		while (sscanf(LoaderBuffer, " numtris %d", &Mesh->TriangleCount) != 1)
+		{
+			fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
+		}
+
+		Mesh->Triangles = (struct ModelTriangle*)malloc(sizeof(struct ModelTriangle) * Mesh->TriangleCount);
+
+		for (j = 0; j < Mesh->TriangleCount; )
+		{
+			int32 Result = sscanf(LoaderBuffer, " tri %*s %d %d %d",
+								 &Mesh->Triangles[j].Index[0], 
+								 &Mesh->Triangles[j].Index[1],
+								 &Mesh->Triangles[j].Index[2] );
+		
+			fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
+			
+			if (Result != 0)
+			{
+				j++;
+			}
+		}
+
+		// Read weights
+		while (sscanf(LoaderBuffer, " numweights %d", &Mesh->WeightCount) != 1)
+		{
+			fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
+		}
+
+		Mesh->Weights = (struct ModelWeight*)malloc(sizeof(struct ModelWeight) * Mesh->WeightCount);
+
+		for (j = 0; j < Mesh->WeightCount; )
+		{
+			int32 Result = sscanf(LoaderBuffer, " weight %*s %d %f ( %f %f %f )",
+								 &Mesh->Weights[j].Joint,
+								 &Mesh->Weights[j].Bias,
+								 &Mesh->Weights[j].Position.x,
+								 &Mesh->Weights[j].Position.y,
+								 &Mesh->Weights[j].Position.z );
+			
+			if (Result != 0)
+			{
+				j++;
+			}
+		
+			fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
+		}
+	}
+
+	for (i = 0; i < Model->MeshCount; i++)
+	{
+		struct ModelMesh * Mesh = &Model->Meshes[i];
+
+		Model->ElementsSkin[i]		= (int32*)malloc(sizeof(int32) * Mesh->TriangleCount * 3);
+		Model->VertexArraySkin[i]	= (float*)malloc(sizeof(float) * Mesh->VertCount * 3);
+		Model->NormalArraySkin[i]	= (float*)malloc(sizeof(float) * Mesh->VertCount * 3);
+		Model->TangentArraySkin[i]	= (float*)malloc(sizeof(float) * Mesh->VertCount * 3);
+		Model->TangentArraySkin[i]	= (float*)malloc(sizeof(float) * Mesh->VertCount * 2);
+	}
+
+	// Put elements inside elements array
+	for (i = 0; i < Model->MeshCount; i++)
+	{
+		struct ModelMesh * Mesh = &Model->Meshes[i];
+
+		for (j = 0; j < Mesh->TriangleCount; j++)
+		{
+			uint32 ElementIndex = j * 3;
+
+			Model->ElementsSkin[i][ElementIndex]		= Mesh->Triangles[j].Index[0];
+			Model->ElementsSkin[i][ElementIndex + 1]	= Mesh->Triangles[j].Index[1];
+			Model->ElementsSkin[i][ElementIndex + 2]	= Mesh->Triangles[j].Index[2];
+		}
+	}
+
+	// Put texture coordinates in the array
+	for (i = 0; i < Model->MeshCount; i++)
+	{
+		struct ModelMesh * Mesh = &Model->Meshes[i];
+
+		for (j = 0; j < Mesh->VertCount; j++)
+		{
+			uint32 TextureIndex = j * 2;
+
+			Model->TextureArraySkin[i][TextureIndex]		= Mesh->Vertices[j].Coords.x;
+			Model->TextureArraySkin[i][TextureIndex + 1]	= Mesh->Vertices[j].Coords.x;
+		}
+	}
+
+	return true;
+}
+
+bool ModelLoadMesh(struct ModelType * Model, char * Filename)
+{
+	bool Result;
+
+	if (!fopen(&LoaderFile, Filename, "rb"))
+	{
+		// Couldn't open the file
+		return false;
+	}
+
+	Result = (ModelReadVersion()			&&
+			  ModelReadCommandLine()		&& // Common model file header
+			  ModelReadJointCount(Model)	&&
+			  ModelReadMeshCount(Model)		&&
+			  ModelReadJoints(Model)		&&
+			  ModelReadMeshes(Model)		 );
+
+	fclose(LoaderFile);
+
+	return Result;
+}

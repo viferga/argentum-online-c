@@ -1,0 +1,171 @@
+#include <Scene/Terrain.h>
+
+extern float PatchFrameVariance;
+
+bool TerrainCreate(struct TerrainType * Terrain)
+{
+	struct PatchType * Patch;
+	uint32 x, y;
+
+	// Perform some bounds checking on the #define statements
+	if (PATCH_DESIRED_TRIANGLES > PATCH_POOL_SIZE)
+		return false;
+
+	if (PATCH_POOL_SIZE < 100)
+		return false;
+
+	// Store the height field array
+	//Terrain->HeightMap = HeightMap;
+
+	// Initialize all terrain patches
+	for (y = 0; y < PATCHES_PER_SIDE; y++)
+	{
+		for (x = 0; x < PATCHES_PER_SIDE; x++)
+		{
+			Patch = &(Terrain->Patches[y][x]);
+			PatchCreate(Patch, x * PATCH_SIZE, y * PATCH_SIZE, x * PATCH_SIZE, y * PATCH_SIZE, Terrain->HeightMap);
+			PatchComputeVariance(Patch);
+		}
+	}
+
+	// Set terrain scale
+	Vector3fSet(&Terrain->Scale, 50.0f, 10.0f, 50.0f);
+
+	return true;
+}
+
+void TerrainDestroy(struct TerrainType * Terrain)
+{
+	if (Terrain->HeightMap != NULL)
+	{
+		free(Terrain->HeightMap);
+	}
+
+	// ..
+}
+
+void TerrainReset(struct TerrainType * Terrain, struct CameraType * Camera)
+{
+	// Perform simple visibility culling on entire patches
+	//   - Define a triangle set back from the camera by one patch size, following the angle of the frustum
+	//   - A patch is visible if it's center point is included in the angle: Left, Eye, Right
+	//   - This visibility test is only accurate if the camera cannot look up or down significantly
+	
+	/*const float FOV_DIV_2 = Camera->Fovx / 2;
+
+	int32 EyeX = (int32)(Camera->Target.x - PATCH_SIZE * sin(Camera->ZFar * MATH_RADIAN));
+	int32 EyeY = (int32)(Camera->Target.z + PATCH_SIZE * cos(Camera->ZFar * MATH_RADIAN));
+
+	int32 LeftX  = (int32)(EyeX + 100.0f * sin( (Camera->ZFar - FOV_DIV_2) * MATH_RADIAN));
+	int32 LeftY  = (int32)(EyeY - 100.0f * cos( (Camera->ZFar - FOV_DIV_2) * MATH_RADIAN));
+
+	int32 RightX = (int32)(EyeX + 100.0f * sin( (Camera->ZFar + FOV_DIV_2) * MATH_RADIAN));
+	int32 RightY = (int32)(EyeY - 100.0f * cos( (Camera->ZFar + FOV_DIV_2) * MATH_RADIAN));
+	*/
+
+	int32 x, y;
+	struct PatchType * Patch;
+
+	// Set the next free triangle pointer back to the beginning
+	Terrain->TrianglePool.TriangleCount = 0;
+
+	// Reset rendered triangle count
+	//TrianglesRendered = 0;
+
+	// Go through the patches performing resets, compute variances, and linking.
+	for (y = 0; y < PATCHES_PER_SIDE; y++)
+	{
+		for (x = 0; x < PATCHES_PER_SIDE; x++)
+		{
+			Patch = &(Terrain->Patches[y][x]);
+			
+			// Reset the patch
+			PatchReset(Patch);
+			PatchSetVisibility(Patch, &Camera->Frustum);
+			
+			// Check to see if this patch has been deformed since last frame
+			// If so, recompute the varience tree for it
+			if (Patch->VarianceDirty)
+				PatchComputeVariance(Patch);
+
+			if (Patch->Visible)
+			{
+				// Link all the patches together.
+				if (x > 0)
+					Patch->BaseLeft.LeftNeighbor = &Terrain->Patches[y][x - 1].BaseRight;
+				else
+					Patch->BaseLeft.LeftNeighbor = NULL;		// Link to bordering Landscape here..
+
+				if (x < (PATCHES_PER_SIDE - 1))
+					Patch->BaseRight.LeftNeighbor = &Terrain->Patches[y][x + 1].BaseLeft;
+				else
+					Patch->BaseRight.LeftNeighbor = NULL;		// Link to bordering Landscape here..
+
+				if (y > 0)
+					Patch->BaseLeft.RightNeighbor = &Terrain->Patches[y - 1][x].BaseRight;
+				else
+					Patch->BaseLeft.RightNeighbor = NULL;		// Link to bordering Landscape here..
+
+				if (y < (PATCHES_PER_SIDE - 1))
+					Patch->BaseRight.RightNeighbor = &Terrain->Patches[y + 1][x].BaseLeft;
+				else
+					Patch->BaseRight.RightNeighbor = NULL;	// Link to bordering Landscape here..
+			}
+		}
+	}
+}
+
+void TerrainTessellate(struct TerrainType * Terrain, struct CameraType * Camera)
+{
+	// Perform Tessellation
+	uint32 Count;
+	struct PatchType * Patch = &Terrain->Patches[0][0];
+
+	for (Count = 0; Count < PATCHES_PER_SIDE * PATCHES_PER_SIDE; Count++, Patch++)
+	{
+		if (Patch->Visible)
+		{
+			PatchTessellate(Patch, &Terrain->TrianglePool, &Camera->Target);
+		}
+	}
+}
+
+void TerrainRender(struct TerrainType * Terrain)
+{
+	uint32 Count;
+	struct PatchType * Patch = &Terrain->Patches[0][0];
+
+	glPushMatrix();
+
+	// Scale the terrain by the terrain scale specified at compile time
+	glScalef(Terrain->Scale.x, Terrain->Scale.y, Terrain->Scale.z);
+
+	//glTranslatef(-PATCH_MAP_SIZE * 0.5f, 0.0f, -PATCH_MAP_SIZE * 0.5f);
+
+	//glTranslatef((-PATCH_MAP_SIZE * 0.5f) * Terrain->Scale.x, 0.0f, (-PATCH_MAP_SIZE * 0.5f) * Terrain->Scale.z);
+
+	for (Count = 0; Count < PATCHES_PER_SIDE * PATCHES_PER_SIDE; Count++, Patch++)
+	{
+		if (Patch->Visible)
+		{
+			PatchRender(Patch);
+		}
+	}
+
+	// Check to see if we got close to the desired number of triangles
+	// Adjust the frame variance to a better value
+	if (Terrain->TrianglePool.TriangleCount != PATCH_DESIRED_TRIANGLES)
+		PatchFrameVariance += ((float)Terrain->TrianglePool.TriangleCount - (float)PATCH_DESIRED_TRIANGLES) / (float)PATCH_DESIRED_TRIANGLES;
+
+	// Bounds checking
+	if (PatchFrameVariance < 0)
+		PatchFrameVariance = 0;
+
+	glPopMatrix();
+}
+
+void TerrainUpdate(struct TerrainType * Terrain, struct CameraType * Camera)
+{
+	TerrainReset(Terrain, Camera);
+	TerrainTessellate(Terrain, Camera);
+}
