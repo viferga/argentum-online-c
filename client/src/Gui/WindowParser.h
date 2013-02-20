@@ -1,5 +1,5 @@
-#ifndef GUI_WINDOW_PARSER_H
-#define GUI_WINDOW_PARSER_H
+#ifndef GUI_WINDOWPARSER_H
+#define GUI_WINDOWPARSER_H
 
 ////////////////////////////////////////////////////////////
 // Headers

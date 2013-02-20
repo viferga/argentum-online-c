@@ -1,4 +1,5 @@
 #include <Scene/Terrain.h>
+#include <System/Memory/General.h>
 
 extern float PatchFrameVariance;
 
@@ -36,10 +37,7 @@ bool TerrainCreate(struct TerrainType * Terrain)
 
 void TerrainDestroy(struct TerrainType * Terrain)
 {
-	if (Terrain->HeightMap != NULL)
-	{
-		free(Terrain->HeightMap);
-	}
+	Deallocate(Terrain->HeightMap);
 
 	// ..
 }
@@ -66,7 +64,7 @@ void TerrainReset(struct TerrainType * Terrain, struct CameraType * Camera)
 	int32 x, y;
 	struct PatchType * Patch;
 
-	// Set the next free triangle pointer back to the beginning
+	// Set the next deallocate triangle pointer back to the beginning
 	Terrain->TrianglePool.TriangleCount = 0;
 
 	// Reset rendered triangle count

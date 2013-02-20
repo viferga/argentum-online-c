@@ -1,5 +1,5 @@
-#ifndef GRAPHICS_TEXTURE_MANAGER_H
-#define GRAPHICS_TEXTURE_MANAGER_H
+#ifndef GRAPHICS_TEXTUREMANAGER_H
+#define GRAPHICS_TEXTUREMANAGER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -21,7 +21,7 @@ struct TextureCache
 {
 	int32 	ID;			///< Texture ID
 	float 	LastUsed;	///< Texture last used
-	bool	Delete;		///< If the texture can be deleted or not
+	bool	Remove;		///< If the texture can be deleted or not
 };
 
 ////////////////////////////////////////////////////////////
@@ -41,11 +41,11 @@ struct Texture * TextureGetData(int32 Index);
 ////////////////////////////////////////////////////////////
 /// Render a texture
 ////////////////////////////////////////////////////////////
-void TextureRender(int32 TextureID, int32 X, int32 Y, struct Rect * RectData, struct Color4ub * Color);
+void TextureRender(int32 Id, int32 X, int32 Y, struct Rect * RectData, struct Color4ub * Color);
 
 ////////////////////////////////////////////////////////////
 /// Delete all textures
 ////////////////////////////////////////////////////////////
 void TextureManagerDestroy();
 
-#endif // GRAPHICS_TEXTURE_MANAGER_H
+#endif // GRAPHICS_TEXTUREMANAGER_H

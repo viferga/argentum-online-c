@@ -2,11 +2,15 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Graphics/Texture.h>
-#include <Graphics/OpenGLHelper.h>
-#include <Graphics/TextureHelper.h>
+#ifndef TEXTURE_HELPER_WRITE_READ_IMPL
+#	define TEXTURE_HELPER_WRITE_READ_IMPL
+#	include <Graphics/TextureHelper.h>
+#endif
+#include <Graphics/Device.h>
 #include <Math/General.h>
 #include <System/IOHelper.h>
 #include <System/Error.h>
+#include <System/Memory/General.h>
 
 ////////////////////////////////////////////////////////////
 /// Update correct size from GL_ARB
@@ -14,7 +18,7 @@
 uint32 TextureValidSize(uint32 Size)
 {
 	// If hardware doesn't support NPOT textures, we calculate the nearest power of two
-    if (!SupportsTextureNPOT)
+	if (DeviceGetInfo()->Support.TextureNPOT == false)
 		return MathPowerOfTwo(Size);
 	
 	// If hardware supports NPOT textures, then just return the unmodified size
@@ -42,7 +46,7 @@ bool TextureCreate(struct Texture * TextureData, bool Mipmap, bool ColorKey)
     TextureHeight = TextureValidSize(TextureData->Height);
 
     // Check the maximum texture size
-    if ((TextureWidth > (uint32)(TextureMaxSize)) || (TextureHeight > (uint32)(TextureMaxSize)))
+	if ((TextureWidth > (uint32)(DeviceGetInfo()->Limits.Texture)) || (TextureHeight > (uint32)(DeviceGetInfo()->Limits.Texture)))
     {
         MessageError("TextureCreate", "Failed to create image, its internal size is too high (%dx%d).", TextureWidth, TextureHeight);
         return false;
@@ -51,16 +55,16 @@ bool TextureCreate(struct Texture * TextureData, bool Mipmap, bool ColorKey)
     TextureData->TextureWidth = TextureWidth;
     TextureData->TextureHeight = TextureHeight;
 
-	glEnable(GL_TEXTURE_2D);
+	glEnable(TextureData->Target);
 
-	glGetIntegerv(GL_TEXTURE_BINDING_2D, &PreviousTexture);
+	glGetIntegerv(glBindingConst(TextureData->Target), &PreviousTexture);
 
 	glGenTextures(1, &Texture);
 
 	// Pixel storage mode (word alignment / 4 bytes)
 	glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
 
-	glBindTexture(GL_TEXTURE_2D, Texture);
+	glBindTexture(TextureData->Target, Texture);
 
 	// Color key
 	if (ColorKey)
@@ -76,37 +80,37 @@ bool TextureCreate(struct Texture * TextureData, bool Mipmap, bool ColorKey)
 
 	if (Mipmap)
 	{
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+		glTexParameteri(TextureData->Target, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		glTexParameteri(TextureData->Target, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 
-		gluBuild2DMipmaps(GL_TEXTURE_2D, GL_RGBA, TextureData->TextureWidth, TextureData->TextureHeight,
-										 GL_RGBA, GL_UNSIGNED_BYTE, &TextureData->Pixels[0]);
+		gluBuild2DMipmaps(TextureData->Target, GL_RGBA, TextureData->TextureWidth, TextureData->TextureHeight,
+											   GL_RGBA, GL_UNSIGNED_BYTE, &TextureData->Pixels[0]);
 	}
 	else
 	{
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+		glTexParameteri(TextureData->Target, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		glTexParameteri(TextureData->Target, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 
-		if (SupportsTextureNPOT != 0)
+		if (DeviceGetInfo()->Support.TextureNPOT)
 		{
-			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, TextureData->TextureWidth, TextureData->TextureHeight,
+			glTexImage2D(TextureData->Target, 0, GL_RGBA, TextureData->TextureWidth, TextureData->TextureHeight,
 												0, GL_RGBA, GL_UNSIGNED_BYTE, &TextureData->Pixels[0]);
 		}
 		else
 		{
-			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, TextureData->TextureWidth, TextureData->TextureHeight,
+			glTexImage2D(TextureData->Target, 0, GL_RGBA, TextureData->TextureWidth, TextureData->TextureHeight,
 												0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
-			glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, TextureData->Width, TextureData->Height, GL_RGBA,
+			glTexSubImage2D(TextureData->Target, 0, 0, 0, TextureData->Width, TextureData->Height, GL_RGBA,
 															GL_UNSIGNED_BYTE, &TextureData->Pixels[0]);
 		}
 	}
 
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+	glTexParameteri(TextureData->Target, GL_TEXTURE_WRAP_S, GL_REPEAT);
+	glTexParameteri(TextureData->Target, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
-	TextureData->TextureID = (uint32)(Texture);
+	TextureData->Id = (uint32)(Texture);
 
-	glBindTexture(GL_TEXTURE_2D, PreviousTexture);
+	glBindTexture(TextureData->Target, PreviousTexture);
 
     return true;
 }
@@ -114,23 +118,23 @@ bool TextureCreate(struct Texture * TextureData, bool Mipmap, bool ColorKey)
 ////////////////////////////////////////////////////////////
 /// Bind 2D texture with previous cache
 ////////////////////////////////////////////////////////////
-void TextureBind(struct Texture * TextureData)
+void TextureBind(struct Texture * TextureData, uint32 TextureUnit)
 {
 	GLint PreviousTexture;
 
 	if (TextureData)
 	{
 		// Check texture
-		if (TextureData->TextureID > 0)
+		if (TextureData->Id > 0)
 		{
-			glEnable(GL_TEXTURE_2D);
+			glEnable(TextureData->Target);
 
-			glGetIntegerv(GL_TEXTURE_BINDING_2D, &PreviousTexture);
+			glGetIntegerv(glBindingConst(TextureData->Target), &PreviousTexture);
 
-			if ( PreviousTexture != (uint32)TextureData->TextureID )
+			if ( PreviousTexture != (uint32)TextureData->Id )
 			{
 				// Bind the ID texture specified by the 2nd parameter
-				glBindTexture(GL_TEXTURE_2D, TextureData->TextureID);
+				glBindTexture(TextureData->Target, TextureData->Id);
 			}
 		}
 	}
@@ -146,7 +150,7 @@ void TextureRenderEx(struct Texture * TextureData, int32 X, int32 Y, struct Rect
 	int32 Width, Height;
 
 	// Bind texture
-	TextureBind(TextureData);
+	TextureBind(TextureData, GL_TEXTURE_2D);
 
 	// Calculate size
 	Width = RectData->Right - RectData->Left;
@@ -225,17 +229,17 @@ void TextureDelete(struct Texture * TextureData)
 	if (TextureData)
 	{
 		// Delete Texture
-		glDeleteTextures(1, &TextureData->TextureID);
+		glDeleteTextures(1, &TextureData->Id);
 
 		// Delete memory
-		Delete(TextureData->Pixels);
+		Deallocate(TextureData->Pixels);
 	}
 }
 
 ////////////////////////////////////////////////////////////
 /// Save texture from pixels as a bmp
 ////////////////////////////////////////////////////////////
-bool TextureSave(char * Filename, int32 Width, int32 Height, int32 Channels, uint8 * Data)
+bool TextureSave(char * Filename, int32 Width, int32 Height, int32 Channels, uint8 * Data, uint32 Format)
 {
 	// Check integrity
 	if( (Width < 1) || (Height < 1) ||
@@ -246,13 +250,25 @@ bool TextureSave(char * Filename, int32 Width, int32 Height, int32 Channels, uin
 		return false;
 	}
 
-	return stbi_write_bmp( (char*)Filename, Width, Height, Channels, (void*)Data );
+	switch (Format)
+	{
+		case TEXTURE_FORMAT_TGA :
+			return stbi_write_tga((char*)Filename, Width, Height, Channels, (void*)Data);
+		
+		case TEXTURE_FORMAT_PNG :
+			return stbi_write_png((char*)Filename, Width, Height, Channels, (void*)Data, 0);
+
+		case TEXTURE_FORMAT_BMP :
+			return stbi_write_bmp((char*)Filename, Width, Height, Channels, (void*)Data);
+	}
+
+	return false;
 }
 
 ////////////////////////////////////////////////////////////
-/// Get the free path to the screenshot
+/// Get the deallocate path to the screenshot
 ////////////////////////////////////////////////////////////
-bool TextureFindScreenShotPath(char *Path)
+bool TextureFindScreenShotPath(char * Path, uint32 Format)
 {
 	int32 i;
 
@@ -260,7 +276,29 @@ bool TextureFindScreenShotPath(char *Path)
 	{
 		FILE * File;
 
-		sprintf(Path, "data/screenshots/%d.bmp", i);
+		switch (Format)
+		{
+			case TEXTURE_FORMAT_TGA :
+			{
+				sprintf(Path, "data/screenshots/%d.tga", i);
+				break;
+			}
+
+			case TEXTURE_FORMAT_PNG :
+			{
+				sprintf(Path, "data/screenshots/%d.png", i);
+				break;
+			}
+
+			case TEXTURE_FORMAT_BMP :
+			{
+				sprintf(Path, "data/screenshots/%d.bmp", i);
+				break;
+			}
+
+			default :
+				return false;
+		}
 
 		if (!fopen(&File, Path, "r")) return true;
 
@@ -279,11 +317,11 @@ void TextureScreenShot(int32 Width, int32 Height)
 	uint8 * Data;
 	int32 i, j;
 
-	if (TextureFindScreenShotPath(ScreenShotPath) == false)
+	if (TextureFindScreenShotPath(ScreenShotPath, TEXTURE_FORMAT_BMP) == false) // BMP by default
 		return;
 
     // Get the data from OpenGL
-    Data = (uint8*)malloc( 3 * Width * Height );
+    Data = (uint8*)Allocate( 3 * Width * Height );
     glReadPixels(0, 0, Width, Height, GL_RGB, GL_UNSIGNED_BYTE, Data);
 
     // Invert the image
@@ -302,11 +340,11 @@ void TextureScreenShot(int32 Width, int32 Height)
 	}
 
     // Save the imgae
-    if (TextureSave( ScreenShotPath, Width, Height, 3, Data) == false)
+    if (TextureSave( ScreenShotPath, Width, Height, 3, Data, TEXTURE_FORMAT_BMP) == false)
     {
 		MessageError("Error", "Error when the application tried to save the screenshot.");
     }
 
-    // And free the memory
-    Delete(Data);
+    // And deallocate the memory
+    Deallocate(Data);
 }

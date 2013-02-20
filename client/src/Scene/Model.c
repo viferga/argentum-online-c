@@ -1,8 +1,9 @@
 #include <Scene/Model.h>
+#include <System/Memory/General.h>
 
 struct ModelType * ModelCreate()
 {
-	struct ModelType * Model = (struct ModelType*)(malloc(sizeof(struct ModelType)));
+	struct ModelType * Model = (struct ModelType*)(Allocate(sizeof(struct ModelType)));
 
 	if (!Model)
 		return NULL;
@@ -49,7 +50,7 @@ bool ModelLoad(struct ModelType * Model, char * Path)
 
 		if (Model->AnimationName[0] != NULLCHAR)
 		{
-			Model->Animation = (struct ModelAnimation*)malloc(sizeof(struct ModelAnimation));
+			Model->Animation = (struct ModelAnimation*)Allocate(sizeof(struct ModelAnimation));
 
 			// todo: set all animation struct -> null
 			//Model->Animation
@@ -78,13 +79,13 @@ void ModelDestroy(struct ModelType * Model)
 	for (i = 0; i < Model->meshesCount; i++)
 	{
 		if (Model->meshes[i]) {
-			free(Model->meshes[i]);
+			Deallocate(Model->meshes[i]);
 			Model->meshes[i] = NULL;
 		}
 	}
 
 	if (Model->meshes) {
-		free(Model->meshes);
+		Deallocate(Model->meshes);
 		Model->meshes = NULL;
 	}
 
@@ -92,22 +93,22 @@ void ModelDestroy(struct ModelType * Model)
 	for (i = 0; i < Model->animsCount; i++)
 	{
 		if (Model->anims[i]) {
-			free(Model->anims[i]);
+			Deallocate(Model->anims[i]);
 			Model->anims[i] = NULL;
 	}
 
 	if (Model->anims) {
-		free(Model->anims);
+		Deallocate(Model->anims);
 		Model->anims = NULL;
 	}
 
 	if (Model->joints) {
-		free(Model->joints);
+		Deallocate(Model->joints);
 		Model->joints = NULL;
 	}
 
 	if (Model->vertsInfo) {
-		free(Model->vertsInfo);
+		Deallocate(Model->vertsInfo);
 		Model->vertsInfo = NULL;
 	}
 }

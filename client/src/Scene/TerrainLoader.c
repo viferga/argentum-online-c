@@ -3,6 +3,7 @@
 ////////////////////////////////////////////////////////////
 #include <Scene/TerrainLoader.h>
 #include <System/IOHelper.h>
+#include <System/Memory/General.h>
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -19,7 +20,7 @@ bool TerrainLoadFromFile(struct TerrainType * Terrain, char * Path, uint32 Size)
 	//		The extra top row contains a copy of the last row in the height map
 	//		The extra bottom row contains a copy of the first row in the height map
 	// This simplifies the wrapping of height values to a trivial case
-	Terrain->HeightMap = (uint8*)malloc(Size * Size * sizeof(uint8) + Size * 2);
+	Terrain->HeightMap = (uint8*)Allocate(Size * Size * sizeof(uint8) + Size * 2);
 
 	// Open it
 	if (!fopen(&File, Path, "rb"))

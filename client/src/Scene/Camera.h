@@ -4,7 +4,7 @@
 #include <Math/Geometry/Vector.h>
 #include <Math/Geometry/Matrix.h>
 #include <Math/Geometry/Quaternion.h>
-#include <Scene/Frustum.h>
+#include <Math/Geometry/Bounding/Frustum.h>
 
 #define CAMERA_DEFAULT_SPRING	16.0f
 #define CAMERA_DEFAULT_DAMPING	8.0f

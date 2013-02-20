@@ -48,7 +48,7 @@ extern bstring bfromcstr (const char * str);
 extern bstring bfromcstralloc (int mlen, const char * str);
 extern bstring blk2bstr (const void * blk, int len);
 extern char * bstr2cstr (const_bstring s, char z);
-extern int bcstrfree (char * s);
+extern int bcstrdeallocate (char * s);
 extern bstring bstrcpy (const_bstring b1);
 extern int bassign (bstring a, const_bstring b);
 extern int bassignmidstr (bstring a, const_bstring b, int left, int len);

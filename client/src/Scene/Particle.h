@@ -1,7 +1,7 @@
 #ifndef SCENE_PARTICLE_H
 #define SCENE_PARTICLE_H
 
-#include <Graphics/Color.h>
+//#include <Graphics/Color.h>
 #include <Math/Geometry/Vector.h>
 
 struct ParticleType
@@ -19,12 +19,12 @@ struct ParticleGroup
 	float			* Dimension;
 	struct Vector3f * Position;
 	struct Vector3f * Normal;
-	struct Color4ub * Color;
+	//struct Color4ub * Color;
 	struct Vector2f * Coords;
 	uint32			  Texture;
 	uint32			  Count;
 
-	GLuint			  VertexBuffer[3]; // 0: color, 1: vertices, 2: texture coordinates
+	//GLuint			  VertexBuffer[3]; // 0: color, 1: vertices, 2: texture coordinates
 };
 
 

@@ -3,6 +3,7 @@
 ////////////////////////////////////////////////////////////
 #include <Graphics/Font.h>
 #include <System/Error.h>
+#include <System/Memory/General.h>
 #include <Math/General.h>
 
 ////////////////////////////////////////////////////////////
@@ -12,7 +13,7 @@ FT_Library FreeTypeLib;			///< Library definition
 uint32 FontDefault;
 
 ////////////////////////////////////////////////////////////
-/// Initialize freetype library definition
+/// Initialize deallocatetype library definition
 ////////////////////////////////////////////////////////////
 bool FontInitialize()
 {
@@ -34,7 +35,7 @@ bool FontInitialize()
 }
 
 ////////////////////////////////////////////////////////////
-/// Destroy freetype library definition
+/// Destroy deallocatetype library definition
 ////////////////////////////////////////////////////////////
 void FontDestroy()
 {
@@ -60,17 +61,17 @@ void FontDestroy()
 ////////////////////////////////////////////////////////////
 FontGlyph * FontGlyphLoad(char * Filename, int Size)
 {
-	FontGlyph * Font = (FontGlyph*)malloc(sizeof(FontGlyph));
+	FontGlyph * Font = (FontGlyph*)Allocate(sizeof(FontGlyph));
 
 	// load the Font from the file
 	if (FT_New_Face(FreeTypeLib, Filename, 0, &(Font->face)))
 	{
 		MessageError("FontGlyphLoad", "Failed when the program was trying load a Font: %s.", Filename);
-		Delete(Font);
+		Deallocate(Font);
 		return NULL;
 	}
 
-	// freetype measures Fonts in 64ths of pixels,
+	// deallocatetype measures Fonts in 64ths of pixels,
 	// which 6 left bit shift multiplies the pt size by 64.
 	FT_Set_Char_Size(Font->face, Size << 6, Size << 6, 96, 96);
 	Font->pt = (float)Size;
@@ -106,7 +107,7 @@ bool MakeGlyphTexture(FontGlyph * gf, FontTexture * tf, unsigned char ch)
 	width = MathPowerOfTwo(bitmap.width);
 	height = MathPowerOfTwo(bitmap.rows);
 
-	expanded_data = (GLubyte*)malloc(sizeof(GLubyte)* 2 * width * height);
+	expanded_data = (GLubyte*)Allocate(sizeof(GLubyte)* 2 * width * height);
 
 	for (j = 0; j < height; j++)
 	{
@@ -120,7 +121,7 @@ bool MakeGlyphTexture(FontGlyph * gf, FontTexture * tf, unsigned char ch)
 
     glBindTexture(GL_TEXTURE_2D, tf->textures[ch]);
 
-	if (SupportsEdgeClamp)
+	if (DeviceGetInfo()->Support.EdgeClamp)
 	{
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
@@ -136,7 +137,7 @@ bool MakeGlyphTexture(FontGlyph * gf, FontTexture * tf, unsigned char ch)
 
     glTexImage2D(GL_TEXTURE_2D, 0, GL_ALPHA16, width, height, 0, GL_LUMINANCE_ALPHA, GL_UNSIGNED_BYTE, expanded_data);
 
-    Delete(expanded_data);
+    Deallocate(expanded_data);
 
 	tf->wids[ch] = (float)(face->glyph->advance.x >> 6);
 	tf->hoss[ch] = (float)((face->glyph->metrics.horiBearingY - face->glyph->metrics.height) >> 6);
@@ -156,18 +157,18 @@ bool MakeGlyphTexture(FontGlyph * gf, FontTexture * tf, unsigned char ch)
 FontTexture * FontTextureFromGlyph(FontGlyph * Font)
 {
 	register uint32 i;
-	FontTexture * tf = (FontTexture*)malloc(sizeof(FontTexture));
+	FontTexture * tf = (FontTexture*)Allocate(sizeof(FontTexture));
 
 	tf->pt = Font->pt;
 
 	// prepare the OpenGL textures / display lists
-	tf->wids = (float*)malloc(sizeof(float)*255);
-	tf->hoss = (float*)malloc(sizeof(float)*255);
-	tf->qvws = (int32*)malloc(sizeof(int32)*255);
-	tf->qvhs = (int32*)malloc(sizeof(int32)*255);
-	tf->qtws = (float*)malloc(sizeof(float)*255);
-	tf->qths = (float*)malloc(sizeof(float)*255);
-	tf->textures = (uint32*)malloc(sizeof(uint32)*255);
+	tf->wids = (float*)Allocate(sizeof(float)*255);
+	tf->hoss = (float*)Allocate(sizeof(float)*255);
+	tf->qvws = (int32*)Allocate(sizeof(int32)*255);
+	tf->qvhs = (int32*)Allocate(sizeof(int32)*255);
+	tf->qtws = (float*)Allocate(sizeof(float)*255);
+	tf->qths = (float*)Allocate(sizeof(float)*255);
+	tf->textures = (uint32*)Allocate(sizeof(uint32)*255);
 
 	glGenTextures(255, tf->textures);
 
@@ -191,7 +192,7 @@ void FontGlyphDestroy(FontGlyph * Font)
 	if (Font != NULL)
 	{
 		FT_Done_Face(Font->face);
-		Delete(Font);
+		Deallocate(Font);
 	}
 }
 
@@ -203,13 +204,13 @@ void FontTextureDestroy(FontTexture * Font)
 	if (Font != NULL)
 	{
 		glDeleteTextures(255, Font->textures);
-		Delete(Font->wids);
-		Delete(Font->textures);
-		Delete(Font->qvws);
-		Delete(Font->qvhs);
-		Delete(Font->qtws);
-		Delete(Font->qths);
-		Delete(Font);
+		Deallocate(Font->wids);
+		Deallocate(Font->textures);
+		Deallocate(Font->qvws);
+		Deallocate(Font->qvhs);
+		Deallocate(Font->qtws);
+		Deallocate(Font->qths);
+		Deallocate(Font);
 	}
 }
 

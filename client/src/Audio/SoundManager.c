@@ -4,6 +4,7 @@
 #include <Audio/SoundManager.h>
 #include <Audio/OpenALHelper.h>
 #include <System/IOHelper.h>
+#include <System/Memory/General.h>
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -36,7 +37,7 @@ void SoundBufferDestroy()
 			ALCheck(alDeleteBuffers(1, &SoundData[i].Buffer));
 
 			// Free data
-			Delete(SoundData[i].Samples);
+			Deallocate(SoundData[i].Samples);
 		}
 	}
 }
@@ -92,7 +93,7 @@ void SoundBufferLoad(struct Sound ** SoundPtr, char * File)
 		}
 	}
 
-	// Search free sound
+	// Search deallocate sound
 	for (i = 0; i < SOUND_BUFFER_SIZE; i++)
 	{
 		if (SoundData[i].Buffer == 0)
@@ -115,7 +116,7 @@ void SoundBufferLoad(struct Sound ** SoundPtr, char * File)
 				if (SoundFileOpenReadFromMemory(&SoundData[i], BufferData, BufferSize))
 				{
 					// Destroy data
-					Delete(BufferData);
+					Deallocate(BufferData);
 					Loaded = true;
 				}
 			}

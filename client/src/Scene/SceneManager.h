@@ -1,5 +1,5 @@
-#ifndef SCENE_SCENE_GRAPH_H
-#define SCENE_SCENE_GRAPH_H
+#ifndef SCENE_SCENEGRAPH_H
+#define SCENE_SCENEGRAPH_H
 
 #include <Scene/Camera.h>
 #include <Scene/Octree.h>
@@ -24,4 +24,4 @@ void SceneManagerUpdate(struct SceneType * Scene, float ElapsedTime);
 
 void SceneManagerRenderDebug();
 
-#endif // SCENE_SCENE_GRAPH_H
+#endif // SCENE_SCENEGRAPH_H

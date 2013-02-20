@@ -4,7 +4,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Math/Geometry/BoundingBox.h>
+#include <Math/Geometry/Bounding/Box.h>
 #include <Math/Geometry/Matrix.h>
 #include <Math/Geometry/Vector.h>
 #include <Math/Geometry/Quaternion.h>
@@ -102,7 +102,7 @@ void EntityOrient(struct EntityType * Entity, float Heading, float Pitch, float 
 
 ////////////////////////////////////////////////////////////
 /// EntityRotate does not change the direction the entity is facing. This method
-/// allows the entity to freely spin around without affecting its orientation
+/// allows the entity to deallocately spin around without affecting its orientation
 /// and its right, up, and forward vectors. For example, if this entity is
 /// a planet, then EntityRotate is used to spin the planet on its y axis. If this
 /// entity is an asteroid, then EntityRotate() is used to tumble the asteroid as

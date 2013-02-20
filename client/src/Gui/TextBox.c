@@ -6,6 +6,7 @@
 #include <Graphics/TextureRender.h>
 #include <Graphics/Font.h>
 #include <System/IOHelper.h>
+#include <System/Memory/General.h>
 
 ////////////////////////////////////////////////////////////
 // Create a textbox
@@ -328,12 +329,12 @@ void GuiTextBoxRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct
 		}
 		else
 		{
-			char * TextHide = (char*)malloc(Widget->Length + 1);
+			char * TextHide = (char*)Allocate(Widget->Length + 1);
 			memset(&TextHide[0], '*', (Widget->Length - TextBox->StartOffset));
 			TextHide[Widget->Length] = NULLCHAR;
 			FontRenderTextColor((float)(Widget->X + Form->X + 1),
 								(float)(Widget->Y + Form->Y + 3), TextHide, Color);
-			Delete(TextHide);
+			Deallocate(TextHide);
 		}
 
 		if (Widget->Enabled && Focused)

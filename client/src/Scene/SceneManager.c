@@ -3,6 +3,7 @@
 #include <Scene/TerrainManager.h>
 #include <Window/Window.h>
 #include <Graphics/Font.h>
+#include <System/Memory/General.h>
 #include <string.h>
 
 #define TARGET_FORWARD_SPEED	120.0f
@@ -73,7 +74,7 @@ void SceneManagerInitialize(struct SceneType * Scene)
 
 struct SceneType * SceneManagerCreate()
 {
-	struct SceneType * Scene = (struct SceneType *)malloc(sizeof(struct SceneType));
+	struct SceneType * Scene = (struct SceneType *)Allocate(sizeof(struct SceneType));
 
 	if (Scene)
 	{
@@ -106,7 +107,7 @@ void SceneManagerDestroy(struct SceneType * Scene)
 
 		TerrainManagerDestroy();
 
-		Delete(Scene);
+		Deallocate(Scene);
 	}
 }
 

@@ -17,7 +17,7 @@
 	typedef SOCKET	SocketType;
 	typedef int		SocketLengthType;
 
-#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_MACOS || PLATFORM_TYPE == PLATFORM_FREEBSD
+#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_MACOS || PLATFORM_TYPE == PLATFORM_BSD
 
 	#include <sys/types.h>
 	#include <sys/socket.h>

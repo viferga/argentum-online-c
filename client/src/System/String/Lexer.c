@@ -2,7 +2,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <System/String/Lexer.h>
-#include <stdlib.h>
+#include <System/Memory/General.h>
 #include <string.h>
 
 ////////////////////////////////////////////////////////////
@@ -67,7 +67,7 @@ struct Lexer * LexerCreate(FILE * File)
 
 	if (File != NULL)
 	{
-		Result = (struct Lexer*)malloc(sizeof(struct Lexer));
+		Result = (struct Lexer*)Allocate(sizeof(struct Lexer));
 
 		if (Result != NULL)
 		{
@@ -95,7 +95,7 @@ void LexerDestroy(struct Lexer * LexPtr)
 	if (LexPtr->OwnItem)
 		bdestroy(LexPtr->Item);
 	
-	free(LexPtr);
+	Deallocate(LexPtr);
 }
 
 ////////////////////////////////////////////////////////////

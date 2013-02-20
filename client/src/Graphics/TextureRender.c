@@ -4,7 +4,7 @@
 #include <Graphics/TextureRender.h>
 #include <Graphics/Texture.h>
 #include <Graphics/TextureManager.h>
-#include <Graphics/OpenGLHelper.h>
+#include <Graphics/Device.h>
 #include <Math/Geometry/Rect.h>
 #include <Window/Window.h>
 
@@ -80,7 +80,7 @@ void TextureRenderGrhColorRepeat(int32 GrhID, int32 Left, int32 Top, int32 Right
 		int32 Height = Bottom - Top;
 
 		// Bind texture
-		TextureBind(Tex);
+		TextureBind(Tex, GL_TEXTURE_2D);
 
 		// Calculate coordinates
 		CoordX = Width / (float)Tex->TextureWidth;

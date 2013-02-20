@@ -13,16 +13,29 @@
 ////////////////////////////////////////////////////////////
 #define TEXTURE_SCREENSHOT_SIZE	0xFFFF	///< Max size of screenshots
 
+enum
+{
+	TEXTURE_FORMAT_TGA = 0x00,
+	TEXTURE_FORMAT_PNG = 0x01,
+	TEXTURE_FORMAT_BMP = 0x02,
+	TEXTURE_FORMAT_JPG = 0x03,
+	TEXTURE_FORMAT_GIF = 0x04,
+	TEXTURE_FORMAT_PSD = 0x05,
+	TEXTURE_FORMAT_PIC = 0x06,
+	TEXTURE_FORMAT_HDR = 0x07
+};
+
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
 struct Texture
 {
+	uint32			  Target;
+	uint32			  Id;				///< Internal texture ID
     uint32			  Width;			///< Image width
     uint32			  Height;			///< Image Height
     uint32			  TextureWidth;		///< Actual texture width (can be greater than image width because of padding)
     uint32			  TextureHeight;	///< Actual texture height (can be greater than image height because of padding)
-    uint32			  TextureID;		///< Internal texture ID
     struct Color4ub * Pixels;			///< Pixels of the image
 };
 
@@ -39,7 +52,7 @@ bool TextureCreate(struct Texture * TextureData, bool Mipmap, bool ColorKey);
 ////////////////////////////////////////////////////////////
 /// Bind 2D texture with previous cache
 ////////////////////////////////////////////////////////////
-void TextureBind(struct Texture * TextureData);
+void TextureBind(struct Texture * TextureData, uint32 TextureUnit);
 
 ////////////////////////////////////////////////////////////
 /// Render a static 2D texture with triangle strip
@@ -57,7 +70,7 @@ void TextureDelete(struct Texture * TextureData);
 /// \return true if saving was successful
 ///
 ////////////////////////////////////////////////////////////
-bool TextureSave(char * Filename, int32 Width, int32 Height, int32 Channels, uint8 * Data);
+bool TextureSave(char * Filename, int32 Width, int32 Height, int32 Channels, uint8 * Data, uint32 Format);
 
 ////////////////////////////////////////////////////////////
 /// Take a screenshot

@@ -2,7 +2,17 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Math/Geometry/Quaternion.h>
-#include <assert.h>
+
+void QuaternionCopy(struct Quaternion * Dest, struct Quaternion * Source)
+{
+	if (Dest && Source)
+	{
+		Dest->x = Source->x;
+		Dest->y = Source->y;
+		Dest->z = Source->z;
+		Dest->w = Source->w;
+	}
+}
 
 void QuaternionIdentity(struct Quaternion * Quat)
 {
@@ -113,12 +123,12 @@ void QuaternionSlerp(struct Quaternion * Q1, struct Quaternion * Q2, float t, st
 	// Check for out-of range parameter and return edge points if so
 	if (t <= 0.0f)
 	{
-		memcpy(Result, Q1, sizeof(struct Quaternion));
+		QuaternionCopy(Result, Q1);
 		return;
 	}
 	else if (t >= 1.0f)
 	{
-		memcpy(Result, Q2, sizeof(struct Quaternion));
+		QuaternionCopy(Result, Q2);
 		return;
 	}
 	

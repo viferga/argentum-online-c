@@ -4,6 +4,7 @@
 #include <Gui/EventHandler.h>
 #include <Game/Login.h>
 #include <System/IOHelper.h>
+#include <System/Memory/General.h>
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -36,7 +37,7 @@ void GuiEventHandlerInitialize()
 ////////////////////////////////////////////////////////////
 struct EventNode * GuiEventHandlerCreate()
 {
-	struct EventNode * Event = (struct EventNode*)malloc(sizeof(struct EventNode));
+	struct EventNode * Event = (struct EventNode*)Allocate(sizeof(struct EventNode));
 
 	if (!Event)
 		return NULL;
@@ -154,7 +155,7 @@ void GuiEventHandlerAdd(char * ID, void * Func)
                 break;
 
             default :       // By default, no add the function
-				Delete(Node);
+				Deallocate(Node);
                 return;
         }
 
@@ -217,7 +218,7 @@ void GuiEventHandlerRemove(char * ID)
 		}
 
 		// Destroy it
-		Delete(Temp);
+		Deallocate(Temp);
 	}
 }
 
@@ -246,7 +247,7 @@ void GuiEventHandlerDestroy()
 		// Iterator->Data.Ptr = NULL;
 
 		// Delete it
-		Delete(Iterator);
+		Deallocate(Iterator);
 
 		Iterator = Temp;
 	}

@@ -8,13 +8,13 @@
 #include <ft2build.h>			///< FreeType library includes
 #include <freetype/freetype.h>
 #include <freetype/ftglyph.h>
-#include <Graphics/OpenGLHelper.h>
+#include <Graphics/Device.h>
 #include <Graphics/Color.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define FONT_LIST_SIZE	256
+#define FONT_LIST_SIZE	16
 #define FONT_ERROR		-1
 
 ////////////////////////////////////////////////////////////
@@ -23,15 +23,15 @@
 typedef struct FontTexture		///< Type definition of Font texture
 {
 	float pt, * wids, * hoss;
-	int32 * qvws, * qvhs;
-	float * qtws, * qths;
-	uint32 * textures;
-	float ascend;
+	int32 *		qvws, * qvhs;
+	float *		qtws, * qths;
+	uint32 *	textures;
+	float		ascend;
 } FontTexture;
 
 typedef struct FontGlyph		///< Type definition of Font glyph
 {
-	float pt;
+	float	pt;
 	FT_Face face;
 } FontGlyph;
 

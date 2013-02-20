@@ -1,9 +1,11 @@
 #ifndef SCENE_PATCH_H
 #define SCENE_PATCH_H
 
-#include <Types.h>
+////////////////////////////////////////////////////////////
+// Headers
+////////////////////////////////////////////////////////////
 #include <Math/Geometry/Vector.h>
-#include <Scene/Frustum.h>
+#include <Math/Geometry/Bounding/Frustum.h>
 
 #define PATCH_MAP_1024
 

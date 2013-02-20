@@ -6,6 +6,7 @@
 ////////////////////////////////////////////////////////////
 #include <Types.h>
 #include <Window/VideoModeSupport.h>
+#include <Window/Settings.h>
 #include <Window/Event.h>
 
 ////////////////////////////////////////////////////////////
@@ -17,7 +18,7 @@
     // Windows defines a void* handle (HWND)
     typedef void * WindowHandle;
 
-#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_FREEBSD
+#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
 
     // Unix - X11 defines an unsigned integer handle (Window)
     typedef unsigned long WindowHandle;
@@ -28,16 +29,6 @@
 	typedef void* WindowHandle;
 
 #endif
-
-////////////////////////////////////////////////////////////
-/// Structure defining the creation settings of window
-////////////////////////////////////////////////////////////
-struct WindowSettings
-{
-    uint32 DepthBits;         ///< Bits of the depth buffer		(24 by default)
-    uint32 StencilBits;       ///< Bits of the stencil buffer	(8  by default)
-    uint32 AntialiasingLevel; ///< Level of antialiasing		(0  by default)
-};
 
 ////////////////////////////////////////////////////////////
 /// Enumeration of window creation styles
@@ -74,14 +65,6 @@ bool WindowCreate(struct VideoMode * Mode, char * Title, unsigned long WindowSty
 ///
 ////////////////////////////////////////////////////////////
 void WindowClose();
-
-////////////////////////////////////////////////////////////
-/// Enable / disable vertical synchronization
-///
-/// \param Enabled : True to enable v-sync, false to deactivate
-///
-////////////////////////////////////////////////////////////
-void WindowUseVerticalSync(bool Enabled);
 
 ////////////////////////////////////////////////////////////
 /// Show or hide the mouse cursor
@@ -161,20 +144,9 @@ void WindowDisplay();
 void WindowProcessEvents();
 
 ////////////////////////////////////////////////////////////
-/// Check if there's an active context on the current thread
-///
-////////////////////////////////////////////////////////////
-bool WindowIsContextActive();
-
-////////////////////////////////////////////////////////////
 /// Get the event struct from the window
 ////////////////////////////////////////////////////////////
 void WindowGetEvent(struct Event * Copy);
-
-////////////////////////////////////////////////////////////
-/// Set the pressed status of a key
-////////////////////////////////////////////////////////////
-void WindowSetKeyPressed(enum Key Code, bool Pressed);
 
 ////////////////////////////////////////////////////////////
 /// Get the pressed status of a key
@@ -184,8 +156,6 @@ bool WindowIsKeyPressed(enum Key Code);
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-bool					WindowIsOpened;			///< Check if the window is open or not
-bool 					WindowKeyRepeatEnabled;	///< Enable or disable automatic key-repeat.
 uint32					WindowWidth;			///< Window width size
 uint32					WindowHeight;			///< Window height size
 

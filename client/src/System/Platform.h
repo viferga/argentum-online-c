@@ -20,7 +20,7 @@ float SystemGetTime();
 /// \param Time : Time to sleep, in seconds
 ///
 ////////////////////////////////////////////////////////////
-void SystemSleep(uint32 Time);
+void SystemSleep(float Seconds);
 
 ////////////////////////////////////////////////////////////
 /// Assign the current thread to one processor. This ensures

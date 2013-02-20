@@ -7,7 +7,7 @@
 
 #include <Audio/SoundManager.h>
 
-#include <Graphics/OpenGLHelper.h>
+#include <Graphics/TextureRender.h>
 
 #include <Network/Protocol.h>
 

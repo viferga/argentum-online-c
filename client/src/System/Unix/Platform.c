@@ -41,7 +41,7 @@ void SystemTimeInitialize()
 ////////////////////////////////////////////////////////////
 /// Get the current system time
 ////////////////////////////////////////////////////////////
-UInt32 SystemGetTime()
+double SystemGetTime()
 {
     #ifdef TIME_ACCURATE_CLOCK
         struct timespec Time = {0, 0};
@@ -55,11 +55,11 @@ UInt32 SystemGetTime()
     #ifdef TIME_ACCURATE_CLOCK
         clock_gettime(CLOCK_MONOTONIC, &Time);
 
-        return (UInt32)(Time.tv_sec - StartTicks.tv_sec) * 1000 + (Time.tv_nsec - StartTicks.tv_nsec) / 1000000;
+        return (Time.tv_sec - StartTicks.tv_sec) * 1000 + (Time.tv_nsec - StartTicks.tv_nsec) / 1000000.0f;
     #else
         gettimeofday(&Time, NULL);
 
-        return (UInt32)(Time.tv_sec - StartTicks.tv_sec) * 1000 + (Time.tv_usec - StartTicks.tv_usec) / 1000;
+        return (Time.tv_sec - StartTicks.tv_sec) * 1000 + (Time.tv_usec - StartTicks.tv_usec) / 1000.0f;
     #endif
 }
 
@@ -67,7 +67,7 @@ UInt32 SystemGetTime()
 ////////////////////////////////////////////////////////////
 /// Suspend the execution of the current thread for a specified time
 ////////////////////////////////////////////////////////////
-void SystemSleep(UInt32 Time)
+void SystemSleep(float Seconds)
 {
-    usleep((unsigned long)(Time * 1000));
+    usleep((unsigned long)(Seconds * 1000000.0f));
 }

@@ -2,10 +2,11 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <System/DataTypes/Bitset.h>
+#include <System/Memory/General.h>
 
 struct BitSetType * BitSetCreate(uint32 BitsCount)
 {
-	struct BitSetType * BitSet = (struct BitSetType*)malloc(sizeof(struct BitSetType));
+	struct BitSetType * BitSet = (struct BitSetType*)Allocate(sizeof(struct BitSetType));
 
 	if (BitSet)
 	{
@@ -23,26 +24,18 @@ void BitSetDestroy(struct BitSetType * BitSet)
 {
 	if (BitSet)
 	{
-		if (BitSet->Bits)
-		{
-			free(BitSet->Bits);
-		}
-
-		free(BitSet);
+		Deallocate(BitSet->Bits);
+		Deallocate(BitSet);
 	}
 }
 
 bool BitSetInitialize(struct BitSetType * BitSet, uint32 BitsCount)
 {
-	if (BitSet->Bits)
-	{
-		free(BitSet->Bits);
-		BitSet->Bits = NULL;
-	}
+	Deallocate(BitSet->Bits);
 
 	BitSet->BitCount = BitsCount;
 	BitSet->ByteCount = (BitsCount >> 3) + 1;
-	BitSet->Bits = (uint8*)malloc(sizeof(uint8) * BitSet->ByteCount);
+	BitSet->Bits = (uint8*)Allocate(sizeof(uint8) * BitSet->ByteCount);
 
 	if (BitSet->Bits)
 	{

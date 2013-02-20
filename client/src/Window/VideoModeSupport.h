@@ -33,7 +33,7 @@ struct VideoModeStruct VideoModeListDefault;
 
     void VideoModeGetSupportedModes(struct VideoModeStruct * ModeList);
 
-#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_FREEBSD
+#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
 
     #include <X11/Xlib.h>
     #include <X11/extensions/Xrandr.h>
@@ -52,9 +52,9 @@ struct VideoModeStruct VideoModeListDefault;
 
     void VideoModeGetDesktopMode(struct VideoMode * Mode);
 
-#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_FREEBSD
+#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
 
-    void VideoModeGetDesktopMode(struct VideoMode * Mode, Display* Disp, int * Screen, XIM * InputMethod);
+    void VideoModeGetDesktopMode(struct VideoMode * Mode, Display* Disp, int32 * Screen, XIM * InputMethod);
 
 #endif
 
@@ -64,7 +64,7 @@ struct VideoModeStruct VideoModeListDefault;
 /// \return True if the display is properly opened
 ///
 ////////////////////////////////////////////////////////////
-#if PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_FREEBSD
+#if PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
 
 	bool OpenDisplay(Display* Disp, int32 * Screen, XIM * InputMethod);
 

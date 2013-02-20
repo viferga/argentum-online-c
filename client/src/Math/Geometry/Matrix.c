@@ -69,31 +69,3 @@ void Matrix4fVertor3fMultiply(struct Vector3f * VertOut, struct Matrix4f * Matri
 	VertOut->y = Vert->x * Matrix->m[1][0] + Vert->y * Matrix->m[1][1] + Vert->z * Matrix->m[1][2] + Matrix->m[1][3];
 	VertOut->z = Vert->x * Matrix->m[2][0] + Vert->y * Matrix->m[2][1] + Vert->z * Matrix->m[2][2] + Matrix->m[2][3];
 }
-
-void Matrix4fToGlMatrix(struct Matrix4f * Matrix, GLfloat * GLMatrix)
-{
-	uint32 i, j, k;
-
-	for (i = 0, k = 0; i < 4; i++)
-	{
-		for (j = 0; j < 4; j++)
-		{
-			GLMatrix[k] = Matrix->m[i][j];
-			k++;
-		}
-	}
-}
-
-void Matrix4fFromGlMatrix(struct Matrix4f * Matrix, GLfloat * GLMatrix)
-{
-	uint32 i, j, k;
-
-	for (i = 0, k = 0; i < 4; i++)
-	{
-		for (j = 0; j < 4; j++)
-		{
-			Matrix->m[i][j] = GLMatrix[k];
-			k++;
-		}
-	}
-}

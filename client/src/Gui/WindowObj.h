@@ -6,10 +6,6 @@
 ////////////////////////////////////////////////////////////
 #include <Types.h>
 #include <Gui/Widget.h>
-#include <Graphics/OpenGLHelper.h>
-#include <Graphics/TextureRender.h>
-#include <Graphics/Font.h>
-#include <Audio/SoundManager.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions

@@ -13,13 +13,13 @@
 #include <Network/Protocol.h>		///< Network includes
 
 #include <Window/Window.h>			///< Window includes
-
-#include <Graphics/OpenGLHelper.h> 	///< Graphic includes
+/*
+#include <Graphics/Device.h> 		///< Graphic includes
 #include <Graphics/Font.h>
 #include <Graphics/Texture.h>
 #include <Graphics/TextureManager.h>
 #include <Graphics/VideoRender.h>
-
+*/
 #include <Audio/OpenALHelper.h> 	///< Audio includes
 #include <Audio/SoundManager.h>
 
@@ -100,17 +100,13 @@ bool GameInitialize()
 		SystemSetProcessorAffinity();
     #endif
 
-	WindowUseVerticalSync(ConfigGet()->Vsync);
-
 	#if COMPILE_TYPE == DEBUG_MODE
         WindowShowMouseCursor(true);
     #else
         WindowShowMouseCursor(false);
     #endif
 
-	// Initialize OpenGL
-	if (!OpenGLInitialize())
-		return false;
+	DeviceUseVerticalSync(ConfigGet()->Vsync);
 
 	// Initialize scene
 	if (!(Scene = SceneManagerCreate()))
@@ -140,11 +136,11 @@ bool GameInitialize()
 
 	// Show intro
 	#if COMPILE_TYPE == RELEASE_MODE
-		OpenGLSetState(GL_RENDERING_MODE, GL_RENDERING_2D);
+		DeviceSetState(DEVICE_RENDERING_MODE, DEVICE_RENDERING_2D);
 
-		OpenGLBegin();
+		DeviceBegin();
 			IntroShow();
-		OpenGLEnd();
+		DeviceEnd();
 	#endif
 
 	// Set status to login
@@ -212,9 +208,9 @@ void GameEvents()
         // Compute the user interface
         GuiUpdate(&Evt);
 
-		//#if COMPILE_TYPE == DEBUG_MODE
-		//	SystemSleep(30);
-		//#endif
+		#if COMPILE_TYPE == DEBUG_MODE
+			SystemSleep(5);
+		#endif
     } while (StatusController != GAME_DESTROY);
 }
 
@@ -227,8 +223,8 @@ void GameRun()
 
 	do
 	{
-		// Clear OpenGL scene
-		OpenGLClear();
+		// Clear device scene
+		DeviceClear();
 
 		// Reset the current modelview matrix
 		glLoadIdentity();
@@ -240,39 +236,36 @@ void GameRun()
 		switch (StatusController)
 		{
 			case GAME_LOGIN :
-				OpenGLSetState(GL_RENDERING_MODE, GL_RENDERING_2D);
+//				DeviceSetState(DEVICE_RENDERING_MODE, DEVICE_RENDERING_2D);
 
-				OpenGLBegin();
+//				DeviceBegin();
 					LoginRenderLogo();
-				OpenGLEnd();
+//				DeviceEnd();
 				break;
 
 			case GAME_ACCOUNT :
-				OpenGLSetState(GL_RENDERING_MODE, GL_RENDERING_2D);
+//				DeviceSetState(DEVICE_RENDERING_MODE, DEVICE_RENDERING_2D);
 
-				OpenGLBegin();
+//				DeviceBegin();
 					LoginRenderLogo();
-				OpenGLEnd();
+//				DeviceEnd();
 				break;
 
 			case GAME_RUN :
-				// Render 3D
-				//SceneRender();
+//				DeviceSetState(DEVICE_RENDERING_MODE, DEVICE_RENDERING_3D);
 
-				OpenGLSetState(GL_RENDERING_MODE, GL_RENDERING_3D);
-
-				OpenGLBegin();
+//				DeviceBegin();
 					SceneManagerRender(Scene);
-				OpenGLEnd();
+//				DeviceEnd();
 
 				// ...
 
 				break;
 		}
 
-		OpenGLSetState(GL_RENDERING_MODE, GL_RENDERING_2D);
+//		DeviceSetState(DEVICE_RENDERING_MODE, DEVICE_RENDERING_2D);
 
-		OpenGLBegin();
+//		DeviceBegin();
 
 			// Render GUI
 			GuiRender();
@@ -287,7 +280,7 @@ void GameRun()
 					SceneManagerRenderDebug();
 			#endif
 
-		OpenGLEnd();
+//		DeviceEnd();
 
 		// Display on window handle
 		WindowDisplay();
@@ -295,9 +288,9 @@ void GameRun()
 		// Process input events
 		WindowProcessEvents();
 
-		//#if COMPILE_TYPE == DEBUG_MODE
-		//	SystemSleep(10);
-		//#endif
+		#if COMPILE_TYPE == DEBUG_MODE
+			SystemSleep(5);
+		#endif
 	} while (StatusController != GAME_DESTROY);
 }
 
@@ -329,6 +322,9 @@ bool GameDestroy()
 
 	// Destroy textures
 	TextureManagerDestroy();
+
+	// Destroy graphical device
+	DeviceDestroy();
 
 	// Destroy Sound Buffer
 	SoundBufferDestroy();

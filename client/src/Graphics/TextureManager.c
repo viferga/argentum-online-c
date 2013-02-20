@@ -8,6 +8,7 @@
 #include <System/Pack.h>
 #include <System/Platform.h>
 #include <System/IOHelper.h>
+#include <System/Memory/General.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -23,7 +24,7 @@ struct Texture 		TextureList[TEXTURE_LOAD_SIZE] = {{0}};			///< Texture data arr
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
-int32 TextureSearchFree();	///< Search the free slot
+int32 TextureSearchFree();	///< Search the deallocate slot
 int32 TextureLastUsed();	///< Search the last used texture
 
 ////////////////////////////////////////////////////////////
@@ -31,7 +32,7 @@ int32 TextureLastUsed();	///< Search the last used texture
 ////////////////////////////////////////////////////////////
 char * TexturePath(int32 Index)
 {
-	char * Path = (char*)(malloc(sizeof(char) * 255));
+	char * Path = (char*)(Allocate(sizeof(char) * 255));
 
 	sprintf(Path, "data/graphics/%d.png", Index);
 
@@ -53,7 +54,7 @@ bool TextureLoad(int32 Index, uint8 * Data, bool StaticTexture, struct Rect * Su
 		return true;
 	}
 
-	// Search free slot
+	// Search deallocate slot
 	TextureIndex = TextureSearchFree();
 
 	if (TextureIndex == TEXTURE_ERROR)
@@ -85,7 +86,7 @@ bool TextureLoad(int32 Index, uint8 * Data, bool StaticTexture, struct Rect * Su
 		}
 
 		// Delete it
-		Delete(Path);
+		Deallocate(Path);
 	}
 	else
 	{
@@ -109,7 +110,7 @@ bool TextureLoad(int32 Index, uint8 * Data, bool StaticTexture, struct Rect * Su
 		// Set data
 		TextureControl[Index].ID = TextureIndex;
 		TextureControl[Index].LastUsed = SystemGetTime();
-		TextureControl[Index].Delete = StaticTexture;
+		TextureControl[Index].Remove = StaticTexture;
 		return true;
 	}
 
@@ -127,13 +128,13 @@ struct Texture * TextureGetData(int32 Index)
 ////////////////////////////////////////////////////////////
 /// Render a texture
 ////////////////////////////////////////////////////////////
-void TextureRender(int32 TextureID, int32 X, int32 Y, struct Rect * SubRect, struct Color4ub * Color)
+void TextureRender(int32 Id, int32 X, int32 Y, struct Rect * SubRect, struct Color4ub * Color)
 {
 	// Load it, if it isn't loaded
-	if (TextureLoad(TextureID, NULL, false, SubRect))
+	if (TextureLoad(Id, NULL, false, SubRect))
 	{
 		// Render it
-		TextureRenderEx(TextureGetData(TextureID), X, Y, SubRect, Color);
+		TextureRenderEx(TextureGetData(Id), X, Y, SubRect, Color);
 	}
 }
 
@@ -147,7 +148,7 @@ void TextureManagerDestroy()
 	for (i = 1; i < TEXTURE_LOAD_SIZE; i++)
 	{
 		// If the texture is loaded
-		if (TextureList[i].TextureID != 0)
+		if (TextureList[i].Id != 0)
 		{
 			TextureDelete(&TextureList[i]);
 		}
@@ -155,7 +156,7 @@ void TextureManagerDestroy()
 }
 
 ////////////////////////////////////////////////////////////
-/// Search free slot
+/// Search deallocate slot
 ////////////////////////////////////////////////////////////
 int32 TextureSearchFree()
 {
@@ -163,7 +164,7 @@ int32 TextureSearchFree()
 
 	for (i = 1; i < TEXTURE_LOAD_SIZE; i++)
 	{
-		if (TextureList[i].TextureID == 0)
+		if (TextureList[i].Id == 0)
 			return i;
 	}
 
@@ -181,7 +182,7 @@ int32 TextureLastUsed()
 
 	for (i = 1; i < TEXTURE_CACHE_SIZE; i++)
 	{
-		if (TextureControl[i].Delete == false)
+		if (TextureControl[i].Remove == false)
 		{
 			if (TextureControl[i].LastUsed < MinorTime)
 			{

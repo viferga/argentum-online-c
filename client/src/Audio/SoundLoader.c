@@ -3,9 +3,11 @@
 ////////////////////////////////////////////////////////////
 #include <Audio/SoundLoader.h>
 #include <Audio/OpenALHelper.h>
-#include <sndfile.h>
 #include <System/Error.h>
 #include <System/Platform.h>
+#include <System/Memory/General.h>
+
+#include <sndfile.h>
 #include <string.h>
 
 ////////////////////////////////////////////////////////////
@@ -41,7 +43,7 @@ bool SoundFileOpenReadFromFile(struct Sound * SoundData, char * Filename)
 	strcpy(SoundData->File, Filename);
 
 	// Read the samples from the opened file
-	SoundData->Samples = (int16*)(malloc(sizeof(int16) * SoundData->SamplesCount));
+	SoundData->Samples = (int16*)(Allocate(sizeof(int16) * SoundData->SamplesCount));
 
 	if (sf_read_short(FileDescriptor, &SoundData->Samples[0], SoundData->SamplesCount) == SoundData->SamplesCount)
 	{

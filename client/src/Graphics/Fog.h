@@ -1,0 +1,43 @@
+#ifndef GRAPHICS_FOG_H
+#define GRAPHICS_FOG_H
+
+////////////////////////////////////////////////////////////
+// Headers
+////////////////////////////////////////////////////////////
+#include <Graphics/Device.h>
+#include <Graphics/Color.h>
+
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define FOG_QUALITY_LOW		0x00
+#define FOG_QUALITY_MEDIUM	0x01
+#define FOG_QUALITY_HIGH	0x02
+
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
+struct FogType
+{
+	uint32			Mode;
+	struct Color4f	Color;
+	float			Density;
+	float			Near;
+	float			Far;
+};
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
+
+struct FogType * FogCreate(uint32 Type, struct Color4f * Color, float Density, float Near, float Far);
+
+void FogDestroy(struct FogType * Fog);
+
+void FogSet(struct FogType * Fog, uint32 Type, struct Color4f * Color, float Density, float Near, float Far);
+
+void FogEnable(struct FogType * Fog);
+
+void FogDisable(struct FogType * Fog);
+
+#endif // GRAPHICS_FOG_H

@@ -1,25 +1,32 @@
 #ifndef PLATFORM_H
 #define PLATFORM_H
 
-#include <Config.h>
+////////////////////////////////////////////////////////////
+/// Headers
+////////////////////////////////////////////////////////////
+#include <Debug.h>
 
 ////////////////////////////////////////////////////////////
 /// Default macros
 ////////////////////////////////////////////////////////////
 #define PLATFORM_WINDOWS	0x00
 #define PLATFORM_LINUX		0x01
-#define PLATFORM_FREEBSD	0x02
+#define PLATFORM_BSD		0x02
 #define PLATFORM_MACOS		0x03
 #define PLATFORM_SYMBIAN	0x04
 #define PLATFORM_IOS		0x05
 #define PLATFORM_ANDROID	0x06
 #define PLATFORM_NACL		0x07
 
-#define COMPILER_MSVC		0x00
-#define COMPILER_GNUC		0x01
-#define COMPILER_BORLAND	0x02
-#define COMPILER_WINSCW		0x03
-#define COMPILER_GCCE		0x04
+#define COMPILER_GCCE		0x00
+#define COMPILER_WINSCW		0x01
+#define COMPILER_MSVC		0x02
+#define COMPILER_MSQC		0x03
+#define COMPILER_MINGW		0x04
+#define COMPILER_BORLAND	0x05
+#define COMPILER_GNUC		0x06
+#define COMPILER_WATCOM		0x07
+#define COMPILER_POWERC		0x08
 
 #define ENDIAN_LITTLE		0x00
 #define ENDIAN_BIG			0x01
@@ -38,9 +45,15 @@
 #   define COMPILER_TYPE COMPILER_WINSCW
 #   define COMPILER_VERSION _MSC_VER
 #	pragma warning (disable: 4996)
+#elif defined(_QC)
+#   define COMPILER_TYPE COMPILER_MSQC
+#   define COMPILER_VERSION _QC
 #elif defined(_MSC_VER)
 #	define COMPILER_TYPE COMPILER_MSVC
 #	define COMPILER_VERSION _MSC_VER
+#elif defined(__MINGW32__)
+#	define COMPILER_TYPE COMPILER_MINGW
+#	define COMPILER_VERSION __MINGW32__
 #elif defined (__GNUC__)
 #	define COMPILER_TYPE COMPILER_GNUC
 #	define COMPILER_VERSION (((__GNUC__) * 100) + (__GNUC_MINOR__ * 10) + __GNUC_PATCHLEVEL__)
@@ -48,6 +61,12 @@
 #   define COMPILER_TYPE COMPILER_BORLAND
 #   define COMPILER_VERSION __BCPLUSPLUS__
 #   define __FUNCTION__ __FUNC__
+#elif defined(__WATCOMC__)
+#	define COMPILER_TYPE COMPILER_WATCOM
+#   define COMPILER_VERSION __WATCOMC__
+#elif defined(__POWERC)
+#	define COMPILER_TYPE COMPILER_POWERC
+#   define COMPILER_VERSION __POWERC
 #else
 #   error This compiler is not supported
 #endif
@@ -56,7 +75,8 @@
 #   if COMPILER_VERSION >= 1200
 #       define inline __forceinline
 #   endif
-#elif defined(__MINGW32__)
+#	define __func__ __FUNCTION__
+#elif COMPILER_TYPE == COMPILER_MINGW
 #   if !defined(inline)
 #       define inline __inline
 #   endif
@@ -71,9 +91,9 @@
 #   define PLATFORM_TYPE PLATFORM_SYMBIAN
 #elif defined(linux) || defined(__linux)
 #   define PLATFORM_TYPE PLATFORM_LINUX
-#elif defined(__FreeBSD__)
-#	define PLATFORM_TYPE PLATFORM_FREEBSD
-#elif defined(_WIN32) || defined(__WIN32__)
+#elif defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__) || defined(__DragonFly__)
+#	define PLATFORM_TYPE PLATFORM_BSD
+#elif defined(_WIN32) || defined(__WIN32__) || defined(_WIN64)
 #   define PLATFORM_TYPE PLATFORM_WINDOWS
 #elif defined(__APPLE_CC__)
 #   if __ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__ >= 40000 || __IPHONE_OS_VERSION_MIN_REQUIRED >= 40000
@@ -83,17 +103,12 @@
 #	define PLATFORM_TYPE PLATFORM_MACOS
 #elif defined(__ANDROID__)
 #   define PLATFORM_TYPE PLATFORM_ANDROID
-#elif defined( __native_client__ )
+#elif defined(__native_client__)
 #   define PLATFORM_TYPE PLATFORM_NACL
-#	ifdef BUILD_RENDER_SYSTEM
-#		if RENDER_SYSTEM_TYPE == RENDER_SYSTEM_D3D9
-#			error D3D9 is not supported on NaCl
-#		elif RENDER_SYSTEM_TYPE == RENDER_SYSTEM_GL
-#			error OpenGL is not supported on NaCl
-#		elif RENDER_SYSTEM_TYPE != RENDER_SYSTEM_GLES2
-#			error GLES2 render system is required for NaCl
-#		endif
-#	endif
+#elif defined(__SVR4)
+#	define PLATFORM_TYPE PLATFORM_SOLARIS
+#elif defined(__HAIKU__) || defined(__BEOS__)
+#	define PLATFORM_TYPE PLATFORM_HAIKU
 #else
 #	error This operating system is not supported
 #endif
@@ -101,7 +116,8 @@
 ////////////////////////////////////////////////////////////
 /// Identify the architecture type
 ////////////////////////////////////////////////////////////
-#if defined(__x86_64__) || defined(_M_X64) || defined(__powerpc64__) || defined(__alpha__) || defined(__ia64__) || defined(__s390__) || defined(__s390x__)
+#if defined(__x86_64__) || defined(_M_X64) || defined(__powerpc64__) || defined(__alpha__) || defined(__ia64__) || defined(__s390__) || defined(__s390x__) || \
+	(defined(__sparc__) || defined(__sparc)) && (defined(__arch64__) || defined(__sparcv9) || defined(__sparc_v9__))
 #   define ARCH_TYPE ARCHITECTURE_64
 #else
 #   define ARCH_TYPE ARCHITECTURE_32
@@ -113,8 +129,19 @@
 #if defined(__m68k__) || defined(mc68000) || defined(_M_M68K) || (defined(__MIPS__) && defined(__MISPEB__)) || \
     defined(__ppc__) || defined(__POWERPC__) || defined(_M_PPC) || defined(__sparc__) || defined(__hppa__)
 #	define ENDIAN_TYPE ENDIAN_BIG
-#else
+#elif defined(__386__) || defined(i386)    || defined(__i386__)	 || \
+      defined(__X86)   || defined(_M_IX86)						 || \
+	  defined(_M_X64)  || defined(__x86_64__)					 || \
+	  defined(alpha)   || defined(__alpha) || defined(__alpha__) || \
+	  defined(_M_ALPHA)											 || \
+	  defined(ARM)     || defined(_ARM)    || defined(__arm__)	 || \
+	  defined(WIN32)   || defined(_WIN32)  || defined(__WIN32__) || \
+	  defined(_WIN32_WCE) || defined(__NT__)					 || \
+	  defined(__MIPSEL__)
+
 #	define ENDIAN_TYPE ENDIAN_LITTLE
+#else
+#	error This endianess is not supported
 #endif
 
 #endif // PLATFORM_H

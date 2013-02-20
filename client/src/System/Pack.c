@@ -3,6 +3,7 @@
 ////////////////////////////////////////////////////////////
 #include <System/Pack.h>
 #include <System/IOHelper.h>
+#include <System/Memory/General.h>
 
 ////////////////////////////////////////////////////////////
 ///	Package structure
@@ -16,7 +17,7 @@
 ////////////////////////////////////////////////////////////
 char * PackGetFilePath( char * FilesPath, int32 FileIndex )
 {
-	char * FilePath = (char*)(malloc(sizeof(char) * 64));
+	char * FilePath = (char*)(Allocate(sizeof(char) * 64));
 
 	switch (FilesPath[5])
 	{
@@ -49,7 +50,7 @@ bool PackSaveData( char * PackPath, char * FilesPath, int32 FilesSize )
 	int32  DataOffset = 0;
 	struct PackHeader FileHeader;
 	struct PackFile FileEntry;
-	struct PackFile * FileEntries = (struct PackFile*)(malloc(sizeof(struct PackFile) * FilesSize));
+	struct PackFile * FileEntries = (struct PackFile*)(Allocate(sizeof(struct PackFile) * FilesSize));
 
 	// Streams to open the files
 	FILE * FilePack = NULL;
@@ -91,8 +92,9 @@ bool PackSaveData( char * PackPath, char * FilesPath, int32 FilesSize )
 		else
 		{
 			// Remove data from memory
-			Delete(FileEntries);
-			Delete(FilePack); Delete(File);
+			Deallocate(FileEntries);
+			Deallocate(FilePack);
+			Deallocate(File);
 			printf("Error when the program tried to open the file: %s.\n", PackGetFilePath(FilesPath, Index));
 			return false;
 		}
@@ -151,15 +153,17 @@ bool PackSaveData( char * PackPath, char * FilesPath, int32 FilesSize )
 	else
 	{
 		// Remove data from memory
-		Delete(FileEntries);
-		Delete(FilePack); Delete(File);
+		Deallocate(FileEntries);
+		Deallocate(FilePack);
+		Deallocate(File);
 		printf("Error when the program tried to create the pack: %s.\n", PackPath);
 		return false;
 	}
 
 	// Remove data from memory
-	Delete(FileEntries);
-	Delete(FilePack); Delete(File);
+	Deallocate(FileEntries);
+	Deallocate(FilePack);
+	Deallocate(File);
 
 	return true;
 }
@@ -208,7 +212,7 @@ bool PackExtractData(char * PackPath, char * ExtractPath)
 
 		if (!PackLoadData(PackPath, Index, &Buffer, &Size))
 		{
-			Delete(Buffer);
+			Deallocate(Buffer);
 			return false;
 		}
 
@@ -219,14 +223,14 @@ bool PackExtractData(char * PackPath, char * ExtractPath)
 			// Put the buffer into the pack
 			fwrite(Buffer, sizeof(uint8), Size, File);
 
-			Delete(Buffer);
+			Deallocate(Buffer);
 
 			// Close archive
 			fclose(File);
 		}
 		else
 		{
-			Delete(Buffer);
+			Deallocate(Buffer);
 			return false;
 		}
 	}
@@ -262,7 +266,7 @@ bool PackLoadData( char * PackPath, uint32 FileIndex, uint8 ** Data, int32 * Siz
 			 (strcmp(FileHeader.Version, "0.0.1\0") != 0)	||
 			 (FileHeader.FileCount < FileIndex) )
 		{
-			fclose(File); Delete(File);
+			fclose(File); Deallocate(File);
 			return false;
 		}
 
@@ -274,7 +278,7 @@ bool PackLoadData( char * PackPath, uint32 FileIndex, uint8 ** Data, int32 * Siz
 
 		if (FileEntry.Index != FileIndex)
 		{
-			fclose(File); Delete(File);
+			fclose(File); Deallocate(File);
 			return false;
 		}
 
@@ -285,7 +289,7 @@ bool PackLoadData( char * PackPath, uint32 FileIndex, uint8 ** Data, int32 * Siz
 		*Size = FileEntry.Size;
 
 		// Allocate memory
-		*Data = (uint8*)(malloc(*Size));
+		*Data = (uint8*)(Allocate(*Size));
 
 		// Read the data
 		fread(*Data, sizeof(uint8), *Size, File);
@@ -294,13 +298,13 @@ bool PackLoadData( char * PackPath, uint32 FileIndex, uint8 ** Data, int32 * Siz
 		fclose(File);
 
 		// Destroy memory data
-		Delete(File);
+		Deallocate(File);
 
 		return true;
 	}
 
 	// Destroy memory data
-	Delete(File);
+	Deallocate(File);
 
 	return false;
 }

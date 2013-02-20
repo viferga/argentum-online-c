@@ -47,7 +47,7 @@ int ParserGetNsec(struct Dictionary * d);
 ///	
 ///	This function locates the n-th section in a dictionary and returns
 ///	its name as a pointer to a string statically allocated inside the
-///	dictionary. Do not free or modify the returned string!
+///	dictionary. Do not deallocate or modify the returned string!
 ///	
 ///	This function returns NULL in case of error.
 ////////////////////////////////////////////////////////////
@@ -88,7 +88,7 @@ void ParserDump(struct Dictionary * d, FILE * f);
 ///	ini file is given as "section:key". If the key cannot be found,
 ///	the pointer passed as 'def' is returned.
 ///	The returned char pointer is pointing to a string allocated in
-/// the dictionary, do not free or modify it.
+/// the dictionary, do not deallocate or modify it.
 ////////////////////////////////////////////////////////////
 char * ParserGetString(struct Dictionary * d, const char * key, char * def);
 
@@ -209,13 +209,13 @@ int ParserFindEntry(struct Dictionary * ini, char * entry) ;
 ///	should not be accessed directly, but through accessor functions
 ///	instead.
 ///	
-///	The returned dictionary must be freed using ParserFreeDict().
+///	The returned dictionary must be deallocated using ParserFreeDict().
 ////////////////////////////////////////////////////////////
 struct Dictionary * ParserLoad(const char * path);
 
 ////////////////////////////////////////////////////////////
 ///	@brief    Free all memory associated to an ini dictionary
-///	@param    d Dictionary to free
+///	@param    d Dictionary to deallocate
 ///	@return   void
 ///	
 ///	Free all memory associated to an ini dictionary.

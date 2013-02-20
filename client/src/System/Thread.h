@@ -10,7 +10,7 @@
 
     #include <windows.h>
 
-#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_MACOS || PLATFORM_TYPE == PLATFORM_FREEBSD
+#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_MACOS || PLATFORM_TYPE == PLATFORM_BSD
 
     #include <pthread.h>
 
@@ -30,7 +30,7 @@ typedef void (*FuncType)(void *);
 		void *		Data;		///< Data to pass to the thread function
 	} Thread;
 
-#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_MACOS || PLATFORM_TYPE == PLATFORM_FREEBSD
+#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_MACOS || PLATFORM_TYPE == PLATFORM_BSD
 
 	typedef struct {
 		pthread_t	pThread;	///< Unix thread instance

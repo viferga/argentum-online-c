@@ -4,9 +4,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Config.h>
 #include <Math/General.h>
-#include <Graphics/OpenGLHelper.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -20,23 +18,38 @@
 ////////////////////////////////////////////////////////////
 struct Vector2f
 {
-	float x, y;
+	union
+	{
+		struct
+		{
+			float x, y;
+		};
+		float v[2];
+	};
 };
 
 struct Vector3f
 {
-	float x, y, z;
+	union
+	{
+		struct
+		{
+			float x, y, z;
+		};
+		float v[3];
+	};
 };
 
 struct Vector4f
 {
-	float x, y, z, w;
-};
-
-// Only to simplify coding
-struct glVector4f
-{
-	GLfloat x, y, z, w;
+	union
+	{
+		struct
+		{
+			float x, y, z, w;
+		};
+		float v[4];
+	};
 };
 
 static struct Vector3f Vector3fAxisX = { 1.0f, 0.0f, 0.0f };
@@ -88,12 +101,8 @@ void Vector3fCross(struct Vector3f * v1, struct Vector3f * v2, struct Vector3f *
 
 void Vector3fToArray(struct Vector3f * Vector, float * Array);
 
-void Vector3fToGlArray(struct Vector3f * Vector, GLfloat * Array);
-
 float Vector3fDistance(struct Vector3f * v1, struct Vector3f * v2);
 
 void Vector3fGetDimensions(struct Vector3f * Vertices, float VertsSize, struct Vector3f * Center, float * Size);
-
-void glVector4fSet(struct glVector4f * Vector, float x, float y, float z, float w);
 
 #endif // MATH_GEOMETRY_VECTOR_H

@@ -23,7 +23,7 @@ void UserReset()
 ////////////////////////////////////////////////////////////
 void UserDestroy()
 {
-	// TO DO: Delete mutex (multithread)
+	// TO DO: deallocate mutex (multithread)
 	// ...
 }
 

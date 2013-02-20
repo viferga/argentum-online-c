@@ -1,10 +1,11 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Graphics/TextureLoader.h>
 #include <Scene/Sky.h>
-#include <Config.h>
-#include <stdio.h>
+//#include <Graphics/Device.h>
+//#include <Graphics/TextureLoader.h>
+#include <System/Memory/General.h>
+#include <System/IOHelper.h>
 
 ////////////////////////////////////////////////////////////
 // Internal Data
@@ -56,7 +57,7 @@ void SkyDestroy(struct SkyType * Sky)
 		TextureDelete(&Sky->TextureList[0]);
 	}
 
-	Delete(Sky);
+	Deallocate(Sky);
 }
 
 void SkyRender(struct SkyType * Sky, struct CameraType * Camera)
@@ -75,7 +76,7 @@ void SkyRender(struct SkyType * Sky, struct CameraType * Camera)
 	glColor4ub(255, 255, 255, 255);
 
 	// Render
-	glBindTexture(GL_TEXTURE_2D, Sky->TextureList[0].TextureID);
+	glBindTexture(GL_TEXTURE_2D, Sky->TextureList[0].Id);
     glBegin(GL_QUADS);
 		glTexCoord2f(1.0f, 0.0f); glVertex3f(  Sky->Width, -Sky->Height, -Sky->Length);
 		glTexCoord2f(1.0f, 1.0f); glVertex3f(  Sky->Width,  Sky->Height, -Sky->Length); 
@@ -83,7 +84,7 @@ void SkyRender(struct SkyType * Sky, struct CameraType * Camera)
 		glTexCoord2f(0.0f, 0.0f); glVertex3f( -Sky->Width, -Sky->Height, -Sky->Length);
 	glEnd();
 
-	glBindTexture(GL_TEXTURE_2D, Sky->TextureList[1].TextureID);
+	glBindTexture(GL_TEXTURE_2D, Sky->TextureList[1].Id);
 	glBegin(GL_QUADS);
 		glTexCoord2f(1.0f, 0.0f); glVertex3f( -Sky->Width, -Sky->Height, Sky->Length);
 		glTexCoord2f(1.0f, 1.0f); glVertex3f( -Sky->Width,  Sky->Height, Sky->Length);
@@ -91,7 +92,7 @@ void SkyRender(struct SkyType * Sky, struct CameraType * Camera)
 		glTexCoord2f(0.0f, 0.0f); glVertex3f(  Sky->Width, -Sky->Height, Sky->Length);
 	glEnd();
 
-	glBindTexture(GL_TEXTURE_2D, Sky->TextureList[2].TextureID);
+	glBindTexture(GL_TEXTURE_2D, Sky->TextureList[2].Id);
 	glBegin(GL_QUADS);
 		glTexCoord2f(0.0f, 1.0f); glVertex3f(  Sky->Width, Sky->Height, -Sky->Length);
 		glTexCoord2f(0.0f, 0.0f); glVertex3f(  Sky->Width, Sky->Height,  Sky->Length); 
@@ -100,7 +101,7 @@ void SkyRender(struct SkyType * Sky, struct CameraType * Camera)
 		
 	glEnd();
 
-	glBindTexture(GL_TEXTURE_2D, Sky->TextureList[3].TextureID);
+	glBindTexture(GL_TEXTURE_2D, Sky->TextureList[3].Id);
 	glBegin(GL_QUADS);
 		glTexCoord2f(1.0f, 1.0f);  glVertex3f( -Sky->Width,  Sky->Height, -Sky->Length);		
 		glTexCoord2f(0.0f, 1.0f);  glVertex3f( -Sky->Width,  Sky->Height,  Sky->Length); 
@@ -108,7 +109,7 @@ void SkyRender(struct SkyType * Sky, struct CameraType * Camera)
 		glTexCoord2f(1.0f, 0.0f);  glVertex3f( -Sky->Width, -Sky->Height, -Sky->Length);	
 	glEnd();
 
-	glBindTexture(GL_TEXTURE_2D, Sky->TextureList[4].TextureID);
+	glBindTexture(GL_TEXTURE_2D, Sky->TextureList[4].Id);
 	glBegin(GL_QUADS);		
 		glTexCoord2f(0.0f, 0.0f); glVertex3f( Sky->Width, -Sky->Height, -Sky->Length);
 		glTexCoord2f(1.0f, 0.0f); glVertex3f( Sky->Width, -Sky->Height,  Sky->Length);

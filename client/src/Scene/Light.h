@@ -5,12 +5,18 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Types.h>
-#include <Graphics/OpenGLHelper.h>
+// #include <Graphics/Device.h>
 #include <Math/Geometry/Vector.h>
 
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
 #define LIGHT_SPOT		0x00
 #define LIGHT_POINT		0x01
 
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
 struct LightType
 {
 	uint32 Id;
@@ -21,13 +27,13 @@ struct LightType
 	struct Vector4f Diffuse;
 	struct Vector4f Specular;
 	struct Vector3f Attenuation; // 0 : constant, 1 : linear, 2 : quadratic
-
+/*
 	GLuint FrontShadowFBOId;
 	GLuint FrontShadowTextureId;
 
 	GLuint BackShadowFBOId;
 	GLuint BackShadowTextureId;
-
+*/
 	bool Enabled;
 };
 

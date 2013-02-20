@@ -3,6 +3,7 @@
 ////////////////////////////////////////////////////////////
 #include <Scene/ModelLoader.h>
 #include <System/IOHelper.h>
+#include <System/Memory/General.h>
 
 ////////////////////////////////////////////////////////////
 // Notes:
@@ -75,11 +76,11 @@ bool AnimationReadFrameCount(struct ModelAnimation * Animation)
 		return false;
 	}
 
-	Animation->Joints = (struct ModelJoint**)malloc(sizeof(struct ModelJoint*) * Animation->FrameCount);
+	Animation->Joints = (struct ModelJoint**)Allocate(sizeof(struct ModelJoint*) * Animation->FrameCount);
 
 	//Also allocate space for bounding boxes
 	Animation->BoxesCount = Animation->FrameCount;
-	Animation->Boxes = (struct BoundingBox*)malloc(sizeof(struct BoundingBox) * Animation->BoxesCount);
+	Animation->Boxes = (struct BoundingBox*)Allocate(sizeof(struct BoundingBox) * Animation->BoxesCount);
 	
 	for (i = 0; i < Animation->BoxesCount; i++)
 	{
@@ -106,14 +107,14 @@ bool AnimationReadJointCount(struct ModelAnimation * Animation)
 	
 	for (i = 0; i < Animation->FrameCount; i++)
 	{
-		Animation->Joints[i] = (struct ModelJoint*)malloc(sizeof(struct ModelJoint) * Animation->JointCount);
+		Animation->Joints[i] = (struct ModelJoint*)Allocate(sizeof(struct ModelJoint) * Animation->JointCount);
 	}
 	
 	Animation->HierarchyCount = Animation->JointCount;
-	Animation->Hierarchy = (struct ModelJointInfo*)malloc(sizeof(struct ModelJointInfo) * Animation->HierarchyCount);
+	Animation->Hierarchy = (struct ModelJointInfo*)Allocate(sizeof(struct ModelJointInfo) * Animation->HierarchyCount);
 
 	Animation->BaseFrameCount = Animation->JointCount;
-	Animation->BaseFrame = (struct ModelJoint*)malloc(sizeof(struct ModelJoint) * Animation->BaseFrameCount);
+	Animation->BaseFrame = (struct ModelJoint*)Allocate(sizeof(struct ModelJoint) * Animation->BaseFrameCount);
 
 	return true;
 }
@@ -149,11 +150,11 @@ bool AnimationReadAnimatedComponents(struct ModelAnimation * Animation)
 		return false;
 	}
 
-	Animation->Frames = (float**)malloc(sizeof(float*) * Animation->FrameCount);
+	Animation->Frames = (float**)Allocate(sizeof(float*) * Animation->FrameCount);
 
 	for (i = 0; i < Animation->FrameCount; i++)
 	{
-		Animation->Frames[i] = (float*)malloc(sizeof(float) * Animation->AnimatedComponents);
+		Animation->Frames[i] = (float*)Allocate(sizeof(float) * Animation->AnimatedComponents);
 	}
 
 	return true;
@@ -301,7 +302,7 @@ bool ModelReadJointCount(struct ModelType * Model)
 		return false;
 	}
 
-	Model->Joints = (struct ModelJoint*)malloc(sizeof(struct ModelJoint) * Model->JointCount);
+	Model->Joints = (struct ModelJoint*)Allocate(sizeof(struct ModelJoint) * Model->JointCount);
 	
 	return true;
 }
@@ -320,18 +321,18 @@ bool ModelReadMeshCount(struct ModelType * Model)
 	}
 	
 	// Perform memory allocation
-	Model->Meshes			= (struct ModelMesh*)malloc(sizeof(struct ModelMesh) * Model->MeshCount);
+	Model->Meshes			= (struct ModelMesh*)Allocate(sizeof(struct ModelMesh) * Model->MeshCount);
 	
-	Model->ElementsSkin		= (int32**)malloc(sizeof(int32*) * Model->MeshCount);
-	Model->VertexArraySkin  = (float**)malloc(sizeof(float*) * Model->MeshCount);
-	Model->NormalArraySkin  = (float**)malloc(sizeof(float*) * Model->MeshCount);
-	Model->TangentArraySkin = (float**)malloc(sizeof(float*) * Model->MeshCount);
-	Model->TextureArraySkin	= (float**)malloc(sizeof(float*) * Model->MeshCount);
+	Model->ElementsSkin		= (int32**)Allocate(sizeof(int32*) * Model->MeshCount);
+	Model->VertexArraySkin  = (float**)Allocate(sizeof(float*) * Model->MeshCount);
+	Model->NormalArraySkin  = (float**)Allocate(sizeof(float*) * Model->MeshCount);
+	Model->TangentArraySkin = (float**)Allocate(sizeof(float*) * Model->MeshCount);
+	Model->TextureArraySkin	= (float**)Allocate(sizeof(float*) * Model->MeshCount);
 
-	Model->VertexVBO		= (GLuint*)malloc(sizeof(GLuint) * Model->MeshCount);
-	Model->NormalVBO		= (GLuint*)malloc(sizeof(GLuint) * Model->MeshCount);
-	Model->TextureVBO		= (GLuint*)malloc(sizeof(GLuint) * Model->MeshCount);
-	Model->ElementsVBO		= (GLuint*)malloc(sizeof(GLuint) * Model->MeshCount);
+	Model->VertexVBO		= (GLuint*)Allocate(sizeof(GLuint) * Model->MeshCount);
+	Model->NormalVBO		= (GLuint*)Allocate(sizeof(GLuint) * Model->MeshCount);
+	Model->TextureVBO		= (GLuint*)Allocate(sizeof(GLuint) * Model->MeshCount);
+	Model->ElementsVBO		= (GLuint*)Allocate(sizeof(GLuint) * Model->MeshCount);
 
 	return true;
 }
@@ -395,7 +396,7 @@ bool ModelReadMeshes(struct ModelType * Model)
 			fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
 		}
 
-		Mesh->Vertices = (struct ModelVertex*)malloc(sizeof(struct ModelVertex) * Mesh->VertCount);
+		Mesh->Vertices = (struct ModelVertex*)Allocate(sizeof(struct ModelVertex) * Mesh->VertCount);
 
 		for (j = 0; j < Mesh->VertCount; )
 		{
@@ -419,7 +420,7 @@ bool ModelReadMeshes(struct ModelType * Model)
 			fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
 		}
 
-		Mesh->Triangles = (struct ModelTriangle*)malloc(sizeof(struct ModelTriangle) * Mesh->TriangleCount);
+		Mesh->Triangles = (struct ModelTriangle*)Allocate(sizeof(struct ModelTriangle) * Mesh->TriangleCount);
 
 		for (j = 0; j < Mesh->TriangleCount; )
 		{
@@ -442,7 +443,7 @@ bool ModelReadMeshes(struct ModelType * Model)
 			fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
 		}
 
-		Mesh->Weights = (struct ModelWeight*)malloc(sizeof(struct ModelWeight) * Mesh->WeightCount);
+		Mesh->Weights = (struct ModelWeight*)Allocate(sizeof(struct ModelWeight) * Mesh->WeightCount);
 
 		for (j = 0; j < Mesh->WeightCount; )
 		{
@@ -466,11 +467,11 @@ bool ModelReadMeshes(struct ModelType * Model)
 	{
 		struct ModelMesh * Mesh = &Model->Meshes[i];
 
-		Model->ElementsSkin[i]		= (int32*)malloc(sizeof(int32) * Mesh->TriangleCount * 3);
-		Model->VertexArraySkin[i]	= (float*)malloc(sizeof(float) * Mesh->VertCount * 3);
-		Model->NormalArraySkin[i]	= (float*)malloc(sizeof(float) * Mesh->VertCount * 3);
-		Model->TangentArraySkin[i]	= (float*)malloc(sizeof(float) * Mesh->VertCount * 3);
-		Model->TangentArraySkin[i]	= (float*)malloc(sizeof(float) * Mesh->VertCount * 2);
+		Model->ElementsSkin[i]		= (int32*)Allocate(sizeof(int32) * Mesh->TriangleCount * 3);
+		Model->VertexArraySkin[i]	= (float*)Allocate(sizeof(float) * Mesh->VertCount * 3);
+		Model->NormalArraySkin[i]	= (float*)Allocate(sizeof(float) * Mesh->VertCount * 3);
+		Model->TangentArraySkin[i]	= (float*)Allocate(sizeof(float) * Mesh->VertCount * 3);
+		Model->TangentArraySkin[i]	= (float*)Allocate(sizeof(float) * Mesh->VertCount * 2);
 	}
 
 	// Put elements inside elements array

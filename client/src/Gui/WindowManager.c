@@ -4,6 +4,7 @@
 #include <Gui/WindowManager.h>
 #include <Gui/Clipboard.h>
 #include <Gui/WindowParser.h>
+#include <Audio/SoundManager.h>
 #include <Game/Configuration.h>
 #include <Math/Geometry/Rect.h>
 #include <System/IOHelper.h>

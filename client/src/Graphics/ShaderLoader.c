@@ -2,21 +2,18 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Graphics/ShaderLoader.h>
+#include <System/Memory/General.h>
+#include <System/IOHelper.h>
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
-
-bool ShaderProgramLoad(GLhandleARB * Handle, uint32 Type, char * FilePath)
+/*
+bool ShaderLoadFromFile(struct ShaderType * Shader, uint32 Type, char * FilePath)
 {
 	FILE * File;
-	uint32 ShaderLength;
-	char * ShaderBuffer;
-	const GLcharARB * Files[1];
-	GLint CompileResult;
-
-	if (!Handle)
-		return false;
+	uint32 Size;
+	char * Buffer;
 
 	if (!fopen(&File, FilePath, "rb"))
 	{
@@ -26,62 +23,37 @@ bool ShaderProgramLoad(GLhandleARB * Handle, uint32 Type, char * FilePath)
 
 	fseek(File, 0, SEEK_END);
 
-	ShaderSize = ftell(File);
+	Size = ftell(File);
 
 	fseek(File, 0, SEEK_SET);
 
-	ShaderBuffer = (char*)malloc(sizeof(char) * ShaderSize);
+	Buffer = (char*)Allocate(sizeof(char) * Size);
 
-	if (!ShaderBuffer)
+	if (!Buffer)
 	{
 		// Couldn't alloc memory buffer
 		return false;
 	}
 
-	if (!fread(ShaderBuffer, sizeof(char), ShaderSize, File))
+	if (!fread(Buffer, sizeof(char), Size, File))
 	{
 		// Error when reading from file
+		Deallocate(Buffer);
 		return false;
 	}
 
 	fclose(File);
 
-	*Handle = glCreateShaderObjectARB(Type);
-
-	if (!*Handle)
-	{
-		// Failed creating shader
-		return false;
-	}
-
-	Files[0] = (const GLcharARB*)ShaderBuffer;
+	ShaderSetSource(Shader, Buffer);
 	
-	glShaderSourceARB(*Handle, 1, Files, NULL);
-	
-	free(ShaderBuffer);
-
-	glCompileShaderARB(*Handle);
-
-	glGetObjectParameterivARB(*Handle, GL_OBJECT_COMPILE_STATUS_ARB, &CompileResult);
-
-	if (!CompileResult)
-	{
-		GLint LogLength;
-		char * LogBuffer;
-		GLsizei FinalLogLength;
-
-		glGetObjectParameterivARB(*Handle, GL_OBJECT_INFO_LOG_LENGTH_ARB, &LogLength);
-
-		LogBuffer = (char*)malloc(sizeof(char) * LogLength);
-
-		glGetInfoLogARB(*Handle, Loglength, &FinalLogLength, LogBuffer);
-
-		// ErrorMessage("%s\n", LogBuffer);
-
-		free(LogBuffer);
-
-		return false;
-	}
+	Deallocate(Buffer);
 
 	return true;
 }
+
+bool ShaderLoadFromMemory(struct ShaderType * Shader, uint32 Type, uint8 * Data, uint32 Size)
+{
+	// todo
+	return false;
+}
+*/

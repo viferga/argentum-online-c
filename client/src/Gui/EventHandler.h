@@ -1,5 +1,5 @@
-#ifndef GUI_EVENT_HANDLER_H
-#define GUI_EVENT_HANDLER_H
+#ifndef GUI_EVENTHANDLER_H
+#define GUI_EVENTHANDLER_H
 
 ////////////////////////////////////////////////////////////
 // Headers

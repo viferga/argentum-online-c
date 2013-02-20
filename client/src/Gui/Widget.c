@@ -2,7 +2,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Gui/Widget.h>
-#include <stdlib.h>
+#include <System/Memory/General.h>
 #include <string.h>
 
 ////////////////////////////////////////////////////////////
@@ -10,7 +10,7 @@
 ////////////////////////////////////////////////////////////
 struct GuiWidget * GuiWidgetCreate(int32 Type, int32 X, int32 Y, uint32 FontSize, char * Text)
 {
-	struct GuiWidget * Widget = (struct GuiWidget*)malloc(sizeof(struct GuiWidget));
+	struct GuiWidget * Widget = (struct GuiWidget*)Allocate(sizeof(struct GuiWidget));
 
 	if (!Widget)
 		return NULL;
@@ -48,7 +48,7 @@ struct GuiWidget * GuiWidgetCreate(int32 Type, int32 X, int32 Y, uint32 FontSize
 ////////////////////////////////////////////////////////////
 struct GuiWidget * GuiWidgetCreateDefault(int32 Type)
 {
-	struct GuiWidget * Widget = (struct GuiWidget*)malloc(sizeof(struct GuiWidget));
+	struct GuiWidget * Widget = (struct GuiWidget*)Allocate(sizeof(struct GuiWidget));
 
 	if (!Widget)
 		return NULL;
@@ -92,5 +92,5 @@ void GuiWidgetCopyEvents(struct GuiWidget * Dest, struct GuiWidget * Src)
 void GuiWidgetDestroy(struct GuiWidget * Widget)
 {
     // Destroy widget
-    Delete(Widget);
+    Deallocate(Widget);
 }

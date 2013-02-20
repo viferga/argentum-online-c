@@ -1,5 +1,5 @@
 #include <Scene/Light.h>
-#include <Graphics/OpenGLHelper.h>
+// #include <Graphics/Device.h>
 
 #define LIGHT_MAX_SIZE 0x08
 

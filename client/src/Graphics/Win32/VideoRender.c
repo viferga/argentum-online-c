@@ -2,7 +2,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Graphics/VideoRender.h>
-#include <Graphics/OpenGLHelper.h>
+#include <Graphics/Device.h>
 #include <Graphics/Texture.h>
 #include <Graphics/TextureManager.h>
 #include <Math/General.h>
@@ -150,7 +150,7 @@ void VideoRender(struct Video * VideoData, bool Loop, uint32 X, uint32 Y, uint32
 		TextureHeight = TextureValidSize(VideoData->Height);
 
 		// Check the maximum texture size
-		if ((TextureWidth > (uint32)(TextureMaxSize)) || (TextureHeight > (uint32)(TextureMaxSize)))
+		if ((TextureWidth > (uint32)(DeviceGetInfo()->Limits.Texture)) || (TextureHeight > (uint32)(DeviceGetInfo()->Limits.Texture)))
 		{
 			MessageError("VideoRender", "Failed to create image, its internal size is too high (%dx%d).", TextureWidth, TextureHeight);
 			return;
@@ -165,9 +165,9 @@ void VideoRender(struct Video * VideoData, bool Loop, uint32 X, uint32 Y, uint32
 		glGetIntegerv(GL_TEXTURE_BINDING_2D, &PreviousTexture);
 
 		glGenTextures(1, &Texture);
-		glBindTexture(GL_TEXTURE_2D, Texture);
+		glBindTexture(Texture, Texture);
 
-		if (SupportsEdgeClamp)
+		if (DeviceGetInfo()->Support.EdgeClamp)
 		{
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
@@ -181,7 +181,7 @@ void VideoRender(struct Video * VideoData, bool Loop, uint32 X, uint32 Y, uint32
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 
-		if (SupportsTextureNPOT != 0)
+		if (DeviceGetInfo()->Support.TextureNPOT)
 		{
 			glTexImage2D(GL_TEXTURE_2D, 0, 3, VideoData->Width, VideoData->Height,
 											0, GL_BGR, GL_UNSIGNED_BYTE, &Pixels[0]);

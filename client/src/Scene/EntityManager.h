@@ -1,5 +1,5 @@
-#ifndef SCENE_ENTITY_MANAGER_H
-#define SCENE_ENTITY_MANAGER_H
+#ifndef SCENE_ENTITYMANAGER_H
+#define SCENE_ENTITYMANAGER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -60,4 +60,4 @@ void EntityManagerRemove(struct EntityList * List, struct EntityType * Entity);
 ////////////////////////////////////////////////////////////
 bool EntityManagerExists(struct EntityList * List, struct EntityType * Entity);
 
-#endif // SCENE_ENTITY_MANAGER_H
+#endif // SCENE_ENTITYMANAGER_H

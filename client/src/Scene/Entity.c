@@ -2,6 +2,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Scene/Entity.h>
+#include <System/Memory/General.h>
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -24,7 +25,7 @@ void EntityExtractAxes(struct EntityType * Entity)
 
 struct EntityType * EntityCreate(uint32 Type)
 {
-	struct EntityType * Entity = (struct EntityType*)malloc(sizeof(struct EntityType));
+	struct EntityType * Entity = (struct EntityType*)Allocate(sizeof(struct EntityType));
 
 	if (Entity == NULL)
 		return NULL;
@@ -133,7 +134,7 @@ void EntityDestroy(struct EntityType * Entity)
 		}
 	}
 
-	Delete(Entity);
+	Deallocate(Entity);
 }
 
 void EntitySetVelocity(struct EntityType * Entity, float x, float y, float z)
@@ -247,7 +248,7 @@ void EntityUpdate(struct EntityType * Entity, float ElapsedTime)
 	QuaternionMultQuaternion(&Entity->Orientation, &TempQuat, &Entity->Orientation);
 	QuaternionNormalize(&Entity->Orientation);
 
-    // Update the entity's free rotation
+    // Update the entity's deallocate rotation
 	QuaternionToMatrix(&Entity->Rotation, &TempMatrix);
 	QuaternionFromEulerEx(&TempQuat, &TempMatrix, &EulerRotateElapsed, Entity->ConstrainedToWorldYAxis);
 

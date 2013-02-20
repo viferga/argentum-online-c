@@ -38,7 +38,7 @@ void MessageError(char * Title, char * Message, ...)
 
 		MessageBox(NULL, String, Title, (MB_ICONWARNING | MB_OK));
 
-	#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_FREEBSD
+	#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
 
 		char Command[1024];
 

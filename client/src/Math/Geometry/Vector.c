@@ -239,16 +239,6 @@ void Vector3fToArray(struct Vector3f * Vector, float * Array)
 	}
 }
 
-void Vector3fToGlArray(struct Vector3f * Vector, GLfloat * Array)
-{
-	if (Vector && Array)
-	{
-		Array[0] = (GLfloat)Vector->x;
-		Array[1] = (GLfloat)Vector->y;
-		Array[2] = (GLfloat)Vector->z;
-	}
-}
-
 float Vector3fDistance(struct Vector3f * v1, struct Vector3f * v2)
 {
 	float x = v1->x - v2->x;
@@ -300,15 +290,4 @@ void Vector3fGetDimensions(struct Vector3f * Vertices, float VertsSize, struct V
 	else
 		*Size = MaxDepth;
 
-}
-
-void glVector4fSet(struct glVector4f * Vector, float x, float y, float z, float w)
-{
-	if (Vector)
-	{
-		Vector->x = (GLfloat)x;
-		Vector->y = (GLfloat)y;
-		Vector->z = (GLfloat)z;
-		Vector->w = (GLfloat)w;
-	}
 }

@@ -1,10 +1,11 @@
 #include <Scene/Octree.h>
+#include <System/Memory/General.h>
 
 void OctreeDebugRender(struct Vector3f * Center, float Radius);
 
 struct OctreeType * OctreeCreate()
 {
-	struct OctreeType * Octree = (struct OctreeType*)malloc(sizeof(struct OctreeType));
+	struct OctreeType * Octree = (struct OctreeType*)Allocate(sizeof(struct OctreeType));
 
 	if (Octree)
 	{
@@ -92,7 +93,7 @@ void OctreeDestroy(struct OctreeType * Octree)
 		EntityManagerDestroy(Octree->List);
 	}
 
-	Delete(Octree);
+	Deallocate(Octree);
 }
 
 void OctreeRender(struct OctreeType * Octree, struct CameraType * Camera, bool Debug)

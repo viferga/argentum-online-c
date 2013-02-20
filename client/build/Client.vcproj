@@ -208,6 +208,10 @@
 			<Filter
 				Name="Window"
 				>
+				<File
+					RelativePath="..\src\Window\Settings.c"
+					>
+				</File>
 				<Filter
 					Name="Win32"
 					>
@@ -238,10 +242,6 @@
 				</File>
 				<File
 					RelativePath="..\src\System\MD5.c"
-					>
-				</File>
-				<File
-					RelativePath="..\src\System\MemoryPool.c"
 					>
 				</File>
 				<File
@@ -296,11 +296,23 @@
 					Name="DataTypes"
 					>
 					<File
-						RelativePath="..\src\System\DataTypes\Bitset.c"
+						RelativePath="..\src\System\DataTypes\BinaryTree.c"
 						>
 					</File>
 					<File
-						RelativePath="..\src\System\DataTypes\List.c"
+						RelativePath="..\src\System\DataTypes\Bitset.c"
+						>
+					</File>
+				</Filter>
+				<Filter
+					Name="Memory"
+					>
+					<File
+						RelativePath="..\src\System\Memory\Allocator.c"
+						>
+					</File>
+					<File
+						RelativePath="..\src\System\Memory\Pool.c"
 						>
 					</File>
 				</Filter>
@@ -376,14 +388,6 @@
 					Name="Geometry"
 					>
 					<File
-						RelativePath="..\src\Math\Geometry\BoundingBox.c"
-						>
-					</File>
-					<File
-						RelativePath="..\src\Math\Geometry\BoundingSphere.c"
-						>
-					</File>
-					<File
 						RelativePath="..\src\Math\Geometry\Matrix.c"
 						>
 					</File>
@@ -403,6 +407,26 @@
 						RelativePath="..\src\Math\Geometry\Vector.c"
 						>
 					</File>
+					<Filter
+						Name="Bounding"
+						>
+						<File
+							RelativePath="..\src\Math\Geometry\Bounding\Box.c"
+							>
+						</File>
+						<File
+							RelativePath="..\src\Math\Geometry\Bounding\Frustum.c"
+							>
+						</File>
+						<File
+							RelativePath="..\src\Math\Geometry\Bounding\Quad.c"
+							>
+						</File>
+						<File
+							RelativePath="..\src\Math\Geometry\Bounding\Sphere.c"
+							>
+						</File>
+					</Filter>
 				</Filter>
 			</Filter>
 			<Filter
@@ -457,11 +481,15 @@
 				Name="Graphics"
 				>
 				<File
-					RelativePath="..\BatchRender.c"
+					RelativePath="..\src\Graphics\Color.c"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Graphics\Color.c"
+					RelativePath="..\src\Graphics\Coordinates.c"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Graphics\Fog.c"
 					>
 				</File>
 				<File
@@ -469,7 +497,15 @@
 					>
 				</File>
 				<File
-					RelativePath="..\src\Graphics\OpenGLHelper.c"
+					RelativePath="..\src\Graphics\IndexBuffer.c"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Graphics\MatrixStack.c"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Graphics\Shader.c"
 					>
 				</File>
 				<File
@@ -477,7 +513,11 @@
 					>
 				</File>
 				<File
-					RelativePath="..\src\Graphics\ShaderProgram.c"
+					RelativePath="..\src\Graphics\ShaderManager.c"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Graphics\StatesManager.c"
 					>
 				</File>
 				<File
@@ -501,12 +541,24 @@
 					>
 				</File>
 				<File
-					RelativePath="..\src\Graphics\TriangleMesh.c"
+					RelativePath="..\src\Graphics\VertexBuffer.c"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Graphics\VertexTypes.c"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Graphics\View.c"
 					>
 				</File>
 				<Filter
 					Name="Win32"
 					>
+					<File
+						RelativePath="..\src\Graphics\Win32\DeviceGLImpl.c"
+						>
+					</File>
 					<File
 						RelativePath="..\src\Graphics\Win32\VideoRender.c"
 						>
@@ -526,10 +578,6 @@
 				</File>
 				<File
 					RelativePath="..\src\Scene\EntityManager.c"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Scene\Frustum.c"
 					>
 				</File>
 				<File
@@ -596,6 +644,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\src\Debug.h"
+				>
+			</File>
+			<File
 				RelativePath="..\src\Platform.h"
 				>
 			</File>
@@ -631,6 +683,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\src\Window\Settings.h"
+					>
+				</File>
+				<File
 					RelativePath="..\src\Window\VideoModeSupport.h"
 					>
 				</File>
@@ -660,10 +716,6 @@
 				</File>
 				<File
 					RelativePath="..\src\System\MD5.h"
-					>
-				</File>
-				<File
-					RelativePath="..\src\System\MemoryPool.h"
 					>
 				</File>
 				<File
@@ -710,11 +762,31 @@
 					Name="DataTypes"
 					>
 					<File
+						RelativePath="..\src\System\DataTypes\BinaryTree.h"
+						>
+					</File>
+					<File
 						RelativePath="..\src\System\DataTypes\Bitset.h"
 						>
 					</File>
 					<File
-						RelativePath="..\src\System\DataTypes\List.h"
+						RelativePath="..\src\System\DataTypes\Operator.h"
+						>
+					</File>
+				</Filter>
+				<Filter
+					Name="Memory"
+					>
+					<File
+						RelativePath="..\src\System\Memory\Allocator.h"
+						>
+					</File>
+					<File
+						RelativePath="..\src\System\Memory\General.h"
+						>
+					</File>
+					<File
+						RelativePath="..\src\System\Memory\Pool.h"
 						>
 					</File>
 				</Filter>
@@ -783,15 +855,35 @@
 					>
 				</File>
 				<File
+					RelativePath="..\src\Graphics\Coordinates.h"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Graphics\Device.h"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Graphics\Fog.h"
+					>
+				</File>
+				<File
 					RelativePath="..\src\Graphics\Font.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Graphics\OpenGLDefinitions.h"
+					RelativePath="..\src\Graphics\IndexBuffer.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Graphics\OpenGLHelper.h"
+					RelativePath="..\src\Graphics\Material.h"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Graphics\MatrixStack.h"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Graphics\Shader.h"
 					>
 				</File>
 				<File
@@ -799,7 +891,11 @@
 					>
 				</File>
 				<File
-					RelativePath="..\src\Graphics\ShaderProgram.h"
+					RelativePath="..\src\Graphics\ShaderManager.h"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Graphics\StatesManager.h"
 					>
 				</File>
 				<File
@@ -823,13 +919,33 @@
 					>
 				</File>
 				<File
-					RelativePath="..\src\Graphics\TriangleMesh.h"
+					RelativePath="..\src\Graphics\VertexAttribute.h"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Graphics\VertexBuffer.h"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Graphics\VertexTypes.h"
 					>
 				</File>
 				<File
 					RelativePath="..\src\Graphics\VideoRender.h"
 					>
 				</File>
+				<File
+					RelativePath="..\src\Graphics\View.h"
+					>
+				</File>
+				<Filter
+					Name="Win32"
+					>
+					<File
+						RelativePath="..\src\Graphics\Win32\DeviceGLImpl.h"
+						>
+					</File>
+				</Filter>
 			</Filter>
 			<Filter
 				Name="Gui"
@@ -890,14 +1006,6 @@
 					Name="Geometry"
 					>
 					<File
-						RelativePath="..\src\Math\Geometry\BoundingBox.h"
-						>
-					</File>
-					<File
-						RelativePath="..\src\Math\Geometry\BoundingSphere.h"
-						>
-					</File>
-					<File
 						RelativePath="..\src\Math\Geometry\Matrix.h"
 						>
 					</File>
@@ -914,9 +1022,33 @@
 						>
 					</File>
 					<File
+						RelativePath="..\src\Math\Geometry\Triangle.h"
+						>
+					</File>
+					<File
 						RelativePath="..\src\Math\Geometry\Vector.h"
 						>
 					</File>
+					<Filter
+						Name="Bounding"
+						>
+						<File
+							RelativePath="..\src\Math\Geometry\Bounding\Box.h"
+							>
+						</File>
+						<File
+							RelativePath="..\src\Math\Geometry\Bounding\Frustum.h"
+							>
+						</File>
+						<File
+							RelativePath="..\src\Math\Geometry\Bounding\Quad.h"
+							>
+						</File>
+						<File
+							RelativePath="..\src\Math\Geometry\Bounding\Sphere.h"
+							>
+						</File>
+					</Filter>
 				</Filter>
 			</Filter>
 			<Filter
@@ -932,10 +1064,6 @@
 				</File>
 				<File
 					RelativePath="..\src\Scene\EntityManager.h"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Scene\Frustum.h"
 					>
 				</File>
 				<File

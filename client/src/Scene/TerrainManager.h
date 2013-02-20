@@ -1,10 +1,9 @@
-#ifndef SCENE_TERRAIN_MANAGER_H
-#define SCENE_TERRAIN_MANAGER_H
+#ifndef SCENE_TERRAINMANAGER_H
+#define SCENE_TERRAINMANAGER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Config.h>
 #include <Scene/TerrainLoader.h>
 
 ////////////////////////////////////////////////////////////
@@ -36,4 +35,4 @@ bool TerrainManagerSave(uint32 Index);
 ////////////////////////////////////////////////////////////
 void TerrainManagerRender(struct CameraType * Camera);
 
-#endif // SCENE_TERRAIN_MANAGER_H
+#endif // SCENE_TERRAINMANAGER_H

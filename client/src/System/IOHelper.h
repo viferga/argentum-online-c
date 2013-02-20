@@ -9,7 +9,7 @@
 #include <stdarg.h>
 #include <string.h>
 
-#if PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_FREEBSD
+#if PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
 
 	#include <unistd.h>
 

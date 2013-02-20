@@ -1,6 +1,7 @@
 #include <Types.h>
 #include <Scene/Camera.h>
 #include <Math/General.h>
+#include <System/Memory/General.h>
 
 void CameraUpdateOrientation(struct CameraType * Camera, float ElapsedTime)
 {
@@ -118,7 +119,7 @@ void CameraUpdateViewMatrixEx(struct CameraType * Camera, float ElapsedTime)
 }
 
 struct CameraType * CameraCreate() {
-	struct CameraType * Camera = (struct CameraType*)(malloc(sizeof(struct CameraType)));
+	struct CameraType * Camera = (struct CameraType*)(Allocate(sizeof(struct CameraType)));
 
 	if (Camera == NULL)
 		return NULL;
@@ -155,7 +156,7 @@ struct CameraType * CameraCreate() {
 
 void CameraDestroy(struct CameraType * Camera)
 {
-	Delete(Camera);
+	Deallocate(Camera);
 }
 
 void CameraLookAt(struct CameraType * Camera, struct Vector3f * Target)

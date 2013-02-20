@@ -7,27 +7,27 @@
 #include <Types.h>
 #include <math.h>
 
-#define MATH_HIGH_PRECISION 1
-
-//#ifdef MATH_HIGH_PRECISION
-//	typedef double double_t;
-//#else
-//	typedef float double_t;
-//#endif
-
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
+#ifndef FLOAT_TOLERANCE
+#	if PRECISION_TYPE == SINGLE_PRECISION
+#		define FLOAT_TOLERANCE 1e-05
+#	elif PRECISION_TYPE == DOUBLE_PRECISION
+#		define FLOAT_TOLERANCE 1e-09
+#	endif
+#endif
+
 #ifndef MATH_PI
-#define MATH_PI			3.14159265358979323846f
+#	define MATH_PI			3.14159265358979323846f
 #endif
 
 #ifndef MATH_EPSILON
-#define MATH_EPSILON	0.0000001f
+#	define MATH_EPSILON		0.0000001f
 #endif
 
 #ifndef MATH_RADIAN
-#define MATH_RADIAN		3.14159265358979323846f / 180.0f
+#	define MATH_RADIAN		3.14159265358979323846f / 180.0f
 #endif
 
 ////////////////////////////////////////////////////////////
@@ -35,17 +35,16 @@
 ////////////////////////////////////////////////////////////
 #define sqr(x)		((x) * (x))
 
-#ifndef max
-	#define max(a,b)	((a) > (b) ? (a) : (b))
-#endif
+//#ifndef max
+//#	define max(a,b)	((a) > (b) ? (a) : (b))
+//#endif
 
-#ifndef min
-	#define min(a,b)	((a) < (b) ? (a) : (b))
-#endif
+//#ifndef min
+//#	define min(a,b)	((a) < (b) ? (a) : (b))
+//#endif
 
-#ifndef clamp
-	// a : min, b : max
-	#define clamp(x, a, b) { ( x > b ) ? b : ( x < a ) ? a : x }
+#ifndef clamp // a : min, b : max
+#	define clamp(x, a, b) { ( x > b ) ? b : ( x < a ) ? a : x }
 #endif
 
 #define degtorad(a)	(((a) * MATH_PI) / 180.0f)

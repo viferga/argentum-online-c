@@ -1,5 +1,5 @@
-#ifndef SYSTEM_TIMER_MANAGER_H
-#define SYSTEM_TIMER_MANAGER_H
+#ifndef SYSTEM_TIMERMANAGER_H
+#define SYSTEM_TIMERMANAGER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -16,4 +16,4 @@ void TimerAddPtr(struct Timer * Data);
 ////////////////////////////////////////////////////////////
 struct Timer * TimerAddProc(uint32 Interval, void (*Func)(struct Timer * T));
 
-#endif // SYSTEM_TIMER_MANAGER_H
+#endif // SYSTEM_TIMERMANAGER_H

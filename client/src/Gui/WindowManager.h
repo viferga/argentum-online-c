@@ -1,5 +1,5 @@
-#ifndef GUI_WINDOW_MANAGER_H
-#define GUI_WINDOW_MANAGER_H
+#ifndef GUI_WINDOWMANAGER_H
+#define GUI_WINDOWMANAGER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -68,4 +68,4 @@ void GuiUpdate(struct Event * EventData);
 ////////////////////////////////////////////////////////////
 void GuiDestroy();
 
-#endif // GUI_WINDOW_MANAGER_H
+#endif // GUI_WINDOWMANAGER_H

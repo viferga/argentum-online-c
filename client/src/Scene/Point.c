@@ -1,9 +1,10 @@
 #include <Scene/Point.h>
-#include <Graphics/OpenGLHelper.h>
+// #include <Graphics/Device.h>
+#include <System/Memory/General.h>
 
 struct PointType * PointCreate(float Size, struct Color4ub * Color)
 {
-	struct PointType * Point = (struct PointType*)(malloc(sizeof(struct PointType)));
+	struct PointType * Point = (struct PointType*)(Allocate(sizeof(struct PointType)));
 
 	if (!Point)
 		return NULL;
@@ -24,7 +25,7 @@ struct PointType * PointCreate(float Size, struct Color4ub * Color)
 
 void PointDestroy(struct PointType * Point)
 {
-	Delete(Point);
+	Deallocate(Point);
 }
 
 void PointUpdate(struct PointType * Point, float ElapsedTime)

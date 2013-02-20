@@ -10,7 +10,6 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Config.h>
 #include <Math/Geometry/Vector.h>
 #include <Math/Geometry/Matrix.h>
 
@@ -25,6 +24,7 @@ struct Quaternion
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
+void QuaternionCopy(struct Quaternion * Dest, struct Quaternion * Source);
 void QuaternionIdentity(struct Quaternion * Quat);
 void QuaternionConjugate(struct Quaternion * Src, struct Quaternion * Dest);
 void QuaternionInverse(struct Quaternion * Quat);

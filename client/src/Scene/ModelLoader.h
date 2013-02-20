@@ -1,5 +1,5 @@
-#ifndef TERRAIN_MODEL_LOADER_H
-#define TERRAIN_MODEL_LOADER_H
+#ifndef TERRAIN_MODELLOADER_H
+#define TERRAIN_MODELLOADER_H
 
 #include <Scene/Model.h>
 
@@ -9,4 +9,4 @@ bool ModelLoadMesh(struct ModelType * Model, char * Filename);
 
 // todo: implement from memory
 
-#endif // TERRAIN_MODEL_LOADER_H
+#endif // TERRAIN_MODELLOADER_H

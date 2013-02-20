@@ -4,9 +4,10 @@
 #define _WIN32_WINDOWS 0x0501
 #define _WIN32_WINNT   0x0501
 #include <Window/Window.h>
-#include <Graphics/OpenGLHelper.h>
+#include <Graphics/Device.h>
 #include <System/Mutex.h>
 #include <System/Error.h>
+#include <System/Memory/General.h>
 
 // Old versions of MinGW lack the definition of XBUTTON1 and XBUTTON2
 #ifndef XBUTTON1
@@ -25,13 +26,14 @@ const wchar_t*	WindowClassNameW	= L"hWndClsW";	///< Win32 window class name (uni
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
+bool		 WindowIsOpened			= false;	///< Check if the window is open or not
+bool		 WindowKeyRepeatEnabled = true;		///< Enable or disable automatic key-repeat
 HWND         WindowhWnd				= NULL;		///< Win32 handle of the window
 long         WindowCallback			= 0;		///< Stores the original event callback function of the control
 HCURSOR      WindowCursor 			= NULL;		///< The system cursor to display into the window
 HICON        WindowIcon 			= NULL;		///< Custom icon assigned to the window
 bool         WindowIsCursorIn 		= false;	///< Is the mouse cursor in the window's area ?
-HDC          WindowDeviceContext;				///< HDC associated to the window
-HGLRC        WindowGLContext;					///< OpenGL rendering context associated to the HDC
+HDC          WindowContext			= NULL;		///< HDC associated to the window
 struct Event WindowEvent			= {{0}};	///< Window input
 Mutex        WindowEventMutex;					///< Event input mutex
 bool		 EventUpdated			= false;	///< Check if the event was updated
@@ -49,7 +51,7 @@ void					CreateContext(struct VideoMode * Mode, struct WindowSettings * Params);
 void					Cleanup();																///< Free all the graphical resources attached to the window
 enum KeyCode			GetShiftState(bool KeyDown);											///< Check the state of the shift keys on a key event, and return the corresponding KeyCode
 enum KeyCode			VirtualKeyCode(WPARAM VirtualKey, LPARAM Flags);						///< Convert a Win32 virtual key code to a KeyCode
-int						EvaluateConfig(struct VideoMode * Mode, struct WindowSettings * Settings, int ColorBits, int DepthBits, int StencilBits, int Antialiasing);
+void					SetKeyPressed(enum Key Code, bool Pressed);								///< Set the pressed status of a key
 
 ////////////////////////////////////////////////////////////
 /// Create (or recreate) the window
@@ -172,14 +174,6 @@ void WindowClose()
 }
 
 ////////////////////////////////////////////////////////////
-/// Check if there's an active context on the current thread
-////////////////////////////////////////////////////////////
-bool WindowIsContextActive()
-{
-    return wglGetCurrentContext() != NULL;
-}
-
-////////////////////////////////////////////////////////////
 /// Process incoming events from operating system
 ////////////////////////////////////////////////////////////
 void WindowProcessEvents()
@@ -202,8 +196,8 @@ void WindowProcessEvents()
 ////////////////////////////////////////////////////////////
 void WindowDisplay()
 {
-    if (WindowDeviceContext && WindowGLContext)
-        SwapBuffers(WindowDeviceContext);
+    if (WindowContext && DeviceContextValid())
+        SwapBuffers(WindowContext);
 }
 
 
@@ -213,26 +207,17 @@ void WindowDisplay()
 ////////////////////////////////////////////////////////////
 void WindowSetActive(bool Active)
 {
-    if (Active)
-    {
-        if (WindowDeviceContext && WindowGLContext && (wglGetCurrentContext() != WindowGLContext))
-            wglMakeCurrent(WindowDeviceContext, WindowGLContext);
-    }
-    else
-    {
-        if (wglGetCurrentContext() == WindowGLContext)
-            wglMakeCurrent(NULL, NULL);
-    }
-}
-
-
-////////////////////////////////////////////////////////////
-/// Enable / disable vertical synchronization
-////////////////////////////////////////////////////////////
-void WindowUseVerticalSync(bool Enabled)
-{
-    if (wglSwapIntervalEXT)
-        wglSwapIntervalEXT(Enabled ? 1 : 0);
+	if (Active)
+	{
+		if (WindowContext)
+		{
+			DeviceSetRenderTarget(WindowContext);
+		}
+	}
+	else
+	{
+		DeviceSetRenderTarget(NULL);
+	}
 }
 
 
@@ -305,7 +290,7 @@ void WindowSetIcon(uint32 Width, uint32 Height, uint8* Pixels)
     if (WindowIcon)
         DestroyIcon(WindowIcon);
 
-	IconPixels = (uint8*)malloc(Width * Height * 4);
+	IconPixels = (uint8*)Allocate(Width * Height * 4);
 
     // Windows wants BGRA pixels : swap red and blue channels
     for (i = 0; i < sizeof(IconPixels) / 4; ++i)
@@ -330,7 +315,7 @@ void WindowSetIcon(uint32 Width, uint32 Height, uint8* Pixels)
         MessageError("WindowSetIcon", "Failed to set the window's icon.");
     }
 
-	free(IconPixels);
+	Deallocate(IconPixels);
 }
 
 
@@ -412,142 +397,16 @@ void SwitchToFullscreen(struct VideoMode * Mode)
 ////////////////////////////////////////////////////////////
 void CreateContext(struct VideoMode * Mode, struct WindowSettings * Params)
 {
-	int BestFormat, Color, Score;
-	PIXELFORMATDESCRIPTOR ActualFormat;
-	HGLRC CurrentContext;
-
     // Get the device context attached to the window
-    WindowDeviceContext = GetDC(WindowhWnd);
-    if (WindowDeviceContext == NULL)
+    WindowContext = GetDC(WindowhWnd);
+    if (WindowContext == NULL)
     {
         MessageError("CreateContext", "Failed to get device context of window -- cannot create OpenGL context.");
         return;
     }
 
-    // Let's find a suitable pixel format -- first try with antialiasing
-    BestFormat = 0;
-    if (Params->AntialiasingLevel > 0)
-    {
-        // Define the basic attributes we want for our window
-        int IntAttributes[] =
-        {
-            WGL_DRAW_TO_WINDOW_ARB, GL_TRUE,
-		    WGL_SUPPORT_OPENGL_ARB, GL_TRUE,
-		    WGL_ACCELERATION_ARB,   WGL_FULL_ACCELERATION_ARB,
-		    WGL_DOUBLE_BUFFER_ARB,  GL_TRUE,
-            WGL_SAMPLE_BUFFERS_ARB, (Params->AntialiasingLevel ? GL_TRUE : GL_FALSE),
-		    WGL_SAMPLES_ARB,        Params->AntialiasingLevel,
-		    0,                      0
-        };
-
-        // Let's check how many formats are supporting our requirements
-        int   Formats[128];
-	    UINT  NbFormats;
-	    float FloatAttributes[] = {0, 0};
-	    bool  IsValid = wglChoosePixelFormatARB(WindowDeviceContext, IntAttributes, FloatAttributes, sizeof(Formats) / sizeof(*Formats), Formats, &NbFormats) != 0;
-        if (!IsValid || (NbFormats == 0))
-        {
-            if (Params->AntialiasingLevel > 2)
-            {
-                // No format matching our needs : reduce the multisampling level
-				MessageError("CreateContext", "Failed to find a pixel format supporting %u antialiasing levels ; trying with 2 levels.", Params->AntialiasingLevel);
-
-                Params->AntialiasingLevel = IntAttributes[1] = 2;
-	            IsValid = wglChoosePixelFormatARB(WindowDeviceContext, IntAttributes, FloatAttributes, sizeof(Formats) / sizeof(*Formats), Formats, &NbFormats) != 0;
-            }
-
-            if (!IsValid || (NbFormats == 0))
-            {
-                // Cannot find any pixel format supporting multisampling ; disabling antialiasing
-                MessageError("CreateContext", "Failed to find a pixel format supporting antialiasing ; antialiasing will be disabled.");
-                Params->AntialiasingLevel = 0;
-            }
-        }
-
-        // Get the best format among the returned ones
-        if (IsValid && (NbFormats > 0))
-        {
-            int  BestScore = 0xFFFF;
-            UINT i		   = 0;
-            for (i = 0; i < NbFormats; ++i)
-            {
-                // Get the current format's attributes
-                PIXELFORMATDESCRIPTOR Attribs;
-                Attribs.nSize    = sizeof(PIXELFORMATDESCRIPTOR);
-                Attribs.nVersion = 1;
-                DescribePixelFormat(WindowDeviceContext, Formats[i], sizeof(PIXELFORMATDESCRIPTOR), &Attribs);
-
-                // Evaluate the current configuration
-                Color = Attribs.cRedBits + Attribs.cGreenBits + Attribs.cBlueBits + Attribs.cAlphaBits;
-                Score = EvaluateConfig(Mode, Params, Color, Attribs.cDepthBits, Attribs.cStencilBits, Params->AntialiasingLevel);
-
-                // Keep it if it's better than the current best
-                if (Score < BestScore)
-                {
-                    BestScore  = Score;
-                    BestFormat = Formats[i];
-                }
-            }
-        }
-    }
-
-    // Find a pixel format with no antialiasing, if not needed or not supported
-    if (BestFormat == 0)
-    {
-        // Setup a pixel format descriptor from the rendering settings
-        PIXELFORMATDESCRIPTOR PixelDescriptor;
-        ZeroMemory(&PixelDescriptor, sizeof(PIXELFORMATDESCRIPTOR));
-        PixelDescriptor.nSize        = sizeof(PIXELFORMATDESCRIPTOR);
-        PixelDescriptor.nVersion     = 1;
-        PixelDescriptor.iLayerType   = PFD_MAIN_PLANE;
-        PixelDescriptor.dwFlags      = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER;
-        PixelDescriptor.iPixelType   = PFD_TYPE_RGBA;
-        PixelDescriptor.cColorBits   = (BYTE)(Mode->BitsPerPixel);
-        PixelDescriptor.cDepthBits   = (BYTE)(Params->DepthBits);
-        PixelDescriptor.cStencilBits = (BYTE)(Params->StencilBits);
-
-        // Get the pixel format that best matches our requirements
-        BestFormat = ChoosePixelFormat(WindowDeviceContext, &PixelDescriptor);
-        if (BestFormat == 0)
-        {
-            MessageError("CreateContext", "Failed to find a suitable pixel format for device context -- cannot create OpenGL context.");
-            return;
-        }
-    }
-
-    // Extract the depth and stencil bits from the chosen format
-    ActualFormat.nSize    = sizeof(PIXELFORMATDESCRIPTOR);
-    ActualFormat.nVersion = 1;
-    DescribePixelFormat(WindowDeviceContext, BestFormat, sizeof(PIXELFORMATDESCRIPTOR), &ActualFormat);
-    Params->DepthBits   = ActualFormat.cDepthBits;
-    Params->StencilBits = ActualFormat.cStencilBits;
-
-    // Set the chosen pixel format
-    if (!SetPixelFormat(WindowDeviceContext, BestFormat, &ActualFormat))
-    {
-        MessageError("CreateContext", "Failed to set pixel format for device context -- cannot create OpenGL context.");
-        return;
-    }
-
-    // Create the OpenGL context from the device context
-    WindowGLContext = wglCreateContext(WindowDeviceContext);
-    if (WindowGLContext == NULL)
-    {
-        MessageError("CreateContext", "Failed to create an OpenGL context for this window.");
-        return;
-    }
-
-    // Share display lists with other contexts
-    CurrentContext = wglGetCurrentContext();
-    if (CurrentContext)
-        wglShareLists(CurrentContext, WindowGLContext);
-
-    // Activate the context
-    WindowSetActive(true);
-
-    // Enable multisampling
-    if (Params->AntialiasingLevel > 0)
-        glEnable(GL_MULTISAMPLE_ARB);
+	// Create device
+	DeviceCreate(WindowContext, Mode, Params);
 }
 
 
@@ -562,19 +421,19 @@ void Cleanup()
     // Unhide the mouse cursor (in case it was hidden)
     WindowShowMouseCursor(true);
 
-    // Destroy the OpenGL context
-    if (WindowGLContext)
+    // Destroy the device context
+    if (DeviceContextValid())
     {
-        // Unbind the context before destroying it
-        WindowSetActive(false);
+		// Unbind the context before destroying it
+		WindowSetActive(false);
 
-        wglDeleteContext(WindowGLContext);
-        WindowGLContext = NULL;
+		DeviceDestroy();
     }
-    if (WindowDeviceContext)
+
+    if (WindowContext)
     {
-        ReleaseDC(WindowhWnd, WindowDeviceContext);
-        WindowDeviceContext = NULL;
+        ReleaseDC(WindowhWnd, WindowContext);
+        WindowContext = NULL;
     }
 
     // Set window open state to false
@@ -698,7 +557,7 @@ void ProcessEvent(UINT Message, WPARAM WParam, LPARAM LParam)
                 }
 
 				// Set the key status
-				WindowSetKeyPressed(WindowEvent.Key.Code, true);
+				SetKeyPressed(WindowEvent.Key.Code, true);
 
 				EventUpdated = true;
 				MutexUnlock(&WindowEventMutex);
@@ -729,7 +588,7 @@ void ProcessEvent(UINT Message, WPARAM WParam, LPARAM LParam)
             }
 
 			// Release the key status
-			WindowSetKeyPressed(WindowEvent.Key.Code, false);
+			SetKeyPressed(WindowEvent.Key.Code, false);
 
 			EventUpdated = true;
 			MutexUnlock(&WindowEventMutex);
@@ -1052,10 +911,8 @@ bool HasUnicodeSupport()
     {
         return VersionInfo.dwPlatformId == VER_PLATFORM_WIN32_NT;
     }
-    else
-    {
-        return false;
-    }
+    
+	return false;
 }
 
 ////////////////////////////////////////////////////////////
@@ -1091,16 +948,11 @@ static LRESULT CALLBACK GlobalOnEvent(HWND Handle, UINT Message, WPARAM WParam, 
 }
 
 ////////////////////////////////////////////////////////////
-/// Evaluate a pixel format configuration.
-/// This functions can be used by implementations that have
-/// several valid formats and want to get the best one
+/// Set the pressed status of a key
 ////////////////////////////////////////////////////////////
-int EvaluateConfig(struct VideoMode * Mode, struct WindowSettings * Settings, int ColorBits, int DepthBits, int StencilBits, int Antialiasing)
+void SetKeyPressed(enum Key Code, bool Pressed)
 {
-    return abs((int)(Mode->BitsPerPixel          - ColorBits))   +
-           abs((int)(Settings->DepthBits         - DepthBits))   +
-           abs((int)(Settings->StencilBits       - StencilBits)) +
-           abs((int)(Settings->AntialiasingLevel - Antialiasing));
+	KeyArray[Code] = Pressed;
 }
 
 ////////////////////////////////////////////////////////////
@@ -1122,14 +974,6 @@ void WindowGetEvent(struct Event * Copy)
 
 		EventUpdated = false;
 	}
-}
-
-////////////////////////////////////////////////////////////
-/// Set the pressed status of a key
-////////////////////////////////////////////////////////////
-void WindowSetKeyPressed(enum Key Code, bool Pressed)
-{
-	KeyArray[Code] = Pressed;
 }
 
 ////////////////////////////////////////////////////////////

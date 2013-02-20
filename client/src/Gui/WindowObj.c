@@ -2,6 +2,10 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Gui/WindowObj.h>
+#include <Graphics/TextureRender.h>
+#include <Graphics/Font.h>
+#include <Audio/SoundManager.h>
+#include <System/Memory/General.h>
 
 ////////////////////////////////////////////////////////////
 // Internal data
@@ -53,7 +57,7 @@ void GuiWindowRemoveWidget(struct GuiWindow * Window, struct GuiWidget * Widget)
 struct GuiWindow * GuiWindowCreate()
 {
 	// Set status and pointers
-	struct GuiWindow * Window = (struct GuiWindow *)malloc(sizeof(struct GuiWindow));
+	struct GuiWindow * Window = (struct GuiWindow *)Allocate(sizeof(struct GuiWindow));
 
 	if (Window)
 	{
@@ -92,7 +96,7 @@ void GuiWindowDestroy(struct GuiWindow * Window)
 		Window->FocusWidget = NULL;
 
 		// Set status
-		Delete(Window);
+		Deallocate(Window);
 	}
 }
 

@@ -1,5 +1,5 @@
-#ifndef SCENE_TERRAIN_LOADER_H
-#define SCENE_TERRAIN_LOADER_H
+#ifndef SCENE_TERRAINLOADER_H
+#define SCENE_TERRAINLOADER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -23,4 +23,4 @@ bool TerrainLoadFromFile(struct TerrainType * Terrain, char * Path, uint32 Size)
 ////////////////////////////////////////////////////////////
 bool TerrainLoadFromMemory(struct TerrainType * Terrain, uint8 * Data, uint32 Size);
 
-#endif // SCENE_TERRAIN_LOADER_H
+#endif // SCENE_TERRAINLOADER_H
