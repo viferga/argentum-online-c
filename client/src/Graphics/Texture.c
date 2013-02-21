@@ -57,7 +57,7 @@ bool TextureCreate(struct Texture * TextureData, bool Mipmap, bool ColorKey)
 
 	glEnable(TextureData->Target);
 
-	glGetIntegerv(glBindingConst(TextureData->Target), &PreviousTexture);
+	glGetIntegerv(DeviceBindingConst(TextureData->Target), &PreviousTexture);
 
 	glGenTextures(1, &Texture);
 
@@ -129,7 +129,7 @@ void TextureBind(struct Texture * TextureData, uint32 TextureUnit)
 		{
 			glEnable(TextureData->Target);
 
-			glGetIntegerv(glBindingConst(TextureData->Target), &PreviousTexture);
+			glGetIntegerv(DeviceBindingConst(TextureData->Target), &PreviousTexture);
 
 			if ( PreviousTexture != (uint32)TextureData->Id )
 			{

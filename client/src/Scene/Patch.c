@@ -1,5 +1,5 @@
 #include <Scene/Patch.h>
-#include <stdio.h>
+#include <Graphics/Device.h> //todo: remove this
 
 float PatchFrameVariance  = 50;
 int32 TriangleRenderCount = 0;
@@ -400,6 +400,6 @@ uint8 PatchRecursComputeVariance(struct PatchType * Patch,
 
 void PatchDebugTriangles(char * Str)
 {
-	sprintf(Str, "Patch Triangle Count: %d", TriangleRenderCount);
+	// sprintf(Str, "Patch Triangle Count: %d", TriangleRenderCount);
 	TriangleRenderCount = 0;
 }

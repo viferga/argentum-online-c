@@ -279,5 +279,5 @@ void CameraUpdateFrustum(struct CameraType * Camera)
 
 	Matrix4fMultiply(&ViewProjection, &Camera->ViewMatrix, &Camera->ProjMatrix);
 
-	FrustumUpdate(&Camera->Frustum, (GLfloat*)&ViewProjection.m[0][0], Camera->ZFar);
+	FrustumUpdate(&Camera->Frustum, &ViewProjection, Camera->ZFar);
 }

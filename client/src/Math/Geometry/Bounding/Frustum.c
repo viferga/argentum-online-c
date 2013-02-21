@@ -2,6 +2,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Math/Geometry/Bounding/Frustum.h>
+#include <Graphics/Device.h> //todo: remove this
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -276,8 +277,9 @@ bool FrustumCheckPolygon(struct FrustumType * Frustum, struct Vector3f * Points,
 	return true;
 }
 
-void FrustumUpdate(struct FrustumType * Frustum, GLfloat * ViewProjection, float Depth)
+void FrustumUpdate(struct FrustumType * Frustum, struct Matrix4f * ViewProjection, float Depth)
 {
+/*
 	uint32 i;
 	//GLfloat ViewProjection[16];
 
@@ -323,9 +325,9 @@ void FrustumUpdate(struct FrustumType * Frustum, GLfloat * ViewProjection, float
 	{
 		PlaneNormalize(&Frustum->Planes[i]);
 	}
+*/
 
-
-	/////////////
+	///////////// --------------------------------------
 /*
 	float MinDepth, Result;
 	GLfloat Projection[16];

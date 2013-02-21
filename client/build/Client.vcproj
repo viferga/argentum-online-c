@@ -489,6 +489,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\src\Graphics\Device.c"
+					>
+				</File>
+				<File
 					RelativePath="..\src\Graphics\Fog.c"
 					>
 				</File>
@@ -555,10 +559,6 @@
 				<Filter
 					Name="Win32"
 					>
-					<File
-						RelativePath="..\src\Graphics\Win32\DeviceGLImpl.c"
-						>
-					</File>
 					<File
 						RelativePath="..\src\Graphics\Win32\VideoRender.c"
 						>
@@ -938,14 +938,6 @@
 					RelativePath="..\src\Graphics\View.h"
 					>
 				</File>
-				<Filter
-					Name="Win32"
-					>
-					<File
-						RelativePath="..\src\Graphics\Win32\DeviceGLImpl.h"
-						>
-					</File>
-				</Filter>
 			</Filter>
 			<Filter
 				Name="Gui"

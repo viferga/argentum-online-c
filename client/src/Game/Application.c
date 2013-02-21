@@ -13,13 +13,13 @@
 #include <Network/Protocol.h>		///< Network includes
 
 #include <Window/Window.h>			///< Window includes
-/*
+
 #include <Graphics/Device.h> 		///< Graphic includes
 #include <Graphics/Font.h>
 #include <Graphics/Texture.h>
 #include <Graphics/TextureManager.h>
 #include <Graphics/VideoRender.h>
-*/
+
 #include <Audio/OpenALHelper.h> 	///< Audio includes
 #include <Audio/SoundManager.h>
 
@@ -224,7 +224,7 @@ void GameRun()
 	do
 	{
 		// Clear device scene
-		DeviceClear();
+		DeviceClear(true, false);
 
 		// Reset the current modelview matrix
 		glLoadIdentity();
@@ -289,7 +289,7 @@ void GameRun()
 		WindowProcessEvents();
 
 		#if COMPILE_TYPE == DEBUG_MODE
-			SystemSleep(5);
+			//SystemSleep(5);
 		#endif
 	} while (StatusController != GAME_DESTROY);
 }

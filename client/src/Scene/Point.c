@@ -1,5 +1,5 @@
 #include <Scene/Point.h>
-// #include <Graphics/Device.h>
+#include <Graphics/Device.h> //todo: remove this
 #include <System/Memory/General.h>
 
 struct PointType * PointCreate(float Size, struct Color4ub * Color)

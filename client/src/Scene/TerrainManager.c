@@ -4,6 +4,7 @@
 #include <Scene/TerrainManager.h>
 #include <System/IOHelper.h>
 #include <System/Memory/General.h>
+#include <Graphics/Device.h> //todo: remove this
 
 ////////////////////////////////////////////////////////////
 // Internal Data

@@ -1,4 +1,5 @@
 #include <Scene/Terrain.h>
+#include <Graphics/Device.h> //todo: remove this
 #include <System/Memory/General.h>
 
 extern float PatchFrameVariance;

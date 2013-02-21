@@ -1,5 +1,5 @@
 #include <Scene/Light.h>
-// #include <Graphics/Device.h>
+#include <Graphics/Device.h> //todo: remove this
 
 #define LIGHT_MAX_SIZE 0x08
 

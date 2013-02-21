@@ -2,8 +2,8 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Scene/Sky.h>
-//#include <Graphics/Device.h>
-//#include <Graphics/TextureLoader.h>
+#include <Graphics/Device.h>			//todo: remove this
+#include <Graphics/TextureLoader.h>
 #include <System/Memory/General.h>
 #include <System/IOHelper.h>
 

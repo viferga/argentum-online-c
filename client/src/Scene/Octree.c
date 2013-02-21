@@ -1,4 +1,5 @@
 #include <Scene/Octree.h>
+#include <Graphics/Device.h> //todo: remove this
 #include <System/Memory/General.h>
 
 void OctreeDebugRender(struct Vector3f * Center, float Radius);

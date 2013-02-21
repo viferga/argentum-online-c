@@ -5,7 +5,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Types.h>
-//#include <Graphics/Device.h>
+#include <Graphics/Device.h> //todo: remove this
 #include <Math/Geometry/Vector.h>
 #include <Math/Geometry/Quaternion.h>
 #include <Math/Geometry/Bounding/Box.h>
