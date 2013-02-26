@@ -15,6 +15,7 @@
 #include <Window/Window.h>			///< Window includes
 
 #include <Graphics/Device.h> 		///< Graphic includes
+#include <Graphics/StatesManager.h>
 #include <Graphics/Font.h>
 #include <Graphics/Texture.h>
 #include <Graphics/TextureManager.h>
@@ -45,6 +46,8 @@ struct Timer AppTimer;
 uint32	GameStatus		= GAME_DESTROY;	///< Game status controller
 Mutex   GameStatusMutex;                ///< Game status mutex
 Thread  GameEventsThread;               ///< Game event update thread
+
+struct StatesStack RenderStates;
 
 ////////////////////////////////////////////////////////////
 /// Initialize the application
@@ -108,12 +111,12 @@ bool GameInitialize()
 
 	DeviceUseVerticalSync(ConfigGet()->Vsync);
 
+	// Initialize Fonts
+	FontInitialize();
+
 	// Initialize scene
 	if (!(Scene = SceneManagerCreate()))
 		return false;
-
-	// Initialize Fonts
-	FontInitialize();
 
 	// Initialize Audio Device
 	AudioInitializeDevice();
@@ -144,7 +147,10 @@ bool GameInitialize()
 	#endif
 
 	// Set status to login
-	GameSetStatus(GAME_LOGIN);
+	// GameSetStatus(GAME_LOGIN);
+	GameSetStatus(GAME_RUN);
+
+	StatesManagerInitialize(&RenderStates);
 
     // Launch the event thread
     ThreadLaunch(&GameEventsThread, (FuncType)&GameEvents, NULL);
@@ -189,8 +195,10 @@ void GameEvents()
 				float ElapsedTime = TimerGetTime(&AppTimer);
 
 				if (Evt.Key.Code == Q)
+				{
 					// GameSetStatus(GAME_ACCOUNT);
-					GameSetStatus(GAME_LOGIN);
+					GameSetStatus(GAME_DESTROY);
+				}
 
 				if (ElapsedTime > 16.6f)
 				{
@@ -209,7 +217,7 @@ void GameEvents()
         GuiUpdate(&Evt);
 
 		#if COMPILE_TYPE == DEBUG_MODE
-			SystemSleep(5);
+		//	SystemSleep(5);
 		#endif
     } while (StatusController != GAME_DESTROY);
 }
@@ -255,7 +263,8 @@ void GameRun()
 //				DeviceSetState(DEVICE_RENDERING_MODE, DEVICE_RENDERING_3D);
 
 //				DeviceBegin();
-					SceneManagerRender(Scene);
+				StatesManagerApply(&RenderStates);
+				SceneManagerRender(Scene);
 //				DeviceEnd();
 
 				// ...
@@ -268,10 +277,10 @@ void GameRun()
 //		DeviceBegin();
 
 			// Render GUI
-			GuiRender();
+			// GuiRender();
 
 			// Update the display
-			DisplayUpdate();
+			// DisplayUpdate();
 
 
 			// Render camera info
@@ -370,11 +379,11 @@ void GameSetStatus(uint32 StatusController)
 
 		case GAME_RUN :
 			// Terrain test
-			LoginClose();
 
 			break;
 
 		case GAME_DESTROY :
+			LoginClose();
 
 			break;
 	}

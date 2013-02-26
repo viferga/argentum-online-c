@@ -33,20 +33,23 @@ struct EntityType
 {
 	struct BoundingBox * Box;
 
-	struct Matrix4f WorldMatrix;
-	struct Quaternion Orientation;
-	struct Quaternion Rotation;
+	struct Matrix4f		WorldMatrix;
+	struct Quaternion	Orientation;
+	struct Quaternion	Rotation;
     
-	struct Vector3f Right;
-    struct Vector3f Up;
-    struct Vector3f Forward;
+	struct Vector3f		Right;
+    struct Vector3f		Up;
+    struct Vector3f		Forward;
     
-    struct Vector3f Position;
-    struct Vector3f Velocity;
-    struct Vector3f EulerOrient;
-    struct Vector3f EulerRotate;
+    struct Vector3f		Position;
+    struct Vector3f		Velocity;
+	struct Vector3f		Acceleration;
+	struct Vector3f		Force;
+	float				Mass;
+    struct Vector3f		EulerOrient;
+    struct Vector3f		EulerRotate;
     
-    bool ConstrainedToWorldYAxis;
+    bool				ConstrainedToWorldYAxis;
 
 	union
 	{

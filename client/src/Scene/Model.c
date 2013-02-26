@@ -1,6 +1,8 @@
 #include <Scene/Model.h>
 #include <System/Memory/General.h>
 
+void ModelGenerateSkeletonsForFrame(struct ModelType * Model, int32 FrameIndex);
+
 struct ModelType * ModelCreate()
 {
 	struct ModelType * Model = (struct ModelType*)(Allocate(sizeof(struct ModelType)));
@@ -40,10 +42,10 @@ void ModelDestroy(struct ModelType * Model)
 	// todo
 	// remember, remove elementskin, vertexarrayskin, normalarray.. cuando ya no se necesiten
 }
-
-bool ModelLoad(struct ModelType * Model, char * Path)
-{/*
-	if (ModelLoadMesh(Model, Path + Model->MeshName) && ModelLoadShaders(Model))
+/*
+bool ModelLoad(struct ModelType * Model, char * MeshPath, char * AnimationPath)
+{
+	if (ModelLoadMesh(Model, MeshPath) && ModelLoadShaders(Model))
 	{
 		ModelGenerateTangents(Model);
 		ModelGenerateVBO(Model);
@@ -55,7 +57,7 @@ bool ModelLoad(struct ModelType * Model, char * Path)
 			// todo: set all animation struct -> null
 			//Model->Animation
 			
-			if (!ModelLoadAnim(Model, Path + Model->AnimationName))
+			if (!ModelLoadAnim(Model, AnimationPath))
 			{
 				return false;
 			}
@@ -64,12 +66,12 @@ bool ModelLoad(struct ModelType * Model, char * Path)
 		}
 
 		return true;
-	}*/
+	}
 
 	return false;
 }
 	// todo: material loader
-
+*/
 
 /*
 void ModelDestroy(struct ModelType * Model)
@@ -195,3 +197,13 @@ void ModelAnimate(struct ModelType * Model, float dt)
 //{
 
 //}
+
+void ModelGenerateSkeletons(struct ModelType * Model)
+{
+	uint32 i;
+
+	//for (i = 0; i < Model->Animation[m].FrameCount; i++)
+	//{
+	//	generateSkeletonsForFrame(i);
+	//}
+}

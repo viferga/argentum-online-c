@@ -14,7 +14,8 @@
 
 char CameraDebugText[255];
 
-struct EntityType * CameraTarget;
+struct EntityType * Points[32];
+uint32 CameraTarget;
 
 float RandomFloat(float min, float max)
 {
@@ -25,8 +26,8 @@ float RandomFloat(float min, float max)
 
 float ClipTargetToScene(struct EntityType * Entity, float ForwardSpeed, float ElapsedTime)
 {
-    float BoundZ = OCT_TEST_RADIUS * 0.5f - (float)BoundingBoxAxisDistance(CameraTarget->Box, 2);
-    float BoundX = OCT_TEST_RADIUS * 0.5f - (float)BoundingBoxAxisDistance(CameraTarget->Box, 0);
+    float BoundZ = OCT_TEST_RADIUS * 0.5f - (float)BoundingBoxAxisDistance(Entity->Box, 2);
+    float BoundX = OCT_TEST_RADIUS * 0.5f - (float)BoundingBoxAxisDistance(Entity->Box, 0);
     float Velocity = ForwardSpeed * ElapsedTime;
 	struct Vector3f NewPos;
 	
@@ -46,7 +47,6 @@ float ClipTargetToScene(struct EntityType * Entity, float ForwardSpeed, float El
 void SceneManagerInitialize(struct SceneType * Scene)
 {
 	// Test
-	struct EntityType * Points[32];
 	uint32 i;
 
 	for (i = 0; i < 32; i++)
@@ -62,11 +62,7 @@ void SceneManagerInitialize(struct SceneType * Scene)
 	}
 
 	// Player
-	CameraTarget = Points[0];
-	Color4ubSet(&CameraTarget->Attr.Point->Color, 0, 255, 0, 127);
-	//EntitySetPosition(CameraTarget, 60.0f, 1.0f + (float)BoundingBoxAxisDistance(CameraTarget->Box, 1), 60.0f);
-	EntitySetPosition(CameraTarget, 0.0f, 0.0f, 0.0f);
-	CameraTarget->ConstrainedToWorldYAxis = true;
+	CameraTarget = 0;
 
 	// Reset scene
 	SceneManagerReset(Scene);
@@ -117,7 +113,7 @@ void SceneManagerReset(struct SceneType * Scene)
 	//							   (float)BoundingBoxAxisDistance(CameraTarget->Box, 1) * 1.5f,
 	//							   (float)BoundingBoxAxisDistance(CameraTarget->Box, 2) * 4.5f };
 
-	struct Vector3f DefaultEye = { -100.0f, 20.0f, -100.0f };
+	struct Vector3f DefaultEye = { 0.0f, 75.0f, -100.0f };
 
 	CameraPerspective(Scene->Camera, CAMERA_DEFAULT_FOVX, 
 					  (float)(WindowWidth) / (float)(WindowHeight),
@@ -141,7 +137,7 @@ void SceneManagerRender(struct SceneType * Scene)
 	glMatrixMode(GL_MODELVIEW);
 
 	// Debug, this has to be in OctreeRender
-	TerrainManagerRender(Scene->Camera);
+	// TerrainManagerRender(Scene->Camera);
 	
 	OctreeRender(Scene->Octree, Scene->Camera, true);
 
@@ -166,7 +162,7 @@ void SceneManagerUpdate(struct SceneType * Scene, float ElapsedTime)
         Pitch = TARGET_ROLLING_SPEED;
 		CameraUpdated = true;
     }
-
+/*
     if (WindowIsKeyPressed(D) || WindowIsKeyPressed(Right))
 	{
         Heading = -TARGET_HEADING_SPEED;
@@ -178,41 +174,65 @@ void SceneManagerUpdate(struct SceneType * Scene, float ElapsedTime)
         Heading = TARGET_HEADING_SPEED;
 		CameraUpdated = true;
 	}
+*/
+
+    if (WindowIsKeyPressed(N))
+	{
+        Heading = -TARGET_HEADING_SPEED;
+		CameraUpdated = true;
+	}
+
+    if (WindowIsKeyPressed(M))
+	{
+        Heading = TARGET_HEADING_SPEED;
+		CameraUpdated = true;
+	}
 
 	if (WindowIsKeyPressed(P))
 	{
 		SceneManagerReset(Scene);
-		Vector3fSetNull(&CameraTarget->Position);
+		Vector3fSetNull(&Points[CameraTarget]->Position);
+	}
+
+	if (WindowIsKeyPressed(O))
+	{
+		if (CameraTarget >= 31)
+			CameraTarget = 0;
+		
+		Color4ubSet(&Points[CameraTarget]->Attr.Point->Color, 255, 0, 255, 127);
+		Color4ubSet(&Points[CameraTarget + 1]->Attr.Point->Color, 0, 255, 0, 127);
+
+		CameraTarget++;
 	}
 
 	if (CameraUpdated)
 	{
 		char TriangleCountStr[255];
 
-		ForwardSpeed = ClipTargetToScene(CameraTarget, ForwardSpeed, ElapsedTime);
+		ForwardSpeed = ClipTargetToScene(Points[CameraTarget], ForwardSpeed, ElapsedTime);
 
-		EntitySetVelocity(CameraTarget, 0.0f, 0.0f, ForwardSpeed);
-		EntityOrient(CameraTarget, Heading, 0.0f, 0.0f);
-		EntityRotate(CameraTarget, 0.0f, Pitch, 0.0f);
-		EntityUpdate(CameraTarget, ElapsedTime);
+		// Update camera target
+		EntitySetVelocity(Points[CameraTarget], 0.0f, 0.0f, ForwardSpeed);
+		EntityOrient(Points[CameraTarget], Heading, 0.0f, 0.0f);
+		EntityRotate(Points[CameraTarget], 0.0f, Pitch, 0.0f);
 
 		CameraRotate(Scene->Camera, (ForwardSpeed >= 0.0f) ? Heading : -Heading, 0.0f);
-		CameraLookAt(Scene->Camera, &CameraTarget->Position);
+		CameraLookAtEx(Scene->Camera, &Scene->Camera->Eye, &Points[CameraTarget]->Position, &Vector3fAxisY);
 		CameraUpdate(Scene->Camera, ElapsedTime);
 
 		CameraUpdateFrustum(Scene->Camera);
 
-		OctreeUpdate(Scene->Octree, Scene->Camera);
+		OctreeUpdate(Scene->Octree, ElapsedTime);
 
 //		SkyUpdate(Scene->Sky, Scene->Camera);
 
 		PatchDebugTriangles(TriangleCountStr);
 
-		sprintf(CameraDebugText, "ElapsedTime: %f %s\nPosition: (%f, %f, %f)\nEye: (%f, %f, %f)",
-				ElapsedTime,
-				TriangleCountStr,
-				CameraTarget->Position.x, CameraTarget->Position.y, CameraTarget->Position.z,
-				Scene->Camera->Eye.x, Scene->Camera->Eye.y, Scene->Camera->Eye.z);
+		//sprintf(CameraDebugText, "ElapsedTime: %f %s\nPosition: (%f, %f, %f)\nEye: (%f, %f, %f)",
+		//		ElapsedTime,
+		//		TriangleCountStr,
+		//		CameraTarget->Position.x, CameraTarget->Position.y, CameraTarget->Position.z,
+		//		Scene->Camera->Eye.x, Scene->Camera->Eye.y, Scene->Camera->Eye.z);
 	}
 }
 

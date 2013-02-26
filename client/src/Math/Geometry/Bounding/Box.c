@@ -256,7 +256,7 @@ uint32 BoundingBoxShortestAxis(struct BoundingBox * Box, double * Distance)
 ////////////////////////////////////////////////////////////
 double BoundingBoxAxisDistance(struct BoundingBox * Box, uint32 Axis)
 {
-	if (Axis < 3)
+	if (Box && Axis < 3)
 	{
 		double Distances[3] = { (double)fabs(Box->Bounds[0].x - Box->Bounds[1].x),
 							    (double)fabs(Box->Bounds[0].y - Box->Bounds[1].y),

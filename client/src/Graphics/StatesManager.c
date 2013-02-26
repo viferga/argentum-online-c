@@ -8,11 +8,6 @@
 //#define		STATES_LIGHT(ID)			0x0##ID
 //static GLenum glLightId[]= { GL_LIGHT0, GL_LIGHT1, GL_LIGHT2, GL_LIGHT3,
 //							 GL_LIGHT4, GL_LIGHT5, GL_LIGHT6, GL_LIGHT7 };
-// Default initialization
-// States->Data[STATES_RENDERING_MODE] = STATES_RENDERING_3D;
-// States->Data[STATES_BLEND_MODE]		= STATES_BLEND_ALPHA;
-// States->Data[STATES_POLYGON_MODE]	= STATES_POLYGON_FILL;
-// States->Data[STATES_COLOR_MODE]		= STATES_COLOR_ENABLED;
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -24,6 +19,20 @@ bool StatesManagerIsModified(struct StatesStack * States, uint32 State)
 				   (States->Data[States->Pointer * STATES_MODE_SIZE + State] !=
 				    States->Data[(States->Pointer - 1) * STATES_MODE_SIZE + State])
 				 );
+}
+
+void StatesManagerInitialize(struct StatesStack * States)
+{
+	// Default initialization
+	StatesManagerReset(States);
+
+	StatesManagerSet(States, STATES_DITHER_MODE,	STATES_DITHER_ENABLED);
+	StatesManagerSet(States, STATES_TEXTURING_MODE,	STATES_TEXTURING_2D);
+	StatesManagerSet(States, STATES_DEPTH_MODE,		STATES_DEPTH_ENABLED);
+	StatesManagerSet(States, STATES_LIGHTING_MODE,	STATES_LIGHTING_ENABLED);
+	StatesManagerSet(States, STATES_BLEND_MODE,		STATES_BLEND_NORMAL);
+	StatesManagerSet(States, STATES_POLYGON_MODE,	STATES_POLYGON_FILL); // STATES_POLYGON_WIREFRAME
+	StatesManagerSet(States, STATES_COLOR_MODE,		STATES_COLOR_ENABLED);
 }
 
 void StatesManagerReset(struct StatesStack * States)

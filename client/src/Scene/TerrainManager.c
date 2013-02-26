@@ -190,13 +190,13 @@ void TerrainManagerRender(struct CameraType * Camera)
     glDisable(GL_TEXTURE_2D);   */
 
 	// Light values and coordinates
-	/*GLfloat  whiteLight[]    = { 0.45f,  0.45f, 0.45f, 1.0f };
+	GLfloat  whiteLight[]    = { 0.45f,  0.45f, 0.45f, 1.0f };
 	GLfloat  ambientLight[]  = { 0.25f,  0.25f, 0.25f, 1.0f };
 	GLfloat  diffuseLight[]  = { 0.50f,  0.50f, 0.50f, 1.0f };
-	GLfloat	 lightPos[]      = { 0.00f,300.00f, 0.00f, 0.0f };*/
+	GLfloat	 lightPos[]      = { 0.00f,300.00f, 0.00f, 0.0f };
 
-	// Reset coordinate system
-	/*glMatrixMode(GL_PROJECTION);
+	/*// Reset coordinate system
+	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
 	
 	{
@@ -206,7 +206,7 @@ void TerrainManagerRender(struct CameraType * Camera)
 		double  bottom;
 		double  top;
 		
-		right = 1.0f * tan( gFovX/2.0 * MATH_PI/180.0f );
+		right = 1.0f * tan( Camera->Fovx/2.0 * MATH_PI/180.0f );
 		top = right / (1024.0f/768.0f);
 		bottom = -top;
 		left = -right;
@@ -218,11 +218,11 @@ void TerrainManagerRender(struct CameraType * Camera)
 	//glEnable(GL_CULL_FACE);		// Cull back-facing triangles
 	
 	// Setup and enable light 0
-	/*glLightModelfv(GL_LIGHT_MODEL_AMBIENT,ambientLight);
+	glLightModelfv(GL_LIGHT_MODEL_AMBIENT,ambientLight);
 	glLightfv(GL_LIGHT0,GL_AMBIENT,ambientLight);
 	glLightfv(GL_LIGHT0,GL_DIFFUSE,diffuseLight);
 	glLightfv(GL_LIGHT0,GL_POSITION,lightPos);
-	glEnable(GL_LIGHT0);*/
+	glEnable(GL_LIGHT0);
 
 		glDisable(GL_LIGHTING);
 		glDisable(GL_TEXTURE_2D);
@@ -243,8 +243,8 @@ void TerrainManagerRender(struct CameraType * Camera)
 	glLoadIdentity();
 
 	glMatrixMode(GL_MODELVIEW);
-	glPushMatrix();*/
-
+	glPushMatrix();
+*/
 	// Rotate to the Camera Rotation angle
 	/*glRotatef(gCameraRotation[0], 1.f, 0.f, 0.f);
 	glRotatef(gCameraRotation[1], 0.f, 1.f, 0.f);

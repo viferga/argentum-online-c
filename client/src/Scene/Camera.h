@@ -55,4 +55,6 @@ void CameraUpdate(struct CameraType * Camera, float ElapsedTime);
 
 void CameraUpdateFrustum(struct CameraType * Camera);
 
+
+
 #endif // SCENE_CAMERA_H

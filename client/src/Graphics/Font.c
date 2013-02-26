@@ -24,6 +24,8 @@ bool FontInitialize()
 		for (i = 0; i < FONT_LIST_SIZE - 1; i++)
 		{
 			FontList[i].Loaded = false;
+			FontList[i].Texture = NULL;
+			FontList[i].Glyph = NULL;
 		}
 
 		FontDefault = FontLoad("data/fonts/font0.ttf", 5);
@@ -221,6 +223,9 @@ void FontRender(FontTexture * Font, float x, float y, char * Text, GLubyte * Col
 {
 	float OffsetX = 0.0f;
 	char * ch = &Text[0];
+
+	if (!Font)
+		return;
 
 	glPushAttrib(GL_LIST_BIT|GL_CURRENT_BIT|GL_ENABLE_BIT|GL_TRANSFORM_BIT);
 	glMatrixMode(GL_MODELVIEW);

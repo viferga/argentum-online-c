@@ -34,7 +34,7 @@ struct ModelJoint
 	struct Quaternion	Orient;
 };
 
-struct ModelJointInfo
+struct ModelJointInfo // Hierarchy Element
 {
 	char  Name[64];
 	int32 Parent;
@@ -146,6 +146,12 @@ bool ModelLoad(struct ModelType * Model, char * Name);
 
 void ModelUpdate(struct ModelType * Model, float ElapsedTime);
 
+void ModelRender(struct ModelType * Model);
+
+void ModelGenerateSkeletons(struct ModelType * Model);
+
+void ModelUpdateAnim(struct ModelType * Model, int32 FrameIndex, float Percent, struct ModelJoint * Joint);
+
 
 //struct ModelAnimationInfo
 //{
@@ -167,13 +173,6 @@ struct Frame
     float max[3]; // max point of bounding box
 };
 
-struct JointInfo
-{
-    char name[64];
-    int parentIndex;
-    int flags;
-    int startIndex;
-};
 
 // stores data from an anim file
 struct Anim

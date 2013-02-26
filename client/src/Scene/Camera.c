@@ -262,13 +262,13 @@ void CameraUpdate(struct CameraType * Camera, float ElapsedTime)
     CameraUpdateOrientation(Camera, ElapsedTime);
 
     //if (Camera->EnableSpring)
-	//{
+	{
     //    CameraUpdateViewMatrixEx(Camera, ElapsedTime);
-	//}
+	}
     //else
-	//{
+	{
 		CameraUpdateViewMatrix(Camera);
-	//}
+	}
 }
 
 void CameraUpdateFrustum(struct CameraType * Camera)

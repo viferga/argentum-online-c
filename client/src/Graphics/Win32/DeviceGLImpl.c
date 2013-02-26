@@ -12,7 +12,7 @@ HGLRC DeviceGLContext = NULL;	///< OpenGL rendering context associated to the HD
 ////////////////////////////////////////////////////////////
 /// Initialize current device (loads extensions and context)
 ////////////////////////////////////////////////////////////
-void DeviceCreate(WndContext Target, struct VideoMode * Mode, struct WindowSettings * Params)
+void DeviceCreate(ContextType Target, struct VideoMode * Mode, struct WindowSettings * Params)
 {
 	int BestFormat, Color, Score;
 	PIXELFORMATDESCRIPTOR ActualFormat;
@@ -155,31 +155,6 @@ void DeviceDestroy()
 }
 
 ////////////////////////////////////////////////////////////
-/// Reset current device
-///
-////////////////////////////////////////////////////////////
-void DeviceReset()
-{
-	// Reset the current viewport
-	// glViewport(0, 0, 1024, 768);
-}
-
-////////////////////////////////////////////////////////////
-/// Clear current device
-////////////////////////////////////////////////////////////
-void DeviceClear(bool ClearDepth)
-{
-	if (ClearDepth == true)
-	{
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	}
-	else
-	{
-		glClear(GL_COLOR_BUFFER_BIT);
-	}
-}
-
-////////////////////////////////////////////////////////////
 /// Check if the current context is created
 ////////////////////////////////////////////////////////////
 bool DeviceContextValid()
@@ -206,7 +181,7 @@ void DeviceUseVerticalSync(bool Enabled)
 ////////////////////////////////////////////////////////////
 /// Set the render context associated to window context
 ////////////////////////////////////////////////////////////
-void DeviceSetRenderTarget(WndContext Target)
+void DeviceSetRenderTarget(ContextType Target)
 {
 	if (Target != NULL)
 	{
@@ -220,13 +195,4 @@ void DeviceSetRenderTarget(WndContext Target)
         if (wglGetCurrentContext() == DeviceGLContext)
             wglMakeCurrent(NULL, NULL);
 	}
-}
-
-////////////////////////////////////////////////////////////
-// Prints graphic device and OpenGL features
-////////////////////////////////////////////////////////////
-void DevicePrintFeatures()
-{
-//	printf("Vendor:         %s\nRenderer: 	%s\nOpenGL Version: %s\nGLSL Version:	%s\nExtensions:	%s\n",
-//			glInfo.Vendor,  glInfo.Renderer, glInfo.Version,	glInfo.ShaderVersion,	glInfo.Extensions);
 }

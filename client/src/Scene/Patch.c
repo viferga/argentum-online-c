@@ -136,7 +136,7 @@ void PatchRender(struct PatchType * Patch)
 	
 	// Translate the patch to the proper world coordinates
 	glTranslatef((GLfloat)Patch->World.x, 0, (GLfloat)Patch->World.y);
-	glBegin(GL_TRIANGLES);
+	glBegin(GL_TRIANGLES); // todo: improve this..
 		
 		PatchRecursRender (	Patch,
 			&Patch->BaseLeft,

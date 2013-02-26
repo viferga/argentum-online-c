@@ -31,7 +31,7 @@ bool TerrainCreate(struct TerrainType * Terrain)
 	}
 
 	// Set terrain scale
-	Vector3fSet(&Terrain->Scale, 50.0f, 10.0f, 50.0f);
+	Vector3fSet(&Terrain->Scale, 1.0f, 1.0f, 1.0f);
 
 	return true;
 }
@@ -139,16 +139,18 @@ void TerrainRender(struct TerrainType * Terrain)
 	// Scale the terrain by the terrain scale specified at compile time
 	glScalef(Terrain->Scale.x, Terrain->Scale.y, Terrain->Scale.z);
 
+	//glTranslatef(-50.0f, -20.0f, -50.0f);
+
 	//glTranslatef(-PATCH_MAP_SIZE * 0.5f, 0.0f, -PATCH_MAP_SIZE * 0.5f);
 
 	//glTranslatef((-PATCH_MAP_SIZE * 0.5f) * Terrain->Scale.x, 0.0f, (-PATCH_MAP_SIZE * 0.5f) * Terrain->Scale.z);
 
 	for (Count = 0; Count < PATCHES_PER_SIDE * PATCHES_PER_SIDE; Count++, Patch++)
 	{
-		if (Patch->Visible)
-		{
+		//if (Patch->Visible)
+		//{
 			PatchRender(Patch);
-		}
+		//}
 	}
 
 	// Check to see if we got close to the desired number of triangles

@@ -47,7 +47,7 @@ void OctreeDestroy(struct OctreeType * Octree);
 
 void OctreeRender(struct OctreeType * Octree, struct CameraType * Camera, bool Debug);
 
-void OctreeUpdate(struct OctreeType * Octree, struct CameraType * Camera);
+void OctreeUpdate(struct OctreeType * Octree, float ElapsedTime);
 
 bool OctreeHasChildren(struct OctreeType * Octree);
 

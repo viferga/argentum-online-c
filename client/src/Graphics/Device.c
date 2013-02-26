@@ -184,8 +184,11 @@ void DeviceCreate(ContextType Target, struct VideoMode * Mode, struct WindowSett
 ////////////////////////////////////////////////////////////
 void DeviceDestroy()
 {
-	wglDeleteContext(DeviceGLContext);
-	DeviceGLContext = NULL;
+	if (DeviceGLContext)
+	{
+		wglDeleteContext(DeviceGLContext);
+		DeviceGLContext = NULL;
+	}
 
 	Deallocate(DeviceInfoImpl.Extensions);
 }
@@ -416,7 +419,7 @@ bool DeviceInitialize()
 		char * DevExtImpl = (char*)((PFNWGLGETEXTENSIONSSTRINGEXTPROC)DeviceGetExtension("wglGetExtensionsStringEXT"))();
 		uint32 DevExtSize = strlen(DevExt); 
 		uint32 ExtStrSize = DevExtSize + strlen(DevExtImpl);
-		DeviceInfoImpl.Extensions = Allocate(ExtStrSize);
+		DeviceInfoImpl.Extensions = Allocate(ExtStrSize + 1);
 
 		strcpy(DeviceInfoImpl.Extensions, DevExt);
 		strcpy(&DeviceInfoImpl.Extensions[DevExtSize], DevExtImpl);

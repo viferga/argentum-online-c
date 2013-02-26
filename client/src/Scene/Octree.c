@@ -148,9 +148,35 @@ void OctreeRender(struct OctreeType * Octree, struct CameraType * Camera, bool D
 	//}
 }
 
-void OctreeUpdate(struct OctreeType * Octree, struct CameraType * Camera)
+void OctreeUpdate(struct OctreeType * Octree, float ElapsedTime)
 {
+	//if (FrustumCheckCube(&Camera->Frustum, &Octree->Center, Octree->Radius))
+	//{
+		if (Octree->Type != OCT_NODE_TYPE_LEAF && Octree->Type != OCT_NODE_TYPE_NULL)
+		{
+			uint32 i;
 
+			for (i = 0; i < 8; i++)
+			{
+				if (Octree->Child[i])
+				{
+					OctreeUpdate(Octree->Child[i], ElapsedTime);
+				}
+			}
+		}
+
+		// Render entities
+		if (Octree->List)
+		{
+			struct EntityNode * Iterator = Octree->List->First;
+
+			while (Iterator != NULL)
+			{
+				EntityUpdate(Iterator->Data, ElapsedTime);
+				Iterator = Iterator->Next;
+			}
+		}
+	//}
 }
 
 bool OctreeHasChildren(struct OctreeType * Octree)

@@ -313,7 +313,7 @@ void EntityUpdate(struct EntityType * Entity, float ElapsedTime)
 
 void EntityRender(struct EntityType * Entity)
 {
-	glPushMatrix();
+	//glPushMatrix();
 	glLoadMatrixf(&Entity->WorldMatrix.m[0][0]);
 
 	switch (Entity->Type)
@@ -350,12 +350,11 @@ void EntityRender(struct EntityType * Entity)
 
 		case ENTITY_POINT :
 		{
-			glTranslatef(Entity->Position.x, Entity->Position.y, Entity->Position.z);
 			PointRender(Entity->Attr.Point);
 			break;
 		}
 	}
 
-	glPopMatrix();
+	//glPopMatrix();
 }
 
