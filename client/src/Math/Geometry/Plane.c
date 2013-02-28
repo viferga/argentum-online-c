@@ -4,7 +4,56 @@
 #include <Math/Geometry/Plane.h>
 #include <Math/Geometry/Matrix.h>
 
-float PlaneNormalizeEx(struct Plane * Dest, struct Plane * Src)
+void PlaneSetSignBits(struct PlaneType * Plane)
+{
+	float InvLen = 1.0f / Vector3fLength(&Plane->v);
+
+	if (InvLen != 1.0f)
+	{
+		Vector3fMultiply(&Plane->v, InvLen);
+		Plane->d *= InvLen;
+	}
+
+	Plane->SignBits = 0;
+
+	if		(fabs(Plane->a) == 1.0f)	Plane->SignBits  = 1 << 0;
+	else if (fabs(Plane->b) == 1.0f)	Plane->SignBits  = 1 << 1;
+	else if (fabs(Plane->c) == 1.0f)	Plane->SignBits  = 1 << 2;
+	if		(Plane->a < 0.0f)			Plane->SignBits |= 1 << 3;
+	if		(Plane->b < 0.0f)			Plane->SignBits |= 1 << 4;
+	if		(Plane->c < 0.0f)			Plane->SignBits |= 1 << 5;
+}
+
+bool PlaneCheckPoint(struct PlaneType * Plane, struct Vector3f * Point)
+{
+	float PlaneEqVal = Plane->d;
+
+	if (Plane->SignBits & 7)
+	{
+		uint32 i;
+
+		for (i = 0; i < 3; i++)
+		{
+			if (Plane->SignBits & (1 << i))
+			{
+				PlaneEqVal += (Plane->SignBits & (8 << i)) ? -Point->v[i] : Point->v[i];
+				break;
+			}
+		}
+	}
+	else
+	{
+		PlaneEqVal += Vector3fDot(&Plane->v, Point);
+	}
+
+	return (PlaneEqVal < 0.0f);
+}
+
+void PlaneTranslate(struct PlaneType * Plane, struct Vector3f * Vector)
+{
+	Plane->d -= Vector3fDot(&Plane->v, Vector);
+}
+float PlaneNormalizeEx(struct PlaneType * Dest, struct PlaneType * Src)
 {
 	float Normal = PlaneGetNormal(Src);
 
@@ -23,85 +72,34 @@ float PlaneNormalizeEx(struct Plane * Dest, struct Plane * Src)
 	return Normal;
 }
 
-float PlaneNormalize(struct Plane * P)
+float PlaneNormalize(struct PlaneType * Plane)
 {
-	float Normal = PlaneGetNormal(P);
+	float Normal = PlaneGetNormal(Plane);
 
 	if (Normal)
 	{
-		P->a /= Normal;
-		P->b /= Normal;
-		P->c /= Normal;
-		P->d /= Normal;
+		Plane->a /= Normal;
+		Plane->b /= Normal;
+		Plane->c /= Normal;
+		Plane->d /= Normal;
 	}
 	else
 	{
-		P->a = P->b = P->c = P->d = 0.0f;
+		Plane->a = Plane->b = Plane->c = Plane->d = 0.0f;
 	}
 
 	return Normal;
 }
 
-float PlaneGetNormal(struct Plane * P)
+float PlaneGetNormal(struct PlaneType * Plane)
 {
-	return (float)sqrt(P->a * P->a + P->b * P->b + P->c * P->c);
+	return (float)sqrt(Plane->a * Plane->a + Plane->b * Plane->b + Plane->c * Plane->c);
 }
 
-float PlaneDotCoord(struct Plane * P, struct Vector3f * Vector)
+float PlaneDotCoord(struct PlaneType * Plane, struct Vector3f * Vector)
 {
-	if (!P || !Vector)
+	if (!Plane || !Vector)
 		return 0.0f;
 
-	return P->a * Vector->x + P->b * Vector->y + P->c * Vector->z + P->d;
-}
-
-////////////////////////////////////////////////////////////
-/// Return the intersection between three planes,
-/// make sure that three planes are intersected in a point
-////////////////////////////////////////////////////////////
-void PlaneIntersection(struct Plane * p1, struct Plane * p2, struct Plane * p3, struct Vector3f * Point)
-{
-	struct Matrix3f A = { p1->a, p1->b, p1->c,
-							p2->a, p2->b, p2->c,
-							p3->a, p3->b, p3->c };
-
-	struct Matrix3f Ax = { p1->d, p1->b, p1->c,
-							 p2->d, p2->b, p2->c,
-							 p3->d, p3->b, p3->c };
-
-	struct Matrix3f Ay = { p1->a, p1->d, p1->c,
-							 p2->a, p2->d, p2->c,
-							 p3->a, p3->d, p3->c };
-
-	struct Matrix3f Az = { p1->a, p1->b, p1->d,
-							 p2->a, p2->b, p2->d,
-							 p3->a, p3->b, p3->d };
-
-
-	float DetA = Matrix3fDeterminant(&A);
-
-	Point->x = Matrix3fDeterminant(&Ax) / DetA;
-	Point->y = Matrix3fDeterminant(&Ay) / DetA;
-	Point->z = Matrix3fDeterminant(&Az) / DetA;
-}
-
-void PlaneIntersectionProjected(struct Plane * p1, struct Plane * p2, struct Plane * p3, struct Vector2f * Point)
-{
-	struct Matrix3f A = { p1->a, p1->b, p1->c,
-							p2->a, p2->b, p2->c,
-							p3->a, p3->b, p3->c };
-
-	struct Matrix3f Ax = { p1->d, p1->b, p1->c,
-							 p2->d, p2->b, p2->c,
-							 p3->d, p3->b, p3->c };
-
-	struct Matrix3f Az = { p1->a, p1->b, p1->d,
-							 p2->a, p2->b, p2->d,
-							 p3->a, p3->b, p3->d };
-
-
-	float DetA = Matrix3fDeterminant(&A);
-
-	Point->x = Matrix3fDeterminant(&Ax) / DetA;
-	Point->y = Matrix3fDeterminant(&Az) / DetA;
+	return Plane->a * Vector->x + Plane->b * Vector->y + Plane->c * Vector->z + Plane->d;
 }

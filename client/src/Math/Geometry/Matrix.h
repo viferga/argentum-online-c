@@ -11,19 +11,26 @@
 ////////////////////////////////////////////////////////////
 struct Matrix3f
 {
-	float m[3][3]; // todo: union
+	union
+	{
+		float m[3][3];
+		float v[9];
+	};
 };
 
 struct Matrix4f
 {
-	float m[4][4];
+	union
+	{
+		float m[4][4];
+		float v[16];
+	};
 };
-
-float Matrix3fDeterminant(struct Matrix3f * Matrix);
 
 void Matrix4fIdentity(struct Matrix4f * Matrix);
 void Matrix4fCopy(struct Matrix4f * Dest, struct Matrix4f * Source);
 void Matrix4fMultiply(struct Matrix4f * Matrix, struct Matrix4f * A, struct Matrix4f * B);
 void Matrix4fVertor3fMultiply(struct Vector3f * VertOut, struct Matrix4f * Matrix, struct Vector3f * Vert);
+float Matrix3fDeterminant(struct Matrix3f * Matrix);
 
 #endif // MATH_GEOMETRY_MATRIX_H

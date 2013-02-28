@@ -14,6 +14,9 @@
 #define BOUNDING_BOX_INSIDE		0x01
 #define BOUNDING_BOX_OVERLAP	0x02
 
+#define BOUNDING_BOX_MIN		0x00
+#define BOUNDING_BOX_MAX		0x01
+
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
@@ -81,6 +84,21 @@ uint32 BoundingBoxCollisionCube(struct BoundingBox * Box, struct Vector3f * Cent
 /// Check if a bounding box is colliding with a sphere (qri algorithm)
 ////////////////////////////////////////////////////////////
 uint32 BoundingBoxCollisionSphere(struct BoundingBox * Box, struct Vector3f * Sphere, double Radius);
+
+////////////////////////////////////////////////////////////
+/// Check if a bounding box is colliding with a plane
+////////////////////////////////////////////////////////////
+uint32 BoundingBoxCollisionPlane(struct BoundingBox * Box, struct PlaneType * Plane);
+
+////////////////////////////////////////////////////////////
+/// Check if a bounding box is colliding with a view frustum volume
+////////////////////////////////////////////////////////////
+uint32 BoundingBoxCollisionFrustum(struct BoundingBox * Box, struct FrustumType * Frustum, uint32 ClipFlags);
+
+////////////////////////////////////////////////////////////
+/// Check if a bounding box is colliding with a line
+////////////////////////////////////////////////////////////
+bool BoundingBoxCollisionLine(struct BoundingBox * Box, struct Vector3f * p0, struct Vector3f * p1, float * s0, float * s1);
 
 ////////////////////////////////////////////////////////////
 /// Distance squared to a point from the box (arvos algorithm)

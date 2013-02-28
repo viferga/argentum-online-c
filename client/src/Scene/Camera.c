@@ -269,15 +269,17 @@ void CameraUpdate(struct CameraType * Camera, float ElapsedTime)
 	{
 		CameraUpdateViewMatrix(Camera);
 	}
+
+	CameraUpdateFrustum(Camera);
 }
 
 void CameraUpdateFrustum(struct CameraType * Camera)
 {
-	// todo: check this..
-
 	struct Matrix4f ViewProjection;
 
 	Matrix4fMultiply(&ViewProjection, &Camera->ViewMatrix, &Camera->ProjMatrix);
 
 	FrustumUpdate(&Camera->Frustum, &ViewProjection, Camera->ZFar);
+
+	// FrustumUpdateEx(
 }
