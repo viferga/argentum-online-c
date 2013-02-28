@@ -84,16 +84,6 @@ void PatchComputeVariance(struct PatchType * Patch)
 /// Set patch's visibility flag
 void PatchSetVisibility(struct PatchType * Patch, struct FrustumType * Frustum)
 {
-	/*
-	// Get patch's center point
-	int32 PatchCenterX = (int32)Patch->World.x + PATCH_SIZE / 2 - (1024 / 2);
-	int32 PatchCenterY = (int32)Patch->World.y + PATCH_SIZE / 2 - (1024 / 2);
-	
-	// Set visibility flag (orientation of both triangles must be counter clockwise)
-	Patch->Visible = (MathTriangleOrientation(EyeX,  EyeY,  RightX, RightY, PatchCenterX, PatchCenterY) < 0) &&
-					 (MathTriangleOrientation(LeftX, LeftY, EyeX,   EyeY,   PatchCenterX, PatchCenterY) < 0);
-	*/
-
 	struct Vector3f Center;
 
 	Vector3fSet(&Center, Patch->World.x + PATCH_SIZE * 0.5f, 
@@ -289,30 +279,6 @@ void PatchRecursRender(struct PatchType * Patch, struct TriangleNode * Triangle,
 		GLfloat RightZ = Patch->HeightMap[(RightY * PATCH_MAP_SIZE) + RightX];
 		GLfloat ApexZ  = Patch->HeightMap[(ApexY  * PATCH_MAP_SIZE) + ApexX ];
 
-		// Perform lighting calculations if requested.
-		/*if (gDrawMode == DRAW_USE_LIGHTING)
-		{
-			float v[3][3];
-			float out[3];
-			
-			// Create a vertex normal for this triangle.
-			// NOTE: This is an extremely slow operation for illustration purposes only.
-			//       You should use a texture map with the lighting pre-applied to the texture.
-			v[0][0] = (GLfloat) leftX;
-			v[0][1] = (GLfloat) leftZ;
-			v[0][2] = (GLfloat) leftY;
-			
-			v[1][0] = (GLfloat) rightX;
-			v[1][1] = (GLfloat) rightZ ;
-			v[1][2] = (GLfloat) rightY;
-			
-			v[2][0] = (GLfloat) apexX;
-			v[2][1] = (GLfloat) apexZ ;
-			v[2][2] = (GLfloat) apexY;
-			
-			calcNormal( v, out );
-			glNormal3fv( out );
-		}*/
 
 		// Perform polygon coloring based on a height sample
 		float fColor = (60.0f + LeftZ) / 256.0f;

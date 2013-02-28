@@ -11,11 +11,11 @@
 #define TARGET_ROLLING_SPEED	280.0f / 4.0f
 
 #define OCT_TEST_RADIUS			512.0f
+#define ENTITY_ARRAY_SIZE		128
 
-char CameraDebugText[255];
-
-struct EntityType * Points[32];
-uint32 CameraTarget;
+char				CameraDebugText[255];
+uint32				CameraTarget;
+struct EntityType * EntityArray[ENTITY_ARRAY_SIZE];
 
 float RandomFloat(float min, float max)
 {
@@ -26,8 +26,8 @@ float RandomFloat(float min, float max)
 
 float ClipTargetToScene(struct EntityType * Entity, float ForwardSpeed, float ElapsedTime)
 {
-    float BoundZ = OCT_TEST_RADIUS * 0.5f - (float)BoundingBoxAxisDistance(Entity->Box, 2);
-    float BoundX = OCT_TEST_RADIUS * 0.5f - (float)BoundingBoxAxisDistance(Entity->Box, 0);
+    float BoundZ = OCT_TEST_RADIUS * 2.0f - (float)BoundingBoxAxisDistance(Entity->Box, VECTOR_COORD_Z);
+    float BoundX = OCT_TEST_RADIUS * 2.0f - (float)BoundingBoxAxisDistance(Entity->Box, VECTOR_COORD_X);
     float Velocity = ForwardSpeed * ElapsedTime;
 	struct Vector3f NewPos;
 	
@@ -46,23 +46,38 @@ float ClipTargetToScene(struct EntityType * Entity, float ForwardSpeed, float El
 
 void SceneManagerInitialize(struct SceneType * Scene)
 {
-	// Test
 	uint32 i;
 
-	for (i = 0; i < 32; i++)
+	if (!TerrainManagerInitialize())
+			return;
+
+	// Add terrain paths to octree
+	EntityArray[0] = EntityCreate(ENTITY_TERRAIN);
+	
+	TerrainManagerCreate(0, EntityArray[0]->Attr.Terrain);
+
+	TerrainAttachCamera(EntityArray[0]->Attr.Terrain, Scene->Camera);
+
+	OctreeAddEntity(Scene->Octree, EntityArray[0]);
+
+	// Test
+	for (i = 1; i < ENTITY_ARRAY_SIZE; i++)
 	{
-		Points[i] = EntityCreate(ENTITY_POINT);
-		Points[i]->ConstrainedToWorldYAxis = true;
-		EntitySetPosition(Points[i], RandomFloat(-OCT_TEST_RADIUS, OCT_TEST_RADIUS),
-									 RandomFloat(-OCT_TEST_RADIUS, OCT_TEST_RADIUS),
-									 RandomFloat(-OCT_TEST_RADIUS, OCT_TEST_RADIUS));
-		// by now..
-		BoundingBoxSetRadius(Points[i]->Box, &Points[i]->Position, 3.0f);
-		OctreeAddEntity(Scene->Octree, Points[i]);
+		// Create entity
+		EntityArray[i] = EntityCreate(ENTITY_POINT);
+		EntityArray[i]->ConstrainedToWorldYAxis = true;
+		EntitySetPosition(EntityArray[i], RandomFloat(-OCT_TEST_RADIUS * 2.0f, OCT_TEST_RADIUS * 2.0f),
+										  RandomFloat(-OCT_TEST_RADIUS * 2.0f, OCT_TEST_RADIUS * 2.0f),
+										  RandomFloat(-OCT_TEST_RADIUS * 2.0f, OCT_TEST_RADIUS * 2.0f));
+		// By default
+		BoundingBoxSetRadius(EntityArray[i]->Box, &EntityArray[i]->Position, 3.0f);
+
+		// Add to octree
+		OctreeAddEntity(Scene->Octree, EntityArray[i]);
 	}
 
-	// Player
-	CameraTarget = 0;
+	// Initialize camera target
+	CameraTarget = 1;
 
 	// Reset scene
 	SceneManagerReset(Scene);
@@ -83,9 +98,6 @@ struct SceneType * SceneManagerCreate()
 //		Scene->Sky	  = SkyCreate();
 
 		SceneManagerInitialize(Scene);
-
-		if (!(TerrainManagerInitialize() && TerrainManagerLoad(0)))
-			return NULL;
 
 		return Scene;
 	}
@@ -109,10 +121,6 @@ void SceneManagerDestroy(struct SceneType * Scene)
 
 void SceneManagerReset(struct SceneType * Scene)
 {
-	//struct Vector3f DefaultEye = { 0.0f,
-	//							   (float)BoundingBoxAxisDistance(CameraTarget->Box, 1) * 1.5f,
-	//							   (float)BoundingBoxAxisDistance(CameraTarget->Box, 2) * 4.5f };
-
 	struct Vector3f DefaultEye = { 0.0f, 75.0f, -100.0f };
 
 	CameraPerspective(Scene->Camera, CAMERA_DEFAULT_FOVX, 
@@ -152,80 +160,88 @@ void SceneManagerUpdate(struct SceneType * Scene, float ElapsedTime)
 	if (WindowIsKeyPressed(W) || WindowIsKeyPressed(Up))
     {
         ForwardSpeed = TARGET_FORWARD_SPEED;
-        Pitch = -TARGET_ROLLING_SPEED;
 		CameraUpdated = true;
     }
 
     if (WindowIsKeyPressed(S) || WindowIsKeyPressed(Down))
     {
         ForwardSpeed = -TARGET_FORWARD_SPEED;
-        Pitch = TARGET_ROLLING_SPEED;
 		CameraUpdated = true;
     }
-/*
+
     if (WindowIsKeyPressed(D) || WindowIsKeyPressed(Right))
 	{
-        Heading = -TARGET_HEADING_SPEED;
-		CameraUpdated = true;
+		Pitch = -TARGET_ROLLING_SPEED;
+        CameraUpdated = true;
 	}
 
     if (WindowIsKeyPressed(A) || WindowIsKeyPressed(Left))
 	{
-        Heading = TARGET_HEADING_SPEED;
-		CameraUpdated = true;
+		Pitch = TARGET_ROLLING_SPEED;
+        CameraUpdated = true;
 	}
-*/
 
     if (WindowIsKeyPressed(N))
 	{
-        Heading = -TARGET_HEADING_SPEED;
-		CameraUpdated = true;
+        //Heading = -TARGET_HEADING_SPEED;
+		//CameraUpdated = true;
 	}
 
     if (WindowIsKeyPressed(M))
 	{
-        Heading = TARGET_HEADING_SPEED;
-		CameraUpdated = true;
+        //Heading = TARGET_HEADING_SPEED;
+		//CameraUpdated = true;
 	}
 
 	if (WindowIsKeyPressed(P))
 	{
 		SceneManagerReset(Scene);
-		Vector3fSetNull(&Points[CameraTarget]->Position);
+		Vector3fSetNull(&EntityArray[CameraTarget]->Position);
 	}
 
 	if (WindowIsKeyPressed(O))
 	{
-		if (CameraTarget >= 31)
-			CameraTarget = 0;
 		
-		Color4ubSet(&Points[CameraTarget]->Attr.Point->Color, 255, 0, 255, 127);
-		Color4ubSet(&Points[CameraTarget + 1]->Attr.Point->Color, 0, 255, 0, 127);
+		Color4ubSet(&EntityArray[CameraTarget]->Attr.Point->Color, 255, 0, 255, 127);
 
 		CameraTarget++;
+
+		if (CameraTarget == (ENTITY_ARRAY_SIZE - 1))
+			CameraTarget = 1;
+
+		Color4ubSet(&EntityArray[CameraTarget]->Attr.Point->Color, 0, 255, 0, 127);
 	}
 
 	if (CameraUpdated)
 	{
+		struct Vector3f FollowEye;
 		char TriangleCountStr[255];
 
-		ForwardSpeed = ClipTargetToScene(Points[CameraTarget], ForwardSpeed, ElapsedTime);
+		// Update camera target entity
+		ForwardSpeed = ClipTargetToScene(EntityArray[CameraTarget], ForwardSpeed, ElapsedTime);
 
-		// Update camera target
-		EntitySetVelocity(Points[CameraTarget], 0.0f, 0.0f, ForwardSpeed);
-		EntityOrient(Points[CameraTarget], Heading, 0.0f, 0.0f);
-		EntityRotate(Points[CameraTarget], 0.0f, Pitch, 0.0f);
+		EntitySetVelocity(EntityArray[CameraTarget], 0.0f, 0.0f, ForwardSpeed);
+		
+		EntityOrient(EntityArray[CameraTarget], Heading, 0.0f, 0.0f);
+		
+		EntityRotate(EntityArray[CameraTarget], Pitch, 0.0f, 0.0f);
 
+		// Update camera
 		CameraRotate(Scene->Camera, (ForwardSpeed >= 0.0f) ? Heading : -Heading, 0.0f);
-		CameraLookAtEx(Scene->Camera, &Scene->Camera->Eye, &Points[CameraTarget]->Position, &Vector3fAxisY);
+		
+		CameraLookAt(Scene->Camera, &EntityArray[CameraTarget]->Position);
+		
 		CameraUpdate(Scene->Camera, ElapsedTime);
 
 		CameraUpdateFrustum(Scene->Camera);
 
+		// Update octree
 		OctreeUpdate(Scene->Octree, ElapsedTime);
 
-//		SkyUpdate(Scene->Sky, Scene->Camera);
+		// Update sky
+		//SkyUpdate(Scene->Sky, Scene->Camera);
 
+		// Update debug
 		PatchDebugTriangles(TriangleCountStr);
 
 		//sprintf(CameraDebugText, "ElapsedTime: %f %s\nPosition: (%f, %f, %f)\nEye: (%f, %f, %f)",

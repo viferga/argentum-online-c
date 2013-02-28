@@ -62,6 +62,7 @@ void EntityManagerClear(struct EntityList * List)
 {
 	EntityManagerRelease(List, false);
 	EntityManagerReset(List);
+	List = NULL;
 }
 
 ////////////////////////////////////////////////////////////

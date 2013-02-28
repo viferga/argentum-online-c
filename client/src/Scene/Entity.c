@@ -54,7 +54,7 @@ struct EntityType * EntityCreate(uint32 Type)
 	{
 		case ENTITY_TERRAIN :
 		{
-			//TerrainCreate(Entity->Attr.Terrain);
+			Entity->Attr.Terrain = TerrainCreate();
 			break;
 		}
 
@@ -100,7 +100,7 @@ void EntityDestroy(struct EntityType * Entity)
 	{
 		case ENTITY_TERRAIN :
 		{
-			//TerrainDestroy(Entity->Attr.Terrain);
+			TerrainDestroy(Entity->Attr.Terrain);
 			break;
 		}
 
@@ -201,8 +201,11 @@ void EntityRotate(struct EntityType * Entity, float Heading, float Pitch, float 
 void EntitySetWorldMatrix(struct EntityType * Entity, struct Matrix4f * WorldMatrix)
 {
 	Matrix4fCopy(&Entity->WorldMatrix, WorldMatrix);
+
 	QuaternionFromMatrix(&Entity->Orientation, WorldMatrix);
+
 	Vector3fSet(&Entity->Position, WorldMatrix->m[3][0], WorldMatrix->m[3][1], WorldMatrix->m[3][2]);
+
     EntityExtractAxes(Entity);
 }
 
@@ -236,7 +239,6 @@ void EntityUpdate(struct EntityType * Entity, float ElapsedTime)
 	Vector3fNormalize(&Heading);
 
     // Update the entity's orientation
-	// todo: check this!!
 	QuaternionToMatrix(&Entity->Orientation, &TempMatrix);
 	QuaternionFromEulerEx(&TempQuat, &TempMatrix, &EulerRotateElapsed, Entity->ConstrainedToWorldYAxis); 
     
@@ -275,7 +277,7 @@ void EntityUpdate(struct EntityType * Entity, float ElapsedTime)
 	{
 		case ENTITY_TERRAIN :
 		{
-			//TerrainUpdate(Entity->Attr.Terrain, &Entity->Position);
+			TerrainUpdate(Entity->Attr.Terrain, ElapsedTime);
 			break;
 		}
 
@@ -287,7 +289,7 @@ void EntityUpdate(struct EntityType * Entity, float ElapsedTime)
 
 		case ENTITY_MODEL :
 		{
-			//ModelUpdate(Entity->Attr.Trigger, &Entity->Position);
+			//ModelUpdate(Entity->Attr.Model, ElapsedTime);
 			break;
 		}
 
@@ -313,14 +315,14 @@ void EntityUpdate(struct EntityType * Entity, float ElapsedTime)
 
 void EntityRender(struct EntityType * Entity)
 {
-	//glPushMatrix();
+	glPushMatrix();
 	glLoadMatrixf(&Entity->WorldMatrix.m[0][0]);
 
 	switch (Entity->Type)
 	{
 		case ENTITY_TERRAIN :
 		{
-			//TerrainRender(Entity->Attr.Terrain, &Entity->Position);
+			TerrainRender(Entity->Attr.Terrain);
 			break;
 		}
 
@@ -355,6 +357,6 @@ void EntityRender(struct EntityType * Entity)
 		}
 	}
 
-	//glPopMatrix();
+	glPopMatrix();
 }
 

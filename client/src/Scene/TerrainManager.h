@@ -21,6 +21,11 @@ bool TerrainManagerInitialize();
 void TerrainManagerDestroy();
 
 ////////////////////////////////////////////////////////////
+/// Append a terrain block and loads it
+////////////////////////////////////////////////////////////
+bool TerrainManagerCreate(uint32 Index, struct TerrainType * Terrain);
+
+////////////////////////////////////////////////////////////
 /// Load dynamically a terrain
 ////////////////////////////////////////////////////////////
 bool TerrainManagerLoad(uint32 Index);
@@ -31,8 +36,8 @@ bool TerrainManagerLoad(uint32 Index);
 bool TerrainManagerSave(uint32 Index);
 
 ////////////////////////////////////////////////////////////
-/// Render the terrain block
+/// Get terrain by id
 ////////////////////////////////////////////////////////////
-void TerrainManagerRender(struct CameraType * Camera);
+struct TerrainType * TerrainManagerGet(uint32 Index);
 
 #endif // SCENE_TERRAINMANAGER_H

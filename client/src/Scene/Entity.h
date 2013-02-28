@@ -9,7 +9,7 @@
 #include <Math/Geometry/Vector.h>
 #include <Math/Geometry/Quaternion.h>
 
-//#include <Scene/Terrain.h>
+#include <Scene/Terrain.h>
 //#include <Scene/Trigger.h>
 //#include <Scene/Model.h>
 #include <Scene/Light.h>

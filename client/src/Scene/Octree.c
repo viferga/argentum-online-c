@@ -99,8 +99,8 @@ void OctreeDestroy(struct OctreeType * Octree)
 
 void OctreeRender(struct OctreeType * Octree, struct CameraType * Camera, bool Debug)
 {
-	//if (FrustumCheckCube(&Camera->Frustum, &Octree->Center, Octree->Radius))
-	//{
+	if (FrustumCheckCube(&Camera->Frustum, &Octree->Box->Center, (float)BoundingBoxAxisDistance(Octree->Box, VECTOR_COORD_X)))
+	{
 		if (Octree->Type != OCT_NODE_TYPE_LEAF && Octree->Type != OCT_NODE_TYPE_NULL)
 		{
 			uint32 i;
@@ -121,7 +121,10 @@ void OctreeRender(struct OctreeType * Octree, struct CameraType * Camera, bool D
 
 			while (Iterator != NULL)
 			{
-				EntityRender(Iterator->Data);
+				if (FrustumCheckBoundingBox(&Camera->Frustum, Iterator->Data->Box, FRUSTUM_INSIDE))
+				{
+					EntityRender(Iterator->Data);
+				}
 				Iterator = Iterator->Next;
 			}
 		}
@@ -129,54 +132,54 @@ void OctreeRender(struct OctreeType * Octree, struct CameraType * Camera, bool D
 
 		if (Debug)
 		{
-			if (Octree->Type == OCT_NODE_TYPE_LEAF)
-			{
-				if (Octree->List->Size > 0)
-				{
-					// Render with red color
-					glColor3f(1.0f, 0.0f, 0.0f);
-				}
-				else
-				{
-					// Render with white color
-					glColor3f(1.0f, 0.0f, 1.0f);
-				}
+			double Distance;
 
-				OctreeDebugRender(&Octree->Box->Center, (float)BoundingBoxAxisDistance(Octree->Box, 0) * 0.5f);
+			BoundingBoxLongestAxis(Octree->Box, &Distance);
+
+			if (Octree->List->Size > 0)
+			{
+				// Render with red color
+				glColor3f(1.0f, 0.0f, 0.0f);
 			}
+			else
+			{
+				// Render with white color
+				glColor3f(1.0f, 1.0f, 1.0f);
+			}
+
+
+			OctreeDebugRender(&Octree->Box->Center, (float)Distance * 0.5f);
 		}
-	//}
+	}
 }
 
 void OctreeUpdate(struct OctreeType * Octree, float ElapsedTime)
 {
-	//if (FrustumCheckCube(&Camera->Frustum, &Octree->Center, Octree->Radius))
-	//{
-		if (Octree->Type != OCT_NODE_TYPE_LEAF && Octree->Type != OCT_NODE_TYPE_NULL)
-		{
-			uint32 i;
+	if (Octree->Type != OCT_NODE_TYPE_LEAF && Octree->Type != OCT_NODE_TYPE_NULL)
+	{
+		uint32 i;
 
-			for (i = 0; i < 8; i++)
+		for (i = 0; i < 8; i++)
+		{
+			if (Octree->Child[i])
 			{
-				if (Octree->Child[i])
-				{
-					OctreeUpdate(Octree->Child[i], ElapsedTime);
-				}
+				OctreeUpdate(Octree->Child[i], ElapsedTime);
 			}
 		}
+	}
 
-		// Render entities
-		if (Octree->List)
+	// Render entities
+	if (Octree->List)
+	{
+		struct EntityNode * Iterator = Octree->List->First;
+
+		while (Iterator != NULL)
 		{
-			struct EntityNode * Iterator = Octree->List->First;
-
-			while (Iterator != NULL)
-			{
-				EntityUpdate(Iterator->Data, ElapsedTime);
-				Iterator = Iterator->Next;
-			}
+			// No restriction here
+			EntityUpdate(Iterator->Data, ElapsedTime);
+			Iterator = Iterator->Next;
 		}
-	//}
+	}
 }
 
 bool OctreeHasChildren(struct OctreeType * Octree)
@@ -184,7 +187,7 @@ bool OctreeHasChildren(struct OctreeType * Octree)
 	return (bool)(Octree &&
 				 (Octree->Type != OCT_NODE_TYPE_NULL) &&
 				 (Octree->Type == OCT_NODE_TYPE_NODE ||
-				 (Octree->Type == OCT_NODE_TYPE_ROOT && Octree->List == NULL)));
+				 (Octree->Type == OCT_NODE_TYPE_ROOT && Octree->Child[0] != NULL)));
 }
 
 void OctreeSpawnEntity(struct OctreeType * Octree)
@@ -211,7 +214,6 @@ void OctreeSpawnEntity(struct OctreeType * Octree)
 		}
 
 		EntityManagerClear(Octree->List);
-		EntityManagerDestroy(Octree->List);
 	}
 }
 
@@ -241,7 +243,6 @@ void OctreeCollectEntity(struct OctreeType * Octree, struct EntityList * List)
 				}
 
 				EntityManagerClear(Octree->List);
-				EntityManagerDestroy(Octree->List);
 			}
 		}
 	}
@@ -270,13 +271,13 @@ void OctreeCreateChildren(struct OctreeType * Octree)
 												OCT_NODE_TYPE_LEAF);
 		}
 
-		// Spawn entity list to child nodes
-		OctreeSpawnEntity(Octree);
-
 		if (Octree->Type != OCT_NODE_TYPE_ROOT)
 		{
 			Octree->Type = OCT_NODE_TYPE_NODE;
 		}
+
+		// Spawn entity list to child nodes
+		OctreeSpawnEntity(Octree);
 	}
 }
 
@@ -399,35 +400,49 @@ void OctreeDebugRender(struct Vector3f * Center, float Radius)
 
     glTranslatef(-Center->x, -Center->y, -Center->z);
 
-    glBegin(GL_LINES);
+	glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
-	glColor3f(1.0f, 0.0f, 0.0f);
+	// Back
+	glBegin(GL_POLYGON);
+		glVertex3f(  Radius, -Radius, Radius );
+		glVertex3f(  Radius,  Radius, Radius );
+		glVertex3f( -Radius,  Radius, Radius );
+		glVertex3f( -Radius, -Radius, Radius );
+	glEnd();
+	 
+	// Right
+	glBegin(GL_POLYGON);
+		glVertex3f( Radius, -Radius, -Radius );
+		glVertex3f( Radius,  Radius, -Radius );
+		glVertex3f( Radius,  Radius,  Radius );
+		glVertex3f( Radius, -Radius,  Radius );
+	glEnd();
+	 
+	// Left
+	glBegin(GL_POLYGON);
+		glVertex3f( -Radius, -Radius,  Radius );
+		glVertex3f( -Radius,  Radius,  Radius );
+		glVertex3f( -Radius,  Radius, -Radius );
+		glVertex3f( -Radius, -Radius, -Radius );
+	glEnd();
+	 
+	// Top
+	glBegin(GL_POLYGON);
+		glVertex3f(  Radius,  Radius,  Radius );
+		glVertex3f(  Radius,  Radius, -Radius );
+		glVertex3f( -Radius,  Radius, -Radius );
+		glVertex3f( -Radius,  Radius,  Radius );
+	glEnd();
+	 
+	// Bottom
+	glBegin(GL_POLYGON);
+		glVertex3f(  Radius, -Radius, -Radius );
+		glVertex3f(  Radius, -Radius,  Radius );
+		glVertex3f( -Radius, -Radius,  Radius );
+		glVertex3f( -Radius, -Radius, -Radius );
+	glEnd();
 
-    // Front
-    glVertex3f(-Radius, -Radius, Radius);	glVertex3f(Radius, -Radius, Radius);
-    glVertex3f(Radius, Radius, Radius);		glVertex3f(-Radius, Radius, Radius);
-
-    // Back
-    glVertex3f(-Radius, -Radius, -Radius);	glVertex3f(-Radius, Radius, -Radius);
-    glVertex3f(Radius, Radius, -Radius);	glVertex3f(Radius, -Radius, -Radius);
-
-    // Left
-    glVertex3f(-Radius, -Radius, Radius);	glVertex3f(-Radius, Radius, Radius);
-    glVertex3f(-Radius, Radius, -Radius);	glVertex3f(-Radius, -Radius, -Radius);
-
-    // Right
-    glVertex3f(Radius, -Radius, -Radius);	glVertex3f(Radius, Radius, -Radius);
-    glVertex3f(Radius, Radius, Radius);		glVertex3f(Radius, -Radius, Radius);
-
-    // Top
-    glVertex3f(-Radius, Radius, Radius);	glVertex3f(Radius, Radius, Radius);
-    glVertex3f(Radius, Radius, -Radius);	glVertex3f(-Radius, Radius, -Radius);
-
-    // Bottom
-    glVertex3f(-Radius, -Radius, Radius);	glVertex3f(-Radius, -Radius, -Radius);
-    glVertex3f(Radius, -Radius, -Radius);	glVertex3f(Radius, -Radius, Radius);
-
-    glEnd();
+	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
     glTranslatef(Center->x, Center->y, Center->z);
 }

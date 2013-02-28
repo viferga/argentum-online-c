@@ -120,10 +120,29 @@ void TerrainManagerDestroy()
 	// Delete any loaded terrain
 	for (i = 0; i < 9; ++i) {
 		if (TerrainBlock[i] != NULL) {
-			TerrainDestroy(TerrainBlock[i]);
+			// TerrainDestroy(TerrainBlock[i]);
 			Deallocate(TerrainBlock[i]);
 		}
 	}
+}
+
+////////////////////////////////////////////////////////////
+/// Append a terrain block and loads it
+////////////////////////////////////////////////////////////
+bool TerrainManagerCreate(uint32 Index, struct TerrainType * Terrain)
+{
+	char FilePath[0xFF];
+
+	TerrainBlock[TerrainBlockIndices[Index]] = Terrain;
+
+	sprintf(FilePath, "data/terrain/%d.raw", Index);
+
+	if (!TerrainLoadFromFile(TerrainBlock[TerrainBlockIndices[Index]], FilePath, TerrainBlockSize))
+		return false;
+	
+	TerrainCreateHeight(TerrainBlock[TerrainBlockIndices[Index]]);
+
+	return true;
 }
 
 ////////////////////////////////////////////////////////////
@@ -136,7 +155,7 @@ bool TerrainManagerLoad(uint32 Index)
 	//#if TERRAIN_LOAD_MODE == TERRAIN_LOAD_FROM_FILE
 	sprintf(FilePath, "data/terrain/%d.raw", Index);
 	//Debug
-	TerrainBlock[TerrainBlockIndices[Index]] = (struct TerrainType*)Allocate(sizeof(struct TerrainType));
+	//TerrainBlock[TerrainBlockIndices[Index]] = (struct TerrainType*)Allocate(sizeof(struct TerrainType));
 	TerrainLoadFromFile(TerrainBlock[TerrainBlockIndices[Index]], FilePath, TerrainBlockSize);
 
 	//#elif TERRAIN_LOAD_MODE == TERRAIN_LOAD_FROM_MEMORY
@@ -145,7 +164,7 @@ bool TerrainManagerLoad(uint32 Index)
 	//#	error No terrain loading method defined
 	//#endif
 
-	return TerrainCreate(TerrainBlock[TerrainBlockIndices[Index]]);
+	return true; //TerrainCreate(TerrainBlock[TerrainBlockIndices[Index]]);
 }
 
 ////////////////////////////////////////////////////////////
@@ -158,138 +177,9 @@ bool TerrainManagerSave(uint32 Index)
 }
 
 ////////////////////////////////////////////////////////////
-/// Render the terrain block
+/// Get terrain by id
 ////////////////////////////////////////////////////////////
-void TerrainManagerRender(struct CameraType * Camera)
+struct TerrainType * TerrainManagerGet(uint32 Index)
 {
-	// DEBUG: render the player
-   /* //glActiveTextureARB(GL_TEXTURE0_ARB);
-    //glEnable(GL_TEXTURE_2D);
-    //glBindTexture(GL_TEXTURE_2D, g_ballColorMapTexture);
-
-    glEnable(GL_LIGHTING);
-    glEnable(GL_LIGHT0);
-
-    glPushMatrix();
-
-	LightDirection[0] = Scene->Camera->ZAxis.x;
-    LightDirection[1] = Scene->Camera->ZAxis.y;
-    LightDirection[2] = Scene->Camera->ZAxis.z;
-
-    glLightfv(GL_LIGHT0, GL_POSITION, LightDirection);
-
-    glMultMatrixf( getWorldMatrix()[0][0]);
-    gluSphere(g_pQuadricObj, BALL_RADIUS, BALL_SLICES, BALL_STACKS);   
-    glPopMatrix();
-
-    glDisable(GL_LIGHT0);
-    glDisable(GL_LIGHTING);
-
-    glActiveTextureARB(GL_TEXTURE0_ARB);
-    glBindTexture(GL_TEXTURE_2D, 0);
-    glDisable(GL_TEXTURE_2D);   */
-
-	// Light values and coordinates
-	GLfloat  whiteLight[]    = { 0.45f,  0.45f, 0.45f, 1.0f };
-	GLfloat  ambientLight[]  = { 0.25f,  0.25f, 0.25f, 1.0f };
-	GLfloat  diffuseLight[]  = { 0.50f,  0.50f, 0.50f, 1.0f };
-	GLfloat	 lightPos[]      = { 0.00f,300.00f, 0.00f, 0.0f };
-
-	/*// Reset coordinate system
-	glMatrixMode(GL_PROJECTION);
-	glLoadIdentity();
-	
-	{
-		// Produce the perspective projection
-		double  left;
-		double  right;
-		double  bottom;
-		double  top;
-		
-		right = 1.0f * tan( Camera->Fovx/2.0 * MATH_PI/180.0f );
-		top = right / (1024.0f/768.0f);
-		bottom = -top;
-		left = -right;
-		glFrustum(left, right, bottom, top, 1.0f, 2500.0f);
-	}*/
-
-	//glEnable(GL_DEPTH_TEST);	// Hidden surface removal
-	//glFrontFace(GL_CCW);		// Counter clock-wise polygons face out
-	//glEnable(GL_CULL_FACE);		// Cull back-facing triangles
-	
-	// Setup and enable light 0
-	glLightModelfv(GL_LIGHT_MODEL_AMBIENT,ambientLight);
-	glLightfv(GL_LIGHT0,GL_AMBIENT,ambientLight);
-	glLightfv(GL_LIGHT0,GL_DIFFUSE,diffuseLight);
-	glLightfv(GL_LIGHT0,GL_POSITION,lightPos);
-	glEnable(GL_LIGHT0);
-
-		glDisable(GL_LIGHTING);
-		glDisable(GL_TEXTURE_2D);
-		glDisable(GL_TEXTURE_GEN_S);
-		glDisable(GL_TEXTURE_GEN_T);
-		glPolygonMode(GL_FRONT, GL_LINE);
-
-	// Enable color tracking
-	//glEnable(GL_COLOR_MATERIAL);
-	
-	// Set Material properties to follow glColor values
-	//glColorMaterial(GL_FRONT, GL_AMBIENT_AND_DIFFUSE);
-
-	// Set the color for the landscape
-	//glMaterialfv( GL_FRONT, GL_AMBIENT_AND_DIFFUSE, whiteLight );
-
-	/*glMatrixMode(GL_MODELVIEW);
-	glLoadIdentity();
-
-	glMatrixMode(GL_MODELVIEW);
-	glPushMatrix();
-*/
-	// Rotate to the Camera Rotation angle
-	/*glRotatef(gCameraRotation[0], 1.f, 0.f, 0.f);
-	glRotatef(gCameraRotation[1], 0.f, 1.f, 0.f);
-
-	// Move to the Camera Position
-	glTranslatef(-gViewPosition[0], -gViewPosition[1] , -gViewPosition[2]);
-
-	gClipAngle = gCameraRotation[1];*/
-
-	/*glTranslatef(0.f, gCameraPosition[1], gCameraPosition[2]);
-
-	// Rotate to the Camera Rotation angle
-	glRotatef(gCameraRotation[0], 1.f, 0.f, 0.f);
-	glRotatef(gCameraRotation[1], 0.f, 1.f, 0.f);
-	//glRotatef(gCameraRotation[2], 0.f, 0.f, 1.f);
-
-	// Adjust the origin to be the center of the map...
-	glTranslatef(-((GLfloat) 1024 * 0.5f), 0.f, -((GLfloat) 1024 * 0.5f));
-	
-	gClipAngle = -gAnimateAngle;*/
-
-	TerrainReset(TerrainBlock[0], Camera);
-	TerrainTessellate(TerrainBlock[0], Camera);
-	TerrainRender(TerrainBlock[0]);
-
-	/*glPopMatrix();
-
-	glPolygonMode(GL_FRONT, GL_FILL);
-
-	// update..
-
-	if (gCameraRotation[1] >= 360.0f)
-		gCameraRotation[1] = 0.0f;
-
-	gCameraRotation[1] += 0.8f;
-	
-
-	gViewPosition[0] += 5.0f * sinf( gCameraRotation[1] * MATH_RADIAN );
-	gViewPosition[2] -= 5.0f * cosf( gCameraRotation[1] * MATH_RADIAN );
-
-	if ( gViewPosition[0] > PATCH_MAP_SIZE ) gViewPosition[0] = PATCH_MAP_SIZE;
-	if ( gViewPosition[0] < 0) gViewPosition[0] = 0;
-
-	if ( gViewPosition[2] > PATCH_MAP_SIZE ) gViewPosition[2] = PATCH_MAP_SIZE;
-	if ( gViewPosition[2] < 0) gViewPosition[2] = 0;
-
-	gViewPosition[1] = (PATCH_MULT_SCALE * TerrainBlock[0]->HeightMap[(int)gViewPosition[0] + ((int)gViewPosition[2] * PATCH_MAP_SIZE)]) + 4.0f;
-*/}
+	return TerrainBlock[TerrainBlockIndices[Index]];
+}

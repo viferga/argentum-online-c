@@ -6,17 +6,18 @@
 
 struct TerrainType
 {
-	uint32 Index;
-	uint8 * HeightMap;
+	uint32					Index;
+	uint8 *					HeightMap;
 	struct TrianglePoolType TrianglePool;
-	struct PatchType Patches[PATCHES_PER_SIDE][PATCHES_PER_SIDE];
-	struct Vector3f Scale;
+	struct PatchType		Patches[PATCHES_PER_SIDE][PATCHES_PER_SIDE];
+	struct Vector3f			Scale;
+	struct CameraType *		ViewPoint;
 };
 
 ////////////////////////////////////////////////////////////
 /// Initialize all patches
 ////////////////////////////////////////////////////////////
-bool TerrainCreate(struct TerrainType * Terrain);
+struct TerrainType * TerrainCreate();
 
 ////////////////////////////////////////////////////////////
 /// Destroy the terrain
@@ -24,20 +25,33 @@ bool TerrainCreate(struct TerrainType * Terrain);
 void TerrainDestroy(struct TerrainType * Terrain);
 
 ////////////////////////////////////////////////////////////
+/// Create patches by using heightmap
+////////////////////////////////////////////////////////////
+void TerrainCreateHeight(struct TerrainType * Terrain);
+
+////////////////////////////////////////////////////////////
+/// Attach view point to the terrain
+////////////////////////////////////////////////////////////
+void TerrainAttachCamera(struct TerrainType * Terrain, struct CameraType * Camera);
+
+////////////////////////////////////////////////////////////
 /// Reset all patches, recompute variance if needed
 ////////////////////////////////////////////////////////////
-void TerrainReset(struct TerrainType * Terrain, struct CameraType * Camera);
+void TerrainReset(struct TerrainType * Terrain);
 
 ////////////////////////////////////////////////////////////
 /// Create an approximate mesh of the terrain
 ////////////////////////////////////////////////////////////
-void TerrainTessellate(struct TerrainType * Terrain, struct CameraType * Camera);
+void TerrainTessellate(struct TerrainType * Terrain);
 
 ////////////////////////////////////////////////////////////
 /// Render each patch of the terrain and adjust the frame variance
 ////////////////////////////////////////////////////////////
 void TerrainRender(struct TerrainType * Terrain);
 
-void TerrainUpdate(struct TerrainType * Terrain, struct CameraType * Camera);
+////////////////////////////////////////////////////////////
+/// Update terrain
+////////////////////////////////////////////////////////////
+void TerrainUpdate(struct TerrainType * Terrain, float ElapsedTime);
 
 #endif // SCENE_TERRAIN_H
