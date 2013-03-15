@@ -549,6 +549,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\src\Graphics\VertexFormat.c"
+					>
+				</File>
+				<File
 					RelativePath="..\src\Graphics\VertexTypes.c"
 					>
 				</File>
@@ -924,6 +928,10 @@
 				</File>
 				<File
 					RelativePath="..\src\Graphics\VertexBuffer.h"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Graphics\VertexFormat.h"
 					>
 				</File>
 				<File

@@ -69,3 +69,69 @@ void Matrix4fVertor3fMultiply(struct Vector3f * VertOut, struct Matrix4f * Matri
 	VertOut->y = Vert->x * Matrix->m[1][0] + Vert->y * Matrix->m[1][1] + Vert->z * Matrix->m[1][2] + Matrix->m[1][3];
 	VertOut->z = Vert->x * Matrix->m[2][0] + Vert->y * Matrix->m[2][1] + Vert->z * Matrix->m[2][2] + Matrix->m[2][3];
 }
+
+void Matrix4fRotateAngle(struct Matrix4f * Matrix, float Angle, uint32 Axis)
+{
+	float AngleCos = (float)cos(Angle);
+	float AngleSin = (float)sin(Angle);
+
+	Matrix4fIdentity(Matrix);
+
+	switch (Axis)
+	{
+		case MATRIX_AXIS_X :
+		{
+			Matrix->m[1][1] = Matrix->m[2][2] = AngleCos;
+			Matrix->m[2][1] = -AngleSin;
+			Matrix->m[1][2] = AngleSin;
+			break;
+		}
+
+		case MATRIX_AXIS_Y :
+		{
+			Matrix->m[0][0] = Matrix->m[2][2] = AngleCos;
+			Matrix->m[0][2] = -AngleSin;
+			Matrix->m[2][0] = AngleSin;
+			break;
+		}
+
+		case MATRIX_AXIS_Z :
+		{
+			Matrix->m[0][0] = Matrix->m[1][1] = AngleCos;
+			Matrix->m[1][0] = -AngleSin;
+			Matrix->m[0][1] = AngleSin;
+			break;
+		}
+
+		default :
+			break;
+	}
+}
+
+void Matrix4fRotateQuaternion(struct Matrix4f * Matrix, struct Quaternion * Quat)
+{
+	float xy = Quat->x * Quat->y;  float xz = Quat->x * Quat->z;  float xw = Quat->x * Quat->w;
+	float yz = Quat->y * Quat->z;  float yw = Quat->y * Quat->w;
+	float zw = Quat->z * Quat->w;
+
+	Matrix->m[3][3] = 1.0f;
+
+	Matrix->m[0][0] = (1-(2*( (Quat->y * Quat->y) + (Quat->z * Quat->z))));
+	Matrix->m[1][0] = 2*(xy-zw);
+	Matrix->m[2][0] = 2*(yw+xz);
+
+	Matrix->m[0][1] = 2*(xz+zw);
+	Matrix->m[1][1] = (1-(2*( (Quat->x * Quat->x) + (Quat->z * Quat->z))));
+	Matrix->m[2][1] = 2*(yz-xw);
+	
+	Matrix->m[0][2] = 2*(xz-yw);
+	Matrix->m[1][2] = 2*(yz+xw);
+	Matrix->m[2][2] = (1-(2*( (Quat->x * Quat->x) + (Quat->y * Quat->y))));
+}
+
+void Matrix4fTransform(struct Matrix4f * Matrix, float x, float y, float z)
+{
+	Matrix->m[3][0] = x;
+	Matrix->m[3][1] = y;
+	Matrix->m[3][2] = z;
+}

@@ -5,10 +5,11 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Types.h>
-#include <Graphics/Device.h> //todo: remove this
 #include <Math/Geometry/Vector.h>
 #include <Math/Geometry/Quaternion.h>
 #include <Math/Geometry/Bounding/Box.h>
+#include <Graphics/Coordinates.h>
+#include <Graphics/Texture.h>
 #include <Scene/ModelLoader.h>
 
 ////////////////////////////////////////////////////////////
@@ -20,7 +21,10 @@
 #define MODEL_MATERIAL_NORMAL		0x03
 #define MODEL_MATERIAL_HEIGHT		0x04
 #define MODEL_MATERIAL_BUMP			0x05
+
 #define MODEL_MATERIAL_SIZE			0x06
+
+const static char* MODEL_MATERIAL_EXT[MODEL_MATERIAL_SIZE];
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -44,7 +48,7 @@ struct ModelJointInfo // Hierarchy Element
 
 struct ModelVertex
 {
-	struct Vector2f Coords;
+	struct Coord2f	Coords;
 	int32			Start; // Start weight
 	int32			Count; // Weight count
 };
@@ -65,8 +69,8 @@ struct ModelTriangle
 
 struct ModelMaterial
 {
-	char FileName[MODEL_MATERIAL_SIZE][0xFF];
-	uint32 TextureId[MODEL_MATERIAL_SIZE];
+	char			FileName[MODEL_MATERIAL_SIZE][0xFF];
+	struct Texture	TextureList[MODEL_MATERIAL_SIZE];
 };
 
 struct ModelMesh
@@ -126,12 +130,12 @@ struct ModelType
 	float ** TextureArraySkin;
 
 	// OpenGL VBOs
-	GLuint * ElementsVBO;
-	GLuint * VertexVBO;
-	GLuint * NormalVBO;
-	GLuint * TextureVBO;
+	uint32 * ElementsVBO;
+	uint32 * VertexVBO;
+	uint32 * NormalVBO;
+	uint32 * TextureVBO;
 
-	GLint TangentLoc;
+	int32	TangentLoc;
 };
 
 ////////////////////////////////////////////////////////////
@@ -142,91 +146,10 @@ struct ModelType * ModelCreate();
 
 void ModelDestroy(struct ModelType * Model);
 
-bool ModelLoad(struct ModelType * Model, char * Name);
+bool ModelLoad(struct ModelType * Model, char * MeshPath, char * AnimationPath);
 
 void ModelUpdate(struct ModelType * Model, float ElapsedTime);
 
 void ModelRender(struct ModelType * Model);
-
-void ModelGenerateSkeletons(struct ModelType * Model);
-
-void ModelUpdateAnim(struct ModelType * Model, int32 FrameIndex, float Percent, struct ModelJoint * Joint);
-
-
-//struct ModelAnimationInfo
-//{
-//	int32 CurrentFrame;
-//	int32 NextFrame;
-
-//	float LastTime;
-//	float MaxTime;
-//};
-
-
-/*
-
-struct Frame
-{
-	float * animatedComponents;
-    struct Joint * joints;
-    float min[3]; // min point of bounding box
-    float max[3]; // max point of bounding box
-};
-
-
-// stores data from an anim file
-struct Anim
-{
-	int numFrames;
-    int frameRate;
-    int numAnimatedComponents;
-    struct Frame * frames;
-    struct Joint * baseJoints;
-    struct JointInfo * jointInfo;
-};
-
-
-
-struct ModelType
-{
-	int numJoints;
-	int numMeshes;
-	int currAnim;
-	int currFrame;
-	float animTime;
-	struct Frame interpFrame; // used to interpolate between frames
-	
-	//typedef std::map< std::string, std::pair<int, int> > TexIDMap;
-	//TexIDMap texIDs; // maps texture names to IDs
-                   // (texture ID, normal map ID)
-
-	struct {
-		int texture;
-		int normal;
-	} *texId;
-	int texIdCount;
-
-	struct Mesh **meshes;
-	int meshesCount;
-	
-	struct Joint * joints;
-	int jointsCount;
-
-	struct Anim **anims;
-	int animsCount;
-	
-	struct VertexInfo * vertsInfo;
-	int vertexCount;
-};
-
-
-
-void ModelSetAnim(struct ModelType * Model, int animIndex, int frameIndex, float t);
-
-void ModelSetFrame(struct ModelType * Model, int frameIndex);
-
-
-
-void ModelRemoveRootTranslation(struct ModelType * Model);*/
 
 #endif // SCENE_MODEL_H

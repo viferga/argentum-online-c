@@ -9,7 +9,7 @@
 ////////////////////////////////////////////////////////////
 // Project definitions
 ////////////////////////////////////////////////////////////
-#define APPLICATION_NAME			"Argentum Online C"
+#define APPLICATION_NAME			"Argentum Online C Client"
 #define APPLICATION_VERSION			"0.1.0"
 #define APPLICATION_MAJOR_VERSION	0x00
 #define APPLICATION_MINOR_VERSION	0x01

@@ -11,7 +11,7 @@
 
 #include <Scene/Terrain.h>
 //#include <Scene/Trigger.h>
-//#include <Scene/Model.h>
+#include <Scene/Model.h>
 #include <Scene/Light.h>
 #include <Scene/Particle.h>
 #include <Scene/Point.h>

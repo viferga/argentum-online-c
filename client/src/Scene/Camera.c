@@ -261,10 +261,11 @@ void CameraUpdate(struct CameraType * Camera, float ElapsedTime)
 {
     CameraUpdateOrientation(Camera, ElapsedTime);
 
+	// todo: UpdateViewMatrixEx doesn't works properly
     //if (Camera->EnableSpring)
-	{
+	//{
     //    CameraUpdateViewMatrixEx(Camera, ElapsedTime);
-	}
+	//}
     //else
 	{
 		CameraUpdateViewMatrix(Camera);
@@ -281,5 +282,5 @@ void CameraUpdateFrustum(struct CameraType * Camera)
 
 	FrustumUpdate(&Camera->Frustum, &ViewProjection, Camera->ZFar);
 
-	// FrustumUpdateEx(
+	//FrustumUpdateEx(&Camera->Frustum, &Camera->ViewMatrix, &Camera->ProjMatrix, &ViewProjection, Camera->ZFar);
 }

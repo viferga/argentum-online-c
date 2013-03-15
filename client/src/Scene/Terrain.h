@@ -7,17 +7,22 @@
 struct TerrainType
 {
 	uint32					Index;
+
 	uint8 *					HeightMap;
+	uint32					HeightSize;
+
+	struct Vector3f			Scale;
+
 	struct TrianglePoolType TrianglePool;
 	struct PatchType		Patches[PATCHES_PER_SIDE][PATCHES_PER_SIDE];
-	struct Vector3f			Scale;
+	
 	struct CameraType *		ViewPoint;
 };
 
 ////////////////////////////////////////////////////////////
 /// Initialize all patches
 ////////////////////////////////////////////////////////////
-struct TerrainType * TerrainCreate();
+struct TerrainType * TerrainCreate(struct Vector3f * Scale);
 
 ////////////////////////////////////////////////////////////
 /// Destroy the terrain
@@ -25,9 +30,11 @@ struct TerrainType * TerrainCreate();
 void TerrainDestroy(struct TerrainType * Terrain);
 
 ////////////////////////////////////////////////////////////
-/// Create patches by using heightmap
+/// Initializes the terrain
 ////////////////////////////////////////////////////////////
-void TerrainCreateHeight(struct TerrainType * Terrain);
+void TerrainInitialize(struct TerrainType * Terrain);
+
+float TerrainGetHeight(struct TerrainType * Terrain, uint32 x, uint32 y);
 
 ////////////////////////////////////////////////////////////
 /// Attach view point to the terrain

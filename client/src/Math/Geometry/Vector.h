@@ -69,6 +69,8 @@ void Vector3fSetNull(struct Vector3f * Vector);
 
 void Vector3fSet(struct Vector3f * Vector, float x, float y, float z);
 
+struct Vector3f * Vector3fGet(float x, float y, float z);
+
 void Vector3fAdd(struct Vector3f * Dest, struct Vector3f * Src);
 
 void Vector3fSubtract(struct Vector3f * Dest, struct Vector3f * Src);
@@ -104,5 +106,9 @@ void Vector3fToArray(struct Vector3f * Vector, float * Array);
 float Vector3fDistance(struct Vector3f * v1, struct Vector3f * v2);
 
 void Vector3fGetDimensions(struct Vector3f * Vertices, float VertsSize, struct Vector3f * Center, float * Size);
+
+void Vector3fLerp(struct Vector3f * Dest, struct Vector3f * Src, float Factor);
+
+void Vector3fLerpEx(struct Vector3f * Left, struct Vector3f * Right, float Factor, struct Vector3f * Dest);
 
 #endif // MATH_GEOMETRY_VECTOR_H

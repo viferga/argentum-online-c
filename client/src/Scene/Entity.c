@@ -54,7 +54,7 @@ struct EntityType * EntityCreate(uint32 Type)
 	{
 		case ENTITY_TERRAIN :
 		{
-			Entity->Attr.Terrain = TerrainCreate();
+			Entity->Attr.Terrain = TerrainCreate(Vector3fGet(2.0f, 2.0f, 2.0f));
 			break;
 		}
 
@@ -66,7 +66,7 @@ struct EntityType * EntityCreate(uint32 Type)
 
 		case ENTITY_MODEL :
 		{
-			//ModelCreate(Entity->Attr.Trigger);
+			Entity->Attr.Model = ModelCreate();
 			break;
 		}
 
@@ -112,7 +112,7 @@ void EntityDestroy(struct EntityType * Entity)
 
 		case ENTITY_MODEL :
 		{
-			//ModelDestroy(Entity->Attr.Trigger);
+			ModelDestroy(Entity->Attr.Model);
 			break;
 		}
 
@@ -289,7 +289,7 @@ void EntityUpdate(struct EntityType * Entity, float ElapsedTime)
 
 		case ENTITY_MODEL :
 		{
-			//ModelUpdate(Entity->Attr.Model, ElapsedTime);
+			ModelUpdate(Entity->Attr.Model, ElapsedTime);
 			break;
 		}
 
@@ -334,7 +334,7 @@ void EntityRender(struct EntityType * Entity)
 
 		case ENTITY_MODEL :
 		{
-			//ModelRender(Entity->Attr.Trigger, &Entity->Position);
+			ModelRender(Entity->Attr.Model);
 			break;
 		}
 

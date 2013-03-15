@@ -38,21 +38,21 @@ struct TriangleNode
 
 struct TrianglePoolType
 {
-	uint32 TriangleCount;
+	uint32				TriangleCount;
 	struct TriangleNode Pool[PATCH_POOL_SIZE];
 };
 
 struct PatchType
 {
-	uint8 * HeightMap;
-	struct Vector2f World;
+	uint8 *				HeightMap;
+	struct Vector2f		World;
 
-	uint8 VarianceLeft[1 << PATCH_VARIANCE_DEPTH];
-	uint8 VarianceRight[1 << PATCH_VARIANCE_DEPTH];
+	uint8				VarianceLeft[1 << PATCH_VARIANCE_DEPTH];
+	uint8				VarianceRight[1 << PATCH_VARIANCE_DEPTH];
 
-	uint8 * CurrentVariance;
-	bool VarianceDirty;
-	bool Visible;
+	uint8 *				CurrentVariance;
+	bool				VarianceDirty;
+	bool				Visible;
 
 	struct TriangleNode BaseLeft;
 	struct TriangleNode BaseRight;

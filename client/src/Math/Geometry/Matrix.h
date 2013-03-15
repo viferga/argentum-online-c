@@ -5,6 +5,14 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Math/Geometry/Vector.h>
+#include <Math/Geometry/Quaternion.h>
+
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define MATRIX_AXIS_X	0x00
+#define MATRIX_AXIS_Y	0x01
+#define MATRIX_AXIS_Z	0x02
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -28,9 +36,19 @@ struct Matrix4f
 };
 
 void Matrix4fIdentity(struct Matrix4f * Matrix);
+
 void Matrix4fCopy(struct Matrix4f * Dest, struct Matrix4f * Source);
+
 void Matrix4fMultiply(struct Matrix4f * Matrix, struct Matrix4f * A, struct Matrix4f * B);
+
 void Matrix4fVertor3fMultiply(struct Vector3f * VertOut, struct Matrix4f * Matrix, struct Vector3f * Vert);
+
 float Matrix3fDeterminant(struct Matrix3f * Matrix);
+
+void Matrix4fRotateAngle(struct Matrix4f * Matrix, float Angle, uint32 Axis);
+
+void Matrix4fRotateQuaternion(struct Matrix4f * Matrix, struct Quaternion * Quat);
+
+void Matrix4fTransform(struct Matrix4f * Matrix, float x, float y, float z);
 
 #endif // MATH_GEOMETRY_MATRIX_H

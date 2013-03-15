@@ -12,23 +12,41 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
+#define DEVICE_SYSTEM_UNKNOWN			0x00
+#define DEVICE_SYSTEM_OPENGL			0x01 << 0x00
+#define DEVICE_SYSTEM_DIRECTX			0x01 << 0x01
+#define DEVICE_SYSTEM_SOFTWARE			0x01 << 0x02
+
+#define DEVICE_STATE_READY				0x00
+#define DEVICE_STATE_UNINIT				0x01
+#define DEVICE_STATE_LOST				0x02
+#define DEVICE_STATE_UNKNOWN			0x03
+
 #define PIPELINE_SYSTEM_FIXED			0x00
 #define PIPELINE_SYSTEM_PROGRAMMABLE	0x01
 
-#define RENDER_SYSTEM_GL				(0x01 << 0x00)
-#define RENDER_SYSTEM_GL2				(0x01 << 0x01)
-#define RENDER_SYSTEM_GL3				(0x01 << 0x02)
-#define RENDER_SYSTEM_GL4				(0x01 << 0x03)
-#define RENDER_SYSTEM_GLES1				(0x01 << 0x04)
-#define RENDER_SYSTEM_GLES2				(0x01 << 0x05)
-#define RENDER_SYSTEM_DX9				(0x01 << 0x06)
-#define RENDER_SYSTEM_DX10				(0x01 << 0x07)
-#define RENDER_SYSTEM_DX11				(0x01 << 0x08)
+#define RENDER_SYSTEM_GL				0x01 << 0x00
+#define RENDER_SYSTEM_GL2				0x01 << 0x01
+#define RENDER_SYSTEM_GL3				0x01 << 0x02
+#define RENDER_SYSTEM_GL4				0x01 << 0x03
+#define RENDER_SYSTEM_GLES1				0x01 << 0x04
+#define RENDER_SYSTEM_GLES2				0x01 << 0x05
+#define RENDER_SYSTEM_DX9				0x01 << 0x06
+#define RENDER_SYSTEM_DX10				0x01 << 0x07
+#define RENDER_SYSTEM_DX11				0x01 << 0x08
 
-#define SHADER_SYSTEM_GLSL				(0x01 << 0x00)
-#define SHADER_SYSTEM_CG				(0x01 << 0x01)
-#define SHADER_SYSTEM_CUDA				(0x01 << 0x02)
-#define SHADER_SYSTEM_HLSL				(0x01 << 0x03)
+#define SHADER_SYSTEM_GLSL				0x01 << 0x00
+#define SHADER_SYSTEM_CG				0x01 << 0x01
+#define SHADER_SYSTEM_CUDA				0x01 << 0x02
+#define SHADER_SYSTEM_HLSL				0x01 << 0x03
+
+// todo: remove from there
+#define PRIMITIVE_POINTS				0x00
+#define PRIMITIVE_LINES					0x01
+#define PRIMITIVE_LINESTRIP				0x02
+#define PRIMITIVE_TRIANGLES				0x03
+#define PRIMITIVE_TRIANGLESTRIP			0x04
+#define PRIMITIVE_TRIANGLEFAN			0x05
 
 #if PLATFORM_TYPE == PLATFORM_WINDOWS
 #	define RENDER_SYSTEM_TYPE RENDER_SYSTEM_GL

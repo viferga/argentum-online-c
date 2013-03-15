@@ -4,7 +4,7 @@
 
 extern float PatchFrameVariance;
 
-struct TerrainType * TerrainCreate()
+struct TerrainType * TerrainCreate(struct Vector3f * Scale)
 {
 	struct TerrainType * Terrain;
 
@@ -19,18 +19,15 @@ struct TerrainType * TerrainCreate()
 	Terrain = (struct TerrainType*)Allocate(sizeof(struct TerrainType));
 
 	// Set terrain scale
-	Vector3fSet(&Terrain->Scale, 1.0f, 1.0f, 1.0f);
+	Vector3fCopy(&Terrain->Scale, Scale);
 
 	return Terrain;
 }
 
-void TerrainCreateHeight(struct TerrainType * Terrain)
+void TerrainInitialize(struct TerrainType * Terrain)
 {
 	struct PatchType * Patch;
 	uint32 x, y;
-
-	// Store the height field array
-	// Terrain->HeightMap = HeightMap;
 
 	// Initialize all terrain patches
 	for (y = 0; y < PATCHES_PER_SIDE; y++)
@@ -38,7 +35,11 @@ void TerrainCreateHeight(struct TerrainType * Terrain)
 		for (x = 0; x < PATCHES_PER_SIDE; x++)
 		{
 			Patch = &(Terrain->Patches[y][x]);
-			PatchCreate(Patch, x * PATCH_SIZE, y * PATCH_SIZE, x * PATCH_SIZE, y * PATCH_SIZE, Terrain->HeightMap);
+
+			PatchCreate(Patch, x * PATCH_SIZE, y * PATCH_SIZE,
+							   x * PATCH_SIZE, y * PATCH_SIZE,
+							   Terrain->HeightMap);
+
 			PatchComputeVariance(Patch);
 		}
 	}
@@ -49,6 +50,18 @@ void TerrainDestroy(struct TerrainType * Terrain)
 	Deallocate(Terrain->HeightMap);
 
 	// ..
+}
+
+float TerrainGetHeight(struct TerrainType * Terrain, uint32 x, uint32 y)
+{
+	if (x < PATCH_MAP_SIZE && y < PATCH_MAP_SIZE)
+	{
+		return (float)Terrain->HeightMap[y * PATCH_MAP_SIZE + x] * Terrain->Scale.y;
+	}
+	else
+	{
+		return 0.0f;
+	}
 }
 
 void TerrainAttachCamera(struct TerrainType * Terrain, struct CameraType * Camera)

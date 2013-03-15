@@ -137,10 +137,9 @@ bool TerrainManagerCreate(uint32 Index, struct TerrainType * Terrain)
 
 	sprintf(FilePath, "data/terrain/%d.raw", Index);
 
+	// Store the height field array
 	if (!TerrainLoadFromFile(TerrainBlock[TerrainBlockIndices[Index]], FilePath, TerrainBlockSize))
 		return false;
-	
-	TerrainCreateHeight(TerrainBlock[TerrainBlockIndices[Index]]);
 
 	return true;
 }

@@ -12,6 +12,8 @@
 
 #define OCT_TEST_RADIUS			512.0f
 #define ENTITY_ARRAY_SIZE		128
+#define ENTITY_ARRAY_OFFSET		2		// terrain + model
+
 
 char				CameraDebugText[255];
 uint32				CameraTarget;
@@ -56,18 +58,27 @@ void SceneManagerInitialize(struct SceneType * Scene)
 	
 	TerrainManagerCreate(0, EntityArray[0]->Attr.Terrain);
 
+	TerrainInitialize(TerrainManagerGet(0));
+
 	TerrainAttachCamera(EntityArray[0]->Attr.Terrain, Scene->Camera);
 
 	OctreeAddEntity(Scene->Octree, EntityArray[0]);
 
+	// Add a model to octree
+	EntityArray[1] = EntityCreate(ENTITY_MODEL);
+
+	ModelLoad(EntityArray[1]->Attr.Model, "data/models/qshambler.md5mesh", "data/models/qshambler_walk.md5anim");
+
+	OctreeAddEntity(Scene->Octree, EntityArray[1]);
+
 	// Test
-	for (i = 1; i < ENTITY_ARRAY_SIZE; i++)
+	for (i = ENTITY_ARRAY_OFFSET; i < ENTITY_ARRAY_SIZE; i++)
 	{
 		// Create entity
 		EntityArray[i] = EntityCreate(ENTITY_POINT);
 		EntityArray[i]->ConstrainedToWorldYAxis = true;
 		EntitySetPosition(EntityArray[i], RandomFloat(-OCT_TEST_RADIUS * 2.0f, OCT_TEST_RADIUS * 2.0f),
-										  RandomFloat(-OCT_TEST_RADIUS * 2.0f, OCT_TEST_RADIUS * 2.0f),
+										  0.0f, // todo: Get height from terrain
 										  RandomFloat(-OCT_TEST_RADIUS * 2.0f, OCT_TEST_RADIUS * 2.0f));
 		// By default
 		BoundingBoxSetRadius(EntityArray[i]->Box, &EntityArray[i]->Position, 3.0f);
@@ -77,7 +88,7 @@ void SceneManagerInitialize(struct SceneType * Scene)
 	}
 
 	// Initialize camera target
-	CameraTarget = 1;
+	CameraTarget = ENTITY_ARRAY_OFFSET - 1;
 
 	// Reset scene
 	SceneManagerReset(Scene);
@@ -183,14 +194,14 @@ void SceneManagerUpdate(struct SceneType * Scene, float ElapsedTime)
 
     if (WindowIsKeyPressed(N))
 	{
-        //Heading = -TARGET_HEADING_SPEED;
-		//CameraUpdated = true;
+        Heading = -TARGET_HEADING_SPEED;
+		CameraUpdated = true;
 	}
 
     if (WindowIsKeyPressed(M))
 	{
-        //Heading = TARGET_HEADING_SPEED;
-		//CameraUpdated = true;
+        Heading = TARGET_HEADING_SPEED;
+		CameraUpdated = true;
 	}
 
 	if (WindowIsKeyPressed(P))
@@ -207,14 +218,13 @@ void SceneManagerUpdate(struct SceneType * Scene, float ElapsedTime)
 		CameraTarget++;
 
 		if (CameraTarget == (ENTITY_ARRAY_SIZE - 1))
-			CameraTarget = 1;
+			CameraTarget = ENTITY_ARRAY_OFFSET - 1; // for the model
 
 		Color4ubSet(&EntityArray[CameraTarget]->Attr.Point->Color, 0, 255, 0, 127);
 	}
 
 	if (CameraUpdated)
 	{
-		struct Vector3f FollowEye;
 		char TriangleCountStr[255];
 
 		// Update camera target entity
@@ -225,6 +235,19 @@ void SceneManagerUpdate(struct SceneType * Scene, float ElapsedTime)
 		EntityOrient(EntityArray[CameraTarget], Heading, 0.0f, 0.0f);
 		
 		EntityRotate(EntityArray[CameraTarget], Pitch, 0.0f, 0.0f);
+
+		{	// todo: improve this
+			uint32 x, y;
+
+			x = (uint32)(EntityArray[CameraTarget]->Position.x / TerrainManagerGet(0)->Scale.x);
+			y = (uint32)(EntityArray[CameraTarget]->Position.z / TerrainManagerGet(0)->Scale.z);
+
+			EntitySetPosition(EntityArray[CameraTarget],
+							  EntityArray[CameraTarget]->Position.x,
+							  TerrainGetHeight(TerrainManagerGet(0), x, y),
+							  EntityArray[CameraTarget]->Position.z);
+		}
+
 
 		// Update camera
 		CameraRotate(Scene->Camera, (ForwardSpeed >= 0.0f) ? Heading : -Heading, 0.0f);

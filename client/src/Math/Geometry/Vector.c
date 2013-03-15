@@ -3,6 +3,8 @@
 ////////////////////////////////////////////////////////////
 #include <Math/Geometry/Vector.h>
 
+struct Vector3f Vector3fInstance = { 0.0f, 0.0f, 0.0f };
+
 void Vector2fCopy(struct Vector2f * Dest, struct Vector2f * Src)
 {
 	if (Dest && Src)
@@ -52,6 +54,14 @@ void Vector3fSet(struct Vector3f * Vector, float x, float y, float z)
 		Vector->y = y;
 		Vector->z = z;
 	}
+}
+
+
+struct Vector3f * Vector3fGet(float x, float y, float z)
+{
+	Vector3fSet(&Vector3fInstance, x, y, z);
+
+	return &Vector3fInstance;
 }
 
 void Vector3fAdd(struct Vector3f * Dest, struct Vector3f * Src)
@@ -290,4 +300,18 @@ void Vector3fGetDimensions(struct Vector3f * Vertices, float VertsSize, struct V
 	else
 		*Size = MaxDepth;
 
+}
+
+void Vector3fLerp(struct Vector3f * Dest, struct Vector3f * Src, float Factor)
+{
+	Vector3fLerpEx(Dest, Src, Factor, Dest);
+}
+
+void Vector3fLerpEx(struct Vector3f * Left, struct Vector3f * Right, float Factor, struct Vector3f * Dest)
+{
+	float t = 1.0f - Factor;
+
+	Dest->x = Left->x * Factor + Right->x * t;
+	Dest->y = Left->y * Factor + Right->y * t;
+	Dest->z = Left->z * Factor + Right->z * t;
 }

@@ -1,7 +1,24 @@
 #include <Scene/Model.h>
 #include <System/Memory/General.h>
+#include <Graphics/Device.h>
 
-void ModelGenerateSkeletonsForFrame(struct ModelType * Model, int32 FrameIndex);
+const char* MODEL_MATERIAL_EXT[MODEL_MATERIAL_SIZE] = { "-t", "-d", "-s",
+														"-n", "-h", "-b" };
+uint32 LastSpecularId	= 0;
+uint32 LastDiffuseId	= 0;
+uint32 LastBumpId		= 0;
+
+void ModelGenerateTangents(struct ModelType * Model);
+
+void ModelGenerateVBO(struct ModelType * Model);
+
+void ModelGenerateSkeletons(struct ModelType * Model);
+
+void ModelGenerateSkeletonsForFrame(struct ModelType * Model, uint32 FrameIndex);
+
+void ModelPrepareVertex(struct ModelType * Model, uint32 MeshIndex);
+
+void ModelAnimate(struct ModelType * Model, uint32 FrameIndex, float Percent, struct ModelJoint * Joint);
 
 struct ModelType * ModelCreate()
 {
@@ -39,10 +56,60 @@ struct ModelType * ModelCreate()
 
 void ModelDestroy(struct ModelType * Model)
 {
-	// todo
-	// remember, remove elementskin, vertexarrayskin, normalarray.. cuando ya no se necesiten
+	if (Model)
+	{
+		uint32 i;
+
+		// Delete animations
+		Deallocate(Model->Animation);
+		
+		// Delete joints
+		Deallocate(Model->Joints);
+
+		for (i = 0; i < Model->MeshCount; i++)
+		{
+			// Delete skin sub arrays
+			Deallocate(Model->ElementsSkin[i]);
+			Deallocate(Model->VertexArraySkin[i]);
+			Deallocate(Model->NormalArraySkin[i]);
+			Deallocate(Model->TangentArraySkin[i]);
+			Deallocate(Model->TextureArraySkin[i]);
+
+			// Delete material
+			Deallocate(Model->Meshes[i].Material);
+
+			// Delete triangles
+			Deallocate(Model->Meshes[i].Triangles);
+
+			// Delete vertices
+			Deallocate(Model->Meshes[i].Vertices);
+
+			// Delete weights
+			Deallocate(Model->Meshes[i].Weights);
+
+		}
+
+		// Delete skin arrays
+		Deallocate(Model->ElementsSkin);
+		Deallocate(Model->VertexArraySkin);
+		Deallocate(Model->NormalArraySkin);
+		Deallocate(Model->TangentArraySkin);
+		Deallocate(Model->TextureArraySkin);
+
+		// Delete meshes
+		Deallocate(Model->Meshes);
+
+		// Delete vertex buffer objects
+		Deallocate(Model->ElementsVBO);
+		Deallocate(Model->VertexVBO);
+		Deallocate(Model->NormalVBO);
+		Deallocate(Model->TextureVBO);
+
+		// Delete model
+		Deallocate(Model);
+	}
 }
-/*
+
 bool ModelLoad(struct ModelType * Model, char * MeshPath, char * AnimationPath)
 {
 	if (ModelLoadMesh(Model, MeshPath) && ModelLoadShaders(Model))
@@ -53,9 +120,6 @@ bool ModelLoad(struct ModelType * Model, char * MeshPath, char * AnimationPath)
 		if (Model->AnimationName[0] != NULLCHAR)
 		{
 			Model->Animation = (struct ModelAnimation*)Allocate(sizeof(struct ModelAnimation));
-
-			// todo: set all animation struct -> null
-			//Model->Animation
 			
 			if (!ModelLoadAnim(Model, AnimationPath))
 			{
@@ -70,140 +134,444 @@ bool ModelLoad(struct ModelType * Model, char * MeshPath, char * AnimationPath)
 
 	return false;
 }
-	// todo: material loader
-*/
 
-/*
-void ModelDestroy(struct ModelType * Model)
+void ModelGenerateTangents(struct ModelType * Model)
 {
-	// delete meshes
-	int i;
-	for (i = 0; i < Model->meshesCount; i++)
+	struct Vector3f * VertexFinalPos;
+	struct Vector3f * NormalFinalPos;
+	struct Vector3f * TangentFinalPos;
+
+	struct ModelMesh * Mesh = NULL;
+	struct ModelTriangle * Triangle = NULL;
+	uint32 MeshCount;
+	uint32 VerticesCount;
+	uint32 TriangleCount;
+	int32  WeightCount;
+
+	for (MeshCount = 0; MeshCount < Model->MeshCount; MeshCount++)
 	{
-		if (Model->meshes[i]) {
-			Deallocate(Model->meshes[i]);
-			Model->meshes[i] = NULL;
+		// Calculate the vertex positions
+		struct ModelVertex * VertexCurrent = NULL;
+
+		Mesh = &Model->Meshes[MeshCount];
+
+		VertexFinalPos = (struct Vector3f*)Allocate(sizeof(struct Vector3f) * Mesh->VertCount);
+		NormalFinalPos = (struct Vector3f*)Allocate(sizeof(struct Vector3f) * Mesh->VertCount);
+		TangentFinalPos = (struct Vector3f*)Allocate(sizeof(struct Vector3f) * Mesh->VertCount);
+
+		for (VerticesCount = 0; VerticesCount < Mesh->VertCount; VerticesCount++)
+		{
+			struct Vector3f FinalVertex;
+
+			Vector3fSetNull(&FinalVertex);
+
+			VertexCurrent = &Mesh->Vertices[VerticesCount];
+			
+			for (WeightCount = 0; WeightCount < VertexCurrent->Count; WeightCount++)
+			{
+				struct ModelWeight * Weight = &Mesh->Weights[VertexCurrent->Start + WeightCount];
+				struct ModelJoint * Joint = &Model->Joints[Weight->Joint];
+				struct Vector3f Displacement;
+				
+				QuaternionRotatePoint(&Joint->Orient, &Weight->Position, &Displacement);
+
+				Vector3fAdd(&Displacement, &Joint->Position);
+
+				Vector3fMultiply(&Displacement, Weight->Bias);
+
+				Vector3fAdd(&FinalVertex, &Displacement);
+
+				Vector3fSetNull(&Weight->Normal);
+			}
+
+			Vector3fCopy(&VertexFinalPos[VerticesCount], &FinalVertex);
+			Vector3fSetNull(&NormalFinalPos[VerticesCount]);
+			Vector3fSetNull(&TangentFinalPos[VerticesCount]);
 		}
-	}
 
-	if (Model->meshes) {
-		Deallocate(Model->meshes);
-		Model->meshes = NULL;
-	}
+		// Calculate the nornals
+		for (TriangleCount = 0; TriangleCount < Mesh->TriangleCount ; TriangleCount++)
+		{
+			struct Vector3f v1, v2, Normal, Tangent;
+			struct Coord2f st1, st2;
+			float Coef;
 
-	// delete animations
-	for (i = 0; i < Model->animsCount; i++)
-	{
-		if (Model->anims[i]) {
-			Deallocate(Model->anims[i]);
-			Model->anims[i] = NULL;
-	}
+			Triangle = &Mesh->Triangles[TriangleCount];
 
-	if (Model->anims) {
-		Deallocate(Model->anims);
-		Model->anims = NULL;
-	}
+			// Normal part
+			Vector3fSubtractEx(&v1, &VertexFinalPos[Triangle->Index[2]], &VertexFinalPos[Triangle->Index[0]]);
+			Vector3fSubtractEx(&v2, &VertexFinalPos[Triangle->Index[1]], &VertexFinalPos[Triangle->Index[0]]);
+			Vector3fCross(&v1, &v2, &Normal);
 
-	if (Model->joints) {
-		Deallocate(Model->joints);
-		Model->joints = NULL;
-	}
+			Vector3fAdd(&NormalFinalPos[Triangle->Index[0]], &Normal);
+			Vector3fAdd(&NormalFinalPos[Triangle->Index[1]], &Normal);
+			Vector3fAdd(&NormalFinalPos[Triangle->Index[2]], &Normal);
+			// End normal part
 
-	if (Model->vertsInfo) {
-		Deallocate(Model->vertsInfo);
-		Model->vertsInfo = NULL;
-	}
-}
-/*
-void ModelLoadMesh(struct ModelType * Model, char * Filename)
-{
+			// Tangent part (from "Mathematic for 3D programming" by Eric Lengyel)
+			Coord2fSubEx(&st1, &Mesh->Vertices[Triangle->Index[2]].Coords, &Mesh->Vertices[Triangle->Index[0]].Coords);
+			Coord2fSubEx(&st2, &Mesh->Vertices[Triangle->Index[1]].Coords, &Mesh->Vertices[Triangle->Index[0]].Coords);
 
-}
+			//	[v1.x  v1.y  v1.z]	=	[st1.s	st1.t][Tx		Ty		Tz]
+			//	[v2.x  v2.y  v2.z]		[st2.s	st2.t][Bx		By		Bz]
 
-int ModelLoadAnim(struct ModelType * Model, char * Filename)
-{
+			//	[Tx		Ty	   Tz]	=	1 / (st1.s * st2.t - st2.s * st1.t) * [st2.t -st1.t][v1.x v1.y v1.z]
+			//	[Bx		By	   Bz]											  [-st2.s st1.s][v2.x v2.y v2.z]
+			
 
-}
+			Coef = 1.0f / (st1.u * st2.v - st2.u * st1.v);
 
-void ModelSetAnim(struct ModelType * Model, int animIndex, int frameIndex, float t)
-{
+			Tangent.x = Coef * ((v1.x * st2.v) + (v2.x * -st1.v));
+			Tangent.y = Coef * ((v1.y * st2.v) + (v2.y * -st1.v));
+			Tangent.z = Coef * ((v1.z * st2.v) + (v2.z * -st1.v));
 
-}
+			Vector3fAdd(&TangentFinalPos[Triangle->Index[0]], &Tangent);
+			Vector3fAdd(&TangentFinalPos[Triangle->Index[1]], &Tangent);
+			Vector3fAdd(&TangentFinalPos[Triangle->Index[2]], &Tangent);
+			// End tangent part
+		}
 
-void ModelSetFrame(struct ModelType * Model, int frameIndex)
-{
+		// Normalize normals and tangent
+		for (VerticesCount = 0; VerticesCount < Mesh->VertCount; VerticesCount++)
+		{
+			Vector3fNormalize(&NormalFinalPos[VerticesCount]);
+			Vector3fNormalize(&TangentFinalPos[VerticesCount]);
+		}
 
-}
+		// Translating the normal orientation from object to joint space and store normals inside weights 
+		for (VerticesCount = 0; VerticesCount < Mesh->VertCount; VerticesCount++)
+		{
+			VertexCurrent = &Mesh->Vertices[VerticesCount];
+			for (WeightCount = 0; WeightCount < VertexCurrent->Count; WeightCount++)
+			{
+				struct ModelWeight * Weight = &Mesh->Weights[VertexCurrent->Start + WeightCount];
+				struct ModelJoint * Joint = &Model->Joints[Weight->Joint];
+				struct Quaternion InvOrient;
+				struct Vector3f JointSpaceNormal, JointSpaceTangent;
 
-void ModelAnimate(struct ModelType * Model, float dt)
-{
-	struct Anim * anim;
-	int nextFrameIndex;
-	
-	if (Model->currAnim < 0 || Model->currAnim  > Model->animsCount || !Model->anims[Model->currAnim])
-		return;
+				QuaternionCopy(&InvOrient, &Joint->Orient);
 
-	anim = Model->anims[Model->currAnim];
+				QuaternionInverse(&InvOrient);
 
-	if (Model->currFrame < 0 || Model->currFrame >= anim->numFrames)
-		return;
+				// Normal
+				QuaternionRotatePoint(&InvOrient, &NormalFinalPos[VerticesCount], &JointSpaceNormal);
+				Vector3fAdd(&Weight->Normal, &JointSpaceNormal);
 
-	// compute index of next frame
-	nextFrameIndex = (Model->currFrame >= anim->numFrames - 1) ? 0 : Model->currFrame + 1;
-	
-	// update animation time
-	Model->animTime += dt * (float)(anim->frameRate);
-	
-	if (Model->animTime > 1.0f) {
-		while (Model->animTime > 1.0f)
-			animTime -= 1.0f;
+				// Tangent
+				QuaternionRotatePoint(&InvOrient, &TangentFinalPos[VerticesCount], &JointSpaceTangent);
+				Vector3fAdd(&Weight->Normal, &JointSpaceTangent);
+			}
+		}
+
+		// Normalize Weight normals
+		for (WeightCount = 0; WeightCount < VertexCurrent->Count; WeightCount++)
+		{
+			struct ModelWeight * Weight = &Mesh->Weights[VertexCurrent->Start + WeightCount];
+			Vector3fNormalize(&Weight->Normal);
+			Vector3fNormalize(&Weight->Tangent);
+		}
 		
-		//setFrame(nextFrameIndex);
-		Model->currFrame = nextFrameIndex;
-		nextFrameIndex = (Model->currFrame >= anim->numFrames - 1) ? 0 : Model->currFrame + 1;
+		Deallocate(VertexFinalPos);
+		Deallocate(NormalFinalPos);
+		Deallocate(TangentFinalPos);
 	}
-	/////////////////////////////////////////////////////////////////////////////////////////////////
-	// make sure size of storage for interpolated frame is correct
-  if ( int(interpFrame.joints.size()) != numJoints )
-    interpFrame.joints.resize(numJoints);
+}
 
-  ///// now interpolate between the two frames /////
+void ModelGenerateVBO(struct ModelType * Model)
+{
+	struct ModelMesh * Mesh = NULL;
+	uint32 i;
 
-  Frame &frame     = anim->frames[currFrame],
-        &nextFrame = anim->frames[nextFrameIndex];
+	for (i = 0 ; i < Model->MeshCount; i++)
+	{
+		Mesh = &Model->Meshes[i];
+		
+		glGenBuffersARB(1, &Model->VertexVBO[i]);
+		glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->VertexVBO[i]);
 
-  // interpolate between the joints of the current frame and those of the next
-  // frame and store them in interpFrame
-  for ( int i=0; i < numJoints; i++ ) {
-    Joint &interpJoint = interpFrame.joints[i];
+		glGenBuffersARB(1, &Model->NormalVBO[i]);
+		glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->NormalVBO[i]);
 
-    // linearly interpolate between joint positions
-    float *pos1 = frame.joints[i].pos,
-          *pos2 = nextFrame.joints[i].pos;
-    interpJoint.pos[0] = pos1[0] + animTime*(pos2[0] - pos1[0]);
-    interpJoint.pos[1] = pos1[1] + animTime*(pos2[1] - pos1[1]);
-    interpJoint.pos[2] = pos1[2] + animTime*(pos2[2] - pos1[2]);
+		glGenBuffersARB(1, &Model->TextureVBO[i] );
+		glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->TextureVBO[i]);
+		glBufferDataARB(GL_ARRAY_BUFFER_ARB, Mesh->VertCount * 2 * sizeof(float), Model->TextureArraySkin[i], GL_STATIC_DRAW_ARB);
+		
+		glGenBuffersARB(1, &Model->ElementsVBO[i]);
+		glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->ElementsVBO[i]);
+		glBufferDataARB(GL_ARRAY_BUFFER_ARB, Mesh->TriangleCount * 3 *  sizeof(int32), Model->ElementsSkin[i], GL_STATIC_DRAW_ARB);
+	}
 
-    interpJoint.quat = slerp(frame.joints[i].quat,
-                             nextFrame.joints[i].quat,
-                             animTime);
-  }
-
-  buildVerts(interpFrame);
-  buildTBN();*/
-//}
-
-//void ModelRemoveRootTranslation(struct ModelType * Model)
-//{
-
-//}
+	glBindBufferARB(GL_ARRAY_BUFFER_ARB, 0);
+}
 
 void ModelGenerateSkeletons(struct ModelType * Model)
 {
 	uint32 i;
 
-	//for (i = 0; i < Model->Animation[m].FrameCount; i++)
-	//{
-	//	generateSkeletonsForFrame(i);
-	//}
+	for (i = 0; i < Model->Animation->FrameCount; i++)
+	{
+		ModelGenerateSkeletonsForFrame(Model, i);
+	}
+}
+
+void ModelGenerateSkeletonsForFrame(struct ModelType * Model, uint32 FrameIndex)
+{
+	struct ModelAnimation * Animation = Model->Animation;
+	float * FrameInfo = Animation->Frames[FrameIndex];
+	struct ModelJoint * Skeleton = Animation->Joints[FrameIndex];
+	struct ModelJoint * Parent;
+	uint32 JointCounter;
+
+	for (JointCounter = 0; JointCounter < Animation->JointCount; JointCounter++)
+	{
+		struct Vector3f Translation;
+		struct Quaternion Rotation;
+		uint32 InfoPointer = Animation->Hierarchy[JointCounter].StartIndex;
+		uint32 Flag = Animation->Hierarchy[JointCounter].Flags;
+
+		// Init with BaseFrame joint
+		Vector3fCopy(&Translation, &Animation->BaseFrame[JointCounter].Position);
+		QuaternionCopy(&Rotation, &Animation->BaseFrame[JointCounter].Orient);
+
+		// Checkout HierarchyElement, for requiered transformation
+		if (Flag & 0x01) // POSITION_UPDATE_X
+		{
+			Translation.x = FrameInfo[InfoPointer++];
+		}
+		
+		if (Flag & 0x02) // POSITION_UPDATE_Y
+		{
+			Translation.y = FrameInfo[InfoPointer++];
+		}
+
+		if (Flag & 0x04) // POSITION_UPDATE_Z
+		{
+			Translation.z = FrameInfo[InfoPointer++];
+		}
+
+		if (Flag & 0x08) // ORIENTAT_UPDATE_X
+		{		
+			Rotation.x = FrameInfo[InfoPointer++];
+		}
+
+		if (Flag & 0x10) // ORIENTAT_UPDATE_Y
+		{
+			Rotation.y = FrameInfo[InfoPointer++];
+		}
+
+		if (Flag & 0x20) // ORIENTAT_UPDATE_Z
+		{
+			Rotation.z = FrameInfo[InfoPointer++];
+		}
+
+		// Compute w for orientation
+		QuaternionComputeW(&Rotation);
+		
+		Parent = &Skeleton[Animation->Hierarchy[JointCounter].Parent];
+
+		// Add transformation to BaseFrame joint 
+		if (Animation->Hierarchy[JointCounter].Parent >= 0)
+		{
+			QuaternionRotatePoint(&Parent->Orient, &Translation, &Translation);
+			Vector3fAdd(&Translation, &Parent->Position);
+			
+			QuaternionMultQuaternion(&Parent->Orient, &Rotation, &Rotation);
+			QuaternionNormalize(&Rotation);
+		}
+
+		// Write position into Joint
+		Vector3fCopy(&Skeleton[JointCounter].Position, &Translation);
+		QuaternionCopy(&Skeleton[JointCounter].Orient, &Rotation);
+		Skeleton[JointCounter].Parent = Animation->Hierarchy[JointCounter].Parent;
+	}
+}
+
+void ModelPrepareVertex(struct ModelType * Model, uint32 MeshIndex)
+{
+	struct  ModelMesh * Mesh	= &Model->Meshes[MeshIndex];
+	float * CurFloat			= Model->VertexArraySkin[MeshIndex];
+	float * CurNormal			= Model->NormalArraySkin[MeshIndex];
+	float * CurTangent			= Model->TangentArraySkin[MeshIndex];
+	uint32	i;
+
+	for (i = 0; i < Mesh->VertCount; i++)
+    {
+		struct Vector3f FinalVertex;
+		struct Vector3f FinalNormal;
+		struct Vector3f FinalTangent;
+		int32			WeightCounter;
+
+		Vector3fSetNull(&FinalVertex);
+		Vector3fSetNull(&FinalNormal);
+		Vector3fSetNull(&FinalTangent);
+
+		// Calculate final vertex to draw with weights
+		for (WeightCounter = 0; WeightCounter < Mesh->Vertices[i].Count; WeightCounter++)
+		{
+			struct ModelWeight * Weight = &Mesh->Weights[Mesh->Vertices[i].Start + WeightCounter];
+			struct ModelJoint * Joint = &Model->Joints[Weight->Joint];
+			struct Vector3f Displacement;
+			
+			// Calculate transformed vertex for this weight
+			QuaternionRotatePoint(&Joint->Orient, &Weight->Position, &Displacement);
+			
+			// The sum of all weight bias should be 1.0f
+			Vector3fAdd(&Displacement, &Joint->Position);
+			Vector3fMultiply(&Displacement, Weight->Bias);
+			Vector3fAdd(&FinalVertex, &Displacement);
+
+			QuaternionRotatePoint(&Joint->Orient, &Weight->Normal, &Displacement);
+			Vector3fMultiply(&Displacement, Weight->Bias);
+			Vector3fAdd(&FinalNormal, &Displacement);
+			
+			QuaternionRotatePoint(&Joint->Orient, &Weight->Tangent, &Displacement);
+			Vector3fMultiply(&Displacement, Weight->Bias);
+			Vector3fAdd(&FinalTangent, &Displacement);
+		}
+
+		Vector3fNormalize(&FinalNormal);
+		Vector3fNormalize(&FinalTangent);
+		
+		*CurFloat++ = FinalVertex.x;
+		*CurFloat++ = FinalVertex.y;
+		*CurFloat++ = FinalVertex.z;
+
+		*CurNormal++ = FinalNormal.x;
+		*CurNormal++ = FinalNormal.y;
+		*CurNormal++ = FinalNormal.z;
+
+		*CurTangent++ = FinalTangent.x;
+		*CurTangent++ = FinalTangent.y;
+		*CurTangent++ = FinalTangent.z;
+    }
+	
+	// Upload vertex array
+	glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->VertexVBO[MeshIndex]);
+	glBufferDataARB(GL_ARRAY_BUFFER_ARB, Mesh->VertCount * 3 * sizeof(float), Model->VertexArraySkin[MeshIndex], GL_DYNAMIC_DRAW_ARB);
+
+	// Upload normal array
+	glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->NormalVBO[MeshIndex]);
+	glBufferDataARB(GL_ARRAY_BUFFER_ARB, Mesh->VertCount * 3 * sizeof(float), Model->NormalArraySkin[MeshIndex], GL_DYNAMIC_DRAW_ARB);
+}
+
+void ModelAnimate(struct ModelType * Model, uint32 FrameIndex, float Percent, struct ModelJoint * Joint)
+{
+	struct ModelJoint * PreviousFrame = Model->Animation->Joints[FrameIndex];
+	struct ModelJoint * NextFrame = Model->Animation->Joints[(FrameIndex + 1) % Model->Animation->FrameCount];
+	uint32 i;
+
+	for (i = 0 ; i < Model->Animation->FrameCount; i++, PreviousFrame++, NextFrame++, Joint++)
+	{
+		Vector3fSubtractEx(&Joint->Position, &NextFrame->Position, &PreviousFrame->Position);
+		Vector3fMultiply(&Joint->Position, Percent);
+		Vector3fAdd(&Joint->Position, &PreviousFrame->Position);
+
+		QuaternionSlerp(&PreviousFrame->Orient, &NextFrame->Orient, Percent, &Joint->Orient);
+	}
+}
+
+void ModelUpdate(struct ModelType * Model, float ElapsedTime)
+{
+	uint32 i;
+
+	if (Model->Animation != NULL)
+	{
+		Model->AnimCursor = (Model->AnimCursor + ElapsedTime * Model->Animation->FrameRate);
+
+		if (Model->AnimCursor >= Model->Animation->FrameCount - 1)
+		{
+			Model->AnimCursor = 0;
+		}
+		else
+		{
+			uint32 PreviousFrame = (uint32)Model->AnimCursor;
+			float PercentProgression = (Model->AnimCursor - PreviousFrame);
+			ModelAnimate(Model, PreviousFrame, PercentProgression, Model->Joints);
+		}
+	}
+
+	for (i = 0 ; i < Model->MeshCount; i++)
+	{
+		ModelPrepareVertex(Model, i);
+	}
+}
+
+void ModelRenderSkin(struct ModelType * Model, uint32 MeshIndex)
+{
+
+	glActiveTextureARB(GL_TEXTURE2);
+
+	if (Model->Meshes[MeshIndex].Material != NULL &&
+		Model->Meshes[MeshIndex].Material->TextureList[MODEL_MATERIAL_SPECULAR].Id != 0)
+	{
+		if (Model->Meshes[MeshIndex].Material->TextureList[MODEL_MATERIAL_SPECULAR].Id != LastSpecularId)
+		{
+			glBindTexture(GL_TEXTURE_2D, Model->Meshes[MeshIndex].Material->TextureList[MODEL_MATERIAL_SPECULAR].Id);
+		}
+		LastSpecularId = Model->Meshes[MeshIndex].Material->TextureList[MODEL_MATERIAL_SPECULAR].Id;
+	}
+	else
+	{
+		glBindTexture(GL_TEXTURE_2D, 0);
+	}
+
+	glActiveTextureARB(GL_TEXTURE3);
+
+	if (Model->Meshes[MeshIndex].Material != NULL &&
+		Model->Meshes[MeshIndex].Material->TextureList[MODEL_MATERIAL_BUMP].Id != 0)
+	{
+		if (Model->Meshes[MeshIndex].Material->TextureList[MODEL_MATERIAL_BUMP].Id != LastBumpId)
+		{
+			glBindTexture(GL_TEXTURE_2D, Model->Meshes[MeshIndex].Material->TextureList[MODEL_MATERIAL_BUMP].Id);
+		}
+		LastBumpId = Model->Meshes[MeshIndex].Material->TextureList[MODEL_MATERIAL_BUMP].Id;
+	}
+	else
+	{
+		glBindTexture(GL_TEXTURE_2D, 0);
+	}
+
+	glActiveTextureARB(GL_TEXTURE1);
+
+	if (Model->Meshes[MeshIndex].Material != NULL &&
+		Model->Meshes[MeshIndex].Material->TextureList[MODEL_MATERIAL_DIFFUSE].Id != 0)
+	{
+		if (Model->Meshes[MeshIndex].Material->TextureList[MODEL_MATERIAL_DIFFUSE].Id != LastDiffuseId)
+		{
+			glBindTexture(GL_TEXTURE_2D, Model->Meshes[MeshIndex].Material->TextureList[MODEL_MATERIAL_DIFFUSE].Id);
+		}
+		LastDiffuseId = Model->Meshes[MeshIndex].Material->TextureList[MODEL_MATERIAL_DIFFUSE].Id;
+	}
+	else
+	{
+		glBindTexture(GL_TEXTURE_2D, 0);
+	}
+
+	glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->VertexVBO[MeshIndex]);
+	glVertexPointer(3, GL_FLOAT, 0, 0);
+
+	glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->NormalVBO[MeshIndex]);
+	glNormalPointer(GL_FLOAT, 0, 0);
+
+	glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->TextureVBO[MeshIndex]);
+	glTexCoordPointer(2, GL_FLOAT, 0, 0);
+
+	glVertexAttribPointerARB(Model->TangentLoc, 3, GL_FLOAT, GL_FALSE, 0, Model->TangentArraySkin[MeshIndex]);
+
+	glBindBufferARB(GL_ELEMENT_ARRAY_BUFFER_ARB, Model->ElementsVBO[MeshIndex]);
+	glDrawElements(GL_TRIANGLES, Model->Meshes[MeshIndex].TriangleCount * 3 , GL_UNSIGNED_INT, 0);
+	glActiveTextureARB(GL_TEXTURE0);
+	
+}
+
+void ModelRender(struct ModelType * Model)
+{
+	uint32 i;
+
+	for (i = 0; i < Model->MeshCount; i++)
+	{
+		ModelRenderSkin(Model, i);
+		// ModelRenderNormals(Model, i);
+		// ModelRenderTangents(Model, i);
+	}
 }

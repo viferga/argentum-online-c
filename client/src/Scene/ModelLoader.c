@@ -4,6 +4,8 @@
 #include <Scene/ModelLoader.h>
 #include <System/IOHelper.h>
 #include <System/Memory/General.h>
+#include <Graphics/TextureLoader.h>
+#include <Graphics/TextureManager.h>
 
 ////////////////////////////////////////////////////////////
 // Notes:
@@ -24,8 +26,8 @@
 ////////////////////////////////////////////////////////////
 // Internal data
 ////////////////////////////////////////////////////////////
-FILE * LoaderFile = NULL;
-char LoaderBuffer[LOADER_BUFFER_SIZE];
+FILE *	LoaderFile = NULL;
+char	LoaderBuffer[LOADER_BUFFER_SIZE];
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -329,10 +331,10 @@ bool ModelReadMeshCount(struct ModelType * Model)
 	Model->TangentArraySkin = (float**)Allocate(sizeof(float*) * Model->MeshCount);
 	Model->TextureArraySkin	= (float**)Allocate(sizeof(float*) * Model->MeshCount);
 
-	Model->VertexVBO		= (GLuint*)Allocate(sizeof(GLuint) * Model->MeshCount);
-	Model->NormalVBO		= (GLuint*)Allocate(sizeof(GLuint) * Model->MeshCount);
-	Model->TextureVBO		= (GLuint*)Allocate(sizeof(GLuint) * Model->MeshCount);
-	Model->ElementsVBO		= (GLuint*)Allocate(sizeof(GLuint) * Model->MeshCount);
+	Model->VertexVBO		= (uint32*)Allocate(sizeof(uint32) * Model->MeshCount);
+	Model->NormalVBO		= (uint32*)Allocate(sizeof(uint32) * Model->MeshCount);
+	Model->TextureVBO		= (uint32*)Allocate(sizeof(uint32) * Model->MeshCount);
+	Model->ElementsVBO		= (uint32*)Allocate(sizeof(uint32) * Model->MeshCount);
 
 	return true;
 }
@@ -387,9 +389,6 @@ bool ModelReadMeshes(struct ModelType * Model)
 
 		Mesh->Shader[strlen(Mesh->Shader) - 1] = '\0';
 
-		// check if shader exist
-		// md5material* material= md5MaterialsLibrary::getInstance()->getMaterial(currentMesh->shaderName);
-
 		// Read vertices
 		while (sscanf(LoaderBuffer, " numverts %d", &Mesh->VertCount) != 1)
 		{
@@ -401,8 +400,8 @@ bool ModelReadMeshes(struct ModelType * Model)
 		for (j = 0; j < Mesh->VertCount; )
 		{
 			int32 Result = sscanf(LoaderBuffer, " vert %*s ( %f %f ) %d %d",
-								 &Mesh->Vertices[j].Coords.x,
-								 &Mesh->Vertices[j].Coords.y,
+								 &Mesh->Vertices[j].Coords.u,
+								 &Mesh->Vertices[j].Coords.v,
 								 &Mesh->Vertices[j].Start,
 								 &Mesh->Vertices[j].Count);
 
@@ -471,7 +470,7 @@ bool ModelReadMeshes(struct ModelType * Model)
 		Model->VertexArraySkin[i]	= (float*)Allocate(sizeof(float) * Mesh->VertCount * 3);
 		Model->NormalArraySkin[i]	= (float*)Allocate(sizeof(float) * Mesh->VertCount * 3);
 		Model->TangentArraySkin[i]	= (float*)Allocate(sizeof(float) * Mesh->VertCount * 3);
-		Model->TangentArraySkin[i]	= (float*)Allocate(sizeof(float) * Mesh->VertCount * 2);
+		Model->TextureArraySkin[i]	= (float*)Allocate(sizeof(float) * Mesh->VertCount * 2);
 	}
 
 	// Put elements inside elements array
@@ -498,8 +497,8 @@ bool ModelReadMeshes(struct ModelType * Model)
 		{
 			uint32 TextureIndex = j * 2;
 
-			Model->TextureArraySkin[i][TextureIndex]		= Mesh->Vertices[j].Coords.x;
-			Model->TextureArraySkin[i][TextureIndex + 1]	= Mesh->Vertices[j].Coords.x;
+			Model->TextureArraySkin[i][TextureIndex]		= Mesh->Vertices[j].Coords.u;
+			Model->TextureArraySkin[i][TextureIndex + 1]	= Mesh->Vertices[j].Coords.v;
 		}
 	}
 
@@ -526,4 +525,40 @@ bool ModelLoadMesh(struct ModelType * Model, char * Filename)
 	fclose(LoaderFile);
 
 	return Result;
+}
+
+bool ModelLoadShaders(struct ModelType * Model)
+{
+	struct ModelMesh * Mesh = NULL;
+	uint32 i;
+
+	for (i = 0; i < Model->MeshCount; i++)
+	{
+		Mesh = &Model->Meshes[i];
+
+		Mesh->Material = (struct ModelMaterial*)Allocate(sizeof(struct ModelMaterial));
+
+
+		if (Mesh->Material == NULL)
+		{
+			// error: invalid material
+			return false;
+		}
+		else
+		{
+			uint32 i;
+
+			for (i = 0; i < MODEL_MATERIAL_SIZE; i++)
+			{
+				sprintf(Mesh->Material->FileName[i], "%s%s%s", Mesh->Shader, MODEL_MATERIAL_EXT[i], ".png");
+
+				TextureLoadFromFile(Mesh->Material->FileName[i], &Mesh->Material->TextureList[i]);
+
+				if (!TextureCreate(&Mesh->Material->TextureList[i], false, false))
+					return false;
+			}
+		}
+	}
+
+	return true;
 }

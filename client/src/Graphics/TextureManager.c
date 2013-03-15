@@ -176,7 +176,7 @@ int32 TextureSearchFree()
 ////////////////////////////////////////////////////////////
 int32 TextureLastUsed()
 {
-	float  MinorTime = 0;
+	float  MinorTime = 1e+37f;
 	uint32 Dimension = 0;
 	uint32 i;
 

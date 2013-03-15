@@ -1,0 +1,160 @@
+#ifndef TYPES_H
+#define TYPES_H
+
+////////////////////////////////////////////////////////////
+// Headers
+////////////////////////////////////////////////////////////
+#include <Platform.h>
+
+////////////////////////////////////////////////////////////
+// Define floating point type precision
+////////////////////////////////////////////////////////////
+#define SINGLE_PRECISION 0x00
+#define DOUBLE_PRECISION 0x01
+
+#ifndef PRECISION_TYPE
+#	if ARCH_TYPE == ARCHITECTURE_64
+#		define PRECISION_TYPE DOUBLE_PRECISION
+#	elif ARCH_TYPE == ARCHITECTURE_32
+#		define PRECISION_TYPE SINGLE_PRECISION
+#	endif
+#endif
+
+////////////////////////////////////////////////////////////
+// Define portable fixed-size types
+////////////////////////////////////////////////////////////
+#include <limits.h>
+#include <float.h>
+
+// 8 bits integer types
+#if UCHAR_MAX == 0xFF
+    typedef signed   char int8;
+    typedef unsigned char uint8;
+#else
+#	error No 8 bits integer type for this platform
+#endif
+
+cassert(sizeof(int8) == 1);
+
+// 16 bits integer types
+#if USHRT_MAX == 0xFFFF
+    typedef signed   short int16;
+    typedef unsigned short uint16;
+#elif UINT_MAX == 0xFFFF
+    typedef signed   int int16;
+    typedef unsigned int uint16;
+#elif ULONG_MAX == 0xFFFF
+    typedef signed   long int16;
+    typedef unsigned long uint16;
+#else
+#	error No 16 bits integer type for this platform
+#endif
+
+cassert(sizeof(int16) == 2);
+
+// 32 bits integer types
+#ifdef __palmos__
+  typedef signed   long int32;
+  typedef unsigned long uint32;
+#else
+#	if USHRT_MAX == 0xFFFFFFFF
+		typedef signed   short int32;
+		typedef unsigned short uint32;
+#	elif UINT_MAX == 0xFFFFFFFF
+		typedef signed   int int32;
+		typedef unsigned int uint32;
+#	elif ULONG_MAX == 0xFFFFFFFF
+		typedef signed   long int32;
+		typedef unsigned long uint32;
+#	else
+#		error No 32 bits integer type for this platform
+#	endif
+#endif
+
+cassert(sizeof(int32) == 4);
+
+// 64 bits integer types
+#if COMPILER_TYPE == COMPILER_MSVC || COMPILER_TYPE == COMPILER_WATCOM || COMPILER_TYPE == COMPILER_BORLAND
+	typedef signed   __int64 int64;
+	typedef unsigned __int64 uint64;
+#elif defined(__LP64__) || defined(__powerpc64__) || defined(__sparc__)
+	typedef signed	 long int64;
+	typedef unsigned long uint64;
+#else
+	typedef signed	 long long int64;
+	typedef unsigned long long uint64;
+#endif
+
+cassert(sizeof(int64) == 8);
+
+// floating point types
+typedef float	float32;
+
+cassert(sizeof(float32) == 4);
+
+typedef double	float64;
+
+cassert(sizeof(float64) == 8);
+
+#if PRECISION_TYPE == SINGLE_PRECISION
+	typedef float32 real;
+#elif PRECISION_TYPE == DOUBLE_PRECISION
+	typedef float64 real;
+#else
+#	error No floating point type for this platform
+#endif
+
+////////////////////////////////////////////////////////////
+// Generic boolean macros
+////////////////////////////////////////////////////////////
+#ifndef bool
+#	define bool		uint8
+#endif
+#ifndef false
+#	define false	0x00
+#endif
+#ifndef true
+#	define true		0x01
+#endif
+
+////////////////////////////////////////////////////////////
+// Generic string macros
+////////////////////////////////////////////////////////////
+#ifndef NULLCHAR
+#	define NULLCHAR '\0'
+#endif
+
+#ifndef string
+	typedef char* string;
+#endif
+
+////////////////////////////////////////////////////////////
+// Generic pointer macros
+////////////////////////////////////////////////////////////
+#ifndef NULL
+#	define NULL	((void *)0)
+#endif
+
+////////////////////////////////////////////////////////////
+// Generic operator macros
+////////////////////////////////////////////////////////////
+#ifndef operator
+	typedef uint32 operator;
+#endif
+
+////////////////////////////////////////////////////////////
+// Generic offset evaluator macro
+////////////////////////////////////////////////////////////
+#ifndef sizeoffset
+#	if COMPILER_TYPE == COMPILER_GNUC
+#		define sizeoffset(type, member) __builtin_offsetof(type, member)
+#	else
+#		if ARCH_TYPE == ARCHITECTURE_64
+#			define sizeoffset(type, member) ((uint32)((ptrdiff_t)&(((type*)0)->member)))
+#		else
+#			define sizeoffset(type, member) ((uint32)(&((type*)0)->member))
+#		endif
+#	endif
+#endif
+
+#endif // TYPES_H
