@@ -2,6 +2,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Core/Console.h>
+#include <stdlib.h>
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -15,7 +16,7 @@ bool	CmdListSorted;	///< Console command list array sorting value
 ////////////////////////////////////////////////////////////
 bool ConsoleInitialize()
 {
-	Int32 i, CommandSize;
+	int32 i, CommandSize;
 	char Section[0xFF];
 
 	struct Dictionary * Data = ParserLoad(COMMAND_LIST_PATH);
@@ -56,7 +57,7 @@ bool ConsoleInitialize()
 ////////////////////////////////////////////////////////////
 // Console command helper comparator
 ////////////////////////////////////////////////////////////
-static Int32 ConsoleCommandCompare(const void * p1, const void * p2)
+static int32 ConsoleCommandCompare(const void * p1, const void * p2)
 {
 	if (p1 == NULL || p2 == NULL)
 		return CONSOLE_ERROR;
@@ -67,7 +68,7 @@ static Int32 ConsoleCommandCompare(const void * p1, const void * p2)
 ////////////////////////////////////////////////////////////
 // Console command parser
 ////////////////////////////////////////////////////////////
-Int32 ConsoleParseCommand(char * BufferCommand)
+int32 ConsoleParseCommand(char * BufferCommand)
 {
 	struct CommandData * Command;
 
@@ -87,8 +88,8 @@ Int32 ConsoleParseCommand(char * BufferCommand)
 ////////////////////////////////////////////////////////////
 void ConsoleParseArguments(struct CommandData * Command, char * Arguments)
 {
-	UInt32 i, j;
-	UInt32 LastPos = 0;
+	uint32 i, j;
+	uint32 LastPos = 0;
 
 	for (i = 0; i < CONSOLE_COMMAND_ARG_SIZE; i++)
 	{
@@ -118,10 +119,10 @@ void ConsoleParseArguments(struct CommandData * Command, char * Arguments)
 ////////////////////////////////////////////////////////////
 // Input buffer parser
 ////////////////////////////////////////////////////////////
-Int32 ConsoleParseBuffer(char * Buffer)
+int32 ConsoleParseBuffer(char * Buffer)
 {
 	char Command[CONSOLE_BUFFER_SIZE];
-	Int32 i;
+	int32 i;
 
 	for (i = 0; i < CONSOLE_BUFFER_SIZE; i++)
 	{
@@ -132,7 +133,7 @@ Int32 ConsoleParseBuffer(char * Buffer)
 
 		if (Buffer[i] == ':')
 		{
-			Int32 CommandID;
+			int32 CommandID;
 
 			// Copy command
 			memcpy(Command, Buffer, i);
@@ -168,7 +169,7 @@ void ConsoleRoutine()
 	{
 		printf("Server>");
 
-		#ifdef SYSTEM_WINDOWS
+		#if PLATFORM_TYPE == PLATFORM_WINDOWS
 			scanf_s("%s", Buffer, CONSOLE_BUFFER_SIZE);
 		#else
 			scanf("%s", Buffer);

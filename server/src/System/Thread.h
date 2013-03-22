@@ -4,66 +4,61 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Config.h>
+#include <Types.h>
 
-
-#if defined(SYSTEM_WINDOWS)
+#if PLATFORM_TYPE == PLATFORM_WINDOWS
 
     #include <windows.h>
 
-#elif defined(SYSTEM_LINUX) || defined(SYSTEM_MACOS) || defined(SYSTEM_FREEBSD)
+#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_MACOS || PLATFORM_TYPE == PLATFORM_BSD
 
     #include <pthread.h>
 
 #endif
 
-#include <System/Error.h>
-
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
 
-typedef void (*FuncType)(void*);
+typedef void (*FuncType)(void *);
 
-#if defined(SYSTEM_WINDOWS)
+#if PLATFORM_TYPE == PLATFORM_WINDOWS
 
 	typedef struct {
-		HANDLE		myHandle;   ///< Win32 thread handle
-		FuncType	myFunction; ///< Function to call as the thread entry point
-		void*		myUserData; ///< Data to pass to the thread function
+		HANDLE		Handle;		///< Win32 thread handle
+		FuncType	Function;	///< Function to call as the thread entry point
+		void *		Data;		///< Data to pass to the thread function
 	} Thread;
 
-#elif defined(SYSTEM_LINUX) || defined(SYSTEM_MACOS) || defined(SYSTEM_FREEBSD)
+#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_MACOS || PLATFORM_TYPE == PLATFORM_BSD
 
 	typedef struct {
-		pthread_t	myThread;   ///< Unix thread instance
-		bool		myIsActive; ///< Thread state (active or inactive)
-		FuncType	myFunction; ///< Function to call as the thread entry point
-		void*		myUserData; ///< Data to pass to the thread function
+		pthread_t	pThread;	///< Unix thread instance
+		bool		IsActive;	///< Thread state (active or inactive)
+		FuncType	Function;	///< Function to call as the thread entry point
+		void *		Data;		///< Data to pass to the thread function
 	} Thread;
 
 #endif
 
 ////////////////////////////////////////////////////////////
 /// Create and run the thread
+///
 ////////////////////////////////////////////////////////////
 void ThreadLaunch(Thread * ThreadEx, FuncType Function, void * UserData);
 
 ////////////////////////////////////////////////////////////
 /// Wait until the thread finishes
+///
 ////////////////////////////////////////////////////////////
 void ThreadWait(Thread * ThreadEx);
-
-////////////////////////////////////////////////////////////
-/// Sleep the thread
-////////////////////////////////////////////////////////////
-void ThreadSleep(Thread * ThreadEx, UInt32 Miliseconds);
 
 ////////////////////////////////////////////////////////////
 /// Terminate the thread
 /// Terminating a thread with this function is not safe,
 /// you should rather try to make the thread function
 /// terminate by itself
+///
 ////////////////////////////////////////////////////////////
 void ThreadTerminate(Thread * ThreadEx);
 

@@ -34,11 +34,11 @@ void IOHelperStrCpy(char * destination, const char * source)
 ////////////////////////////////////////////////////////////
 // Sscan helper method
 ////////////////////////////////////////////////////////////
-Int32 IOHelperSscan(const char * str, const char * format, ...)
+int32 IOHelperSscan(const char * str, const char * format, ...)
 {
 	// Argument list
 	va_list ArgList;
-	Int32	Count;
+	int32	Count;
 
 	// Initialize the argument list
 	va_start(ArgList, format);
@@ -63,4 +63,48 @@ bool IOHelperOpen(FILE** pFile, const char * filename, const char * mode)
 		return false;
 
 	return true;
+}
+
+////////////////////////////////////////////////////////////
+// Read field helper method
+////////////////////////////////////////////////////////////
+void IOHelperReadField(char * Destination, char * Source, char Separator, uint32 Position)
+{
+	uint32 Count, Last = 0, Current = 0, SepCount = 0, Length = strlen(Source);
+
+	for (Count = 0; Count < Length; Count++)
+	{
+		if (Source[Count] == Separator)
+		{
+			SepCount++;
+
+			if (SepCount == Position)
+				Last = Count;
+		}
+
+		if (SepCount == (Position + 1) || Count == (Length - 1))
+		{
+			Current = Count;
+			break;
+		}
+	}
+
+	if (Position == 0)
+	{
+		memcpy(&Destination[0], &Source[Last], Current - Last);
+		Destination[Current - Last] = NULLCHAR;
+	}
+	else
+	{
+		if (Current == (Length - 1))
+		{
+			memcpy(&Destination[0], &Source[Last + 1], Current - Last);
+			Destination[Current - Last] = NULLCHAR;
+		}
+		else
+		{
+			memcpy(&Destination[0], &Source[Last + 1], Current - Last - 1);
+			Destination[Current - Last - 1] = NULLCHAR;
+		}		
+	}
 }

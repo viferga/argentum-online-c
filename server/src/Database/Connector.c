@@ -6,7 +6,7 @@
 ////////////////////////////////////////////////////////////
 /// Create a connector
 ////////////////////////////////////////////////////////////
-struct DataBase * ConnectorCreate(char * Server, char * User, char * Password, char * Database, UInt32 Port)
+struct DataBase * ConnectorCreate(char * Server, char * User, char * Password, char * Database, uint32 Port)
 {
 	struct DataBase * DB = (struct DataBase*)malloc(sizeof(struct DataBase));
 

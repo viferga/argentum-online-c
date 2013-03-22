@@ -10,9 +10,15 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <System/Parser.h>
+#include <ctype.h>
+#include <stdlib.h>
+
+#if PLATFORM_TYPE != PLATFORM_WINDOWS
+	#include <unistd.h>
+#endif
 
 ////////////////////////////////////////////////////////////
-// Defines
+// Definitions
 ////////////////////////////////////////////////////////////
 #define ASCIILINESZ         (1024)
 #define INI_INVALID_KEY     ((char*)-1)
@@ -34,9 +40,9 @@ enum LineStatus ///< This enum stores the status for each parsed line
 ///	@brief	Convert a string to lowercase.
 ///	@param	s	String to convert.
 ///	@return	ptr to statically allocated string.
-///	
+///
 ///	This function returns a pointer to a statically allocated string
-///	containing a lowercased version of the input string. Do not free
+///	containing a lowercased version of the input string. Do not deallocate
 ///	or modify the returned string! Since the returned string is statically
 ///	allocated, it will be modified at each function call (not re-entrant).
 ////////////////////////////////////////////////////////////
@@ -50,7 +56,7 @@ static char * strlwc(const char * s)
 
     memset(l, 0, ASCIILINESZ+1);
     i = 0;
-    
+
 	while (s[i] && i < ASCIILINESZ)
 	{
         l[i] = (char)tolower((int)s[i]);
@@ -66,11 +72,11 @@ static char * strlwc(const char * s)
 ///	@brief	Remove blanks at the beginning and the end of a string.
 ///	@param	s	String to parse.
 ///	@return	ptr to statically allocated string.
-///	
+///
 ///	This function returns a pointer to a statically allocated string,
 ///	which is identical to the input string, except that all blank
 ///	characters at the end and the beg. of the string have been removed.
-///	Do not free or modify the returned string! Since the returned string
+///	Do not deallocate or modify the returned string! Since the returned string
 ///	is statically allocated, it will be modified at each function call
 ///	(not re-entrant).
 ////////////////////////////////////////////////////////////
@@ -78,15 +84,15 @@ static char * strstrip(char * s)
 {
     static char l[ASCIILINESZ+1];
 	char * last;
-	
+
     if (s == NULL)
 		return NULL;
-    
+
 	while (isspace((int)*s) && *s) s++;
 	memset(l, 0, ASCIILINESZ+1);
 	strcpy(l, s);
 	last = l + strlen(l);
-	
+
 	while (last > l)
 	{
 		if ( !isspace((int)*(last-1)) )
@@ -103,16 +109,16 @@ static char * strstrip(char * s)
 ///	@brief    Get number of sections in a dictionary
 ///	@param    d   Dictionary to examine
 ///	@return   int Number of sections found in dictionary
-///	
+///
 ///	This function returns the number of sections found in a dictionary.
 ///	The test to recognize sections is done on the string stored in the
 ///	dictionary: a section name is given as "section" whereas a key is
 ///	stored as "section:key", thus the test looks for entries that do not
 ///	contain a colon.
-///	
+///
 ///	This clearly fails in the case a section name contains a colon, but
 ///	this should simply be avoided.
-///	
+///
 ///	This function returns -1 in case of error.
 ////////////////////////////////////////////////////////////
 int ParserGetNsec(struct Dictionary * d)
@@ -122,12 +128,12 @@ int ParserGetNsec(struct Dictionary * d)
 
     if (d == NULL)
 		return -1;
-    
+
 	nsec = 0;
 
     for (i = 0; i < d->size; i++)
 	{
-        
+
 		if (d->key[i] == NULL)
             continue;
 
@@ -143,11 +149,11 @@ int ParserGetNsec(struct Dictionary * d)
 ///	@param    d   Dictionary to examine
 ///	@param    n   Section number (from 0 to nsec-1).
 ///	@return   Pointer to char string
-///	
+///
 ///	This function locates the n-th section in a dictionary and returns
 ///	its name as a pointer to a string statically allocated inside the
-///	dictionary. Do not free or modify the returned string!
-///	
+///	dictionary. Do not deallocate or modify the returned string!
+///
 ///	This function returns NULL in case of error.
 ////////////////////////////////////////////////////////////
 char * ParserGetSecName(struct Dictionary * d, int n)
@@ -185,7 +191,7 @@ char * ParserGetSecName(struct Dictionary * d, int n)
 ///	@param    d   Dictionary to dump.
 ///	@param    f   Opened file pointer to dump to.
 ///	@return   void
-///	
+///
 ///	This function prints out the contents of a dictionary, one element by
 ///	line, onto the provided file pointer. It is OK to specify @c stderr
 ///	or @c stdout as output files. This function is meant for debugging
@@ -200,7 +206,7 @@ void ParserDump(struct Dictionary * d, FILE * f)
 
     for (i=0 ; i<d->size ; i++)
 	{
-        
+
 		if (d->key[i] == NULL)
             continue;
 
@@ -216,7 +222,7 @@ void ParserDump(struct Dictionary * d, FILE * f)
 ///	@param    d   Dictionary to dump
 ///	@param    f   Opened file pointer to dump to
 ///	@return   void
-///	
+///
 ///	This function dumps a given dictionary into a loadable ini file.
 ///	It is Ok to specify @c stderr or @c stdout as output files.
 ////////////////////////////////////////////////////////////
@@ -252,7 +258,7 @@ void ParserDumpIni(struct Dictionary * d, FILE * f)
         seclen  = (int)strlen(secname);
         fprintf(f, "\n[%s]\n", secname);
         sprintf(keym, "%s:", secname);
-        
+
 		for (j=0 ; j<d->size ; j++)
 		{
             if (d->key[j] == NULL)
@@ -274,12 +280,12 @@ void ParserDumpIni(struct Dictionary * d, FILE * f)
 ///	@param    key     Key string to look for
 ///	@param    def     Default value to return if key not found.
 ///	@return   pointer to statically allocated character string
-///	
+///
 ///	This function queries a dictionary for a key. A key as read from an
 ///	ini file is given as "section:key". If the key cannot be found,
 ///	the pointer passed as 'def' is returned.
 ///	The returned char pointer is pointing to a string allocated in
-///	the dictionary, do not free or modify it.
+///	the dictionary, do not deallocate or modify it.
 ////////////////////////////////////////////////////////////
 char * ParserGetString(struct Dictionary * d, const char * key, char * def)
 {
@@ -301,23 +307,23 @@ char * ParserGetString(struct Dictionary * d, const char * key, char * def)
 ///	@param    key Key string to look for
 ///	@param    notfound Value to return in case of error
 ///	@return   integer
-///	
+///
 ///	This function queries a dictionary for a key. A key as read from an
 ///	ini file is given as "section:key". If the key cannot be found,
 ///	the notfound value is returned.
-///	
+///
 ///	Supported values for integers include the usual C notation
 ///	so decimal, octal (starting with 0) and hexadecimal (starting with 0x)
 ///	are supported. Examples:
-///	
+///
 ///	"42"      ->  42
 ///	"042"     ->  34 (octal -> decimal)
 ///	"0x42"    ->  66 (hexa  -> decimal)
-///	
+///
 ///	Warning: the conversion may overflow in various ways. Conversion is
 ///	totally outsourced to strtol(), see the associated man page for overflow
 ///	handling.
-///	
+///
 ///	Credits: Thanks to A. Becker for suggesting strtol()
 ////////////////////////////////////////////////////////////
 int ParserGetInt(struct Dictionary * d, const char * key, int notfound)
@@ -325,7 +331,7 @@ int ParserGetInt(struct Dictionary * d, const char * key, int notfound)
     char * str;
 
     str = ParserGetString(d, key, INI_INVALID_KEY);
-    
+
 	if (str == INI_INVALID_KEY)
 		return notfound;
 
@@ -338,7 +344,7 @@ int ParserGetInt(struct Dictionary * d, const char * key, int notfound)
 ///	@param    key Key string to look for
 ///	@param    notfound Value to return in case of error
 ///	@return   double
-///	
+///
 ///	This function queries a dictionary for a key. A key as read from an
 ///	ini file is given as "section:key". If the key cannot be found,
 ///	the notfound value is returned.
@@ -361,27 +367,27 @@ double ParserGetDouble(struct Dictionary * d, char * key, double notfound)
 ///	@param    key Key string to look for
 ///	@param    notfound Value to return in case of error
 ///	@return   integer
-///	
+///
 ///	This function queries a dictionary for a key. A key as read from an
 ///	ini file is given as "section:key". If the key cannot be found,
 ///	the notfound value is returned.
-///	
+///
 ///	A true boolean is found if one of the following is matched:
-///	
+///
 ///	- A string starting with 'y'
 ///	- A string starting with 'Y'
 ///	- A string starting with 't'
 ///	- A string starting with 'T'
 ///	- A string starting with '1'
-///	
+///
 ///	A false boolean is found if one of the following is matched:
-///	
+///
 ///	- A string starting with 'n'
 ///	- A string starting with 'N'
 ///	- A string starting with 'f'
 ///	- A string starting with 'F'
 ///	- A string starting with '0'
-///	
+///
 ///	The notfound value returned if no boolean is identified, does not
 ///	necessarily have to be 0 or 1.
 ////////////////////////////////////////////////////////////
@@ -394,7 +400,7 @@ int ParserGetBoolean(struct Dictionary * d, const char * key, int notfound)
 
     if (c == INI_INVALID_KEY)
 		return notfound;
-    
+
 	if (c[0]=='y' || c[0]=='Y' || c[0]=='1' || c[0]=='t' || c[0]=='T')
         ret = 1;
     else if (c[0]=='n' || c[0]=='N' || c[0]=='0' || c[0]=='f' || c[0]=='F')
@@ -410,7 +416,7 @@ int ParserGetBoolean(struct Dictionary * d, const char * key, int notfound)
 ///	@param    ini     Dictionary to search
 ///	@param    entry   Name of the entry to look for
 ///	@return   integer 1 if entry exists, 0 otherwise
-///	
+///
 ///	Finds out if a given entry exists in the dictionary. Since sections
 ///	are stored as keys with NULL associated values, this is the only way
 ///	of querying for the presence of sections in a dictionary.
@@ -431,7 +437,7 @@ int ParserFindEntry(struct Dictionary * ini, char * entry)
 ///	@param    entry   Entry to modify (entry name)
 ///	@param    val     New value to associate to the entry.
 ///	@return   int 0 if Ok, -1 otherwise.
-///	
+///
 ///	If the given entry can be found in the dictionary, it is modified to
 ///	contain the provided value. If it cannot be found, -1 is returned.
 ///	It is Ok to set val to NULL.
@@ -446,7 +452,7 @@ int ParserSet(struct Dictionary * ini, char * entry, char * val)
 ///	@param    ini     Dictionary to modify
 ///	@param    entry   Entry to delete (entry name)
 ///	@return   void
-///	
+///
 ///	If the given entry can be found, it is deleted from the dictionary.
 ////////////////////////////////////////////////////////////
 void ParserUnset(struct Dictionary * ini, char * entry)
@@ -463,7 +469,7 @@ void ParserUnset(struct Dictionary * ini, char * entry)
 ///	@return   line_status value
 ////////////////////////////////////////////////////////////
 static enum LineStatus ParserLine(char * input_line, char * section, char * key, char * value)
-{   
+{
     enum LineStatus sta;
     char        line[ASCIILINESZ+1];
     int         len;
@@ -472,7 +478,7 @@ static enum LineStatus ParserLine(char * input_line, char * section, char * key,
     len = (int)strlen(line);
 
     sta = LINE_UNPROCESSED;
-    
+
 	if (len<1)
 	{
         // Empty line
@@ -481,7 +487,7 @@ static enum LineStatus ParserLine(char * input_line, char * section, char * key,
 	else if (line[0]=='#')
 	{
         // Comment line
-        sta = LINE_COMMENT; 
+        sta = LINE_COMMENT;
     }
 	else if (line[0]=='[' && line[len-1]==']')
 	{
@@ -494,7 +500,7 @@ static enum LineStatus ParserLine(char * input_line, char * section, char * key,
            ||  sscanf(line, "%[^=] = '%[^\']'",   key, value) == 2
            ||  sscanf(line, "%[^=] = %[^;#]",     key, value) == 2)
 	{
-        
+
 		// Usual key=value, with or without comments
         strcpy(key, strstrip(key));
         strcpy(key, strlwc(key));
@@ -521,17 +527,17 @@ static enum LineStatus ParserLine(char * input_line, char * section, char * key,
 
 ////////////////////////////////////////////////////////////
 ///	@brief    Parse an ini file and return an allocated dictionary object
-///	@param    path Name of the ini file to read.
+///	@param    ininame Name of the ini file to read.
 ///	@return   Pointer to newly allocated dictionary
-///	
+///
 ///	This is the parser for ini files. This function is called, providing
 ///	the name of the file to be read. It returns a dictionary object that
 ///	should not be accessed directly, but through accessor functions
 ///	instead.
-///	
-///	The returned dictionary must be freed using ParserFreeDict().
+///
+///	The returned dictionary must be deallocated using ParserFreeDict().
 ////////////////////////////////////////////////////////////
-struct Dictionary * ParserLoad(const char * path)
+struct Dictionary * ParserLoad(const char * ininame)
 {
     FILE * in;
 
@@ -548,9 +554,11 @@ struct Dictionary * ParserLoad(const char * path)
 
     struct Dictionary * dict;
 
-    if (!IOHelperOpen(&in, path, "r"))
+	fopen(&in, ininame, "r");
+
+    if (in == NULL)
 	{
-        MessageError("ParserLoad", "Error when the application tried to load %s", path);
+        fprintf(stderr, "iniparser: cannot open %s\n", ininame);
         return NULL;
     }
 
@@ -575,7 +583,7 @@ struct Dictionary * ParserLoad(const char * path)
         // Safety check against buffer overflows
         if (line[len] != '\n')
 		{
-			MessageError("ParserLoad", "Input line too long in %s (line: %d)", path, lineno);
+            fprintf(stderr, "iniparser: input line too long in %s (%d)\n", ininame, lineno);
             DictionaryDel(dict);
             fclose(in);
             return NULL;
@@ -613,7 +621,8 @@ struct Dictionary * ParserLoad(const char * path)
 				break;
 
             case LINE_ERROR:
-				MessageError("ParserLoad", "Syntax error in %s (line: %d):\n(debug: %s)", path, lineno, line);
+				fprintf(stderr, "iniparser: syntax error in %s (%d):\n", ininame,  lineno);
+				fprintf(stderr, "-> %s\n", line);
 				errs++;
 				break;
 
@@ -625,7 +634,7 @@ struct Dictionary * ParserLoad(const char * path)
 
         if (errs < 0)
 		{
-            MessageError("ParserLoad", "Memory allocation failure");
+            fprintf(stderr, "iniparser: memory allocation failure\n");
             break;
         }
     }
@@ -643,9 +652,9 @@ struct Dictionary * ParserLoad(const char * path)
 
 ////////////////////////////////////////////////////////////
 ///	@brief    Free all memory associated to an ini dictionary
-///	@param    d Dictionary to free
+///	@param    d Dictionary to deallocate
 ///	@return   void
-///	
+///
 ///	Free all memory associated to an ini dictionary.
 ///	It is mandatory to call this function before the dictionary object
 ///	gets out of the current context.

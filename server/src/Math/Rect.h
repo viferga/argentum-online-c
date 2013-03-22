@@ -11,10 +11,10 @@
 ////////////////////////////////////////////////////////////
 struct Rect
 {
-    Int32 Left;   ///< Left coordinate of the rectangle
-    Int32 Top;    ///< Top coordinate of the rectangle
-    Int32 Right;  ///< Right coordinate of the rectangle
-    Int32 Bottom; ///< Bottom coordinate of the rectangle
+    int32 Left;   ///< Left coordinate of the rectangle
+    int32 Top;    ///< Top coordinate of the rectangle
+    int32 Right;  ///< Right coordinate of the rectangle
+    int32 Bottom; ///< Bottom coordinate of the rectangle
 };
 
 ////////////////////////////////////////////////////////////
@@ -25,7 +25,7 @@ struct Rect
 /// param OffsetY : Vertical offset
 ///
 ////////////////////////////////////////////////////////////
-void RectMove(struct Rect * Rectangle, Int32 OffsetX, Int32 OffsetY);
+void RectMove(struct Rect * Rectangle, int32 OffsetX, int32 OffsetY);
 
 ////////////////////////////////////////////////////////////
 /// Check if a point is inside the rectangle's area
@@ -37,7 +37,7 @@ void RectMove(struct Rect * Rectangle, Int32 OffsetX, Int32 OffsetY);
 /// return true if the point is inside
 ///
 ////////////////////////////////////////////////////////////
-bool RectContains(struct Rect * Rectangle, Int32 X, Int32 Y);
+bool RectContains(struct Rect * Rectangle, int32 X, int32 Y);
 
 ////////////////////////////////////////////////////////////
 /// Check intersection between two rectangles

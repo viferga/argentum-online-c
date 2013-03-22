@@ -26,7 +26,7 @@ void MutexDestroy(Mutex * MutexEx)
 ////////////////////////////////////////////////////////////
 void MutexLock(Mutex * MutexEx)
 {
-	EnterCriticalSection(MutexEx);
+    EnterCriticalSection(MutexEx);
 }
 
 
@@ -35,5 +35,17 @@ void MutexLock(Mutex * MutexEx)
 ////////////////////////////////////////////////////////////
 void MutexUnlock(Mutex * MutexEx)
 {
-	LeaveCriticalSection(MutexEx);
+    LeaveCriticalSection(MutexEx);
+}
+
+////////////////////////////////////////////////////////////
+/// Set a variable safely
+////////////////////////////////////////////////////////////
+void MutexSetVar(Mutex * MutexEx, void * Data, void * Value, uint32 Lenght)
+{
+	MutexLock(MutexEx);
+
+	memcpy(Data, Value, Lenght);
+
+	MutexUnlock(MutexEx);
 }

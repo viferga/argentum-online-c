@@ -245,10 +245,6 @@
 			<Filter
 				Name="Math"
 				>
-				<File
-					RelativePath="..\src\Math\Rect.c"
-					>
-				</File>
 			</Filter>
 			<Filter
 				Name="Core"
@@ -294,6 +290,18 @@
 			>
 			<File
 				RelativePath="..\src\Config.h"
+				>
+			</File>
+			<File
+				RelativePath="..\src\Debug.h"
+				>
+			</File>
+			<File
+				RelativePath="..\src\Platform.h"
+				>
+			</File>
+			<File
+				RelativePath="..\src\Types.h"
 				>
 			</File>
 			<Filter
@@ -347,16 +355,20 @@
 					RelativePath="..\src\System\Timer.h"
 					>
 				</File>
+				<Filter
+					Name="Memory"
+					>
+					<File
+						RelativePath="..\src\System\Memory\General.h"
+						>
+					</File>
+				</Filter>
 			</Filter>
 			<Filter
 				Name="Math"
 				>
 				<File
 					RelativePath="..\src\Math\General.h"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Math\Rect.h"
 					>
 				</File>
 			</Filter>

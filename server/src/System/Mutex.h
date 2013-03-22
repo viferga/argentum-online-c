@@ -4,7 +4,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Config.h>
+#include <Types.h>
 
 ////////////////////////////////////////////////////////////
 /// Mutex defines a mutex (MUTual EXclusion) object,
@@ -14,17 +14,19 @@
 /// faster than mutexes.
 ////////////////////////////////////////////////////////////
 
-#if defined(SYSTEM_WINDOWS)
+#if PLATFORM_TYPE == PLATFORM_WINDOWS
 
 	#include <windows.h>
 
 	typedef CRITICAL_SECTION Mutex;
 
-#elif defined(SYSTEM_LINUX) || defined(SYSTEM_MACOS) || defined(SYSTEM_FREEBSD)
+#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_MACOS || PLATFORM_TYPE == PLATFORM_BSD
 
 	#include <pthread.h>
 
 	typedef pthread_mutex_t Mutex;
+
+	#define MUTEX_INITIALIZE PTHREAD_MUTEX_INITIALIZER
 
 #endif
 
@@ -49,5 +51,11 @@ void MutexLock(Mutex * MutexEx);
 ///
 ////////////////////////////////////////////////////////////
 void MutexUnlock(Mutex * MutexEx);
+
+////////////////////////////////////////////////////////////
+/// Set a variable safely
+///
+////////////////////////////////////////////////////////////
+void MutexSetVar(Mutex * MutexEx, void * Data, void * Value, uint32 Length);
 
 #endif // SYSTEM_MUTEX_H

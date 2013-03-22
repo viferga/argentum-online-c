@@ -1,8 +1,12 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <Config.h>
+#include <Types.h>
 #include <Network/Protocol.h>
 #include <Core/Users.h>
+#include <Database/Default.h>
+#include <Database/Accounts.h>
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -21,7 +25,7 @@ bool HandlePacketPlayer(struct UserData * User);
 ////////////////////////////////////////////////////////////
 /// Protocol initializer
 ////////////////////////////////////////////////////////////
-bool ProtocolInitialize(UInt16 Port)
+bool ProtocolInitialize(uint16 Port)
 {
 	// Initialize socket helper from Win32
 	SocketHelperInitialize();
@@ -85,9 +89,9 @@ void ProtocolListener()
 ////////////////////////////////////////////////////////////
 /// Protocol parser
 ////////////////////////////////////////////////////////////
-bool ProtocolParser(struct UserData * User, UInt8 * Data, Int32 DataSize)
+bool ProtocolParser(struct UserData * User, uint8 * Data, int32 DataSize)
 {
-	Int32 i; UInt8 ByteData;
+	int32 i; uint8 ByteData;
 
 	for (i = 0; i < DataSize; i++)
 	{
@@ -193,7 +197,7 @@ bool ProtocolHandleUser(struct UserData * User)
 ////////////////////////////////////////////////////////////
 /// Protocol send error
 ////////////////////////////////////////////////////////////
-void ProtocolSendError(struct UserData * User, UInt32 Code)
+void ProtocolSendError(struct UserData * User, uint32 Code)
 {
 	struct PacketError Error;
 
@@ -205,10 +209,10 @@ void ProtocolSendError(struct UserData * User, UInt32 Code)
 ////////////////////////////////////////////////////////////
 /// Protocol send data procediment
 ////////////////////////////////////////////////////////////
-void ProtocolSendData(struct UserData * User, UInt8 Type, UInt8 Code, void * Data, Int8 Size)
+void ProtocolSendData(struct UserData * User, uint8 Type, uint8 Code, void * Data, int8 Size)
 {
 	// Buffer data
-	Int8 Buffer[255];
+	int8 Buffer[255];
 
 	if (!SocketIsValid(&User->Connection.Socket)) return;
 
@@ -245,9 +249,9 @@ bool HandlePacketRequest(struct UserData * User)
 		#endif
 		
 		Boolean.Value = ( (strcmp(User->Connection.Packet.Request.MD5, MD5Code) != 0) ||
-						  (User->Connection.Packet.Request.AppMajor != APP_MAJOR_VERSION) ||
-						  (User->Connection.Packet.Request.AppMinor != APP_MINOR_VERSION) ||
-						  (User->Connection.Packet.Request.AppRevision != APP_REVISION_VERSION) );
+						  (User->Connection.Packet.Request.AppMajor != APPLICATION_MAJOR_VERSION) ||
+						  (User->Connection.Packet.Request.AppMinor != APPLICATION_MINOR_VERSION) ||
+						  (User->Connection.Packet.Request.AppRevision != APPLICATION_MICRO_VERSION) );
 
 		// Send to the user
 		ProtocolSendData(User, NETWORK_TYPE_LOGIN, NETWORK_CODE_RESULT, &Boolean, sizeof(struct PacketBool));

@@ -2,15 +2,21 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <System/Platform.h>
+#include <Math/General.h>
 #include <windows.h>
+
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define TIME_SAMPLE_COUNT 50
 
 ////////////////////////////////////////////////////////////
 /// Get the current system time
 ////////////////////////////////////////////////////////////
-double SystemGetTime()
+float SystemGetTime()
 {
     static LARGE_INTEGER Frequency;
-    static bool          UseHighPerformanceTimer = 0;
+    static BOOL          UseHighPerformanceTimer = 0;
 
     UseHighPerformanceTimer = QueryPerformanceFrequency(&Frequency);
 
@@ -20,12 +26,12 @@ double SystemGetTime()
         LARGE_INTEGER CurrentTime;
         QueryPerformanceCounter(&CurrentTime);
 
-        return (double)(CurrentTime.QuadPart) / Frequency.QuadPart;
+        return (float)(CurrentTime.QuadPart * 1000.0f / Frequency.QuadPart);
     }
     else
     {
         // High performance counter not available : use GetTickCount (less accurate)
-        return GetTickCount() * 0.001;
+        return (float)(GetTickCount() * 0.001f);
     }
 }
 
@@ -33,7 +39,42 @@ double SystemGetTime()
 ////////////////////////////////////////////////////////////
 /// Suspend the execution of the current thread for a specified time
 ////////////////////////////////////////////////////////////
-void SystemSleep(float Time)
+void SystemSleep(float Seconds)
 {
-	Sleep((DWORD)(Time * 1000));
+	Sleep((DWORD)(Seconds * 1000.0f));
+}
+
+////////////////////////////////////////////////////////////
+/// Assign the current thread to one processor
+///
+/// Based on the DXUTSetProcessorAffinity() function
+/// in the DXUT framework
+////////////////////////////////////////////////////////////
+void SystemSetProcessorAffinity()
+{
+    DWORD_PTR dwProcessAffinityMask = 0;
+    DWORD_PTR dwSystemAffinityMask = 0;
+    HANDLE hCurrentProcess = GetCurrentProcess();
+
+    if (!GetProcessAffinityMask(hCurrentProcess, &dwProcessAffinityMask, &dwSystemAffinityMask))
+        return;
+
+    if (dwProcessAffinityMask)
+    {
+        // Find the lowest processor that our process is allowed to run against
+        DWORD_PTR dwAffinityMask = (dwProcessAffinityMask & ((~dwProcessAffinityMask) + 1));
+
+        // Set this as the processor that our thread must always run against
+        // This must be a subset of the process affinity mask
+
+        HANDLE hCurrentThread = GetCurrentThread();
+
+        if (hCurrentThread != INVALID_HANDLE_VALUE)
+        {
+            SetThreadAffinityMask(hCurrentThread, dwAffinityMask);
+            CloseHandle(hCurrentThread);
+        }
+    }
+
+    CloseHandle(hCurrentProcess);
 }

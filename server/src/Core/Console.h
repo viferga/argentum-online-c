@@ -4,7 +4,6 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Config.h>
 #include <System/Parser.h>
 #include <System/IOHelper.h>
 #include <System/Thread.h>
@@ -32,7 +31,7 @@ bool ConsoleRun;	///< Console switch
 struct CommandData	///< Command data struct
 {
 	char 	Data[CONSOLE_BUFFER_SIZE];
-	Int32	Index;
+	int32	Index;
 	char *	Arguments[CONSOLE_COMMAND_ARG_SIZE][CONSOLE_BUFFER_SIZE];
 };
 

@@ -4,7 +4,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Config.h>
+#include <Types.h>			///< Type basic
 #include <System/Error.h>	///< Error handler
 #include <my_global.h>		///< MySQL includes
 #include <mysql.h>
@@ -34,7 +34,7 @@ struct DataBase
 	char	User[0xFF];
 	char	Password[0xFF];
 	char	Database[0xFF];
-	UInt32	Port;
+	uint32	Port;
 };
 
 ////////////////////////////////////////////////////////////
@@ -46,7 +46,7 @@ struct DataBase
 ////////////////////////////////////////////////////////////
 /// Create a connector
 ////////////////////////////////////////////////////////////
-struct DataBase * ConnectorCreate(char * Server, char * User, char * Password, char * Database, UInt32 Port);
+struct DataBase * ConnectorCreate(char * Server, char * User, char * Password, char * Database, uint32 Port);
 
 ////////////////////////////////////////////////////////////
 /// Connect from MySQL database

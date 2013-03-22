@@ -2,6 +2,8 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Core/Users.h>
+#include <System/Memory/General.h>
+#include <Database/Accounts.h>
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -47,7 +49,7 @@ bool UsersDestroy()
 		MutexDestroy(&TempUser->MutexData);
 
 		// Free it
-		free(TempUser);
+		Deallocate(TempUser);
 
 		TempUser = NULL;
 	}
@@ -60,7 +62,7 @@ bool UsersDestroy()
 ////////////////////////////////////////////////////////////
 struct UserData * UserCreate()
 {
-	return (struct UserData*)malloc(sizeof(struct UserData));
+	return (struct UserData*)Allocate(sizeof(struct UserData));
 }
 
 ////////////////////////////////////////////////////////////
@@ -213,7 +215,7 @@ void UserWaitUntilRemoved(struct UserData * User)
 	{
 		MutexLock(&User->MutexData);
 		
-		ThreadSleep(&User->ThreadData, 10);
+		// ThreadSleep(&User->ThreadData, 10);
 
 		MutexUnlock(&User->MutexData);
 	}
@@ -225,10 +227,10 @@ void UserWaitUntilRemoved(struct UserData * User)
 void UserParseData(void * User)
 {
 	// Socket incoming buffer
-	Int8 Buffer[4096];
+	int8 Buffer[4096];
 
 	// Socket incoming data size
-	Int32 SizeRecived = 0;
+	int32 SizeRecived = 0;
 
 	// User
 	struct UserData * UserPtr = (struct UserData*)User;
@@ -242,7 +244,7 @@ void UserParseData(void * User)
 			// Lock until the user hasn't been processed
 			MutexLock(&UserPtr->MutexData);
 
-			if (!ProtocolParser(UserPtr, (UInt8*)Buffer, SizeRecived))
+			if (!ProtocolParser(UserPtr, (uint8*)Buffer, SizeRecived))
 			{
 				MutexUnlock(&UserPtr->MutexData);
 

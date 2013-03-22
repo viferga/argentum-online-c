@@ -8,7 +8,7 @@
 ////////////////////////////////////////////////////////////
 void AccountInitialize(struct UserData * User)
 {
-	UInt32 i;
+	uint32 i;
 
 	User->Name[0] = User->Password[0] = NULLCHAR;
 
@@ -71,13 +71,13 @@ bool AccountLogin(struct DataBase * DB, struct UserData * User)
 		// Check the ban
 		if (AccountCheckBan(DB, User))
 		{
-			UInt32 i, Lenght = 0;
+			uint32 i, Lenght = 0;
 			char PlayersBuffer[0xC6];
 
 			// Get accounts
 			for (i = 0; i < ACCOUNT_PLAYERS_SIZE; i++)
 			{
-				UInt32 PlayerLenght;
+				uint32 PlayerLenght;
 
 				// Execute the query and get the data
 				QueryGet(DB, User->Players[i], Query(DB, "SELECT `player%d` FROM `%s` WHERE name='%s'", i, ACCOUNT_TABLE_DEFAULT, User->Name));

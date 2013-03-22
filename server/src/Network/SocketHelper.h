@@ -4,20 +4,20 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Config.h>
+#include <Types.h>
 
 
-#if defined(SYSTEM_WINDOWS)
+#if PLATFORM_TYPE == PLATFORM_WINDOWS
 
 	#include <winsock2.h>
 
 	////////////////////////////////////////////////////////////
 	// Define some socket types
 	////////////////////////////////////////////////////////////
-	typedef SOCKET SocketType;
-	typedef int	SocketLengthType;
+	typedef SOCKET	SocketType;
+	typedef int		SocketLengthType;
 
-#elif defined(SYSTEM_LINUX) || defined(SYSTEM_MACOS) || defined(SYSTEM_FREEBSD)
+#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_MACOS || PLATFORM_TYPE == PLATFORM_BSD
 
 	#include <sys/types.h>
 	#include <sys/socket.h>
@@ -62,7 +62,7 @@ void SocketHelperInitialize(); void SocketHelperCleanup();
 ////////////////////////////////////////////////////////////
 /// Return the value of the invalid socket
 ///
-/// return Unique value of the invalid socket
+/// \return Unique value of the invalid socket
 ///
 ////////////////////////////////////////////////////////////
 SocketType InvalidSocket();
@@ -70,9 +70,9 @@ SocketType InvalidSocket();
 ////////////////////////////////////////////////////////////
 /// Close / destroy a socket
 ///
-/// param Socket : Socket to close
+/// \param Socket : Socket to close
 ///
-/// return True on success
+/// \return True on success
 ///
 ////////////////////////////////////////////////////////////
 bool SocketHelperClose(SocketType Socket);
@@ -80,8 +80,8 @@ bool SocketHelperClose(SocketType Socket);
 ////////////////////////////////////////////////////////////
 /// Set a socket as blocking or non-blocking
 ///
-/// param Socket : Socket to modify
-/// param Block :  New blocking state of the socket
+/// \param Socket : Socket to modify
+/// \param Block :  New blocking state of the socket
 ///
 ////////////////////////////////////////////////////////////
 void SocketHelperSetBlocking(SocketType Socket, bool Block);
@@ -89,7 +89,7 @@ void SocketHelperSetBlocking(SocketType Socket, bool Block);
 ////////////////////////////////////////////////////////////
 /// Get the last socket error status
 ///
-/// return Status corresponding to the last socket error
+/// \return Status corresponding to the last socket error
 ///
 ////////////////////////////////////////////////////////////
 enum SocketStatus SocketHelperGetErrorStatus();

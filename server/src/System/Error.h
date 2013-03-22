@@ -1,10 +1,10 @@
-#ifndef SYSTEM_ERROR_H
-#define SYSTEM_ERROR_H
+#ifndef WINDOW_ERROR_H
+#define WINDOW_ERROR_H
 
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <System/IOHelper.h>
+#include <stdarg.h>
 
 ////////////////////////////////////////////////////////////
 /// Reporting error module / logger
@@ -12,9 +12,12 @@
 #define ERROR_FILEPATH		"data/errors.log"
 
 ////////////////////////////////////////////////////////////
-/// Error console report
+/// Show an custom msgbox error
+///
+/// \param Message : Text to show
+/// \param Title   : Title to show
 ///
 ////////////////////////////////////////////////////////////
-void MessageError(char * Section, char * Message, ...);
+void MessageError(char * Title, char * Message, ...);
 
-#endif // SYSTEM_ERROR_H
+#endif

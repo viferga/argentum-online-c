@@ -21,7 +21,7 @@ bool ApplicationInitialize()
 	AppSetRun(false);
 
 	// Platform Initialize
-	#ifdef SYSTEM_MACOS
+	#if PLATFORM_TYPE == PLATFORM_MACOS
 		InitializeWorkingDirectory(); // Specific in MacOS
 	#endif
 

@@ -4,7 +4,7 @@
 ///	@date	Sep 2007
 ///	@version	$Revision: 1.27 $
 ///	@brief	Implements a Dictionary for string variables.
-///	
+///
 ///	This module implements a simple Dictionary object, i.e. a list
 ///	of string/string associations. This object is useful to store e.g.
 ///	informations retrieved from a configuration file (ini files).
@@ -14,9 +14,11 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <System/Dictionary.h>
+#include <System/IOHelper.h>
+#include <System/Memory/General.h>
 
 ////////////////////////////////////////////////////////////
-// Defines
+// Definitions
 ////////////////////////////////////////////////////////////
 #define MAXVALSZ			1024		///< Maximum value size for integers and doubles
 #define DICTMINSZ			128			///< Minimal allocated number of entries in a Dictionary
@@ -40,7 +42,7 @@ static void * mem_double(void * ptr, int size)
 		return NULL;
 
     memcpy(newptr, ptr, size);
-    free(ptr);
+    Deallocate(ptr);
 
     return newptr;
 }
@@ -48,8 +50,8 @@ static void * mem_double(void * ptr, int size)
 ////////////////////////////////////////////////////////////
 ///	@brief    Duplicate a string
 ///	@param    s String to duplicate
-///	@return   Pointer to a newly allocated string, to be freed with free()
-///	
+///	@return   Pointer to a newly allocated string, to be deallocated with Deallocate()
+///
 ///	This is a replacement for strdup(). This implementation is provided
 ///	for systems that do not have it.
 ////////////////////////////////////////////////////////////
@@ -57,7 +59,7 @@ static char * xstrdup(char * s)
 {
     char * t;
     if (!s) return NULL;
-    t = malloc(strlen(s)+1);
+    t = Allocate(strlen(s)+1);
     if (t)
         strcpy(t,s);
     return t;
@@ -72,15 +74,15 @@ static char * xstrdup(char * s)
 ///	@brief	Compute the hash key for a string.
 ///	@param	key		Character string to use for key.
 ///	@return	1 unsigned int on at least 32 bits.
-///	
+///
 ///	This hash function has been taken from an Article in Dr Dobbs Journal.
-///	This is normally a collision-free function, distributing keys evenly.
+///	This is normally a collision-deallocate function, distributing keys evenly.
 ///	The key is stored anyway in the struct so that collision can be avoided
 ///	by comparing the key itself in last resort.
 ////////////////////////////////////////////////////////////
 unsigned DictionaryHash(char * key)
 {
-	Int32 len, i;
+	int32 len, i;
 	unsigned hash;
 
 	len = strlen(key);
@@ -95,7 +97,7 @@ unsigned DictionaryHash(char * key)
 	hash += (hash <<3);
 	hash ^= (hash >>11);
 	hash += (hash <<15);
-	
+
 	return hash;
 }
 
@@ -103,7 +105,7 @@ unsigned DictionaryHash(char * key)
 ///	@brief	Create a new Dictionary object.
 ///	@param	size	Optional initial size of the Dictionary.
 ///	@return	1 newly allocated Dictionary objet.
-///	
+///
 ///	This function allocates a new Dictionary object of given size and returns
 ///	it. If you do not know in advance (roughly) the number of entries in the
 ///	Dictionary, give size=0.
@@ -130,28 +132,25 @@ struct Dictionary * DictionaryNew(int size)
 ///	@brief	Delete a Dictionary object
 ///	@param	d	Dictionary object to deallocate.
 ///	@return	void
-///	
+///
 ///	Deallocate a Dictionary object and all memory associated to it.
 ////////////////////////////////////////////////////////////
 void DictionaryDel(struct Dictionary * d)
 {
-	Int32 i;
+	int32 i;
 
 	if (d == NULL) return;
 
 	for (i = 0; i < d->size; i++)
 	{
-		if (d->key[i]!=NULL)
-			free(d->key[i]);
-
-		if (d->val[i]!=NULL)
-			free(d->val[i]);
+		Deallocate(d->key[i]);
+		Deallocate(d->val[i]);
 	}
 
-	free(d->val);
-	free(d->key);
-	free(d->hash);
-	free(d);
+	Deallocate(d->val);
+	Deallocate(d->key);
+	Deallocate(d->hash);
+	Deallocate(d);
 
 	return;
 }
@@ -162,16 +161,16 @@ void DictionaryDel(struct Dictionary * d)
 ///	@param	key		Key to look for in the Dictionary.
 ///	@param    def     Default value to return if key not found.
 ///	@return	1 pointer to internally allocated character string.
-///	
+///
 ///	This function locates a key in a Dictionary and returns a pointer to its
 ///	value, or the passed 'def' pointer if no such key can be found in
 ///	Dictionary. The returned character pointer points to data internal to the
-///	Dictionary object, you should not try to free it or modify it.
+///	Dictionary object, you should not try to deallocate it or modify it.
 ////////////////////////////////////////////////////////////
 char * DictionaryGet(struct Dictionary * d, char * key, char * def)
 {
 	unsigned	hash;
-	Int32		i;
+	int32		i;
 
 	hash = DictionaryHash(key);
 
@@ -198,31 +197,31 @@ char * DictionaryGet(struct Dictionary * d, char * key, char * def)
 ///	@param    key     Key to modify or add.
 ///	@param    val     Value to add.
 ///	@return   int     0 if Ok, anything else otherwise
-///	
+///
 ///	If the given key is found in the Dictionary, the associated value is
 ///	replaced by the provided one. If the key cannot be found in the
 ///	Dictionary, it is added to it.
-///	
+///
 ///	It is Ok to provide a NULL value for val, but NULL values for the Dictionary
 ///	or the key are considered as errors: the function will return immediately
 ///	in such a case.
-///	
+///
 ///	Notice that if you Dictionaryset a variable to NULL, a call to
 ///	Dictionaryget will return a NULL value: the variable will be found, and
 ///	its value (NULL) is returned. In other words, setting the variable
 ///	content to NULL is equivalent to deleting the variable from the
 ///	Dictionary. It is not possible (in this implementation) to have a key in
 ///	the Dictionary without value.
-///	
+///
 ///	This function returns non-zero in case of failure.
 ////////////////////////////////////////////////////////////
 int DictionarySet(struct Dictionary * d, char * key, char * val)
 {
-	Int32		i;
+	int32		i;
 	unsigned	hash;
 
 	if (d == NULL || key == NULL) return -1;
-	
+
 	// Compute hash for this key
 	hash = DictionaryHash(key);
 
@@ -241,8 +240,7 @@ int DictionarySet(struct Dictionary * d, char * key, char * val)
 				if (!strcmp(key, d->key[i]))
 				{
 					// Found a value: modify and return
-					if (d->val[i] != NULL)
-						free(d->val[i]);
+					Deallocate(d->val[i]);
 
                     d->val[i] = val ? xstrdup(val) : NULL ;
 
@@ -257,11 +255,11 @@ int DictionarySet(struct Dictionary * d, char * key, char * val)
 	// See if Dictionary needs to grow
 	if (d->n == d->size)
 	{
-		// Reached maximum size: reallocate Dictionary
+		// Reached maximum size: reallocateate Dictionary
 		d->val  = (char**)mem_double(d->val, d->size * sizeof(char*));
 		d->key  = (char**)mem_double(d->key, d->size * sizeof(char*));
 		d->hash = (unsigned int*)mem_double(d->hash, d->size * sizeof(unsigned));
-        
+
 		// Cannot grow Dictionary
 		if ((d->val == NULL) || (d->key == NULL) || (d->hash == NULL))
             return -1;
@@ -292,14 +290,14 @@ int DictionarySet(struct Dictionary * d, char * key, char * val)
 ///	@param	d		Dictionary object to modify.
 ///	@param	key		Key to remove.
 ///	@return   void
-///	
+///
 ///	This function deletes a key in a Dictionary.
 ///	Nothing is done if the key cannot be found.
 ////////////////////////////////////////////////////////////
 void DictionaryUnset(struct Dictionary * d, char * key)
 {
 	unsigned	hash;
-	Int32		i;
+	int32		i;
 
 	if (key == NULL)
 		return;
@@ -323,14 +321,8 @@ void DictionaryUnset(struct Dictionary * d, char * key)
     if (i >= d->size)
         return;	// Key not found
 
-    free(d->key[i]);
-    d->key[i] = NULL;
-
-    if (d->val[i] != NULL)
-	{
-        free(d->val[i]);
-        d->val[i] = NULL;
-    }
+    Deallocate(d->key[i]);
+    Deallocate(d->val[i]);
 
     d->hash[i] = 0;
     d->n--;
@@ -341,18 +333,18 @@ void DictionaryUnset(struct Dictionary * d, char * key)
 ///	@param	d	Dictionary to dump
 ///	@param	f	Opened file pointer.
 ///	@return	void
-///	
+///
 ///	Dumps a Dictionary onto an opened file pointer.
 ///	Key pairs are printed out as @c [Key]=[Value], one per line.
 ///	It is Ok to provide stdout or stderr as output file pointers.
 ////////////////////////////////////////////////////////////
 void DictionaryDump(struct Dictionary * d, FILE * out)
 {
-	Int32 i;
+	int32 i;
 
 	if ( (d == NULL) || (out == NULL) )
 		return;
-	
+
 	if (d->n < 1)
 	{
 		fprintf(out, "empty Dictionary\n");

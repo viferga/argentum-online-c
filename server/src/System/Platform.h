@@ -4,23 +4,30 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Config.h>
+#include <Types.h>
 
 ////////////////////////////////////////////////////////////
 /// Get the current system time
 ///
-/// return System time, in seconds
+/// \return System time, in seconds
 ///
 ////////////////////////////////////////////////////////////
-double SystemGetTime();
+float SystemGetTime();
 
 ////////////////////////////////////////////////////////////
 /// Suspend the execution of the current thread for a specified time
 ///
-/// param Time : Time to sleep, in seconds
+/// \param Time : Time to sleep, in seconds
 ///
 ////////////////////////////////////////////////////////////
-void SystemSleep(float Time);
+void SystemSleep(float Seconds);
+
+////////////////////////////////////////////////////////////
+/// Assign the current thread to one processor. This ensures
+/// that timing code runs on only one processor, and will
+/// not suffer any ill effects from power management
+////////////////////////////////////////////////////////////
+void SystemSetProcessorAffinity();
 
 #ifdef SYSTEM_MACOS
 
@@ -55,7 +62,7 @@ void InitializeWorkingDirectory(void)
 	assert(AbsoluteURL != NULL);
 
 	// Get the path as C string
-	Encoded = CFURLGetFileSystemRepresentation(AbsoluteURL, true, (UInt8 *)PathBuffer, 4096);
+	Encoded = CFURLGetFileSystemRepresentation(AbsoluteURL, true, (uint8 *)PathBuffer, 4096);
 	assert(Encoded);
 
 	// Set the working directory

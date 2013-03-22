@@ -4,13 +4,13 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Config.h>
+//#include <Config.h>
 #include <Network/Socket.h>
 #include <System/Error.h>
 #include <System/Mutex.h>
 #include <System/Thread.h>
 #include <System/Platform.h>
-#include <Database/Default.h>
+//#include <Database/Default.h>
 
 ////////////////////////////////////////////////////////////
 // Protocol parser definitions
@@ -72,18 +72,18 @@ struct PacketLogin
 
 struct PacketBool
 {
-	UInt8 Value; ///< true 1 / false 0
+	uint8 Value; ///< true 1 / false 0
 };
 
 struct PacketError
 {
-	UInt32 Code;
+	uint32 Code;
 	// char Text[0xFF];
 };
 
 struct PacketPlayer
 {
-	Int8 Index;
+	int8 Index;
 };
 
 union PacketData
@@ -98,11 +98,11 @@ union PacketData
 
 struct ConnectionData
 {
-    Int32	Parser;					///< Parser state
-    UInt8	Type;					///< Packet type
-	UInt8	Code;					///< Packet type code
-    UInt8 	PacketLength;			///< Packet data length
-	UInt8	CurrentLength;			///< Current lenght data
+    int32	Parser;					///< Parser state
+    uint8	Type;					///< Packet type
+	uint8	Code;					///< Packet type code
+    uint8 	PacketLength;			///< Packet data length
+	uint8	CurrentLength;			///< Current lenght data
 	union	PacketData Packet;		///< Packet data
 	struct	SocketData Socket;		///< Socket data
 };
@@ -110,7 +110,7 @@ struct ConnectionData
 ////////////////////////////////////////////////////////////
 /// Protocol initializer
 ////////////////////////////////////////////////////////////
-bool ProtocolInitialize(UInt16 Port);
+bool ProtocolInitialize(uint16 Port);
 
 ////////////////////////////////////////////////////////////
 /// Protocol destroyer
@@ -125,7 +125,7 @@ void ProtocolListener();
 ////////////////////////////////////////////////////////////
 /// Parser procediment
 ////////////////////////////////////////////////////////////
-bool ProtocolParser(struct UserData * User, UInt8 * Data, Int32 DataSize);
+bool ProtocolParser(struct UserData * User, uint8 * Data, int32 DataSize);
 
 ////////////////////////////////////////////////////////////
 /// Incoming user data manager procediment
@@ -135,7 +135,7 @@ bool ProtocolHandleUser(struct UserData * User);
 ////////////////////////////////////////////////////////////
 /// Protocol send error
 ////////////////////////////////////////////////////////////
-void ProtocolSendError(struct UserData * User, UInt32 Code);
+void ProtocolSendError(struct UserData * User, uint32 Code);
 
 ////////////////////////////////////////////////////////////
 /// Protocol send data procediment
@@ -146,6 +146,6 @@ void ProtocolSendError(struct UserData * User, UInt32 Code);
 /// param Data : Data to send
 /// param Size : Size of data
 ////////////////////////////////////////////////////////////
-void ProtocolSendData(struct UserData * User, UInt8 Type, UInt8 Code, void * Data, Int8 Size);
+void ProtocolSendData(struct UserData * User, uint8 Type, uint8 Code, void * Data, int8 Size);
 
 #endif // NETWORK_PROTOCOL_H

@@ -2,11 +2,16 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <System/Error.h>
+#include <System/IOHelper.h>
+
+#if PLATFORM_TYPE == PLATFORM_WINDOWS
+#	include <windows.h>
+#endif
 
 ////////////////////////////////////////////////////////////
-/// Error console report
+/// Show a custom msgbox error
 ////////////////////////////////////////////////////////////
-void MessageError(char * Section, char * Message, ...)
+void MessageError(char * Title, char * Message, ...)
 {
 	// Output string
 	char String[0xFF], Error[0xFF];
@@ -19,7 +24,7 @@ void MessageError(char * Section, char * Message, ...)
 	va_start(ArgList, Message);
 
 	// sprintf arguments on string
-	#ifdef SYSTEM_WINDOWS
+	#if PLATFORM_TYPE == PLATFORM_WINDOWS
 		vsprintf_s(String, 0xFF, Message, ArgList);
 	#else
 		vsprintf(String, Message, ArgList);
@@ -29,12 +34,38 @@ void MessageError(char * Section, char * Message, ...)
 	va_end(ArgList);
 
 	// Show Message
-	sprintf(Error, "Error : Section(%s) - Reason : %s\n", Section, String);
-	printf(Error);
+	#if PLATFORM_TYPE == PLATFORM_WINDOWS
+
+		MessageBox(NULL, String, Title, (MB_ICONWARNING | MB_OK));
+
+	#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
+
+		char Command[1024];
+
+		sprintf(Command, "xmessage -center \"%s\" \n\n\n", String);
+
+		if (fork() == 0)
+		{
+			close(1); close(2);
+			system(Command);
+			exit(0);
+		}
+
+	#elif PLATFORM_TYPE == PLATFORM_MACOS
+
+		int Result = NSRunCriticalAlertPanel(@String, @Title, @"OK", NULL, NULL);
+
+		if ( Result = NSAlertErrorReturn )
+		{
+			NSLog(@"Error in NSAlertMessage.");
+		}
+
+	#endif
 
 	// Log
-	if (IOHelperOpen(&f, ERROR_FILEPATH, "w+"))
+	if (fopen(&f, ERROR_FILEPATH, "w"))
 	{
+		sprintf(Error, "Error : Section(%s) - Reason : %s\n", Title, String);
 		fputs(Error, f);
 		fclose(f);
 	}

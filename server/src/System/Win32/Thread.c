@@ -2,14 +2,15 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <System/Thread.h>
+#include <System/Error.h>
 #include <process.h>
 
 ////////////////////////////////////////////////////////////
 /// Actual thread entry point, dispatches to instances
 ///
-/// param UserData : Data to pass to the thread function
+/// \param UserData : Data to pass to the thread function
 ///
-/// return Error code
+/// \return Error code
 ///
 ////////////////////////////////////////////////////////////
 unsigned int __stdcall ThreadFunc(void * UserData);
@@ -20,14 +21,14 @@ unsigned int __stdcall ThreadFunc(void * UserData);
 void ThreadLaunch(Thread * ThreadEx, FuncType Function, void * UserData)
 {
 	// Set data from thread
-	ThreadEx->myFunction = Function;
-	ThreadEx->myUserData = UserData;
+	ThreadEx->Function = Function;
+	ThreadEx->Data = UserData;
 
     // Create the thread
-    ThreadEx->myHandle = (HANDLE)(_beginthreadex(NULL, 0, &ThreadFunc, ThreadEx, 0, NULL));
+    ThreadEx->Handle = (HANDLE)(_beginthreadex(NULL, 0, &ThreadFunc, ThreadEx, 0, NULL));
 
     // Error ?
-    if (ThreadEx->myHandle == NULL)
+    if (ThreadEx->Handle == NULL)
         MessageError("ThreadLaunch", "Failed to create thread.");
 }
 
@@ -37,28 +38,17 @@ void ThreadLaunch(Thread * ThreadEx, FuncType Function, void * UserData)
 ////////////////////////////////////////////////////////////
 void ThreadWait(Thread * ThreadEx)
 {
-    if (ThreadEx->myHandle)
+    if (ThreadEx->Handle)
     {
         // Wait for the thread to finish, no timeout
-        WaitForSingleObject(ThreadEx->myHandle, INFINITE);
+        WaitForSingleObject(ThreadEx->Handle, INFINITE);
 
         // Don't forget to close the thread handle (__endthreadex doesn't do it)
-        CloseHandle(ThreadEx->myHandle);
-        ThreadEx->myHandle = NULL;
+        CloseHandle(ThreadEx->Handle);
+        ThreadEx->Handle = NULL;
     }
 }
 
-////////////////////////////////////////////////////////////
-/// Sleep the thread
-////////////////////////////////////////////////////////////
-void ThreadSleep(Thread * ThreadEx, UInt32 Miliseconds)
-{
-	if (ThreadEx->myHandle)
-    {
-        // Wait for the thread to finish, no timeout
-        WaitForSingleObject(ThreadEx->myHandle, Miliseconds);
-    }
-}
 
 ////////////////////////////////////////////////////////////
 /// Terminate the thread
@@ -68,10 +58,10 @@ void ThreadSleep(Thread * ThreadEx, UInt32 Miliseconds)
 ////////////////////////////////////////////////////////////
 void ThreadTerminate(Thread * ThreadEx)
 {
-    if (ThreadEx->myHandle)
+    if (ThreadEx->Handle)
     {
-        TerminateThread(ThreadEx->myHandle, 0);
-        ThreadEx->myHandle = NULL;
+        TerminateThread(ThreadEx->Handle, 0);
+        ThreadEx->Handle = NULL;
     }
 }
 
@@ -84,8 +74,8 @@ unsigned int __stdcall ThreadFunc(void * UserData)
     Thread * ThreadInstance = (Thread*)(UserData);
 
     // Forward to the instance
-    if (ThreadInstance->myFunction)
-        ThreadInstance->myFunction(ThreadInstance->myUserData);
+    if (ThreadInstance->Function)
+        ThreadInstance->Function(ThreadInstance->Data);
 
     // Optional, but it is cleaner
     _endthreadex(0);

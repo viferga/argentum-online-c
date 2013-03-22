@@ -2,6 +2,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <System/Timer.h>
+#include <System/Platform.h>
 
 ////////////////////////////////////////////////////////////
 // Reset the timer to 0
@@ -9,19 +10,19 @@
 void TimerReset(struct Timer * TimerData)
 {
 	// Update elapsed time
-	TimerData->ElapsedTime = (float)SystemGetTime();
-	
+	TimerData->ElapsedTime = SystemGetTime();
+
 	// Reset
 	TimerData->LastCounter = TimerData->ElapsedTime;
 }
 
 ////////////////////////////////////////////////////////////
-// Check time (reseting it)
+// Check time
 ////////////////////////////////////////////////////////////
-bool TimerCheckReset(struct Timer * TimerData, float Time)
+bool TimerCheck(struct Timer * TimerData, float Time)
 {
 	// Update elapsed time
-	TimerData->ElapsedTime = (float)SystemGetTime();
+	TimerData->ElapsedTime = SystemGetTime();
 
 	if ( TimerData->ElapsedTime - TimerData->LastCounter >= Time )
 	{
@@ -33,26 +34,12 @@ bool TimerCheckReset(struct Timer * TimerData, float Time)
 }
 
 ////////////////////////////////////////////////////////////
-// Check time
-////////////////////////////////////////////////////////////
-bool TimerCheck(struct Timer * TimerData, float Time)
-{
-	// Update elapsed time
-	TimerData->ElapsedTime = (float)SystemGetTime();
-
-	if ( TimerData->ElapsedTime - TimerData->LastCounter >= Time )
-		return true;
-
-	return false;
-}
-
-////////////////////////////////////////////////////////////
 // Return time of timer
 ////////////////////////////////////////////////////////////
 float TimerGetTime(struct Timer * TimerData)
 {
 	// Update elapsed time
-	TimerData->ElapsedTime = (float)SystemGetTime();
+	TimerData->ElapsedTime = SystemGetTime();
 
-	return (float)(TimerData->ElapsedTime - TimerData->LastCounter);
+	return (TimerData->ElapsedTime - TimerData->LastCounter);
 }
