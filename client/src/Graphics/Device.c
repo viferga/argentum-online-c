@@ -509,12 +509,21 @@ void DeviceLoadExtensions()
 #	endif
 
 	// Initialize extension pointers
+	DeviceExtImpl.glLockArraysEXT = DeviceGetExtension("glLockArraysEXT");
+	DeviceExtImpl.glUnlockArraysEXT = DeviceGetExtension("glUnlockArraysEXT");
+	
 	DeviceExtImpl.glMultiTexCoord2fARB = DeviceGetExtension("glMultiTexCoord2fARB");
 	DeviceExtImpl.glActiveTextureARB = DeviceGetExtension("glActiveTextureARB");
 	DeviceExtImpl.glClientActiveTextureARB = DeviceGetExtension("glClientActiveTextureARB");
-	
-	DeviceExtImpl.glLockArraysEXT = DeviceGetExtension("glLockArraysEXT");
-	DeviceExtImpl.glUnlockArraysEXT = DeviceGetExtension("glUnlockArraysEXT");
+
+	DeviceExtImpl.glGenBuffersARB  = DeviceGetExtension("glGenBuffersARB");
+	DeviceExtImpl.glBindBufferARB  = DeviceGetExtension("glBindBufferARB");
+	DeviceExtImpl.glBufferDataARB  = DeviceGetExtension("glBufferDataARB");
+	DeviceExtImpl.glBufferSubDataARB  = DeviceGetExtension("glBufferSubDataARB");
+	DeviceExtImpl.glDeleteBuffersARB  = DeviceGetExtension("glDeleteBuffersARB");
+	DeviceExtImpl.glMapBufferARB  = DeviceGetExtension("glMapBufferARB");
+	DeviceExtImpl.glUnmapBufferARB  = DeviceGetExtension("glUnmapBufferARB");
+	DeviceExtImpl.glVertexAttribPointerARB  = DeviceGetExtension("glVertexAttribPointerARB");
 
 	DeviceExtImpl.wglSwapIntervalEXT = DeviceGetExtension("wglSwapIntervalEXT");
 	DeviceExtImpl.wglGetSwapIntervalEXT = DeviceGetExtension("wglGetSwapIntervalEXT");
@@ -603,6 +612,13 @@ static void * DeviceGetExtension(char * Extension)
 	return Pointer;
 }
 
+////////////////////////////////////////////////////////////
+/// Return extension OS specific pointer
+////////////////////////////////////////////////////////////
+struct DeviceExtType * DeviceExt()
+{
+	return &DeviceExtImpl;
+}
 
 /*
 

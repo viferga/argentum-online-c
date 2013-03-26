@@ -1,0 +1,19 @@
+#ifndef GRAPHICS_PRIMITIVES_H
+#define GRAPHICS_PRIMITIVES_H
+
+////////////////////////////////////////////////////////////
+// Headers
+////////////////////////////////////////////////////////////
+#include <Types.h>
+
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define PRIMITIVE_POINTS				0x00
+#define PRIMITIVE_LINES					0x01
+#define PRIMITIVE_LINESTRIP				0x02
+#define PRIMITIVE_TRIANGLES				0x03
+#define PRIMITIVE_TRIANGLESTRIP			0x04
+#define PRIMITIVE_TRIANGLEFAN			0x05
+
+#endif // GRAPHICS_PRIMITIVES_H

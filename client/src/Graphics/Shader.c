@@ -37,7 +37,7 @@ void ShaderInitialize(struct ShaderType * Shader, uint32 Type)
 	{
 		Shader->Type	 = Type;
 		Shader->Compiled = false;
-#	ifdef RENDER_SYSTEM_OPENGL && RENDER_PIPELINE_TYPE == RENDER_PIPELINE_PROGRAMMABLE
+#	ifdef RENDER_SYSTEM_OPENGL && PIPELINE_SYSTEM_TYPE == RENDER_PIPELINE_PROGRAMMABLE
 		Shader->Id		 = glCreateShaderObjectARB(Type);
 #	else
 		Shader->Id		 = 0;
@@ -51,7 +51,7 @@ void ShaderDestroy(struct ShaderType * Shader)
 	{
 		if (Shader->Id != 0)
 		{
-#	ifdef RENDER_SYSTEM_OPENGL && RENDER_PIPELINE_TYPE == RENDER_PIPELINE_PROGRAMMABLE
+#	ifdef RENDER_SYSTEM_OPENGL && PIPELINE_SYSTEM_TYPE == RENDER_PIPELINE_PROGRAMMABLE
 		glDeleteShaderObjectARB(Shader->Id);
 #	endif
 		}
@@ -64,7 +64,7 @@ void ShaderSetSource(struct ShaderType * Shader, char * Source)
 {
 	if (Shader && !Shader->Compiled)
 	{
-#	ifdef RENDER_SYSTEM_OPENGL && RENDER_PIPELINE_TYPE == RENDER_PIPELINE_PROGRAMMABLE
+#	ifdef RENDER_SYSTEM_OPENGL && PIPELINE_SYSTEM_TYPE == RENDER_PIPELINE_PROGRAMMABLE
 		// Check version
 		// ..
 
@@ -77,7 +77,7 @@ bool ShaderCompile(ShaderType * Shader)
 {
 	if (!Shader->Compiled)
 	{
-#	ifdef RENDER_SYSTEM_OPENGL && RENDER_PIPELINE_TYPE == RENDER_PIPELINE_PROGRAMMABLE
+#	ifdef RENDER_SYSTEM_OPENGL && PIPELINE_SYSTEM_TYPE == RENDER_PIPELINE_PROGRAMMABLE
 		GLint Result;
 
 		glCompileShaderARB(Shader->Id);

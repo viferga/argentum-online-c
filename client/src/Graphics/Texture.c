@@ -78,16 +78,17 @@ bool TextureCreate(struct Texture * TextureData, bool Mipmap, bool ColorKey)
 		}
 	}
 
-	if (Mipmap)
-	{
-		glTexParameteri(TextureData->Target, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-		glTexParameteri(TextureData->Target, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+	// todo: Build2DMipmaps
+	//if (Mipmap)
+	//{
+	//	glTexParameteri(TextureData->Target, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	//	glTexParameteri(TextureData->Target, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 
-		gluBuild2DMipmaps(TextureData->Target, GL_RGBA, TextureData->TextureWidth, TextureData->TextureHeight,
-											   GL_RGBA, GL_UNSIGNED_BYTE, &TextureData->Pixels[0]);
-	}
-	else
-	{
+	//	gluBuild2DMipmaps(TextureData->Target, GL_RGBA, TextureData->TextureWidth, TextureData->TextureHeight,
+	//										   GL_RGBA, GL_UNSIGNED_BYTE, &TextureData->Pixels[0]);
+	//}
+	//else
+	//{
 		glTexParameteri(TextureData->Target, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 		glTexParameteri(TextureData->Target, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 
@@ -103,7 +104,7 @@ bool TextureCreate(struct Texture * TextureData, bool Mipmap, bool ColorKey)
 			glTexSubImage2D(TextureData->Target, 0, 0, 0, TextureData->Width, TextureData->Height, GL_RGBA,
 															GL_UNSIGNED_BYTE, &TextureData->Pixels[0]);
 		}
-	}
+	//}
 
 	glTexParameteri(TextureData->Target, GL_TEXTURE_WRAP_S, GL_REPEAT);
 	glTexParameteri(TextureData->Target, GL_TEXTURE_WRAP_T, GL_REPEAT);

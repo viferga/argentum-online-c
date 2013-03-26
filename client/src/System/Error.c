@@ -1,6 +1,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <Debug.h>
 #include <System/Error.h>
 #include <System/IOHelper.h>
 
@@ -33,6 +34,7 @@ void MessageError(char * Title, char * Message, ...)
 	// Destroy argument list
 	va_end(ArgList);
 
+#if COMPILE_TYPE != DEBUG_MODE
 	// Show Message
 	#if PLATFORM_TYPE == PLATFORM_WINDOWS
 
@@ -61,6 +63,7 @@ void MessageError(char * Title, char * Message, ...)
 		}
 
 	#endif
+#endif
 
 	// Log
 	if (fopen(&f, ERROR_FILEPATH, "w"))

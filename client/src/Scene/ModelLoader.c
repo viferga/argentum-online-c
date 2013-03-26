@@ -26,8 +26,10 @@
 ////////////////////////////////////////////////////////////
 // Internal data
 ////////////////////////////////////////////////////////////
-FILE *	LoaderFile = NULL;
-char	LoaderBuffer[LOADER_BUFFER_SIZE];
+FILE *		LoaderFile = NULL;
+char		LoaderBuffer[LOADER_BUFFER_SIZE];
+const char* MODEL_MATERIAL_EXT[MODEL_MATERIAL_SIZE] = { "t", "d", "s",
+														"n", "h", "b" };
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -550,12 +552,20 @@ bool ModelLoadShaders(struct ModelType * Model)
 
 			for (i = 0; i < MODEL_MATERIAL_SIZE; i++)
 			{
-				sprintf(Mesh->Material->FileName[i], "%s%s%s", Mesh->Shader, MODEL_MATERIAL_EXT[i], ".png");
+				sprintf(Mesh->Material->FileName[i], "%s-%s.%s", Mesh->Shader, MODEL_MATERIAL_EXT[i], "png");
 
-				TextureLoadFromFile(Mesh->Material->FileName[i], &Mesh->Material->TextureList[i]);
-
-				if (!TextureCreate(&Mesh->Material->TextureList[i], false, false))
-					return false;
+				if (TextureLoadFromFile(Mesh->Material->FileName[i], &Mesh->Material->TextureList[i]) &&
+					!TextureCreate(&Mesh->Material->TextureList[i], false, false))
+				{
+					// Set texture to null
+					Mesh->Material->TextureList[i].Id = 0;
+					Mesh->Material->TextureList[i].Target = 0;
+					Mesh->Material->TextureList[i].Height = 0;
+					Mesh->Material->TextureList[i].Width = 0;
+					Mesh->Material->TextureList[i].TextureHeight = 0;
+					Mesh->Material->TextureList[i].TextureWidth = 0;
+					Mesh->Material->TextureList[i].Pixels = NULL;
+				}
 			}
 		}
 	}

@@ -86,8 +86,13 @@ void PatchSetVisibility(struct PatchType * Patch, struct FrustumType * Frustum)
 {
 	struct Vector3f Center;
 
+//	Vector3fSet(&Center, Patch->World.x + PATCH_SIZE * 0.5f, 
+//						 (float)Patch->HeightMap[(uint32)(Patch->World.y * PATCH_MAP_SIZE + Patch->World.x)],
+//						 Patch->World.y + PATCH_SIZE * 0.5f);
+
+	// todo: solve heightmap problems
 	Vector3fSet(&Center, Patch->World.x + PATCH_SIZE * 0.5f, 
-						 (float)Patch->HeightMap[(uint32)(Patch->World.y * PATCH_MAP_SIZE + Patch->World.x)],
+						 0.0f,
 						 Patch->World.y + PATCH_SIZE * 0.5f);
 
 	Patch->Visible = FrustumCheckPoint(Frustum, &Center);

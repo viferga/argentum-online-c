@@ -2,8 +2,6 @@
 #include <System/Memory/General.h>
 #include <Graphics/Device.h>
 
-const char* MODEL_MATERIAL_EXT[MODEL_MATERIAL_SIZE] = { "-t", "-d", "-s",
-														"-n", "-h", "-b" };
 uint32 LastSpecularId	= 0;
 uint32 LastDiffuseId	= 0;
 uint32 LastBumpId		= 0;
@@ -286,22 +284,24 @@ void ModelGenerateVBO(struct ModelType * Model)
 	{
 		Mesh = &Model->Meshes[i];
 		
-		glGenBuffersARB(1, &Model->VertexVBO[i]);
-		glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->VertexVBO[i]);
+		DeviceExt()->glGenBuffersARB(1, &Model->VertexVBO[i]);
+		DeviceExt()->glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->VertexVBO[i]);
 
-		glGenBuffersARB(1, &Model->NormalVBO[i]);
-		glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->NormalVBO[i]);
+		DeviceExt()->glGenBuffersARB(1, &Model->NormalVBO[i]);
+		DeviceExt()->glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->NormalVBO[i]);
 
-		glGenBuffersARB(1, &Model->TextureVBO[i] );
-		glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->TextureVBO[i]);
-		glBufferDataARB(GL_ARRAY_BUFFER_ARB, Mesh->VertCount * 2 * sizeof(float), Model->TextureArraySkin[i], GL_STATIC_DRAW_ARB);
+		DeviceExt()->glGenBuffersARB(1, &Model->TextureVBO[i]);
+		DeviceExt()->glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->TextureVBO[i]);
+		DeviceExt()->glBufferDataARB(GL_ARRAY_BUFFER_ARB, Mesh->VertCount * 2 * sizeof(float), Model->TextureArraySkin[i],
+									 GL_STATIC_DRAW_ARB);
 		
-		glGenBuffersARB(1, &Model->ElementsVBO[i]);
-		glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->ElementsVBO[i]);
-		glBufferDataARB(GL_ARRAY_BUFFER_ARB, Mesh->TriangleCount * 3 *  sizeof(int32), Model->ElementsSkin[i], GL_STATIC_DRAW_ARB);
+		DeviceExt()->glGenBuffersARB(1, &Model->ElementsVBO[i]);
+		DeviceExt()->glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->ElementsVBO[i]);
+		DeviceExt()->glBufferDataARB(GL_ARRAY_BUFFER_ARB, Mesh->TriangleCount * 3 *  sizeof(int32), Model->ElementsSkin[i],
+									 GL_STATIC_DRAW_ARB);
 	}
 
-	glBindBufferARB(GL_ARRAY_BUFFER_ARB, 0);
+	DeviceExt()->glBindBufferARB(GL_ARRAY_BUFFER_ARB, 0);
 }
 
 void ModelGenerateSkeletons(struct ModelType * Model)
@@ -446,12 +446,14 @@ void ModelPrepareVertex(struct ModelType * Model, uint32 MeshIndex)
     }
 	
 	// Upload vertex array
-	glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->VertexVBO[MeshIndex]);
-	glBufferDataARB(GL_ARRAY_BUFFER_ARB, Mesh->VertCount * 3 * sizeof(float), Model->VertexArraySkin[MeshIndex], GL_DYNAMIC_DRAW_ARB);
+	DeviceExt()->glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->VertexVBO[MeshIndex]);
+	DeviceExt()->glBufferDataARB(GL_ARRAY_BUFFER_ARB, Mesh->VertCount * 3 * sizeof(float),
+								 Model->VertexArraySkin[MeshIndex], GL_DYNAMIC_DRAW_ARB);
 
 	// Upload normal array
-	glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->NormalVBO[MeshIndex]);
-	glBufferDataARB(GL_ARRAY_BUFFER_ARB, Mesh->VertCount * 3 * sizeof(float), Model->NormalArraySkin[MeshIndex], GL_DYNAMIC_DRAW_ARB);
+	DeviceExt()->glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->NormalVBO[MeshIndex]);
+	DeviceExt()->glBufferDataARB(GL_ARRAY_BUFFER_ARB, Mesh->VertCount * 3 * sizeof(float),
+								 Model->NormalArraySkin[MeshIndex], GL_DYNAMIC_DRAW_ARB);
 }
 
 void ModelAnimate(struct ModelType * Model, uint32 FrameIndex, float Percent, struct ModelJoint * Joint)
@@ -498,8 +500,7 @@ void ModelUpdate(struct ModelType * Model, float ElapsedTime)
 
 void ModelRenderSkin(struct ModelType * Model, uint32 MeshIndex)
 {
-
-	glActiveTextureARB(GL_TEXTURE2);
+	DeviceExt()->glActiveTextureARB(GL_TEXTURE2);
 
 	if (Model->Meshes[MeshIndex].Material != NULL &&
 		Model->Meshes[MeshIndex].Material->TextureList[MODEL_MATERIAL_SPECULAR].Id != 0)
@@ -515,7 +516,7 @@ void ModelRenderSkin(struct ModelType * Model, uint32 MeshIndex)
 		glBindTexture(GL_TEXTURE_2D, 0);
 	}
 
-	glActiveTextureARB(GL_TEXTURE3);
+	DeviceExt()->glActiveTextureARB(GL_TEXTURE3);
 
 	if (Model->Meshes[MeshIndex].Material != NULL &&
 		Model->Meshes[MeshIndex].Material->TextureList[MODEL_MATERIAL_BUMP].Id != 0)
@@ -531,7 +532,7 @@ void ModelRenderSkin(struct ModelType * Model, uint32 MeshIndex)
 		glBindTexture(GL_TEXTURE_2D, 0);
 	}
 
-	glActiveTextureARB(GL_TEXTURE1);
+	DeviceExt()->glActiveTextureARB(GL_TEXTURE1);
 
 	if (Model->Meshes[MeshIndex].Material != NULL &&
 		Model->Meshes[MeshIndex].Material->TextureList[MODEL_MATERIAL_DIFFUSE].Id != 0)
@@ -547,21 +548,60 @@ void ModelRenderSkin(struct ModelType * Model, uint32 MeshIndex)
 		glBindTexture(GL_TEXTURE_2D, 0);
 	}
 
-	glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->VertexVBO[MeshIndex]);
+	DeviceExt()->glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->VertexVBO[MeshIndex]);
 	glVertexPointer(3, GL_FLOAT, 0, 0);
 
-	glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->NormalVBO[MeshIndex]);
+	DeviceExt()->glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->NormalVBO[MeshIndex]);
 	glNormalPointer(GL_FLOAT, 0, 0);
 
-	glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->TextureVBO[MeshIndex]);
+	DeviceExt()->glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->TextureVBO[MeshIndex]);
 	glTexCoordPointer(2, GL_FLOAT, 0, 0);
 
-	glVertexAttribPointerARB(Model->TangentLoc, 3, GL_FLOAT, GL_FALSE, 0, Model->TangentArraySkin[MeshIndex]);
+	DeviceExt()->glVertexAttribPointerARB(Model->TangentLoc, 3, GL_FLOAT, GL_FALSE, 0, Model->TangentArraySkin[MeshIndex]);
 
-	glBindBufferARB(GL_ELEMENT_ARRAY_BUFFER_ARB, Model->ElementsVBO[MeshIndex]);
+	DeviceExt()->glBindBufferARB(GL_ELEMENT_ARRAY_BUFFER_ARB, Model->ElementsVBO[MeshIndex]);
 	glDrawElements(GL_TRIANGLES, Model->Meshes[MeshIndex].TriangleCount * 3 , GL_UNSIGNED_INT, 0);
-	glActiveTextureARB(GL_TEXTURE0);
-	
+	DeviceExt()->glActiveTextureARB(GL_TEXTURE0);
+}
+
+void ModelRenderNormals(struct ModelType * Model, uint32 MeshIndex)
+{
+	struct ModelMesh * CurrentMesh = &Model->Meshes[MeshIndex];
+	float * Vertex = Model->VertexArraySkin[MeshIndex];
+	float * Normal = Model->NormalArraySkin[MeshIndex];
+	uint32 i;
+
+	glColor3f(0.0f, 1.0f, 0.0f);
+	glBegin(GL_LINES);
+
+	for (i = 0; i < CurrentMesh->VertCount; i++)
+	{
+		uint32 Id = i * 3;
+		glVertex3f(Vertex[Id], Vertex[Id + 1], Vertex[Id + 2]);
+		glVertex3f(Vertex[Id] + Normal[Id], Vertex[Id + 1] + Normal[Id + 1], Vertex[Id + 2] + Normal[Id + 2]);
+	}
+
+	glEnd();
+}
+
+void ModelRenderTangents(struct ModelType * Model, uint32 MeshIndex)
+{
+	struct ModelMesh * CurrentMesh = &Model->Meshes[MeshIndex];
+	float * Vertex = Model->VertexArraySkin[MeshIndex];
+	float * Tangent = Model->TangentArraySkin[MeshIndex];
+	uint32 i;
+
+	glColor3f(0.0f, 0.0f, 1.0f);
+	glBegin(GL_LINES);
+
+	for (i = 0; i < CurrentMesh->VertCount; i++)
+	{
+		uint32 Id = i * 3;
+		glVertex3f(Vertex[Id], Vertex[Id + 1], Vertex[Id + 2]);
+		glVertex3f(Vertex[Id] + Tangent[Id], Vertex[Id + 1] + Tangent[Id + 1], Vertex[Id + 2] + Tangent[Id + 2]);
+	}
+
+	glEnd();
 }
 
 void ModelRender(struct ModelType * Model)
@@ -571,7 +611,7 @@ void ModelRender(struct ModelType * Model)
 	for (i = 0; i < Model->MeshCount; i++)
 	{
 		ModelRenderSkin(Model, i);
-		// ModelRenderNormals(Model, i);
-		// ModelRenderTangents(Model, i);
+		ModelRenderNormals(Model, i);
+		ModelRenderTangents(Model, i);
 	}
 }

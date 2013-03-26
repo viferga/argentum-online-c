@@ -7,7 +7,7 @@
 
 /*
 #ifdef RENDER_SYSTEM_OPENGL
-#	if RENDER_PIPELINE_TYPE == RENDER_PIPELINE_FIXED
+#	if PIPELINE_SYSTEM_TYPE == RENDER_PIPELINE_FIXED
 		uint32 glFogMode[] = { GL_EXP, GL_EXP2, GL_LINEAR };
 #	else
 
@@ -49,7 +49,7 @@ void FogSet(struct FogType * Fog, uint32 Type, struct Color4f * Color, float Den
 void FogEnable(struct FogType * Fog)
 {
 #ifdef RENDER_SYSTEM_OPENGL
-#	if RENDER_PIPELINE_TYPE == RENDER_PIPELINE_FIXED
+#	if PIPELINE_SYSTEM_TYPE == RENDER_PIPELINE_FIXED
 		glEnable(GL_FOG);
 		glFogi(GL_FOG_MODE, glFogMode[Fog->Mode]);
 		glFogfv(GL_FOG_COLOR, (const GLfloat*)&Fog->Color);
@@ -66,7 +66,7 @@ void FogEnable(struct FogType * Fog)
 void FogDisable(struct FogType * Fog)
 {
 #ifdef RENDER_SYSTEM_OPENGL
-#	if RENDER_PIPELINE_TYPE == RENDER_PIPELINE_FIXED
+#	if PIPELINE_SYSTEM_TYPE == RENDER_PIPELINE_FIXED
 		glDisable(GL_FOG);
 #	else
 
