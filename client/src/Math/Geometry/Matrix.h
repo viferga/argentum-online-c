@@ -47,8 +47,16 @@ float Matrix3fDeterminant(struct Matrix3f * Matrix);
 
 void Matrix4fRotateAngle(struct Matrix4f * Matrix, float Angle, uint32 Axis);
 
+void Matrix4fRotateVector(struct Matrix4f * Matrix, struct Vector3f * Vector);
+
 void Matrix4fRotateQuaternion(struct Matrix4f * Matrix, struct Quaternion * Quat);
 
+void Matrix4fScale(struct Matrix4f * Matrix, float x, float y, float z);
+
+void Matrix4fScaleVector(struct Matrix4f * Matrix, struct Vector3f * Vector);
+
 void Matrix4fTransform(struct Matrix4f * Matrix, float x, float y, float z);
+
+void Matrix4fTransformVector(struct Matrix4f * Matrix, struct Vector3f * Vector);
 
 #endif // MATH_GEOMETRY_MATRIX_H

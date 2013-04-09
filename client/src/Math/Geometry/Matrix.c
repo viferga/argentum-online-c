@@ -108,6 +108,42 @@ void Matrix4fRotateAngle(struct Matrix4f * Matrix, float Angle, uint32 Axis)
 	}
 }
 
+
+void Matrix4fRotateVector(struct Matrix4f * Matrix, struct Vector3f * Vector)
+{
+	Matrix4fIdentity(Matrix);
+
+	if (Vector->x != 0.0f)
+	{
+		float AngleCos = (float)cos(Vector->x);
+		float AngleSin = (float)sin(Vector->x);
+
+		Matrix->m[1][1] = Matrix->m[2][2] = AngleCos;
+		Matrix->m[2][1] = -AngleSin;
+		Matrix->m[1][2] = AngleSin;
+	}
+
+	if (Vector->y != 0.0f)
+	{
+		float AngleCos = (float)cos(Vector->y);
+		float AngleSin = (float)sin(Vector->y);
+
+		Matrix->m[0][0] = Matrix->m[2][2] = AngleCos;
+		Matrix->m[0][2] = -AngleSin;
+		Matrix->m[2][0] = AngleSin;
+	}
+
+	if (Vector->z != 0.0f)
+	{
+		float AngleCos = (float)cos(Vector->z);
+		float AngleSin = (float)sin(Vector->z);
+
+		Matrix->m[0][0] = Matrix->m[1][1] = AngleCos;
+		Matrix->m[1][0] = -AngleSin;
+		Matrix->m[0][1] = AngleSin;
+	}
+}
+
 void Matrix4fRotateQuaternion(struct Matrix4f * Matrix, struct Quaternion * Quat)
 {
 	float xy = Quat->x * Quat->y;  float xz = Quat->x * Quat->z;  float xw = Quat->x * Quat->w;
@@ -129,9 +165,38 @@ void Matrix4fRotateQuaternion(struct Matrix4f * Matrix, struct Quaternion * Quat
 	Matrix->m[2][2] = (1-(2*( (Quat->x * Quat->x) + (Quat->y * Quat->y))));
 }
 
+void Matrix4fScale(struct Matrix4f * Matrix, float x, float y, float z)
+{
+	Matrix4fIdentity(Matrix);
+
+	Matrix->m[0][0] = x;
+	Matrix->m[1][1] = y;
+	Matrix->m[2][2] = z;
+}
+
+void Matrix4fScaleVector(struct Matrix4f * Matrix, struct Vector3f * Vector)
+{
+	Matrix4fIdentity(Matrix);
+
+	Matrix->m[0][0] = Vector->x;
+	Matrix->m[1][1] = Vector->y;
+	Matrix->m[2][2] = Vector->z;
+}
+
 void Matrix4fTransform(struct Matrix4f * Matrix, float x, float y, float z)
 {
+	Matrix4fIdentity(Matrix);
+
 	Matrix->m[3][0] = x;
 	Matrix->m[3][1] = y;
 	Matrix->m[3][2] = z;
+}
+
+void Matrix4fTransformVector(struct Matrix4f * Matrix, struct Vector3f * Vector)
+{
+	Matrix4fIdentity(Matrix);
+
+	Matrix->m[3][0] = Vector->x;
+	Matrix->m[3][1] = Vector->y;
+	Matrix->m[3][2] = Vector->z;
 }

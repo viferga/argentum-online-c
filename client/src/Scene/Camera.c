@@ -7,6 +7,8 @@ void CameraUpdateOrientation(struct CameraType * Camera, float ElapsedTime)
 {
 	struct Quaternion Rotation;
 
+	QuaternionIdentity(&Rotation);
+
     Camera->Pitch   *= ElapsedTime;
     Camera->Heading *= ElapsedTime;
 

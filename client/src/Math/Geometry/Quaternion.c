@@ -3,6 +3,14 @@
 ////////////////////////////////////////////////////////////
 #include <Math/Geometry/Quaternion.h>
 
+void QuaterionSet(struct Quaternion * Quat, float x, float y, float z, float w)
+{
+	Quat->x = x;
+	Quat->y = y;
+	Quat->z = z;
+	Quat->w = w;
+}
+
 void QuaternionCopy(struct Quaternion * Dest, struct Quaternion * Source)
 {
 	if (Dest && Source)
@@ -132,10 +140,10 @@ void QuaternionSlerp(struct Quaternion * Q1, struct Quaternion * Q2, float t, st
 		return;
 	}
 	
-	// Compute cosine of angle between struct Quaternions using dot product
+	// Compute cosine of angle between quaternions using dot product
 	CosOmega = QuaternionDotProduct(Q1, Q2);
 	
-	// If negative dot, use -QTemp. Two struct Quaternions q and -q
+	// If negative dot, use -QTemp. Two quaternions q and -q
 	// represent the same rotation, but may produce different slerp.
 	// We chose q or -q to rotate using the acute angle.
 	QTemp.w = Q2->w;
@@ -152,10 +160,10 @@ void QuaternionSlerp(struct Quaternion * Q1, struct Quaternion * Q2, float t, st
 		CosOmega = -CosOmega;
 	}
 
-	// We should have two unit struct Quaternions, so dot should be <= 1.0f
+	// We should have two unit quaternions, so dot should be <= 1.0f
 	assert(CosOmega < 1.1f);
 
-	// Compute interpolation fraction, checking for struct Quaternions almost exactly the same
+	// Compute interpolation fraction, checking for quaternions almost exactly the same
 	if (CosOmega > 0.9999f)
 	{
 		// Very close - just use linear interpolation, which will protect againt a divide by zero
@@ -179,7 +187,7 @@ void QuaternionSlerp(struct Quaternion * Q1, struct Quaternion * Q2, float t, st
 		k1 = (float)sin(t * Omega) * OneOverSinOmega;
 	}
 
-	// Interpolate and return new struct Quaternion
+	// Interpolate and return new quaternion
 	Result->w = (k0 * Q1->w) + (k1 * QTemp.w);
 	Result->x = (k0 * Q1->x) + (k1 * QTemp.x);
 	Result->y = (k0 * Q1->y) + (k1 * QTemp.y);

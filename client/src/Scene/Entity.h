@@ -36,6 +36,8 @@ struct EntityType
 	struct Matrix4f		WorldMatrix;
 	struct Quaternion	Orientation;
 	struct Quaternion	Rotation;
+	struct Vector3f		OffsetRotation;
+	struct Vector3f		Scale;
     
 	struct Vector3f		Right;
     struct Vector3f		Up;

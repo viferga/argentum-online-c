@@ -16,6 +16,8 @@ void ModelGenerateSkeletonsForFrame(struct ModelType * Model, uint32 FrameIndex)
 
 void ModelPrepareVertex(struct ModelType * Model, uint32 MeshIndex);
 
+bool ModelCheckAnimation(struct ModelType * Model);
+
 void ModelAnimate(struct ModelType * Model, uint32 FrameIndex, float Percent, struct ModelJoint * Joint);
 
 struct ModelType * ModelCreate()
@@ -58,21 +60,49 @@ void ModelDestroy(struct ModelType * Model)
 	{
 		uint32 i;
 
-		// Delete animations
-		Deallocate(Model->Animation);
-		
+		// Delete animation
+		if (Model->Animation)
+		{
+			// Delete animation base frame
+			if (Model->Animation->Joints)
+			{
+				for (i = 0; i < Model->Animation->FrameCount; i++)
+				{
+					Deallocate(Model->Animation->Joints[i]);
+				}
+
+				Deallocate(Model->Animation->Joints);
+			}
+
+			// Delete animation frames
+			if (Model->Animation->Frames)
+			{
+				for (i = 0; i < Model->Animation->FrameCount; i++)
+				{
+					Deallocate(Model->Animation->Frames[i]);
+				}
+
+				Deallocate(Model->Animation->Frames);
+			}
+
+			// Delete animation base frame
+			Deallocate(Model->Animation->BaseFrame);
+
+			// Delete bounding boxes
+			Deallocate(Model->Animation->Boxes);
+
+			// Delete hierarchy
+			Deallocate(Model->Animation->Hierarchy);
+
+			// Delete animations
+			Deallocate(Model->Animation);
+		}
+
 		// Delete joints
 		Deallocate(Model->Joints);
 
 		for (i = 0; i < Model->MeshCount; i++)
 		{
-			// Delete skin sub arrays
-			Deallocate(Model->ElementsSkin[i]);
-			Deallocate(Model->VertexArraySkin[i]);
-			Deallocate(Model->NormalArraySkin[i]);
-			Deallocate(Model->TangentArraySkin[i]);
-			Deallocate(Model->TextureArraySkin[i]);
-
 			// Delete material
 			Deallocate(Model->Meshes[i].Material);
 
@@ -85,6 +115,12 @@ void ModelDestroy(struct ModelType * Model)
 			// Delete weights
 			Deallocate(Model->Meshes[i].Weights);
 
+			// Delete skin sub arrays
+			Deallocate(Model->ElementsSkin[i]);
+			Deallocate(Model->VertexArraySkin[i]);
+			Deallocate(Model->NormalArraySkin[i]);
+			Deallocate(Model->TangentArraySkin[i]);
+			Deallocate(Model->TextureArraySkin[i]);
 		}
 
 		// Delete skin arrays
@@ -115,7 +151,7 @@ bool ModelLoad(struct ModelType * Model, char * MeshPath, char * AnimationPath)
 		ModelGenerateTangents(Model);
 		ModelGenerateVBO(Model);
 
-		if (Model->AnimationName[0] != NULLCHAR)
+		if (AnimationPath != NULL /*&& Model->AnimationName[0] != NULLCHAR*/)
 		{
 			Model->Animation = (struct ModelAnimation*)Allocate(sizeof(struct ModelAnimation));
 			
@@ -125,6 +161,8 @@ bool ModelLoad(struct ModelType * Model, char * MeshPath, char * AnimationPath)
 			}
 
 			ModelGenerateSkeletons(Model);
+
+			return ModelCheckAnimation(Model);
 		}
 
 		return true;
@@ -167,19 +205,24 @@ void ModelGenerateTangents(struct ModelType * Model)
 			
 			for (WeightCount = 0; WeightCount < VertexCurrent->Count; WeightCount++)
 			{
-				struct ModelWeight * Weight = &Mesh->Weights[VertexCurrent->Start + WeightCount];
-				struct ModelJoint * Joint = &Model->Joints[Weight->Joint];
-				struct Vector3f Displacement;
-				
-				QuaternionRotatePoint(&Joint->Orient, &Weight->Position, &Displacement);
+				int32 Index = VertexCurrent->Start + WeightCount;
 
-				Vector3fAdd(&Displacement, &Joint->Position);
+				if (Index >= 0 && Index < VertexCurrent->Count)
+				{
+					struct ModelWeight * Weight = &Mesh->Weights[Index];
+					struct ModelJoint * Joint = &Model->Joints[Weight->Joint];
+					struct Vector3f Displacement;
+					
+					QuaternionRotatePoint(&Joint->Orient, &Weight->Position, &Displacement);
 
-				Vector3fMultiply(&Displacement, Weight->Bias);
+					Vector3fAdd(&Displacement, &Joint->Position);
 
-				Vector3fAdd(&FinalVertex, &Displacement);
+					Vector3fMultiply(&Displacement, Weight->Bias);
 
-				Vector3fSetNull(&Weight->Normal);
+					Vector3fAdd(&FinalVertex, &Displacement);
+
+					Vector3fSetNull(&Weight->Normal);
+				}
 			}
 
 			Vector3fCopy(&VertexFinalPos[VerticesCount], &FinalVertex);
@@ -242,31 +285,43 @@ void ModelGenerateTangents(struct ModelType * Model)
 			VertexCurrent = &Mesh->Vertices[VerticesCount];
 			for (WeightCount = 0; WeightCount < VertexCurrent->Count; WeightCount++)
 			{
-				struct ModelWeight * Weight = &Mesh->Weights[VertexCurrent->Start + WeightCount];
-				struct ModelJoint * Joint = &Model->Joints[Weight->Joint];
-				struct Quaternion InvOrient;
-				struct Vector3f JointSpaceNormal, JointSpaceTangent;
+				int32 Index = VertexCurrent->Start + WeightCount;
 
-				QuaternionCopy(&InvOrient, &Joint->Orient);
+				if (Index >= 0 && Index < VertexCurrent->Count)
+				{
+					struct ModelWeight * Weight = &Mesh->Weights[Index];
+					struct ModelJoint * Joint = &Model->Joints[Weight->Joint];
+					struct Quaternion InvOrient;
+					struct Vector3f JointSpaceNormal, JointSpaceTangent;
 
-				QuaternionInverse(&InvOrient);
+					QuaternionIdentity(&InvOrient);
 
-				// Normal
-				QuaternionRotatePoint(&InvOrient, &NormalFinalPos[VerticesCount], &JointSpaceNormal);
-				Vector3fAdd(&Weight->Normal, &JointSpaceNormal);
+					QuaternionCopy(&InvOrient, &Joint->Orient);
 
-				// Tangent
-				QuaternionRotatePoint(&InvOrient, &TangentFinalPos[VerticesCount], &JointSpaceTangent);
-				Vector3fAdd(&Weight->Normal, &JointSpaceTangent);
+					QuaternionInverse(&InvOrient);
+
+					// Normal
+					QuaternionRotatePoint(&InvOrient, &NormalFinalPos[VerticesCount], &JointSpaceNormal);
+					Vector3fAdd(&Weight->Normal, &JointSpaceNormal);
+
+					// Tangent
+					QuaternionRotatePoint(&InvOrient, &TangentFinalPos[VerticesCount], &JointSpaceTangent);
+					Vector3fAdd(&Weight->Normal, &JointSpaceTangent);
+				}
 			}
 		}
 
 		// Normalize Weight normals
 		for (WeightCount = 0; WeightCount < VertexCurrent->Count; WeightCount++)
 		{
-			struct ModelWeight * Weight = &Mesh->Weights[VertexCurrent->Start + WeightCount];
-			Vector3fNormalize(&Weight->Normal);
-			Vector3fNormalize(&Weight->Tangent);
+			int32 Index = VertexCurrent->Start + WeightCount;
+
+			if (Index >= 0 && Index < VertexCurrent->Count)
+			{
+				struct ModelWeight * Weight = &Mesh->Weights[Index];
+				Vector3fNormalize(&Weight->Normal);
+				Vector3fNormalize(&Weight->Tangent);
+			}
 		}
 		
 		Deallocate(VertexFinalPos);
@@ -316,18 +371,17 @@ void ModelGenerateSkeletons(struct ModelType * Model)
 
 void ModelGenerateSkeletonsForFrame(struct ModelType * Model, uint32 FrameIndex)
 {
-	struct ModelAnimation * Animation = Model->Animation;
-	float * FrameInfo = Animation->Frames[FrameIndex];
-	struct ModelJoint * Skeleton = Animation->Joints[FrameIndex];
-	struct ModelJoint * Parent;
-	uint32 JointCounter;
+	struct ModelAnimation	* Animation	= Model->Animation;
+	float					* FrameInfo	= Animation->Frames[FrameIndex];
+	struct ModelJoint		* Skeleton	= Animation->Joints[FrameIndex];
+	uint32					  JointCounter;
 
 	for (JointCounter = 0; JointCounter < Animation->JointCount; JointCounter++)
 	{
-		struct Vector3f Translation;
-		struct Quaternion Rotation;
-		uint32 InfoPointer = Animation->Hierarchy[JointCounter].StartIndex;
-		uint32 Flag = Animation->Hierarchy[JointCounter].Flags;
+		struct Vector3f		Translation;
+		struct Quaternion	Rotation;
+		uint32				InfoPointer = Animation->Hierarchy[JointCounter].StartIndex;
+		uint32				Flag		= Animation->Hierarchy[JointCounter].Flags;
 
 		// Init with BaseFrame joint
 		Vector3fCopy(&Translation, &Animation->BaseFrame[JointCounter].Position);
@@ -366,12 +420,12 @@ void ModelGenerateSkeletonsForFrame(struct ModelType * Model, uint32 FrameIndex)
 
 		// Compute w for orientation
 		QuaternionComputeW(&Rotation);
-		
-		Parent = &Skeleton[Animation->Hierarchy[JointCounter].Parent];
 
 		// Add transformation to BaseFrame joint 
 		if (Animation->Hierarchy[JointCounter].Parent >= 0)
 		{
+			struct ModelJoint * Parent = &Skeleton[Animation->Hierarchy[JointCounter].Parent];
+
 			QuaternionRotatePoint(&Parent->Orient, &Translation, &Translation);
 			Vector3fAdd(&Translation, &Parent->Position);
 			
@@ -379,10 +433,11 @@ void ModelGenerateSkeletonsForFrame(struct ModelType * Model, uint32 FrameIndex)
 			QuaternionNormalize(&Rotation);
 		}
 
-		// Write position into Joint
+		// Write position into joint
 		Vector3fCopy(&Skeleton[JointCounter].Position, &Translation);
 		QuaternionCopy(&Skeleton[JointCounter].Orient, &Rotation);
 		Skeleton[JointCounter].Parent = Animation->Hierarchy[JointCounter].Parent;
+		strcpy(Skeleton[JointCounter].Name, Animation->Hierarchy[JointCounter].Name);
 	}
 }
 
@@ -406,27 +461,30 @@ void ModelPrepareVertex(struct ModelType * Model, uint32 MeshIndex)
 		Vector3fSetNull(&FinalTangent);
 
 		// Calculate final vertex to draw with weights
-		for (WeightCounter = 0; WeightCounter < Mesh->Vertices[i].Count; WeightCounter++)
+		for (WeightCounter = 0; WeightCounter < Mesh->Vertices[i].Count // &&
+			// (Mesh->Vertices[i].Start + WeightCounter) >= 0 &&
+			// (Mesh->Vertices[i].Start + WeightCounter) < (int32)Mesh->WeightCount
+			; WeightCounter++)
 		{
-			struct ModelWeight * Weight = &Mesh->Weights[Mesh->Vertices[i].Start + WeightCounter];
-			struct ModelJoint * Joint = &Model->Joints[Weight->Joint];
-			struct Vector3f Displacement;
-			
-			// Calculate transformed vertex for this weight
-			QuaternionRotatePoint(&Joint->Orient, &Weight->Position, &Displacement);
-			
-			// The sum of all weight bias should be 1.0f
-			Vector3fAdd(&Displacement, &Joint->Position);
-			Vector3fMultiply(&Displacement, Weight->Bias);
-			Vector3fAdd(&FinalVertex, &Displacement);
+				struct ModelWeight * Weight = &Mesh->Weights[Mesh->Vertices[i].Start + WeightCounter];
+				struct ModelJoint * Joint = &Model->Joints[Weight->Joint];
+				struct Vector3f Displacement;
+				
+				// Calculate transformed vertex for this weight
+				QuaternionRotatePoint(&Joint->Orient, &Weight->Position, &Displacement);
+				
+				// The sum of all weight bias should be 1.0f
+				Vector3fAdd(&Displacement, &Joint->Position);
+				Vector3fMultiply(&Displacement, Weight->Bias);
+				Vector3fAdd(&FinalVertex, &Displacement);
 
-			QuaternionRotatePoint(&Joint->Orient, &Weight->Normal, &Displacement);
-			Vector3fMultiply(&Displacement, Weight->Bias);
-			Vector3fAdd(&FinalNormal, &Displacement);
-			
-			QuaternionRotatePoint(&Joint->Orient, &Weight->Tangent, &Displacement);
-			Vector3fMultiply(&Displacement, Weight->Bias);
-			Vector3fAdd(&FinalTangent, &Displacement);
+				QuaternionRotatePoint(&Joint->Orient, &Weight->Normal, &Displacement);
+				Vector3fMultiply(&Displacement, Weight->Bias);
+				Vector3fAdd(&FinalNormal, &Displacement);
+				
+				QuaternionRotatePoint(&Joint->Orient, &Weight->Tangent, &Displacement);
+				Vector3fMultiply(&Displacement, Weight->Bias);
+				Vector3fAdd(&FinalTangent, &Displacement);
 		}
 
 		Vector3fNormalize(&FinalNormal);
@@ -462,7 +520,7 @@ void ModelAnimate(struct ModelType * Model, uint32 FrameIndex, float Percent, st
 	struct ModelJoint * NextFrame = Model->Animation->Joints[(FrameIndex + 1) % Model->Animation->FrameCount];
 	uint32 i;
 
-	for (i = 0 ; i < Model->Animation->FrameCount; i++, PreviousFrame++, NextFrame++, Joint++)
+	for (i = 0 ; i < Model->Animation->JointCount; i++, PreviousFrame++, NextFrame++, Joint++)
 	{
 		Vector3fSubtractEx(&Joint->Position, &NextFrame->Position, &PreviousFrame->Position);
 		Vector3fMultiply(&Joint->Position, Percent);
@@ -470,6 +528,30 @@ void ModelAnimate(struct ModelType * Model, uint32 FrameIndex, float Percent, st
 
 		QuaternionSlerp(&PreviousFrame->Orient, &NextFrame->Orient, Percent, &Joint->Orient);
 	}
+}
+
+bool ModelCheckAnimation(struct ModelType * Model)
+{
+	if (Model && Model->Animation && Model->JointCount == Model->Animation->JointCount)
+	{
+		uint32 i;
+
+		// Check only first animation joint
+		for (i = 0; i < Model->JointCount; i++)
+		{
+			// Assert parents
+			if (Model->Joints[i].Parent != Model->Animation->Joints[0][i].Parent)
+				return false;
+			
+			// Assert names
+			if (strcmp(Model->Joints[i].Name, Model->Animation->Joints[0][i].Name) != 0)
+				return false;
+		}
+
+		return true;
+	}
+
+	return false;
 }
 
 void ModelUpdate(struct ModelType * Model, float ElapsedTime)
@@ -482,7 +564,7 @@ void ModelUpdate(struct ModelType * Model, float ElapsedTime)
 
 		if (Model->AnimCursor >= Model->Animation->FrameCount - 1)
 		{
-			Model->AnimCursor = 0;
+			Model->AnimCursor = 0.0f;
 		}
 		else
 		{
@@ -500,6 +582,7 @@ void ModelUpdate(struct ModelType * Model, float ElapsedTime)
 
 void ModelRenderSkin(struct ModelType * Model, uint32 MeshIndex)
 {
+	/*
 	DeviceExt()->glActiveTextureARB(GL_TEXTURE2);
 
 	if (Model->Meshes[MeshIndex].Material != NULL &&
@@ -560,8 +643,24 @@ void ModelRenderSkin(struct ModelType * Model, uint32 MeshIndex)
 	DeviceExt()->glVertexAttribPointerARB(Model->TangentLoc, 3, GL_FLOAT, GL_FALSE, 0, Model->TangentArraySkin[MeshIndex]);
 
 	DeviceExt()->glBindBufferARB(GL_ELEMENT_ARRAY_BUFFER_ARB, Model->ElementsVBO[MeshIndex]);
-	glDrawElements(GL_TRIANGLES, Model->Meshes[MeshIndex].TriangleCount * 3 , GL_UNSIGNED_INT, 0);
+	glDrawElements(GL_TRIANGLES, Model->Meshes[MeshIndex].TriangleCount * 3, GL_UNSIGNED_INT, 0);
 	DeviceExt()->glActiveTextureARB(GL_TEXTURE0);
+	*/
+
+	struct ModelMesh * CurrentMesh = &Model->Meshes[MeshIndex];
+	float * Vertex = Model->VertexArraySkin[MeshIndex];
+	uint32 i;
+
+	glColor3f(0.0f, 1.0f, 0.0f);
+	glBegin(GL_TRIANGLES);
+
+	for (i = 0; i < CurrentMesh->VertCount; i++)
+	{
+		uint32 Id = i * 3;
+		glVertex3f(Vertex[Id], Vertex[Id + 1], Vertex[Id + 2]);
+	}
+
+	glEnd();
 }
 
 void ModelRenderNormals(struct ModelType * Model, uint32 MeshIndex)
@@ -604,14 +703,47 @@ void ModelRenderTangents(struct ModelType * Model, uint32 MeshIndex)
 	glEnd();
 }
 
+void ModelRenderJoints(struct ModelType * Model)
+{
+	uint32 i;
+
+	glPointSize(5.0f);
+	glColor3f(1.0f, 0.0f, 0.0f);
+	glBegin(GL_POINTS);
+
+	for (i = 0; i < Model->JointCount; ++i)
+		glVertex3f(Model->Joints[i].Position.x, Model->Joints[i].Position.y, Model->Joints[i].Position.z);
+
+	glEnd();
+	glPointSize(1.0f);
+	
+	glColor3f(0.0f, 1.0f, 0.0f);
+	glBegin(GL_LINES);
+
+	for (i = 0; i < Model->JointCount; ++i)
+	{
+		if (Model->Joints[i].Parent != -1)
+		{
+			struct ModelJoint * Parent = &Model->Joints[Model->Joints[i].Parent];
+
+			glVertex3f(Parent->Position.x, Parent->Position.y, Parent->Position.z);
+			glVertex3f(Model->Joints[i].Position.x, Model->Joints[i].Position.y, Model->Joints[i].Position.z);
+		}
+	}
+
+	glEnd();
+}
+
 void ModelRender(struct ModelType * Model)
 {
 	uint32 i;
 
 	for (i = 0; i < Model->MeshCount; i++)
 	{
-		ModelRenderSkin(Model, i);
+		// ModelRenderSkin(Model, i);
 		ModelRenderNormals(Model, i);
 		ModelRenderTangents(Model, i);
 	}
+	
+	ModelRenderJoints(Model);
 }

@@ -157,7 +157,7 @@ void SceneManagerRender(struct SceneType * Scene)
 
 	// Debug, this has to be in OctreeRender
 	// TerrainManagerRender(Scene->Camera);
-	
+
 	OctreeRender(Scene->Octree, Scene->Camera, true);
 
 	//SkyRender(Scene->Sky, Scene->Camera);
@@ -258,9 +258,6 @@ void SceneManagerUpdate(struct SceneType * Scene, float ElapsedTime)
 
 		CameraUpdateFrustum(Scene->Camera);
 
-		// Update octree
-		OctreeUpdate(Scene->Octree, ElapsedTime);
-
 		// Update sky
 		//SkyUpdate(Scene->Sky, Scene->Camera);
 
@@ -273,6 +270,9 @@ void SceneManagerUpdate(struct SceneType * Scene, float ElapsedTime)
 		//		CameraTarget->Position.x, CameraTarget->Position.y, CameraTarget->Position.z,
 		//		Scene->Camera->Eye.x, Scene->Camera->Eye.y, Scene->Camera->Eye.z);
 	}
+
+	// Update octree
+	OctreeUpdate(Scene->Octree, ElapsedTime);
 }
 
 void SceneManagerRenderDebug()

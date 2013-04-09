@@ -176,14 +176,15 @@ bool AnimationReadHierarchy(struct ModelAnimation * Animation)
 	for (i = 0; i < Animation->HierarchyCount; i++)
 	{
 		fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
-		sscanf(LoaderBuffer, "%s%d%d%d // %*s",
+		sscanf(LoaderBuffer, " %s %d %d %d",
 			   Animation->Hierarchy[i].Name, 
 			  &Animation->Hierarchy[i].Parent, 
 			  &Animation->Hierarchy[i].Flags,
 			  &Animation->Hierarchy[i].StartIndex );
 		
-		// Remove the trailing '"' character
-		Animation->Hierarchy[i].Name[strlen(Animation->Hierarchy[i].Name) - 1] = '\0';
+		// Remove '"' characters
+		strcpy(Animation->Hierarchy[i].Name, &Animation->Hierarchy[i].Name[1]);
+		Animation->Hierarchy[i].Name[strlen(Animation->Hierarchy[i].Name) - 1] = NULLCHAR;
 	}
 
 	return true;
@@ -224,16 +225,19 @@ bool AnimationReadBaseFrame(struct ModelAnimation * Animation)
 
 	for (i = 0 ; i < Animation->BaseFrameCount; i++)
 	{
+		QuaternionIdentity(&Animation->BaseFrame[i].Orient);
+
 		fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
-		sscanf(LoaderBuffer, " ( %f%f%f ) (%f%f%f) ",
+		if (sscanf(LoaderBuffer, " ( %f %f %f ) ( %f %f %f )",
 			  &Animation->BaseFrame[i].Position.x,
 			  &Animation->BaseFrame[i].Position.y,
 			  &Animation->BaseFrame[i].Position.z,
 			  &Animation->BaseFrame[i].Orient.x,
 			  &Animation->BaseFrame[i].Orient.y,
-			  &Animation->BaseFrame[i].Orient.z );
-
-		QuaternionComputeW(&Animation->BaseFrame[i].Orient);
+			  &Animation->BaseFrame[i].Orient.z ) == 6)
+		{
+			QuaternionComputeW(&Animation->BaseFrame[i].Orient);
+		}
 	}
 
 	return true;
@@ -352,7 +356,10 @@ bool ModelReadJoints(struct ModelType * Model)
 
 	for (i = 0; i < Model->JointCount; i++)
 	{
+		QuaternionIdentity(&Model->Joints[i].Orient);
+
 		fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
+
 		sscanf(LoaderBuffer, "%s %d ( %f %f %f ) ( %f %f %f )",
 			   Model->Joints[i].Name,
 			  &Model->Joints[i].Parent,
@@ -364,6 +371,10 @@ bool ModelReadJoints(struct ModelType * Model)
 			  &Model->Joints[i].Orient.z );
 
 		QuaternionComputeW(&Model->Joints[i].Orient);
+
+		// Remove '"' characters
+		strcpy(Model->Joints[i].Name, &Model->Joints[i].Name[1]);
+		Model->Joints[i].Name[strlen(Model->Joints[i].Name) - 1] = NULLCHAR;
 	}
 
 	return true;
@@ -389,7 +400,7 @@ bool ModelReadMeshes(struct ModelType * Model)
 			fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
 		}
 
-		Mesh->Shader[strlen(Mesh->Shader) - 1] = '\0';
+		Mesh->Shader[strlen(Mesh->Shader) - 1] = NULLCHAR;
 
 		// Read vertices
 		while (sscanf(LoaderBuffer, " numverts %d", &Mesh->VertCount) != 1)
@@ -401,7 +412,9 @@ bool ModelReadMeshes(struct ModelType * Model)
 
 		for (j = 0; j < Mesh->VertCount; )
 		{
-			int32 Result = sscanf(LoaderBuffer, " vert %*s ( %f %f ) %d %d",
+			int32 VertIndex = 0;
+			int32 Result = sscanf(LoaderBuffer, " vert %d ( %f %f ) %d %d",
+								 &VertIndex,
 								 &Mesh->Vertices[j].Coords.u,
 								 &Mesh->Vertices[j].Coords.v,
 								 &Mesh->Vertices[j].Start,
@@ -425,7 +438,9 @@ bool ModelReadMeshes(struct ModelType * Model)
 
 		for (j = 0; j < Mesh->TriangleCount; )
 		{
-			int32 Result = sscanf(LoaderBuffer, " tri %*s %d %d %d",
+			int32 TriIndex = 0;
+			int32 Result = sscanf(LoaderBuffer, " tri %d %d %d %d",
+								 &TriIndex,
 								 &Mesh->Triangles[j].Index[0], 
 								 &Mesh->Triangles[j].Index[1],
 								 &Mesh->Triangles[j].Index[2] );
@@ -448,7 +463,9 @@ bool ModelReadMeshes(struct ModelType * Model)
 
 		for (j = 0; j < Mesh->WeightCount; )
 		{
-			int32 Result = sscanf(LoaderBuffer, " weight %*s %d %f ( %f %f %f )",
+			int32 WeightIndex = 0;
+			int32 Result = sscanf(LoaderBuffer, " weight %d %d %f ( %f %f %f )",
+								 &WeightIndex,
 								 &Mesh->Weights[j].Joint,
 								 &Mesh->Weights[j].Bias,
 								 &Mesh->Weights[j].Position.x,

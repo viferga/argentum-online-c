@@ -69,6 +69,7 @@
 #	if PLATFORM_TYPE == PLATFORM_WINDOWS
 #		include <windows.h>
 #		include <GL/gl.h>
+#       include <GL/glu.h>
 #		ifndef WGL_WGLEXT_PROTOTYPES
 #			define WGL_WGLEXT_PROTOTYPES
 #		endif
