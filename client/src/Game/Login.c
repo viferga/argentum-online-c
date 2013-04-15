@@ -1,6 +1,8 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <Network/Protocol.h>
+
 #include <Game/Login.h>
 #include <Game/User.h>
 #include <Game/Application.h>
@@ -8,8 +10,6 @@
 #include <Audio/SoundManager.h>
 
 #include <Graphics/TextureRender.h>
-
-#include <Network/Protocol.h>
 
 #include <Window/Window.h>
 

@@ -110,7 +110,7 @@ static uint32 GuiParserWidgetType(char * Type)
     else if (strcmp(Type, "label")		== 0)	return GUI_WIDGET_LABEL;
     else if (strcmp(Type, "list")		== 0)	return GUI_WIDGET_LIST;
     else if (strcmp(Type, "image")		== 0)	return GUI_WIDGET_IMAGE;
-	
+
 	return GUI_WIDGET_ERROR;
 }
 
@@ -139,7 +139,7 @@ static void GuiParserCreateWidget()
 		{
 			ParserWidget = GuiFormCreateDefault();
 			break;
-		}								
+		}
 
 		case GUI_WIDGET_BUTTON :
 		{
@@ -244,7 +244,7 @@ static bool GuiParserEvent(char * Value)
 			ParserWidget->Close = Event->Ptr.Close;
 			break;
 		}
-								
+
 		case GUI_EVENT_ERROR :
 			return false;
 
@@ -288,7 +288,7 @@ static bool GuiParserValue(char * Value)
 			strcpy(ParserWidget->Text, Value);
 			break;
 		}
-						
+
 		case GUI_PARAMETER_STYLE :
 		{
 			ParserWidget->Attributes.Form.Background = atoi(Value);
@@ -306,7 +306,7 @@ static bool GuiParserValue(char * Value)
 			ParserWidget->Y = atoi(Value);
 			break;
 		}
-	
+
 		case GUI_PARAMETER_HEIGHT :
 		{
 			ParserWidget->Height = atoi(Value);
@@ -405,7 +405,7 @@ static bool GuiParserRead(struct Lexer * Input)
 							{
 								ParserStatus = GUI_PARSER_STATUS_EOF;
 							}
-							
+
 							break;
 						}
 
@@ -479,7 +479,7 @@ static bool GuiParserRead(struct Lexer * Input)
 				case GUI_PARSER_STATUS_READING_PARAMS :
 				{
 					char Character;
-					
+
 					// Go to the value
 					LexerSkipTo(Input, LEXER_ALPHANUMERIC GUI_PARSER_WIDGET_FINISH GUI_PARSER_WIDGET_CLOSE);
 
@@ -499,7 +499,7 @@ static bool GuiParserRead(struct Lexer * Input)
 						Character = LexerItemGet(Input)->data[0];
 
 						bdestroy(LexerItemGet(Input));
-						
+
 						switch (Character)
 						{
 							case '/' :
@@ -527,7 +527,7 @@ static bool GuiParserRead(struct Lexer * Input)
 								{
 									ParserStatus = GUI_PARSER_STATUS_EOF;
 								}
-								
+
 								break;
 							}
 
@@ -550,7 +550,7 @@ static bool GuiParserRead(struct Lexer * Input)
 						Character = LexerItemGet(Input)->data[0];
 
 						bdestroy(LexerItemGet(Input));
-						
+
 						switch (Character)
 						{
 							case '=' :
@@ -623,7 +623,7 @@ static bool GuiParserRead(struct Lexer * Input)
 
 								if (ParserWidget->X == 16)
 									ParserWidget->X = (WindowWidth / 2) - ((ParserWidget->Width + 16) / 2);
-								
+
 								if (ParserWidget->Y == 16)
 									ParserWidget->Y = (WindowHeight / 2) - ((ParserWidget->Height + 16) / 2);
 							}
@@ -640,13 +640,13 @@ static bool GuiParserRead(struct Lexer * Input)
 									ParserWidget->Height = (ParserWidget->FontSize + 2);
 
 								ParserWidget->Length = strlen(ParserWidget->Text);
-								
+
 								ParserWidget->Attributes.TextBox.CurrentPos = ParserWidget->Length;
 							}
-											
+
 							// Add the widget
 							GuiWindowAddWidget(ParserWindow, ParserWidget);
-							
+
 							break;
 						}
 
@@ -674,10 +674,10 @@ static bool GuiParserRead(struct Lexer * Input)
 
 									if (ParserWidget->X == 16)
 										ParserWidget->X = (WindowWidth / 2) - ((ParserWidget->Width + 16) / 2);
-									
+
 									if (ParserWidget->Y == 16)
 										ParserWidget->Y = (WindowHeight / 2) - ((ParserWidget->Height + 16) / 2);
-											
+
 									// Add the widget
 									GuiWindowAddWidget(ParserWindow, ParserWidget);
 									break;
@@ -760,7 +760,7 @@ bool GuiParserLoadWindows()
 	Input = LexerCreate(WindowFile);
 
 	// Parse the input data
-	Result = GuiParserRead(Input);	
+	Result = GuiParserRead(Input);
 
 	// Destroy the lexer
 	LexerDestroy(Input);

@@ -284,7 +284,7 @@ uint32 DeviceBindingConst(uint32 Target)
 
 		case GL_TEXTURE_3D :
 			return GL_TEXTURE_BINDING_3D;
-
+/*
 		case GL_TEXTURE_1D_ARRAY :
 			return GL_TEXTURE_BINDING_1D_ARRAY;
 
@@ -308,6 +308,7 @@ uint32 DeviceBindingConst(uint32 Target)
 
 		case GL_TEXTURE_2D_MULTISAMPLE_ARRAY :
 			return GL_TEXTURE_BINDING_2D_MULTISAMPLE_ARRAY;
+*/
 	}
 
 	return 0;
@@ -413,11 +414,11 @@ bool DeviceInitialize()
 	DeviceInfoImpl.Features.Renderer		= (char*)glGetString(GL_RENDERER);
 	DeviceInfoImpl.Features.Version			= (char*)glGetString(GL_VERSION);
 	DeviceInfoImpl.Features.ShaderVersion	= (char*)glGetString(GL_SHADING_LANGUAGE_VERSION);
-	
+
 	{
 		char * DevExt = (char*)glGetString(GL_EXTENSIONS);
 		char * DevExtImpl = (char*)((PFNWGLGETEXTENSIONSSTRINGEXTPROC)DeviceGetExtension("wglGetExtensionsStringEXT"))();
-		uint32 DevExtSize = strlen(DevExt); 
+		uint32 DevExtSize = strlen(DevExt);
 		uint32 ExtStrSize = DevExtSize + strlen(DevExtImpl);
 		DeviceInfoImpl.Extensions = Allocate(ExtStrSize + 1);
 
@@ -425,7 +426,7 @@ bool DeviceInitialize()
 		strcpy(&DeviceInfoImpl.Extensions[DevExtSize], DevExtImpl);
 		DeviceInfoImpl.Extensions[ExtStrSize - 1] = NULLCHAR;
 	}
-	
+
 
 	if (!DeviceInfoImpl.Features.Vendor	|| !DeviceInfoImpl.Features.Renderer ||
 		!DeviceInfoImpl.Features.Version || !DeviceInfoImpl.Features.ShaderVersion ||
@@ -460,7 +461,7 @@ bool DeviceInitialize()
 	glGetIntegerv(GL_MAX_TEXTURE_SIZE, &DeviceInfoImpl.Limits.Texture);
 	glGetIntegerv(GL_MAX_TESS_GEN_LEVEL, &DeviceInfoImpl.Limits.Tessellation);
 	glGetIntegerv(GL_MAX_PATCH_VERTICES, &DeviceInfoImpl.Limits.PatchVertices);
-	
+
 	// Shade model
 	glShadeModel(GL_SMOOTH); // GL_FLAT
 
@@ -511,7 +512,7 @@ void DeviceLoadExtensions()
 	// Initialize extension pointers
 	DeviceExtImpl.glLockArraysEXT = DeviceGetExtension("glLockArraysEXT");
 	DeviceExtImpl.glUnlockArraysEXT = DeviceGetExtension("glUnlockArraysEXT");
-	
+
 	DeviceExtImpl.glMultiTexCoord2fARB = DeviceGetExtension("glMultiTexCoord2fARB");
 	DeviceExtImpl.glActiveTextureARB = DeviceGetExtension("glActiveTextureARB");
 	DeviceExtImpl.glClientActiveTextureARB = DeviceGetExtension("glClientActiveTextureARB");
@@ -770,7 +771,7 @@ void OpenGLEnd()
                 glDisable(GL_LIGHTING);
                 glDisable(GL_DITHER);
                 glDisable(GL_CULL_FACE);
-                
+
                 glEnable(GL_TEXTURE_2D);
 
                 if (RenderingStates[GL_ALPHA_MODE] == GL_ALPHA_ENABLED)

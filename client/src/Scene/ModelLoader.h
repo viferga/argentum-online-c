@@ -1,5 +1,5 @@
-#ifndef TERRAIN_MODELLOADER_H
-#define TERRAIN_MODELLOADER_H
+#ifndef SCENE_MODELLOADER_H
+#define SCENE_MODELLOADER_H
 
 #include <Scene/Model.h>
 
@@ -11,4 +11,4 @@ bool ModelLoadMesh(struct ModelType * Model, char * Filename);
 
 bool ModelLoadShaders(struct ModelType * Model);
 
-#endif // TERRAIN_MODELLOADER_H
+#endif // SCENE_MODELLOADER_H

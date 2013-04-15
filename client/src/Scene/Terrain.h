@@ -15,7 +15,7 @@ struct TerrainType
 
 	struct TrianglePoolType TrianglePool;
 	struct PatchType		Patches[PATCHES_PER_SIDE][PATCHES_PER_SIDE];
-	
+
 	struct CameraType *		ViewPoint;
 };
 

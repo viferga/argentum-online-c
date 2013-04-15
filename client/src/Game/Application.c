@@ -3,14 +3,14 @@
 ////////////////////////////////////////////////////////////
 #include <Game/Application.h>
 
+#include <Network/Protocol.h>		///< Network includes (must be first because of Win32)
+
 #include <System/Platform.h>		///< Platform SO includes
 #include <System/Thread.h>
 #include <System/Mutex.h>
 #include <System/CPUInfo.h>
 
 #include <Math/General.h>
-
-#include <Network/Protocol.h>		///< Network includes
 
 #include <Window/Window.h>			///< Window includes
 

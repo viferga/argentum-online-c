@@ -6,10 +6,11 @@
 ////////////////////////////////////////////////////////////
 #include <Types.h>
 
+
 ////////////////////////////////////////////////////////////
-/// Color4ub is an utility for manipulating
-/// 32-bits RGBA colors
+// Member data
 ////////////////////////////////////////////////////////////
+
 struct Color4ub
 {
 	union
@@ -26,20 +27,6 @@ struct Color4ub
 	};
 };
 
-void Color4ubCopy(struct Color4ub * Dest, struct Color4ub * Source);
-
-void Color4ubSet(struct Color4ub * Color, uint8 r, uint8 g, uint8 b, uint8 a);
-
-struct Color4ub * Color4ubGet(uint8 r, uint8 g, uint8 b, uint8 a);
-
-uint32 Color4ubPack(struct Color4ub * Color);
-
-void Color4ubToFloat(struct Color4ub * Color, struct Color4f * Result);
-
-////////////////////////////////////////////////////////////
-/// Color4f is an utility for manipulating
-/// floating RGBA colors
-////////////////////////////////////////////////////////////
 struct Color4f
 {
 	union
@@ -55,6 +42,26 @@ struct Color4f
 		float rgba[4];
 	};
 };
+
+////////////////////////////////////////////////////////////
+/// Color4ub is an utility for manipulating
+/// 32-bits RGBA colors
+////////////////////////////////////////////////////////////
+
+void Color4ubCopy(struct Color4ub * Dest, struct Color4ub * Source);
+
+void Color4ubSet(struct Color4ub * Color, uint8 r, uint8 g, uint8 b, uint8 a);
+
+struct Color4ub * Color4ubGet(uint8 r, uint8 g, uint8 b, uint8 a);
+
+uint32 Color4ubPack(struct Color4ub * Color);
+
+void Color4ubToFloat(struct Color4ub * Color, struct Color4f * Result);
+
+////////////////////////////////////////////////////////////
+/// Color4f is an utility for manipulating
+/// floating RGBA colors
+////////////////////////////////////////////////////////////
 
 void Color4fCopy(struct Color4f * Dest, struct Color4f * Source);
 

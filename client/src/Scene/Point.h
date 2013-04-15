@@ -22,4 +22,4 @@ void PointUpdate(struct PointType * Point, float ElapsedTime);
 
 void PointRender(struct PointType * Point);
 
-#endif
+#endif // SCENE_POINT_H

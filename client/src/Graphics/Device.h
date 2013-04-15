@@ -70,14 +70,16 @@
 #		include <windows.h>
 #		include <GL/gl.h>
 #       include <GL/glu.h>
-#		ifndef WGL_WGLEXT_PROTOTYPES
-#			define WGL_WGLEXT_PROTOTYPES
-#		endif
-#		include <GL/wglext.h>
-#		ifndef GL_GLEXT_PROTOTYPES
-#			define GL_GLEXT_PROTOTYPES
-#		endif
-#		include <GL/glext.h>
+#       if COMPILER_TYPE != COMPILER_MINGW
+#		    ifndef WGL_WGLEXT_PROTOTYPES
+#		    	define WGL_WGLEXT_PROTOTYPES
+#		    endif
+#	    	include <GL/wglext.h>
+#	    	ifndef GL_GLEXT_PROTOTYPES
+#	    		define GL_GLEXT_PROTOTYPES
+#	    	endif
+#		    include <GL/glext.h>
+#       endif
 #	elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
 #		include <GL/gl.h>
 #		ifndef GLX_GLXEXT_PROTOTYPES
@@ -99,7 +101,7 @@
 #		include <GLES2/gl2ext.h>
 #	elif PLATFORM_TYPE == PLATFORM_IOS
 #		include <OpenGLES/ES2/gl.h>
-#		include <OpenGLES/ES2/glext.h>	
+#		include <OpenGLES/ES2/glext.h>
 #	elif PLATFORM_TYPE == PLATFORM_NACL
 #		include <ppapi/gles2/gl2ext_ppapi.h>
 #		include <ppapi/c/ppb_opengles.h>
@@ -132,6 +134,9 @@
 ////////////////////////////////////////////////////////////
 #if DEVICE_SYSTEM_TYPE == DEVICE_SYSTEM_OPENGL		//< OpenGL Definitions
 
+#   define GL_TEXTURE_3D                            0x806F
+#   define GL_TEXTURE_BINDING_3D                    0x806A
+#   define GL_SHADING_LANGUAGE_VERSION              0x8B8C
 #	define GL_INVALID_FRAMEBUFFER_OPERATION_EXT		0x0506
 #	define GL_BGR									0x80E0
 #	define GL_CLAMP_TO_EDGE							0x812F	//< EXT_texture_edge_clamp
@@ -163,6 +168,8 @@
 #	define GL_CONSTANT_ARB							0x8576
 #	define GL_PRIMARY_COLOR_ARB						0x8577
 #	define GL_PREVIOUS_ARB							0x8578
+#   define GL_MAX_TESS_GEN_LEVEL                    0x8E7E
+#   define GL_MAX_PATCH_VERTICES                    0x8E7D
 
 #	if PLATFORM_TYPE == PLATFORM_WINDOWS
 		// EXT_compiled_vertex_array
@@ -185,9 +192,16 @@
 		typedef void (APIENTRY * GLVERTEXATTRIBPOINTERPROC) (GLuint index, GLint size, GLenum type, GLboolean normalized,
 															 GLsizei stride, const GLvoid * pointer);
 
+        #ifndef PFNWGLSWAPINTERVALEXTPROC
+//            typedef bool (APIENTRY * PFNWGLSWAPINTERVALEXTPROC) (int interval);
+        #endif
+        typedef int (APIENTRY * PFNWGLGETSWAPINTERVALEXTPROC) (void);
+
 
 		// WGL_ARB_extension_string
 		typedef const char * (WINAPI * PFNWGLGETEXTENSIONSSTRINGARBPROC) (HDC hDC);
+        // WGL_EXT_extension_string
+        typedef const char* (WINAPI * PFNWGLGETEXTENSIONSSTRINGEXTPROC) (void);
 
 		// WGL_ARB_pixel_format
 		#define WGL_NUMBER_PIXEL_FORMATS_ARB         0x2000
@@ -212,6 +226,8 @@
 		#define WGL_SUPPORT_GDI_ARB                  0x200F
 		#define WGL_SUPPORT_OPENGL_ARB               0x2010
 		#define WGL_DOUBLE_BUFFER_ARB                0x2011
+		#define WGL_SAMPLE_BUFFERS_ARB               0x2041
+		#define WGL_SAMPLES_ARB                      0x2042
 		#define WGL_STEREO_ARB                       0x2012
 		#define WGL_PIXEL_TYPE_ARB                   0x2013
 		#define WGL_COLOR_BITS_ARB                   0x2014
@@ -279,7 +295,15 @@
 		#define WGL_PBUFFER_HEIGHT_ARB               0x2035
 		#define WGL_PBUFFER_LOST_ARB				 0x2036
 
-		// DECLARE_HANDLE(HPBUFFERARB);
+		#ifndef HPBUFFERARB
+		#   ifndef DECLARE_HANDLE
+            struct { int32 unused; } HPBUFFERARB;
+		#   else
+		#       if COMPILER_TYPE != COMPILER_MSVC
+                    DECLARE_HANDLE(HPBUFFERARB);
+        #       endif
+        #   endif
+        #endif
 
 		typedef HPBUFFERARB (WINAPI * PFNWGLCREATEPBUFFERARBPROC) (
 												HDC hDC,
@@ -325,7 +349,6 @@
 		typedef void (WINAPI * PFNGLGETFENCEIVNVPROC) (GLuint fence, GLenum pname, GLint *params);
 		typedef void (WINAPI * PFNGLFINISHFENCENVPROC) (GLuint fence);
 		typedef void (WINAPI * PFNGLSETFENCENVPROC) (GLuint fence, GLenum condition);
-
 #	else
 #		error TODO OpenGL SO Implementations
 #	endif
@@ -339,9 +362,9 @@
 #if PLATFORM_TYPE == PLATFORM_WINDOWS
 	typedef HDC ContextType;
 #elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
-	
+
 #elif PLATFORM_TYPE == PLATFORM_MACOS
-	
+
 #else
 	typedef void* ContextType;
 #endif
@@ -572,7 +595,7 @@ bool DeviceCheckExtension(char * Extension);
 /// Get the process address from an extension string
 ///
 ////////////////////////////////////////////////////////////
-void * DeviceGetExtension(char * Extension);
+static void * DeviceGetExtension(char * Extension);
 
 ////////////////////////////////////////////////////////////
 /// Return binding constant associated to the texture target

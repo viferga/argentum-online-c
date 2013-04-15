@@ -3,8 +3,8 @@
 ////////////////////////////////////////////////////////////
 #include <Config.h>
 
-#include <Network/Protocol.h>
 #include <Network/Socket.h>
+#include <Network/Protocol.h>
 
 #include <System/Thread.h>
 #include <System/Mutex.h>

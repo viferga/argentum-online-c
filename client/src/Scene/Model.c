@@ -441,6 +441,8 @@ void ModelGenerateSkeletonsForFrame(struct ModelType * Model, uint32 FrameIndex)
 	}
 }
 
+// @TODO: review preparevertex
+
 void ModelPrepareVertex(struct ModelType * Model, uint32 MeshIndex)
 {
 	struct  ModelMesh * Mesh	= &Model->Meshes[MeshIndex];
@@ -487,6 +489,7 @@ void ModelPrepareVertex(struct ModelType * Model, uint32 MeshIndex)
 				Vector3fAdd(&FinalTangent, &Displacement);
 		}
 
+		//Vector3fNormalize(&FinalVertex);
 		Vector3fNormalize(&FinalNormal);
 		Vector3fNormalize(&FinalTangent);
 		
@@ -740,7 +743,7 @@ void ModelRender(struct ModelType * Model)
 
 	for (i = 0; i < Model->MeshCount; i++)
 	{
-		// ModelRenderSkin(Model, i);
+		ModelRenderSkin(Model, i);
 		ModelRenderNormals(Model, i);
 		ModelRenderTangents(Model, i);
 	}

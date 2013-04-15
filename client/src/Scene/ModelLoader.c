@@ -47,6 +47,7 @@ bool ModelReadVersion()
 	if (Version != LOADER_MODEL_VERSION)
 	{
 		// Invalid version
+		printf("ModelLoader: MD5 version (%d) is not supported.\n", Version);
 		return false;
 	}
 
@@ -61,6 +62,10 @@ bool ModelReadCommandLine()
 	{
 		fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
 	}
+
+#	if COMPILE_TYPE == DEBUG_MODE
+		printf("ModelLoader: Command line is: %s.\n", CommandLine);
+#	endif
 	
 	return true;
 }
@@ -77,8 +82,13 @@ bool AnimationReadFrameCount(struct ModelAnimation * Animation)
 	if (Animation->FrameCount == 0)
 	{
 		// Invalid number of frames
+		printf("ModelLoader: Invalid number of frames (%d).\n", Animation->FrameCount);
 		return false;
 	}
+
+#	if COMPILE_TYPE == DEBUG_MODE
+		printf("ModelLoader: Found %d numFrames declaration, allocating memory.\n", Animation->FrameCount);
+#	endif
 
 	Animation->Joints = (struct ModelJoint**)Allocate(sizeof(struct ModelJoint*) * Animation->FrameCount);
 
@@ -106,8 +116,13 @@ bool AnimationReadJointCount(struct ModelAnimation * Animation)
 	if (Animation->JointCount == 0)
 	{
 		// Invalid number of joints
+		printf("ModelLoader: Invalid number of joints (%d).\n", Animation->JointCount);
 		return false;
 	}
+
+#	if COMPILE_TYPE == DEBUG_MODE
+		printf("ModelLoader: Found %d joints declaration, allocating memory.\n", Animation->JointCount);
+#	endif
 	
 	for (i = 0; i < Animation->FrameCount; i++)
 	{
@@ -133,8 +148,13 @@ bool AnimationReadFrameRate(struct ModelAnimation * Animation)
 	if (Animation->FrameRate == 0)
 	{
 		// Invalid frame rate
+		printf("ModelLoader: Invalid frame rate (%d).\n", Animation->FrameRate);
 		return false;
 	}
+
+#	if COMPILE_TYPE == DEBUG_MODE
+		printf("ModelLoader: Found %d frameRate declaration.\n", Animation->FrameRate);
+#	endif
 	
 	return true;
 }
@@ -151,8 +171,13 @@ bool AnimationReadAnimatedComponents(struct ModelAnimation * Animation)
 	if (Animation->AnimatedComponents == 0)
 	{
 		// Invalid animated components
+		printf("ModelLoader: Invalid number of animated components (%d).\n", Animation->AnimatedComponents);
 		return false;
 	}
+
+#	if COMPILE_TYPE == DEBUG_MODE
+		printf("ModelLoader: Found %d numAnimatedComponents declaration.\n", Animation->AnimatedComponents);
+#	endif
 
 	Animation->Frames = (float**)Allocate(sizeof(float*) * Animation->FrameCount);
 
@@ -185,6 +210,14 @@ bool AnimationReadHierarchy(struct ModelAnimation * Animation)
 		// Remove '"' characters
 		strcpy(Animation->Hierarchy[i].Name, &Animation->Hierarchy[i].Name[1]);
 		Animation->Hierarchy[i].Name[strlen(Animation->Hierarchy[i].Name) - 1] = NULLCHAR;
+
+#		if COMPILE_TYPE == DEBUG_MODE
+			printf("ModelLoader: Hierarchy Element (%s) Parent (%d) Flags (%d) StartIndex (%d).\n",
+					Animation->Hierarchy[i].Name,
+					Animation->Hierarchy[i].Parent,
+					Animation->Hierarchy[i].Flags,
+					Animation->Hierarchy[i].StartIndex);
+#		endif
 	}
 
 	return true;
@@ -208,7 +241,17 @@ bool AnimationReadBounds(struct ModelAnimation * Animation)
 			  &Animation->Boxes[i].Bounds[0].z,
    			  &Animation->Boxes[i].Bounds[1].x,
 			  &Animation->Boxes[i].Bounds[1].y,
-			  &Animation->Boxes[i].Bounds[1].z );
+			  &Animation->Boxes[i].Bounds[1].z);
+
+#		if COMPILE_TYPE == DEBUG_MODE
+		printf("ModelLoader: Bound Element: Min (%.2f, %.2f, %.2f) Max (%.2f, %.2f, %.2f).\n",
+					Animation->Boxes[i].Bounds[0].x,
+					Animation->Boxes[i].Bounds[0].y,
+					Animation->Boxes[i].Bounds[0].z,
+   					Animation->Boxes[i].Bounds[1].x,
+					Animation->Boxes[i].Bounds[1].y,
+					Animation->Boxes[i].Bounds[1].z);
+#		endif
 	}
 	
 	return true;
@@ -237,6 +280,17 @@ bool AnimationReadBaseFrame(struct ModelAnimation * Animation)
 			  &Animation->BaseFrame[i].Orient.z ) == 6)
 		{
 			QuaternionComputeW(&Animation->BaseFrame[i].Orient);
+
+#			if COMPILE_TYPE == DEBUG_MODE
+				printf("ModelLoader: Base Frame Element: Position (%.2f, %.2f, %.2f) Orient (%.2f, %.2f, %.2f, %.2f).\n",
+						Animation->BaseFrame[i].Position.x,
+						Animation->BaseFrame[i].Position.y,
+						Animation->BaseFrame[i].Position.z,
+						Animation->BaseFrame[i].Orient.x,
+						Animation->BaseFrame[i].Orient.y,
+						Animation->BaseFrame[i].Orient.z,
+						Animation->BaseFrame[i].Orient.w);
+#			endif
 		}
 	}
 
@@ -250,16 +304,32 @@ bool AnimationReadFrames(struct ModelAnimation * Animation)
 	for (i = 0; i < Animation->FrameCount; i++)
 	{
 		float * CurrentFrame = Animation->Frames[i];
+
+#		if COMPILE_TYPE == DEBUG_MODE
+			printf("ModelLoader: Current Frame Address (%d) Frame (%d/%d)\n", CurrentFrame, i, Animation->FrameCount);
+#		endif
 		
 		while (strncmp(LoaderBuffer, "frame ", 5) != 0)
 		{
 			fgets(LoaderBuffer, sizeof(LoaderBuffer), LoaderFile);
 		}
 
+#		if COMPILE_TYPE == DEBUG_MODE
+		printf("ModelLoader: Animated components (%d):\n", Animation->AnimatedComponents);
+#		endif
+
 		for (j = 0; j < Animation->AnimatedComponents; j++)
 		{
 			fscanf(LoaderFile, "%f", &CurrentFrame[j]);
+
+#			if COMPILE_TYPE == DEBUG_MODE
+				printf("(%.2f) ", CurrentFrame[j]);
+#			endif
 		}
+
+#		if COMPILE_TYPE == DEBUG_MODE
+			printf("\n");
+#		endif
 
 		while (strncmp(LoaderBuffer, "} ", 1) != 0)
 		{
@@ -307,8 +377,13 @@ bool ModelReadJointCount(struct ModelType * Model)
 	if (Model->JointCount == 0)
 	{
 		// Invalid number of joints
+		printf("ModelLoader: Invalid number of joints (%d).\n", Model->JointCount);
 		return false;
 	}
+
+#	if COMPILE_TYPE == DEBUG_MODE
+		printf("ModelLoader: Found %d joints declaration, allocating memory.\n", Model->JointCount);
+#	endif
 
 	Model->Joints = (struct ModelJoint*)Allocate(sizeof(struct ModelJoint) * Model->JointCount);
 	
@@ -325,8 +400,13 @@ bool ModelReadMeshCount(struct ModelType * Model)
 	if (Model->MeshCount == 0)
 	{
 		// Invalid number of meshes
+		printf("ModelLoader: Invalid number of meshes (%d).\n", Model->MeshCount);
 		return false;
 	}
+
+#	if COMPILE_TYPE == DEBUG_MODE
+		printf("ModelLoader: Found %d meshes declaration, allocating memory.\n", Model->MeshCount);
+#	endif
 	
 	// Perform memory allocation
 	Model->Meshes			= (struct ModelMesh*)Allocate(sizeof(struct ModelMesh) * Model->MeshCount);
@@ -375,6 +455,18 @@ bool ModelReadJoints(struct ModelType * Model)
 		// Remove '"' characters
 		strcpy(Model->Joints[i].Name, &Model->Joints[i].Name[1]);
 		Model->Joints[i].Name[strlen(Model->Joints[i].Name) - 1] = NULLCHAR;
+
+#		if COMPILE_TYPE == DEBUG_MODE
+			printf("ModelLoader: Joint Element (%s): Position (%.2f, %.2f, %.2f) Orient (%.2f, %.2f, %.2f, %.2f).\n",
+					Model->Joints[i].Name,
+					Model->Joints[i].Position.x,
+					Model->Joints[i].Position.y,
+					Model->Joints[i].Position.z,
+					Model->Joints[i].Orient.x,
+					Model->Joints[i].Orient.y,
+					Model->Joints[i].Orient.z,
+					Model->Joints[i].Orient.w);
+#		endif
 	}
 
 	return true;
@@ -401,6 +493,10 @@ bool ModelReadMeshes(struct ModelType * Model)
 		}
 
 		Mesh->Shader[strlen(Mesh->Shader) - 1] = NULLCHAR;
+
+#		if COMPILE_TYPE == DEBUG_MODE
+			printf("ModelLoader: Mesh (%d) Shader (%s).\n", i, Mesh->Shader);
+#		endif
 
 		// Read vertices
 		while (sscanf(LoaderBuffer, " numverts %d", &Mesh->VertCount) != 1)
