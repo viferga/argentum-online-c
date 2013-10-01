@@ -16,18 +16,17 @@
 #define COMMAND_LIST_PATH				"data/cmd.dat"
 #define CONSOLE_BUFFER_SIZE				0xFF
 #define CONSOLE_COMMAND_ARG_SIZE		0x0A
-#define CONSOLE_COMMAND_SIZE			0x03
+#define CONSOLE_COMMAND_SIZE			0x04
 #define CONSOLE_ERROR					-1
 
 #define CONSOLE_CMD_HELP				0x00
 #define CONSOLE_CMD_TIME				0x01
-#define CONSOLE_CMD_EXIT				0x02
+#define CONSOLE_CMD_CREDITS				0x02
+#define CONSOLE_CMD_EXIT				0x03
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-bool ConsoleRun;	///< Console switch
-
 struct CommandData	///< Command data struct
 {
 	char 	Data[CONSOLE_BUFFER_SIZE];

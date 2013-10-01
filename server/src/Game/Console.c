@@ -1,12 +1,14 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <Config.h>
 #include <Game/Console.h>
 #include <stdlib.h> // qsort, bsearch
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
+bool	ConsoleRun;		///< Console switch
 Thread	ConsoleThread;	///< Thread console
 Mutex	ConsoleMutex;	///< Mutex console
 bool	CmdListSorted;	///< Console command list array sorting value
@@ -191,12 +193,18 @@ void ConsoleRoutine()
 		{
 			case CONSOLE_CMD_HELP :
 				printf("Command console help :\n");
-				printf("     time : show info about server time\n");
-				printf("     exit : close the application\n");
+				printf("     time	: show info about server time\n");
+				printf("     credits	: show credits of server\n");
+				printf("     exit	: close the application\n");
 				break;
 
 			case CONSOLE_CMD_TIME :
-				printf("Server time : 00:00:00\n");
+				printf("Server time (todo) : 00:00:00\n");
+				break;
+
+			case CONSOLE_CMD_CREDITS :
+				printf("Copyright (C) 2010-2013 Parra Studios\n");
+				printf(APPLICATION_NAME " - Version " APPLICATION_VERSION "\n");
 				break;
 
 			case CONSOLE_CMD_EXIT :

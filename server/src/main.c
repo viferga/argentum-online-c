@@ -15,8 +15,6 @@ int main(int argc, char *argv[])
 	ApplicationRun();
 
 	// Destroy
-	ApplicationDestroy();
-
-	return 0;
+	return ApplicationDestroy();
 }
 

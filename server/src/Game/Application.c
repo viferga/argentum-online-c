@@ -25,11 +25,12 @@ bool ApplicationInitialize()
 		InitializeWorkingDirectory(); // Specific in MacOSlo
 	#endif
 
-	if (!UsersInitialize())
-		return false;
-
 	// Initialize database
 	if (!DataBaseInitialize())
+		return false;
+
+	// Initialize users
+	if (!UsersInitialize())
 		return false;
 
 	// Initialize protocol
@@ -71,7 +72,11 @@ bool ApplicationDestroy()
 	// Destroy protocol
 	ProtocolDestroy();
 
-	// Initialize database
+	// Destroy users
+	if (!UsersDestroy())
+		return false;
+
+	// Destroy database
 	if (!DataBaseDestroy())
 		return false;
 	
