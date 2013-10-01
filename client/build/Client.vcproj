@@ -40,7 +40,7 @@
 			/>
 			<Tool
 				Name="VCCLCompilerTool"
-				AdditionalOptions="/I ..\src"
+				AdditionalOptions="/I ..\src /I ..\..\common\src"
 				Optimization="0"
 				PreprocessorDefinitions="WIN32;_DEBUG;_CONSOLE;_CRT_SECURE_NO_DEPRECATE;_CRT_SECURE_NO_WARNINGS;"
 				MinimalRebuild="true"
@@ -117,7 +117,7 @@
 			/>
 			<Tool
 				Name="VCCLCompilerTool"
-				AdditionalOptions="/I ..\src"
+				AdditionalOptions="/I ..\src /I ..\..\common\src"
 				Optimization="2"
 				EnableIntrinsicFunctions="true"
 				PreprocessorDefinitions="WIN32;NDEBUG;_CONSOLE;_CRT_SECURE_NO_DEPRECATE;_CRT_SECURE_NO_WARNINGS;"
@@ -189,19 +189,19 @@
 				Name="Audio"
 				>
 				<File
-					RelativePath="..\src\Audio\OpenALHelper.c"
+					RelativePath="..\..\common\src\Audio\OpenALHelper.c"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Audio\Sound.c"
+					RelativePath="..\..\common\src\Audio\Sound.c"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Audio\SoundLoader.c"
+					RelativePath="..\..\common\src\Audio\SoundLoader.c"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Audio\SoundManager.c"
+					RelativePath="..\..\common\src\Audio\SoundManager.c"
 					>
 				</File>
 			</Filter>
@@ -209,18 +209,18 @@
 				Name="Window"
 				>
 				<File
-					RelativePath="..\src\Window\Settings.c"
+					RelativePath="..\..\common\src\Window\Settings.c"
 					>
 				</File>
 				<Filter
 					Name="Win32"
 					>
 					<File
-						RelativePath="..\src\Window\Win32\VideoModeSupport.c"
+						RelativePath="..\..\common\src\Window\Win32\VideoModeSupport.c"
 						>
 					</File>
 					<File
-						RelativePath="..\src\Window\Win32\Window.c"
+						RelativePath="..\..\common\src\Window\Win32\Window.c"
 						>
 					</File>
 				</Filter>
@@ -229,54 +229,54 @@
 				Name="System"
 				>
 				<File
-					RelativePath="..\src\System\CPUInfo.c"
+					RelativePath="..\..\common\src\System\CPUInfo.c"
 					>
 				</File>
 				<File
-					RelativePath="..\src\System\Dictionary.c"
+					RelativePath="..\..\common\src\System\Dictionary.c"
 					>
 				</File>
 				<File
-					RelativePath="..\src\System\Error.c"
+					RelativePath="..\..\common\src\System\Error.c"
 					>
 				</File>
 				<File
-					RelativePath="..\src\System\MD5.c"
+					RelativePath="..\..\common\src\System\MD5.c"
 					>
 				</File>
 				<File
-					RelativePath="..\src\System\Pack.c"
+					RelativePath="..\..\common\src\System\Pack.c"
 					>
 				</File>
 				<File
-					RelativePath="..\src\System\Parser.c"
+					RelativePath="..\..\common\src\System\Parser.c"
 					>
 				</File>
 				<File
-					RelativePath="..\src\System\Timer.c"
+					RelativePath="..\..\common\src\System\Timer.c"
 					>
 				</File>
 				<File
-					RelativePath="..\src\System\TimerManager.c"
+					RelativePath="..\..\common\src\System\TimerManager.c"
 					>
 				</File>
 				<Filter
 					Name="Win32"
 					>
 					<File
-						RelativePath="..\src\System\Win32\IOHelper.c"
+						RelativePath="..\..\common\src\System\Win32\IOHelper.c"
 						>
 					</File>
 					<File
-						RelativePath="..\src\System\Win32\Mutex.c"
+						RelativePath="..\..\common\src\System\Win32\Mutex.c"
 						>
 					</File>
 					<File
-						RelativePath="..\src\System\Win32\Platform.c"
+						RelativePath="..\..\common\src\System\Win32\Platform.c"
 						>
 					</File>
 					<File
-						RelativePath="..\src\System\Win32\Thread.c"
+						RelativePath="..\..\common\src\System\Win32\Thread.c"
 						>
 					</File>
 				</Filter>
@@ -284,11 +284,11 @@
 					Name="String"
 					>
 					<File
-						RelativePath="..\src\System\String\bstrlib.c"
+						RelativePath="..\..\common\src\System\String\bstrlib.c"
 						>
 					</File>
 					<File
-						RelativePath="..\src\System\String\Lexer.c"
+						RelativePath="..\..\common\src\System\String\Lexer.c"
 						>
 					</File>
 				</Filter>
@@ -296,11 +296,11 @@
 					Name="DataTypes"
 					>
 					<File
-						RelativePath="..\src\System\DataTypes\BinaryTree.c"
+						RelativePath="..\..\common\src\System\DataTypes\BinaryTree.c"
 						>
 					</File>
 					<File
-						RelativePath="..\src\System\DataTypes\Bitset.c"
+						RelativePath="..\..\common\src\System\DataTypes\Bitset.c"
 						>
 					</File>
 				</Filter>
@@ -308,11 +308,11 @@
 					Name="Memory"
 					>
 					<File
-						RelativePath="..\src\System\Memory\Allocator.c"
+						RelativePath="..\..\common\src\System\Memory\Allocator.c"
 						>
 					</File>
 					<File
-						RelativePath="..\src\System\Memory\Pool.c"
+						RelativePath="..\..\common\src\System\Memory\Pool.c"
 						>
 					</File>
 				</Filter>
@@ -325,14 +325,14 @@
 					>
 				</File>
 				<File
-					RelativePath="..\src\Network\Socket.c"
+					RelativePath="..\..\common\src\Network\Socket.c"
 					>
 				</File>
 				<Filter
 					Name="Win32"
 					>
 					<File
-						RelativePath="..\src\Network\Win32\SocketHelper.c"
+						RelativePath="..\..\common\src\Network\Win32\SocketHelper.c"
 						>
 					</File>
 				</Filter>
@@ -381,49 +381,49 @@
 				Name="Math"
 				>
 				<File
-					RelativePath="..\src\Math\General.c"
+					RelativePath="..\..\common\src\Math\General.c"
 					>
 				</File>
 				<Filter
 					Name="Geometry"
 					>
 					<File
-						RelativePath="..\src\Math\Geometry\Matrix.c"
+						RelativePath="..\..\common\src\Math\Geometry\Matrix.c"
 						>
 					</File>
 					<File
-						RelativePath="..\src\Math\Geometry\Plane.c"
+						RelativePath="..\..\common\src\Math\Geometry\Plane.c"
 						>
 					</File>
 					<File
-						RelativePath="..\src\Math\Geometry\Quaternion.c"
+						RelativePath="..\..\common\src\Math\Geometry\Quaternion.c"
 						>
 					</File>
 					<File
-						RelativePath="..\src\Math\Geometry\Rect.c"
+						RelativePath="..\..\common\src\Math\Geometry\Rect.c"
 						>
 					</File>
 					<File
-						RelativePath="..\src\Math\Geometry\Vector.c"
+						RelativePath="..\..\common\src\Math\Geometry\Vector.c"
 						>
 					</File>
 					<Filter
 						Name="Bounding"
 						>
 						<File
-							RelativePath="..\src\Math\Geometry\Bounding\Box.c"
+							RelativePath="..\..\common\src\Math\Geometry\Bounding\Box.c"
 							>
 						</File>
 						<File
-							RelativePath="..\src\Math\Geometry\Bounding\Frustum.c"
+							RelativePath="..\..\common\src\Math\Geometry\Bounding\Frustum.c"
 							>
 						</File>
 						<File
-							RelativePath="..\src\Math\Geometry\Bounding\Quad.c"
+							RelativePath="..\..\common\src\Math\Geometry\Bounding\Quad.c"
 							>
 						</File>
 						<File
-							RelativePath="..\src\Math\Geometry\Bounding\Sphere.c"
+							RelativePath="..\..\common\src\Math\Geometry\Bounding\Sphere.c"
 							>
 						</File>
 					</Filter>
@@ -433,141 +433,49 @@
 				Name="Gui"
 				>
 				<File
-					RelativePath="..\src\Gui\Button.c"
+					RelativePath="..\..\common\src\Gui\Button.c"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Gui\Clipboard.c"
+					RelativePath="..\..\common\src\Gui\Clipboard.c"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Gui\EventHandler.c"
+					RelativePath="..\..\common\src\Gui\EventHandler.c"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Gui\Form.c"
+					RelativePath="..\..\common\src\Gui\Form.c"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Gui\Label.c"
+					RelativePath="..\..\common\src\Gui\Label.c"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Gui\List.c"
+					RelativePath="..\..\common\src\Gui\List.c"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Gui\TextBox.c"
+					RelativePath="..\..\common\src\Gui\TextBox.c"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Gui\Widget.c"
+					RelativePath="..\..\common\src\Gui\Widget.c"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Gui\WindowManager.c"
+					RelativePath="..\..\common\src\Gui\WindowManager.c"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Gui\WindowObj.c"
+					RelativePath="..\..\common\src\Gui\WindowObj.c"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Gui\WindowParser.c"
+					RelativePath="..\..\common\src\Gui\WindowParser.c"
 					>
 				</File>
-			</Filter>
-			<Filter
-				Name="Graphics"
-				>
-				<File
-					RelativePath="..\src\Graphics\Color.c"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\Coordinates.c"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\Device.c"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\Fog.c"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\Font.c"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\IndexBuffer.c"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\MatrixStack.c"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\Shader.c"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\ShaderLoader.c"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\ShaderManager.c"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\StatesManager.c"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\Texture.c"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\TextureHelper.c"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\TextureLoader.c"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\TextureManager.c"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\TextureRender.c"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\VertexBuffer.c"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\VertexFormat.c"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\VertexTypes.c"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\View.c"
-					>
-				</File>
-				<Filter
-					Name="Win32"
-					>
-					<File
-						RelativePath="..\src\Graphics\Win32\VideoRender.c"
-						>
-					</File>
-				</Filter>
 			</Filter>
 			<Filter
 				Name="Scene"
@@ -637,6 +545,98 @@
 					>
 				</File>
 			</Filter>
+			<Filter
+				Name="Graphics"
+				>
+				<File
+					RelativePath="..\..\common\src\Graphics\Color.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\Coordinates.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\Device.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\Fog.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\Font.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\IndexBuffer.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\MatrixStack.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\Shader.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\ShaderLoader.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\ShaderManager.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\StatesManager.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\Texture.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\TextureHelper.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\TextureLoader.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\TextureManager.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\TextureRender.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\VertexBuffer.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\VertexFormat.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\VertexTypes.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\View.c"
+					>
+				</File>
+				<Filter
+					Name="Win32"
+					>
+					<File
+						RelativePath="..\..\common\src\Graphics\Win32\VideoRender.c"
+						>
+					</File>
+				</Filter>
+			</Filter>
 		</Filter>
 		<Filter
 			Name="Headers"
@@ -648,34 +648,34 @@
 				>
 			</File>
 			<File
-				RelativePath="..\src\Debug.h"
+				RelativePath="..\..\common\src\Debug.h"
 				>
 			</File>
 			<File
-				RelativePath="..\src\Platform.h"
+				RelativePath="..\..\common\src\Platform.h"
 				>
 			</File>
 			<File
-				RelativePath="..\src\Types.h"
+				RelativePath="..\..\common\src\Types.h"
 				>
 			</File>
 			<Filter
 				Name="Audio"
 				>
 				<File
-					RelativePath="..\src\Audio\OpenALHelper.h"
+					RelativePath="..\..\common\src\Audio\OpenALHelper.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Audio\Sound.h"
+					RelativePath="..\..\common\src\Audio\Sound.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Audio\SoundLoader.h"
+					RelativePath="..\..\common\src\Audio\SoundLoader.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Audio\SoundManager.h"
+					RelativePath="..\..\common\src\Audio\SoundManager.h"
 					>
 				</File>
 			</Filter>
@@ -683,19 +683,19 @@
 				Name="Window"
 				>
 				<File
-					RelativePath="..\src\Window\Event.h"
+					RelativePath="..\..\common\src\Window\Event.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Window\Settings.h"
+					RelativePath="..\..\common\src\Window\Settings.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Window\VideoModeSupport.h"
+					RelativePath="..\..\common\src\Window\VideoModeSupport.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Window\Window.h"
+					RelativePath="..\..\common\src\Window\Window.h"
 					>
 				</File>
 			</Filter>
@@ -703,62 +703,62 @@
 				Name="System"
 				>
 				<File
-					RelativePath="..\src\System\CPUInfo.h"
+					RelativePath="..\..\common\src\System\CPUInfo.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\System\Dictionary.h"
+					RelativePath="..\..\common\src\System\Dictionary.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\System\Error.h"
+					RelativePath="..\..\common\src\System\Error.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\System\IOHelper.h"
+					RelativePath="..\..\common\src\System\IOHelper.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\System\MD5.h"
+					RelativePath="..\..\common\src\System\MD5.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\System\Mutex.h"
+					RelativePath="..\..\common\src\System\Mutex.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\System\Pack.h"
+					RelativePath="..\..\common\src\System\Pack.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\System\Parser.h"
+					RelativePath="..\..\common\src\System\Parser.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\System\Platform.h"
+					RelativePath="..\..\common\src\System\Platform.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\System\Thread.h"
+					RelativePath="..\..\common\src\System\Thread.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\System\Timer.h"
+					RelativePath="..\..\common\src\System\Timer.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\System\TimerManager.h"
+					RelativePath="..\..\common\src\System\TimerManager.h"
 					>
 				</File>
 				<Filter
 					Name="String"
 					>
 					<File
-						RelativePath="..\src\System\String\bstrlib.h"
+						RelativePath="..\..\common\src\System\String\bstrlib.h"
 						>
 					</File>
 					<File
-						RelativePath="..\src\System\String\Lexer.h"
+						RelativePath="..\..\common\src\System\String\Lexer.h"
 						>
 					</File>
 				</Filter>
@@ -766,15 +766,15 @@
 					Name="DataTypes"
 					>
 					<File
-						RelativePath="..\src\System\DataTypes\BinaryTree.h"
+						RelativePath="..\..\common\src\System\DataTypes\BinaryTree.h"
 						>
 					</File>
 					<File
-						RelativePath="..\src\System\DataTypes\Bitset.h"
+						RelativePath="..\..\common\src\System\DataTypes\Bitset.h"
 						>
 					</File>
 					<File
-						RelativePath="..\src\System\DataTypes\Operator.h"
+						RelativePath="..\..\common\src\System\DataTypes\Operator.h"
 						>
 					</File>
 				</Filter>
@@ -782,15 +782,15 @@
 					Name="Memory"
 					>
 					<File
-						RelativePath="..\src\System\Memory\Allocator.h"
+						RelativePath="..\..\common\src\System\Memory\Allocator.h"
 						>
 					</File>
 					<File
-						RelativePath="..\src\System\Memory\General.h"
+						RelativePath="..\..\common\src\System\Memory\General.h"
 						>
 					</File>
 					<File
-						RelativePath="..\src\System\Memory\Pool.h"
+						RelativePath="..\..\common\src\System\Memory\Pool.h"
 						>
 					</File>
 				</Filter>
@@ -803,11 +803,11 @@
 					>
 				</File>
 				<File
-					RelativePath="..\src\Network\Socket.h"
+					RelativePath="..\..\common\src\Network\Socket.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Network\SocketHelper.h"
+					RelativePath="..\..\common\src\Network\SocketHelper.h"
 					>
 				</File>
 			</Filter>
@@ -852,150 +852,50 @@
 				</File>
 			</Filter>
 			<Filter
-				Name="Graphics"
-				>
-				<File
-					RelativePath="..\src\Graphics\Color.h"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\Coordinates.h"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\Device.h"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\Fog.h"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\Font.h"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\IndexBuffer.h"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\Material.h"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\MatrixStack.h"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\Primitives.h"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\Shader.h"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\ShaderLoader.h"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\ShaderManager.h"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\StatesManager.h"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\Texture.h"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\TextureHelper.h"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\TextureLoader.h"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\TextureManager.h"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\TextureRender.h"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\VertexAttribute.h"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\VertexBuffer.h"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\VertexFormat.h"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\VertexTypes.h"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\VideoRender.h"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Graphics\View.h"
-					>
-				</File>
-			</Filter>
-			<Filter
 				Name="Gui"
 				>
 				<File
-					RelativePath="..\src\Gui\Button.h"
+					RelativePath="..\..\common\src\Gui\Button.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Gui\Clipboard.h"
+					RelativePath="..\..\common\src\Gui\Clipboard.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Gui\EventHandler.h"
+					RelativePath="..\..\common\src\Gui\EventHandler.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Gui\Form.h"
+					RelativePath="..\..\common\src\Gui\Form.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Gui\Label.h"
+					RelativePath="..\..\common\src\Gui\Label.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Gui\List.h"
+					RelativePath="..\..\common\src\Gui\List.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Gui\TextBox.h"
+					RelativePath="..\..\common\src\Gui\TextBox.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Gui\Widget.h"
+					RelativePath="..\..\common\src\Gui\Widget.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Gui\WindowManager.h"
+					RelativePath="..\..\common\src\Gui\WindowManager.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Gui\WindowObj.h"
+					RelativePath="..\..\common\src\Gui\WindowObj.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Gui\WindowParser.h"
+					RelativePath="..\..\common\src\Gui\WindowParser.h"
 					>
 				</File>
 			</Filter>
@@ -1003,53 +903,53 @@
 				Name="Math"
 				>
 				<File
-					RelativePath="..\src\Math\General.h"
+					RelativePath="..\..\common\src\Math\General.h"
 					>
 				</File>
 				<Filter
 					Name="Geometry"
 					>
 					<File
-						RelativePath="..\src\Math\Geometry\Matrix.h"
+						RelativePath="..\..\common\src\Math\Geometry\Matrix.h"
 						>
 					</File>
 					<File
-						RelativePath="..\src\Math\Geometry\Plane.h"
+						RelativePath="..\..\common\src\Math\Geometry\Plane.h"
 						>
 					</File>
 					<File
-						RelativePath="..\src\Math\Geometry\Quaternion.h"
+						RelativePath="..\..\common\src\Math\Geometry\Quaternion.h"
 						>
 					</File>
 					<File
-						RelativePath="..\src\Math\Geometry\Rect.h"
+						RelativePath="..\..\common\src\Math\Geometry\Rect.h"
 						>
 					</File>
 					<File
-						RelativePath="..\src\Math\Geometry\Triangle.h"
+						RelativePath="..\..\common\src\Math\Geometry\Triangle.h"
 						>
 					</File>
 					<File
-						RelativePath="..\src\Math\Geometry\Vector.h"
+						RelativePath="..\..\common\src\Math\Geometry\Vector.h"
 						>
 					</File>
 					<Filter
 						Name="Bounding"
 						>
 						<File
-							RelativePath="..\src\Math\Geometry\Bounding\Box.h"
+							RelativePath="..\..\common\src\Math\Geometry\Bounding\Box.h"
 							>
 						</File>
 						<File
-							RelativePath="..\src\Math\Geometry\Bounding\Frustum.h"
+							RelativePath="..\..\common\src\Math\Geometry\Bounding\Frustum.h"
 							>
 						</File>
 						<File
-							RelativePath="..\src\Math\Geometry\Bounding\Quad.h"
+							RelativePath="..\..\common\src\Math\Geometry\Bounding\Quad.h"
 							>
 						</File>
 						<File
-							RelativePath="..\src\Math\Geometry\Bounding\Sphere.h"
+							RelativePath="..\..\common\src\Math\Geometry\Bounding\Sphere.h"
 							>
 						</File>
 					</Filter>
@@ -1120,6 +1020,106 @@
 				</File>
 				<File
 					RelativePath="..\src\Scene\TerrainManager.h"
+					>
+				</File>
+			</Filter>
+			<Filter
+				Name="Graphics"
+				>
+				<File
+					RelativePath="..\..\common\src\Graphics\Color.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\Coordinates.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\Device.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\Fog.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\Font.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\IndexBuffer.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\Material.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\MatrixStack.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\Primitives.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\Shader.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\ShaderLoader.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\ShaderManager.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\StatesManager.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\Texture.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\TextureHelper.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\TextureLoader.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\TextureManager.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\TextureRender.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\VertexAttribute.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\VertexBuffer.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\VertexFormat.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\VertexTypes.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\VideoRender.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\View.h"
 					>
 				</File>
 			</Filter>

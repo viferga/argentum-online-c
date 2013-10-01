@@ -1,0 +1,134 @@
+#ifndef	MATH_GEOMETRY_VECTOR_H
+#define MATH_GEOMETRY_VECTOR_H
+
+////////////////////////////////////////////////////////////
+// Headers
+////////////////////////////////////////////////////////////
+#include <Math/General.h>
+
+////////////////////////////////////////////////////////////
+// Macro declarations
+//	Some tricky methods to simplify the coding
+//	Thanks to you C
+//
+// todo
+//	Simplify functions with the same procedure
+////////////////////////////////////////////////////////////
+#define VectorName(dimension, typename) Vector##dimension##typename
+
+#define VectorComponents2(type) struct { type x, y; };
+#define VectorComponents3(type) struct { type x, y, z; };
+#define VectorComponents4(type) struct { type x, y, z, w; };
+
+#define VectorComp(dimension, type) VectorComponents##dimension(type)
+
+#define VectorArray(dimension, type) type v[dimension];
+
+#define VectorDefine(dimension, type, typename) struct VectorName(dimension, typename) {	\
+                                                    union {                                 \
+                                                        VectorComp(dimension, type)         \
+                                                        VectorArray(dimension, type)        \
+                                                    };                                      \
+                                                }
+
+#define VectorDefineDim(type, typename) VectorDefine(2, type, typename);	\
+										VectorDefine(3, type, typename);	\
+										VectorDefine(4, type, typename)
+
+
+#define VectorDeclare(dimension, typename, name) struct Vector##dimension##typename name
+
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define VECTOR_COORD_X		0x00
+#define VECTOR_COORD_Y		0x01
+#define VECTOR_COORD_Z		0x02
+#define VECTOR_COORD_W		0x03
+
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
+
+// Define all floating vectors
+VectorDefineDim(float, f);
+
+// Define all double precision floating vectors
+VectorDefineDim(double, d);
+
+// Define unsigned integer vectors
+VectorDefine(2, uint32, ui);
+VectorDefine(3, uint32, ui);
+
+// Define integer vectors
+VectorDefine(2, int32, i);
+VectorDefine(3, int32, i);
+
+static struct Vector3f Vector3fAxisX = { 1.0f, 0.0f, 0.0f };
+static struct Vector3f Vector3fAxisY = { 0.0f, 1.0f, 0.0f };
+static struct Vector3f Vector3fAxisZ = { 0.0f, 0.0f, 1.0f };
+static struct Vector3f Vector3fNull	 = { 0.0f, 0.0f, 0.0f };
+
+void Vector2fCopy(struct Vector2f * Dest, struct Vector2f * Src);
+
+void Vector2fSet(struct Vector2f * Vector, float x, float y);
+
+void Vector2iSet(struct Vector2i * Vector, int32 x, int32 y); // todo: see here, duplicated code
+
+struct Vector2f * Vector2fSetImpl(struct Vector2f * Vector, float x, float y);
+
+void Vector2fSetNull(struct Vector2f * Vector);
+
+void Vector3fCopy(struct Vector3f * Dest, struct Vector3f * Src);
+
+void Vector3fSetNull(struct Vector3f * Vector);
+
+void Vector3fSet(struct Vector3f * Vector, float x, float y, float z);
+
+void Vector3iSet(struct Vector3i * Vector, int32 x, int32 y, int32 z); // todo: see here, duplicated code
+
+struct Vector3f * Vector3fSetImpl(struct Vector3f * Vector, float x, float y, float z);
+
+struct Vector3f * Vector3fGet(float x, float y, float z);
+
+void Vector3fAdd(struct Vector3f * Dest, struct Vector3f * Src);
+
+void Vector3fSubtract(struct Vector3f * Dest, struct Vector3f * Src);
+
+void Vector3fSubtractEx(struct Vector3f * Dest, struct Vector3f * Left, struct Vector3f * Right);
+
+void Vector3fIncrement(struct Vector3f * Vector, float x, float y, float z);
+
+void Vector3fDecrement(struct Vector3f * Vector, float x, float y, float z);
+
+void Vector3fMultiply(struct Vector3f * Vector, float Scale);
+
+void Vector3fMultiplyEx(struct Vector3f * Dest, struct Vector3f * Source, float Scale);
+
+void Vector3fDivide(struct Vector3f * Vector, float Scale);
+
+void Vector3fOpposite(struct Vector3f * Dest, struct Vector3f * Src);
+
+float Vector3fLength(struct Vector3f * Vector);
+
+float Vector3fLengthSquared(struct Vector3f * Vector);
+
+void Vector3fNormalize(struct Vector3f * Vector);
+
+void Vector3fRotate(struct Vector3f * Vector, float Degres, uint32 Coord);
+
+float Vector3fDot(struct Vector3f * v1, struct Vector3f * v2);
+
+void Vector3fCross(struct Vector3f * v1, struct Vector3f * v2, struct Vector3f * Result);
+
+void Vector3fToArray(struct Vector3f * Vector, float * Array);
+
+float Vector3fDistance(struct Vector3f * v1, struct Vector3f * v2);
+
+void Vector3fGetDimensions(struct Vector3f * Vertices, float VertsSize, struct Vector3f * Center, float * Size);
+
+void Vector3fLerp(struct Vector3f * Dest, struct Vector3f * Src, float Factor);
+
+void Vector3fLerpEx(struct Vector3f * Left, struct Vector3f * Right, float Factor, struct Vector3f * Dest);
+
+#endif // MATH_GEOMETRY_VECTOR_H

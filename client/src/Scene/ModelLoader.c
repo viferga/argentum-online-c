@@ -667,8 +667,8 @@ bool ModelLoadShaders(struct ModelType * Model)
 			{
 				sprintf(Mesh->Material->FileName[i], "%s-%s.%s", Mesh->Shader, MODEL_MATERIAL_EXT[i], "png");
 
-				if (TextureLoadFromFile(Mesh->Material->FileName[i], &Mesh->Material->TextureList[i]) &&
-					!TextureCreate(&Mesh->Material->TextureList[i], false, false))
+				if (!(TextureLoadFromFile(Mesh->Material->FileName[i], &Mesh->Material->TextureList[i]) &&
+					TextureCreate(&Mesh->Material->TextureList[i], false, false)))
 				{
 					// Set texture to null
 					Mesh->Material->TextureList[i].Id = 0;

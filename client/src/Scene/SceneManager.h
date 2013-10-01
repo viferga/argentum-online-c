@@ -10,6 +10,7 @@ struct SceneType
 	struct CameraType * Camera;
 	struct OctreeType * Octree;
 //	struct SkyType	  *	Sky;
+
 };
 
 struct SceneType * SceneManagerCreate();

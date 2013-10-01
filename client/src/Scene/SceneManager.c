@@ -18,6 +18,7 @@
 char				CameraDebugText[255];
 uint32				CameraTarget;
 struct EntityType * EntityArray[ENTITY_ARRAY_SIZE];
+float RotationTest = 0.0f;
 
 float RandomFloat(float min, float max)
 {
@@ -50,7 +51,7 @@ void SceneManagerInitialize(struct SceneType * Scene)
 {
 	uint32 i;
 
-	if (!TerrainManagerInitialize())
+	if (!TerrainManagerInitialize("data/terrain/terrain_index.raw"))
 			return;
 
 	// Add terrain paths to octree
@@ -204,6 +205,21 @@ void SceneManagerUpdate(struct SceneType * Scene, float ElapsedTime)
 		CameraUpdated = true;
 	}
 
+	// Test
+    if (WindowIsKeyPressed(Y))
+	{
+        RotationTest += 5.0f;
+	//	EntityRotate(EntityArray[CameraTarget], 0.0f, RotationTest, 0.0f);
+	}
+
+    if (WindowIsKeyPressed(U))
+	{
+		//-940;
+        RotationTest -= 5.0f;
+	//	EntityRotate(EntityArray[CameraTarget], 0.0f, RotationTest, 0.0f);
+	}
+	// End Test
+
 	if (WindowIsKeyPressed(P))
 	{
 		SceneManagerReset(Scene);
@@ -239,12 +255,15 @@ void SceneManagerUpdate(struct SceneType * Scene, float ElapsedTime)
 		{	// todo: improve this
 			uint32 x, y;
 
-			x = (uint32)(EntityArray[CameraTarget]->Position.x / TerrainManagerGet(0)->Scale.x);
-			y = (uint32)(EntityArray[CameraTarget]->Position.z / TerrainManagerGet(0)->Scale.z);
+			x = (uint32)(EntityArray[CameraTarget]->Position.x / EntityArray[0]->Scale.x);
+			y = (uint32)(EntityArray[CameraTarget]->Position.z / EntityArray[0]->Scale.z);
 
 			EntitySetPosition(EntityArray[CameraTarget],
 							  EntityArray[CameraTarget]->Position.x,
-							  TerrainGetHeight(TerrainManagerGet(0), x, y),
+			TerrainGetHeight(TerrainManagerGet(0),
+							  (uint32)EntityArray[CameraTarget]->Position.x,
+							  (uint32)EntityArray[CameraTarget]->Position.z),
+											   //EntityArray[0]->Scale.y),
 							  EntityArray[CameraTarget]->Position.z);
 		}
 
@@ -262,7 +281,7 @@ void SceneManagerUpdate(struct SceneType * Scene, float ElapsedTime)
 		//SkyUpdate(Scene->Sky, Scene->Camera);
 
 		// Update debug
-		PatchDebugTriangles(TriangleCountStr);
+		// PatchDebugTriangles(TriangleCountStr);
 
 		//sprintf(CameraDebugText, "ElapsedTime: %f %s\nPosition: (%f, %f, %f)\nEye: (%f, %f, %f)",
 		//		ElapsedTime,

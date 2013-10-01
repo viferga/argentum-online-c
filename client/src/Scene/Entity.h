@@ -36,7 +36,7 @@ struct EntityType
 	struct Matrix4f		WorldMatrix;
 	struct Quaternion	Orientation;
 	struct Quaternion	Rotation;
-	struct Vector3f		OffsetRotation;
+	//struct Vector3f		OffsetRotation;
 	struct Vector3f		Scale;
     
 	struct Vector3f		Right;
@@ -114,6 +114,11 @@ void EntityOrient(struct EntityType * Entity, float Heading, float Pitch, float 
 /// it moves in space.
 ////////////////////////////////////////////////////////////
 void EntityRotate(struct EntityType * Entity, float Heading, float Pitch, float Roll);
+
+////////////////////////////////////////////////////////////
+/// Set scale vector of entity
+////////////////////////////////////////////////////////////
+void EntityScale(struct EntityType * Entity, float x, float y, float z);
 
 ////////////////////////////////////////////////////////////
 /// Set world matrix of the entity

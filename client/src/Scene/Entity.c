@@ -34,7 +34,7 @@ struct EntityType * EntityCreate(uint32 Type)
 	Matrix4fIdentity(&Entity->WorldMatrix);
 	QuaternionIdentity(&Entity->Orientation);
 	QuaternionIdentity(&Entity->Rotation);
-	Vector3fSet(&Entity->OffsetRotation, 0.0f, 0.0f, 0.0f);
+	//Vector3fSet(&Entity->OffsetRotation, 0.0f, 0.0f, 0.0f);
 	Vector3fSet(&Entity->Scale, 1.0f, 1.0f, 1.0f);
 
 	Vector3fSet(&Entity->Right, 1.0f, 0.0f, 0.0f);
@@ -56,7 +56,8 @@ struct EntityType * EntityCreate(uint32 Type)
 	{
 		case ENTITY_TERRAIN :
 		{
-			Entity->Attr.Terrain = TerrainCreate(Vector3fGet(2.0f, 2.0f, 2.0f));
+			EntityScale(Entity, 2.0f, 2.0f, 2.0f);
+			Entity->Attr.Terrain = TerrainCreate();
 			break;
 		}
 
@@ -68,8 +69,8 @@ struct EntityType * EntityCreate(uint32 Type)
 
 		case ENTITY_MODEL :
 		{
-			Vector3fSet(&Entity->OffsetRotation, -90.0f, 0.0f, 0.0f);
-			Vector3fSet(&Entity->Scale, 0.5f, 0.5f, 0.5f);
+			EntityRotate(Entity, 0.0f, 135.0f, 0.0f);
+			EntityScale(Entity, 0.5f, 0.5f, 0.5f);
 
 			Entity->Attr.Model = ModelCreate();
 			break;
@@ -201,6 +202,11 @@ void EntityRotate(struct EntityType * Entity, float Heading, float Pitch, float 
 
     if (Entity->EulerRotate.z < -360.0f)
         Entity->EulerRotate.z += 360.0f;
+}
+
+void EntityScale(struct EntityType * Entity, float x, float y, float z)
+{
+	Vector3fSet(&Entity->Scale, x, y, z);
 }
 
 void EntitySetWorldMatrix(struct EntityType * Entity, struct Matrix4f * WorldMatrix)
@@ -343,10 +349,10 @@ void EntityRender(struct EntityType * Entity)
 
 		case ENTITY_MODEL :
 		{
-			struct Matrix4f OffsetRotation, OffsetScale, OffsetTransform, OffsetOrient;
+			//struct Matrix4f OffsetScale, OffsetTransform, OffsetOrient;
 
-			Matrix4fScaleVector(&OffsetScale, &Entity->Scale);
-			Matrix4fRotateVector(&OffsetRotation, &Entity->OffsetRotation);
+			//Matrix4fScaleVector(&OffsetScale, &Entity->Scale);
+			//Matrix4fRotateVector(&OffsetRotation, &Entity->OffsetRotation);
 
 			glPushAttrib(GL_CURRENT_BIT);
 			glPushClientAttrib(GL_CLIENT_VERTEX_ARRAY_BIT);
@@ -357,25 +363,26 @@ void EntityRender(struct EntityType * Entity)
 			glDisableClientState(GL_COLOR_ARRAY);
 
 			glPushMatrix();
-			glMultMatrixf(&OffsetScale.m[0][0]);
-			glMultMatrixf(&OffsetRotation.m[0][0]);
+
+			//glMultMatrixf(&OffsetScale.m[0][0]);
+			//glMultMatrixf(&OffsetRotation.m[0][0]);
 
 				glMatrixMode(GL_TEXTURE);
 					DeviceExt()->glActiveTextureARB(GL_TEXTURE0);
 						glPushMatrix();
-							Matrix4fTransformVector(&OffsetTransform, &Entity->Position);
-							Matrix4fRotateAngle(&OffsetOrient, Entity->Orientation.z, MATRIX_AXIS_Z);
+							//Matrix4fTransformVector(&OffsetTransform, &Entity->Position);
+							//Matrix4fRotateAngle(&OffsetOrient, Entity->Orientation.z, MATRIX_AXIS_Z);
 
-							glMultMatrixf(&OffsetTransform.m[0][0]);
-							glMultMatrixf(&OffsetRotation.m[0][0]);
-							glMultMatrixf(&OffsetOrient.m[0][0]);
+							//glMultMatrixf(&OffsetTransform.m[0][0]);
+							//glMultMatrixf(&OffsetRotation.m[0][0]);
+							//glMultMatrixf(&OffsetOrient.m[0][0]);
 
 							DeviceExt()->glActiveTextureARB(GL_TEXTURE1);
 
 							glPushMatrix();
-								glMultMatrixf(&OffsetTransform.m[0][0]);
-								glMultMatrixf(&OffsetRotation.m[0][0]);
-								glMultMatrixf(&OffsetOrient.m[0][0]);
+								//glMultMatrixf(&OffsetTransform.m[0][0]);
+								//glMultMatrixf(&OffsetRotation.m[0][0]);
+								//glMultMatrixf(&OffsetOrient.m[0][0]);
 
 								ModelRender(Entity->Attr.Model);
 

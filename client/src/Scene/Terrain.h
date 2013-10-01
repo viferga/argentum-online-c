@@ -1,28 +1,54 @@
 #ifndef SCENE_TERRAIN_H
 #define SCENE_TERRAIN_H
 
+////////////////////////////////////////////////////////////
+// Headers
+////////////////////////////////////////////////////////////
 #include <Scene/Patch.h>
 #include <Scene/Camera.h>
 
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define TERRAIN_BUILD_STAGE_IDLE			0x00	//< check for the need to begin building
+#define TERRAIN_BUILD_STAGE_CLEAR			0x01	//< reset the mesh
+#define TERRAIN_BUILD_STAGE_ROAM			0x02	//< 
+#define TERRAIN_BUILD_STAGE_TEXTURES		0x03	//<
+#define TERRAIN_BUILD_STAGE_COMPILE			0x04	//< build the final glList
+#define TERRAIN_BUILD_STAGE_WAIT_FOR_FADE	0x05	//<
+#define TERRAIN_BUILD_STAGE_DONE			0x06	//<
+
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
 struct TerrainType
 {
-	uint32					Index;
+	uint32					Index;				//< Terrain id (%d.raw)
+	uint32					BuildStage;			//< Current building state
 
-	uint8 *					HeightMap;
-	uint32					HeightSize;
+	uint8 *					HeightMap;			//< Height field
+	uint32					SizeMap;			//< Map size
 
-	struct Vector3f			Scale;
+	struct TrianglePoolType TrianglePool;		//< Triangle manager
+	uint32					TriangleDesired;	//< Desired number of binary triangle tessellations per frame
 
-	struct TrianglePoolType TrianglePool;
-	struct PatchType		Patches[PATCHES_PER_SIDE][PATCHES_PER_SIDE];
+	uint32					FrameVariance;		//< Beginning frame varience
+	uint32					VarianceDepth;		//< Should be near to sqrt(PatchSize) + 1
 
-	struct CameraType *		ViewPoint;
+	struct PatchType *		Patches;			//< Patch table
+	uint32					PatchCount;			//< Number of patches
+	uint32					PatchSize;			//< Size of a patch (SizeMap / PatchCount)
+
+	struct Coord2f *		ZoneCoord;			//< Coordinates of patches
+	float *					Hypotenuse;			//< Precomputed hypotenuses
+
+	struct CameraType *		ViewPoint;			//< Attached camera
 };
 
 ////////////////////////////////////////////////////////////
 /// Initialize all patches
 ////////////////////////////////////////////////////////////
-struct TerrainType * TerrainCreate(struct Vector3f * Scale);
+struct TerrainType * TerrainCreate();
 
 ////////////////////////////////////////////////////////////
 /// Destroy the terrain
@@ -32,8 +58,11 @@ void TerrainDestroy(struct TerrainType * Terrain);
 ////////////////////////////////////////////////////////////
 /// Initializes the terrain
 ////////////////////////////////////////////////////////////
-void TerrainInitialize(struct TerrainType * Terrain);
+bool TerrainInitialize(struct TerrainType * Terrain, char * Path);
 
+////////////////////////////////////////////////////////////
+/// Get the proper height from an entity
+////////////////////////////////////////////////////////////
 float TerrainGetHeight(struct TerrainType * Terrain, uint32 x, uint32 y);
 
 ////////////////////////////////////////////////////////////

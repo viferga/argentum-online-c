@@ -7,69 +7,77 @@
 #include <Math/Geometry/Vector.h>
 #include <Math/Geometry/Bounding/Frustum.h>
 
-#define PATCH_MAP_1024
-
-#if defined(PATCH_MAP_2048)
-#	define PATCH_MAP_SIZE		2048
-#	define PATCHES_PER_SIDE		32
-#elif defined(PATCH_MAP_1024)
-#	define PATCH_MAP_SIZE		1024
-#	define PATCHES_PER_SIDE		16
-#else
-#	define PATCH_MAP_SIZE		512
-#	define PATCHES_PER_SIDE		8
-#endif
-
-#define PATCH_SIZE				(PATCH_MAP_SIZE / PATCHES_PER_SIDE)
-#define PATCH_MULT_SCALE		0.5f
-#define PATCH_VARIANCE_DEPTH	0x09	///< Should be near to sqrt(PATCH_SIZE) + 1
-//#define PATCH_FRAME_VARIANCE	50		///< Beginning frame varience
-#define PATCH_DESIRED_TRIANGLES 10000	///< Desired number of Binary Triangle tessellations per frame
-#define PATCH_POOL_SIZE			25000
-
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
 struct TriangleNode
 {
-	struct TriangleNode * LeftChild;
+	struct TriangleNode * LeftChild;	//< Conectivity information
 	struct TriangleNode * RightChild;
-	struct TriangleNode * BaseNeighbor;
+
+	struct TriangleNode * BaseNeighbor;	//< Down / base neighbor
 	struct TriangleNode * LeftNeighbor;
 	struct TriangleNode * RightNeighbor;
+
+	struct TriangleNode * Parent;		//< Parent node
+
+	int8	Deff;						//< Frame to defer the variance computation 
+	int8	Fov;						//< FOV information
+	uint32	ParentId;					//< Id of the #patch# this node is child of
+	float	LastVariance;				//< Last computed variance
+	int32	IndexBufferId; 				//< Index in the vertex buffer for rendering
+										//< the index points the the split vertex of the hipotenuse
 };
 
 struct TrianglePoolType
 {
-	uint32				TriangleCount;
-	struct TriangleNode Pool[PATCH_POOL_SIZE];
+	uint32					Count;
+	uint32					Size;
+	struct TriangleNode *	Nodes;
 };
 
 struct PatchType
 {
-	uint8 *				HeightMap;
-	struct Vector2f		World;
+	uint8 *				HeightMap;			//< Pointer to height field
+	struct Vector2f		Position;			//< Patch offset position
 
-	uint8				VarianceLeft[1 << PATCH_VARIANCE_DEPTH];
-	uint8				VarianceRight[1 << PATCH_VARIANCE_DEPTH];
+	uint8 *				VarianceLeft;		//< [1 << PATCH_VARIANCE_DEPTH]
+	uint8 *				VarianceRight;
 
 	uint8 *				CurrentVariance;
 	bool				VarianceDirty;
 	bool				Visible;
+
+	float				MinHeight, MaxHeight;
 
 	struct TriangleNode BaseLeft;
 	struct TriangleNode BaseRight;
 };
 
 ////////////////////////////////////////////////////////////
-// Allocate a TriangleNode from the pool
+/// Allocate a TriangleNode from the pool
 ////////////////////////////////////////////////////////////
 struct TriangleNode * TrianglePoolAllocate(struct TrianglePoolType * TrianglePool);
 
 ////////////////////////////////////////////////////////////
+/// Initialize the pool
+////////////////////////////////////////////////////////////
+void TrianglePoolCreate(struct TrianglePoolType * Pool, uint32 Size);
+
+////////////////////////////////////////////////////////////
+/// Destroy the pool
+////////////////////////////////////////////////////////////
+void TrianglePoolDestroy(struct TrianglePoolType * Pool);
+
+////////////////////////////////////////////////////////////
 /// Initialize a patch
 ////////////////////////////////////////////////////////////
-void PatchCreate(struct PatchType * Patch,
-				 int32 HeightX, int32 HeightY,
-				 int32 WorldX, int32 WorldY,
-				 uint8 * HeightMap);
+void PatchCreate(struct PatchType * Patch, struct Vector2f * Position, uint8 * HeightMap);
+
+////////////////////////////////////////////////////////////
+/// Destroy a patch
+////////////////////////////////////////////////////////////
+void PatchDestroy(struct PatchType * Patch);
 
 ////////////////////////////////////////////////////////////
 /// Reset the patch
@@ -77,19 +85,9 @@ void PatchCreate(struct PatchType * Patch,
 void PatchReset(struct PatchType * Patch);
 
 ////////////////////////////////////////////////////////////
-/// Compute the variance tree for each of the binary triangles in this patch
-////////////////////////////////////////////////////////////
-void PatchComputeVariance(struct PatchType * Patch);
-
-////////////////////////////////////////////////////////////
 /// Set patch's visibility flag
 ////////////////////////////////////////////////////////////
 void PatchSetVisibility(struct PatchType * Patch, struct FrustumType * Frustum);
-
-////////////////////////////////////////////////////////////
-/// Create an approximate mesh
-////////////////////////////////////////////////////////////
-void PatchTessellate(struct PatchType * Patch, struct TrianglePoolType * TrianglePool, struct Vector3f * Target);
 
 ////////////////////////////////////////////////////////////
 /// Render the mesh
@@ -100,39 +98,5 @@ void PatchRender(struct PatchType * Patch);
 /// Split a single Triangle and link it into the mesh
 ////////////////////////////////////////////////////////////
 void PatchSplit(struct TrianglePoolType * TrianglePool, struct TriangleNode * Triangle);
-
-////////////////////////////////////////////////////////////
-/// Tessellate a Patch
-/// Will continue to split until the variance metric is met
-////////////////////////////////////////////////////////////
-void PatchRecursTessellate(struct PatchType * Patch,
-						   struct TrianglePoolType * TrianglePool,
-						   struct TriangleNode * Triangle,
-						   int32 LeftX,  int32 LeftY,
-						   int32 RightX, int32 RightY,
-						   int32 ApexX,  int32 ApexY,
-						   int32 Node,
-						   struct Vector3f * Target);
-
-////////////////////////////////////////////////////////////
-/// Render the tree
-////////////////////////////////////////////////////////////
-void PatchRecursRender(struct PatchType * Patch,
-					   struct TriangleNode * Triangle,
-					   int32 LeftX, int32 LeftY,
-					   int32 RightX, int32 RightY,
-					   int32 ApexX, int32 ApexY);
-
-////////////////////////////////////////////////////////////
-/// Computes Variance over the entire tree, does not examine
-/// node relationships
-////////////////////////////////////////////////////////////
-uint8 PatchRecursComputeVariance(struct PatchType * Patch,
-								 int32 LeftX, int32 LeftY, uint8 LeftZ,
-								 int32 RightX, int32 RightY, uint8 RightZ,
-								 int32 ApexX, int32 ApexY, uint8 ApexZ,
-								 int32 Node);
-
-void PatchDebugTriangles(char * Str);
 
 #endif // SCENE_PATCH_H

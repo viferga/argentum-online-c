@@ -4,7 +4,7 @@
 #include <Config.h>
 #include <Types.h>
 #include <Network/Protocol.h>
-#include <Core/Users.h>
+#include <Game/Users.h>
 #include <Database/Default.h>
 #include <Database/Accounts.h>
 
@@ -32,6 +32,8 @@ bool ProtocolInitialize(uint16 Port)
 
 	// Initialize Socket mutex
 	MutexInitialize(&ListenerMutex);
+
+	SocketListen.Type = InvalidSocket();
 
 	if (!SocketListenPort(&SocketListen, Port))
 		return false;

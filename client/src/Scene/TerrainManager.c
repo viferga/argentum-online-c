@@ -12,59 +12,59 @@
 
 ////////////////////////////////////////////////////////////
 // Terrain list structure
-//		Each index will have one of nine maps belonging
-//		to the world map. (e.g):
+//              Each index will have one of nine maps belonging
+//              to the world map. (e.g):
 //
-//		0  1  2
-//		3  4  5
-//		6  7  8
+//              0  1  2
+//              3  4  5
+//              6  7  8
 //
-//		The 4th index is the current block, the 1, 3, 5
-//		and 7 indices are potential blocks. The system caches
-//		the maps to generate a dynamic continuous world.
+//              The 4th index is the current block, the 1, 3, 5
+//              and 7 indices are potential blocks. The system caches
+//              the maps to generate a dynamic continuous world.
 ////////////////////////////////////////////////////////////
 
 struct TerrainType * TerrainBlock[9];
-uint32				 TerrainBlockSize;
-uint32				 TerrainBlockWidth;
-uint32				 TerrainBlockHeight;
+uint32                           TerrainBlockSize;
+uint32                           TerrainBlockWidth;
+uint32                           TerrainBlockHeight;
 
 ////////////////////////////////////////////////////////////
 // Terrain block index structure
-//		By each file (.map) there is a position on an array
-//		that specifies the real position on the world map.
-//		The world map is delimited by the size of terrain
-//		block width and height. (e.g):
+//              By each file (.map) there is a position on an array
+//              that specifies the real position on the world map.
+//              The world map is delimited by the size of terrain
+//              block width and height. (e.g):
 //
-//		TerrainBlockWidth = 4; TerrainBlockHeight = 4;
+//              TerrainBlockWidth = 4; TerrainBlockHeight = 4;
 //
-//		11	 1	 2	 9
-//		 6	 5	 7	 8
-//		 3	10	 0	15
-//		 4	14	12	13
+//              11       1       2       9
+//               6       5       7       8
+//               3      10       0      15
+//               4      14      12      13
 //
-//		So, for example, 4.map will be in the position 12,
-//		near to 3 (pos: 8), 10 (pos: 9) and 14 (pos: 13)
+//              So, for example, 4.map will be in the position 12,
+//              near to 3 (pos: 8), 10 (pos: 9) and 14 (pos: 13)
 ////////////////////////////////////////////////////////////
 
 uint32 * TerrainBlockIndices = NULL;
-bool	 TerrainIndexUpdated = true;
+bool     TerrainIndexUpdated = true;
 
 ////////////////////////////////////////////////////////////
 /// Save the terrain indices
 ////////////////////////////////////////////////////////////
 void TerrainIndexSave()
 {
-	FILE * File;
+        FILE * File;
 
-	if (fopen(&File, "data/terrain/terrain_index.raw", "wb+"))
-	{
-		fwrite(&TerrainBlockSize,   sizeof(uint32), 1, File);
-		fwrite(&TerrainBlockWidth,  sizeof(uint32), 1, File);
-		fwrite(&TerrainBlockHeight, sizeof(uint32), 1, File);
-		fwrite(TerrainBlockIndices, sizeof(uint32), TerrainBlockWidth * TerrainBlockHeight, File);
-		fclose(File);
-	}
+        if (fopen(&File, "data/terrain/terrain_index.raw", "wb+"))
+        {
+                fwrite(&TerrainBlockSize,   sizeof(uint32), 1, File);
+                fwrite(&TerrainBlockWidth,  sizeof(uint32), 1, File);
+                fwrite(&TerrainBlockHeight, sizeof(uint32), 1, File);
+                fwrite(TerrainBlockIndices, sizeof(uint32), TerrainBlockWidth * TerrainBlockHeight, File);
+                fclose(File);
+        }
 }
 
 ////////////////////////////////////////////////////////////
@@ -72,31 +72,31 @@ void TerrainIndexSave()
 ////////////////////////////////////////////////////////////
 bool TerrainManagerInitialize()
 {
-	// Initialize terrains indices
-	if (TerrainBlockIndices == NULL)
-	{
-		FILE * File;
+        // Initialize terrains indices
+        if (TerrainBlockIndices == NULL)
+        {
+                FILE * File;
 
-		if (!fopen(&File, "data/terrain/terrain_index.raw", "rb"))
-		{
-			return false;
-		}
+                if (!fopen(&File, "data/terrain/terrain.descriptor", "rb"))
+                {
+                        return false;
+                }
 
-		fread(&TerrainBlockSize, sizeof(uint32), 1, File);
+                fread(&TerrainBlockSize, sizeof(uint32), 1, File);
 
-		fread(&TerrainBlockWidth, sizeof(uint32), 1, File);
+                fread(&TerrainBlockWidth, sizeof(uint32), 1, File);
 
-		fread(&TerrainBlockHeight, sizeof(uint32), 1, File);
+                fread(&TerrainBlockHeight, sizeof(uint32), 1, File);
 
-		TerrainBlockIndices = (uint32*)Allocate(TerrainBlockWidth * TerrainBlockHeight * sizeof(uint32));
+                TerrainBlockIndices = (uint32*)Allocate(TerrainBlockWidth * TerrainBlockHeight * sizeof(uint32));
 
-		fread(TerrainBlockIndices, sizeof(uint32), TerrainBlockWidth * TerrainBlockHeight, File);
+                fread(TerrainBlockIndices, sizeof(uint32), TerrainBlockWidth * TerrainBlockHeight, File);
 
-		// Close the file
-		fclose(File);
-	}
-	
-	return true;
+                // Close the file
+                fclose(File);
+        }
+        
+        return true;
 }
 
 ////////////////////////////////////////////////////////////
@@ -104,26 +104,26 @@ bool TerrainManagerInitialize()
 ////////////////////////////////////////////////////////////
 void TerrainManagerDestroy()
 {
-	uint32 i;
+        uint32 i;
 
-	// Delete the terrain block indices
-	if (TerrainBlockIndices)
-	{
-		if (!TerrainIndexUpdated)
-		{
-			TerrainIndexSave();
-		}
-		Deallocate(TerrainBlockIndices);
-	}
+        // Delete the terrain block indices
+        if (TerrainBlockIndices)
+        {
+                if (!TerrainIndexUpdated)
+                {
+                        TerrainIndexSave();
+                }
+                Deallocate(TerrainBlockIndices);
+        }
 
 
-	// Delete any loaded terrain
-	for (i = 0; i < 9; ++i) {
-		if (TerrainBlock[i] != NULL) {
-			// TerrainDestroy(TerrainBlock[i]);
-			Deallocate(TerrainBlock[i]);
-		}
-	}
+        // Delete any loaded terrain
+        for (i = 0; i < 9; ++i) {
+                if (TerrainBlock[i] != NULL) {
+                        // TerrainDestroy(TerrainBlock[i]);
+                        Deallocate(TerrainBlock[i]);
+                }
+        }
 }
 
 ////////////////////////////////////////////////////////////
@@ -133,15 +133,15 @@ bool TerrainManagerCreate(uint32 Index, struct TerrainType * Terrain)
 {
 	char FilePath[0xFF];
 
+	Terrain->Index = Index;
+
+	////////
+	
 	TerrainBlock[TerrainBlockIndices[Index]] = Terrain;
 
-	sprintf(FilePath, "data/terrain/%d.raw", Index);
+        sprintf(FilePath, "data/terrain/%d.raw", Index);
 
-	// Store the height field array
-	if (!TerrainLoadFromFile(TerrainBlock[TerrainBlockIndices[Index]], FilePath, TerrainBlockSize))
-		return false;
-
-	return true;
+		return TerrainInitialize(Terrain, FilePath);
 }
 
 ////////////////////////////////////////////////////////////
@@ -149,21 +149,21 @@ bool TerrainManagerCreate(uint32 Index, struct TerrainType * Terrain)
 ////////////////////////////////////////////////////////////
 bool TerrainManagerLoad(uint32 Index)
 {
-	char FilePath[0xFF];
+        char FilePath[0xFF];
 
-	//#if TERRAIN_LOAD_MODE == TERRAIN_LOAD_FROM_FILE
-	sprintf(FilePath, "data/terrain/%d.raw", Index);
-	//Debug
-	//TerrainBlock[TerrainBlockIndices[Index]] = (struct TerrainType*)Allocate(sizeof(struct TerrainType));
-	TerrainLoadFromFile(TerrainBlock[TerrainBlockIndices[Index]], FilePath, TerrainBlockSize);
+        //#if TERRAIN_LOAD_MODE == TERRAIN_LOAD_FROM_FILE
+        sprintf(FilePath, "data/terrain/%d.raw", Index);
+        //Debug
+        //TerrainBlock[TerrainBlockIndices[Index]] = (struct TerrainType*)Allocate(sizeof(struct TerrainType));
+        TerrainLoadFromFile(TerrainBlock[TerrainBlockIndices[Index]], FilePath, TerrainBlockSize);
 
-	//#elif TERRAIN_LOAD_MODE == TERRAIN_LOAD_FROM_MEMORY
-	//	TerrainLoadFromMemory();
-	//#else
-	//#	error No terrain loading method defined
-	//#endif
+        //#elif TERRAIN_LOAD_MODE == TERRAIN_LOAD_FROM_MEMORY
+        //      TerrainLoadFromMemory();
+        //#else
+        //#     error No terrain loading method defined
+        //#endif
 
-	return true; //TerrainCreate(TerrainBlock[TerrainBlockIndices[Index]]);
+        return true; //TerrainCreate(TerrainBlock[TerrainBlockIndices[Index]]);
 }
 
 ////////////////////////////////////////////////////////////
@@ -172,7 +172,7 @@ bool TerrainManagerLoad(uint32 Index)
 bool TerrainManagerSave(uint32 Index)
 {
 
-	return true;
+        return true;
 }
 
 ////////////////////////////////////////////////////////////
@@ -180,5 +180,5 @@ bool TerrainManagerSave(uint32 Index)
 ////////////////////////////////////////////////////////////
 struct TerrainType * TerrainManagerGet(uint32 Index)
 {
-	return TerrainBlock[TerrainBlockIndices[Index]];
+        return TerrainBlock[TerrainBlockIndices[Index]];
 }
