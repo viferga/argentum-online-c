@@ -8,7 +8,6 @@
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-// Mutex					UsersMutex;	///< User list mutex
 struct UserListData		UserList;	///< User list
 
 ////////////////////////////////////////////////////////////
@@ -16,10 +15,12 @@ struct UserListData		UserList;	///< User list
 ////////////////////////////////////////////////////////////
 bool UsersInitialize()
 {
-	// Initialize mutex
-	// MutexInitialize(&UsersMutex);
-
+	// Initialize list
 	UserList.First = UserList.Last = NULL;
+	UserList.Count = 0;
+
+	// Initialize mutex
+	MutexInitialize(&UserList.MutexData);
 
 	return true;
 }
@@ -29,21 +30,44 @@ bool UsersInitialize()
 ////////////////////////////////////////////////////////////
 bool UsersDestroy()
 {
-	struct UserData * Iterator = UserList.First;
+	UsersClear();
+
+	// Destroy list mutex
+	MutexDestroy(&UserList.MutexData);
+
+	return true;
+}
+
+////////////////////////////////////////////////////////////
+/// Clear all users
+////////////////////////////////////////////////////////////
+void UsersClear()
+{
+	struct UserData * Iterator;
+	
+	MutexLock(&UserList.MutexData);
+	
+	Iterator = UserList.First;
 
 	// Remove all users
 	while (Iterator != NULL)
 	{
 		struct UserData * TempUser = Iterator;
 		
-		Iterator = Iterator->Next;
-
-		// Close the socket
+		// Lock user mutex
 		MutexLock(&TempUser->MutexData);
-		
+
+		// Advance iterator
+		Iterator = TempUser->Next;
+
+		// Close socket (automatically exits from thread)
 		SocketClose(&TempUser->Connection.Socket);
 
+		// Unlock mutex
 		MutexUnlock(&TempUser->MutexData);
+
+		// Wait until user thread is finished
+		ThreadWait(&TempUser->ThreadData);
 
 		// Destroy the mutex
 		MutexDestroy(&TempUser->MutexData);
@@ -54,15 +78,11 @@ bool UsersDestroy()
 		TempUser = NULL;
 	}
 
-	return true;
-}
+	// Clear list
+	UserList.First = UserList.Last = NULL;
+	UserList.Count = 0;
 
-////////////////////////////////////////////////////////////
-/// Clear all users
-////////////////////////////////////////////////////////////
-void UsersClear()
-{
-	// todo
+	MutexUnlock(&UserList.MutexData);
 }
 
 ////////////////////////////////////////////////////////////
@@ -70,7 +90,29 @@ void UsersClear()
 ////////////////////////////////////////////////////////////
 struct UserData * UserCreate()
 {
-	return (struct UserData*)Allocate(sizeof(struct UserData));
+	struct UserData * User = Allocate(sizeof(struct UserData));
+
+	if (User)
+	{
+		// Set login status
+		User->Logged = false;
+
+		// Initialize account data
+		AccountInitialize(User);
+
+		// Set parser status
+		User->Connection.Parser = PARSER_WAITING_PREAMBLE;
+
+		// Set node list pointers
+		User->Next = User->Previous = NULL;
+
+		// Initialize mutex
+		MutexInitialize(&User->MutexData);
+
+		return User;
+	}
+
+	return NULL;
 }
 
 ////////////////////////////////////////////////////////////
@@ -78,45 +120,29 @@ struct UserData * UserCreate()
 ////////////////////////////////////////////////////////////
 void UserAdd(struct UserData * User)
 {
-	// Initialize mutex
-	MutexInitialize(&User->MutexData);
+	// Lock mutex
+	MutexLock(&UserList.MutexData);
 
-	// Set login status
-	User->Logged = false;
-
-	// Initialize account data
-	AccountInitialize(User);
-
-	// Set parser status
-	User->Connection.Parser = PARSER_WAITING_PREAMBLE;
-
-	// If list is empty, put the user at first
-	if (UserList.First == NULL)
+	// Add to list
+	if (UserList.Last)
 	{
-		UserList.First = User;
-		User->Previous = NULL;
-	}
-	else
-	{
-		UserList.Last->Next = User;
+		// Put the user at the end
+        UserList.Last->Next = User;
 		User->Previous = UserList.Last;
-	}
-
-	if (UserList.Last != NULL)
+        UserList.Last = User;
+    }
+    else
 	{
-		struct UserData * UserPtr;
+		// If list is empty, put the user at first
+		UserList.First = User;
+        UserList.Last = User;
+    }
 
-		MutexLock(&UserList.Last->MutexData);
-		UserPtr = UserList.Last;
-		UserList.Last = User;
-		MutexUnlock(&UserPtr->MutexData);
-	}
-	else
-	{
-		UserList.Last = User;
-	}
+	// Increment counter
+    UserList.Count++;
 
-	User->Next = NULL;
+	// Unlock mutex
+	MutexUnlock(&UserList.MutexData);
 }
 
 ////////////////////////////////////////////////////////////
@@ -124,59 +150,64 @@ void UserAdd(struct UserData * User)
 ////////////////////////////////////////////////////////////
 void UserRemove(struct UserData * User)
 {
-	if (UserContains(User))
+    struct UserData * Prev;
+    struct UserData * Next;
+
+	// Lock user list mutex
+	MutexLock(&UserList.MutexData);
+
+	Prev = User->Previous;
+	Next = User->Next;
+
+	// Remove from list
+	if (Prev)
 	{
-		struct UserData * UserPtr;
-
-		// Remove from the list
-		MutexLock(&User->MutexData);
-
-		// Update the previous node
-		if (User->Previous == NULL)
+		if (Next)
 		{
-			MutexLock(&UserList.First->MutexData);
-			UserPtr = UserList.First;
-			UserList.First = User->Next;
+			Prev->Next = Next;
+			Next->Previous = Prev;
 		}
 		else
 		{
-			MutexLock(&User->Previous->Next->MutexData);
-			UserPtr = User->Previous->Next;
-			User->Previous->Next = User->Next;
+			Prev->Next = NULL;
+			UserList.Last = Prev;
 		}
-
-		MutexUnlock(&UserPtr->MutexData);
-
-		// Update the next node
-		if (User->Next == NULL)
-		{
-			MutexLock(&UserList.Last->MutexData);
-			UserPtr = UserList.Last;
-			UserList.Last = User->Previous;
-		}
-		else
-		{
-			MutexLock(&User->Next->Previous->MutexData);
-			UserPtr = User->Next->Previous;
-			User->Next->Previous = User->Previous;
-		}
-
-		MutexUnlock(&UserPtr->MutexData);
-
-		// Close the socket
-		SocketClose(&User->Connection.Socket);
-
-		// Unlock the mutex
-		MutexUnlock(&User->MutexData);
-
-		// Destroy the mutex
-		MutexDestroy(&User->MutexData);
-
-		// Delete it
-		free(User);
-
-		User = NULL;
 	}
+	else
+	{
+		if (Next)
+		{
+			Next->Previous = NULL;
+			UserList.First = Next;
+		}
+		else
+		{
+			UserList.First = UserList.Last = NULL;
+		}
+	}
+
+	// Decrement counter
+	UserList.Count--;
+
+	// Unlock user list mutex
+	MutexUnlock(&UserList.MutexData);
+
+	// Lock user mutex
+	MutexLock(&User->MutexData);
+
+	// Close user socket
+	SocketClose(&User->Connection.Socket);
+
+	// (destroy other resources...)
+
+	// Unlock user mutex
+	MutexUnlock(&User->MutexData);
+
+	// Destroy user mutex
+	MutexDestroy(&User->MutexData);
+
+	// Delete user
+	Deallocate(User);
 }
 
 ////////////////////////////////////////////////////////////
@@ -188,27 +219,22 @@ bool UserContains(struct UserData * User)
 	{
 		struct UserData * Iterator;
 
-		Iterator = UserList.First;
+		MutexLock(&UserList.MutexData);
 
-		MutexLock(&User->MutexData);
+		Iterator = UserList.First;
 
 		while (Iterator != NULL)
 		{
-			MutexLock(&Iterator->MutexData);
-
 			if (Iterator == User)
 			{
-				MutexUnlock(&Iterator->MutexData);
-				MutexUnlock(&User->MutexData);
+				MutexUnlock(&UserList.MutexData);
 				return true;
 			}
-
-			MutexUnlock(&Iterator->MutexData);
 
 			Iterator = Iterator->Next;
 		}
 	
-		MutexUnlock(&User->MutexData);
+		MutexUnlock(&UserList.MutexData);
 	}
 
 	return false;
@@ -221,11 +247,7 @@ void UserWaitUntilRemoved(struct UserData * User)
 {
 	while (UserContains(User))
 	{
-		MutexLock(&User->MutexData);
-		
-		// ThreadSleep(&User->ThreadData, 10);
-
-		MutexUnlock(&User->MutexData);
+		ThreadWait(&User->ThreadData);
 	}
 }
 
@@ -249,7 +271,7 @@ void UserParseData(void * User)
 		// Receive data
 		if (SocketReceive(&UserPtr->Connection.Socket, Buffer, 4096, &SizeRecived) == Done)
 		{
-			// Lock until the user hasn't been processed
+			// Lock until the user hasn't been processed (todo: this is correct?)
 			MutexLock(&UserPtr->MutexData);
 
 			if (!ProtocolParser(UserPtr, (uint8*)Buffer, SizeRecived))
@@ -276,6 +298,6 @@ void UserParseData(void * User)
 ////////////////////////////////////////////////////////////
 bool UserConnect(struct UserData * User)
 {
-	
+	// todo
 	return true;
 }

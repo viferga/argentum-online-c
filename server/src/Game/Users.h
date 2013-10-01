@@ -32,6 +32,8 @@ struct UserListData
 {
 	struct UserData*		First;					///< Fisrt user on the list
 	struct UserData*		Last;					///< Last user on the list
+	uint32					Count;					///< Number of users
+	Mutex					MutexData;				///< Users mutex
 };
 
 ////////////////////////////////////////////////////////////
