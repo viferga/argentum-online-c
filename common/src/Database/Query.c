@@ -3,12 +3,15 @@
 ////////////////////////////////////////////////////////////
 #include <Database/Query.h>
 #include <Database/MySQL.h>
+#include <Database/Default.h>
 
 /////////////////////////////////////////////////////////////
 /// Makes a query to the database
 /////////////////////////////////////////////////////////////
-void * Query(struct DataBase * DB, char * Query, ...)
+void * Query(char * Query, ...)
 {
+	struct DataBase * DB = DataBaseGetDefault();
+
 	// Check if the database is avaible
 	if (DB && DB->Connection)
 	{
@@ -69,8 +72,10 @@ void * Query(struct DataBase * DB, char * Query, ...)
 /////////////////////////////////////////////////////////////
 /// Process the query of database and returns it
 /////////////////////////////////////////////////////////////
-bool QueryGet(struct DataBase * DB, char * QueryResult, void * Result)
+bool QueryGet(char * QueryResult, void * Result)
 {
+	struct DataBase * DB = DataBaseGetDefault();
+
 	// Check if the database is avaible
 	if (DB && DB->Connection && Result)
 	{

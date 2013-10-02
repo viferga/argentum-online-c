@@ -1,14 +1,14 @@
-#ifndef CORE_USERS_H
-#define CORE_USERS_H
+#ifndef GAME_USERS_H
+#define GAME_USERS_H
 
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Types.h>
+#include <Database/Accounts.h>
 #include <Network/Protocol.h>
 #include <System/Thread.h>
 #include <System/Mutex.h>
-// #include <Database/Accounts.h>
 
 ////////////////////////////////////////////////////////////
 //Member data
@@ -20,9 +20,7 @@ struct UserData
 	Mutex					MutexData;				///< User mutex
 	struct ConnectionData	Connection;				///< User connection data
 	bool					Logged;					///< User login status
-	char					Name[0x40];				///< Account name
-	char					Password[0x40];			///< Account password
-	char					Players[0x06][0x20];	///< Account players
+	struct AccountData		Account;				///< Account associated to the
 
 	struct UserData*		Next;					///< Next user data
 	struct UserData*		Previous;				///< Previous user data
@@ -81,4 +79,4 @@ void UserWaitUntilRemoved(struct UserData * User);
 ////////////////////////////////////////////////////////////
 void UserParseData(void * User);
 
-#endif // CORE_USERS_H
+#endif // GAME_USERS_H

@@ -4,9 +4,21 @@
 #include <Database/Players.h>
 
 ////////////////////////////////////////////////////////////
+/// Initialize the player
+////////////////////////////////////////////////////////////
+void PlayerInitialize(struct PlayerData * Player)
+{
+	Player->Name[0]		= NULLCHAR;
+	Player->Desc[0]		= NULLCHAR;
+	Player->Active		= false;
+
+	// todo ...
+}
+
+////////////////////////////////////////////////////////////
 /// Connect the player
 ////////////////////////////////////////////////////////////
-bool PlayerLogin(struct UserData * User)
+bool PlayerLogin(struct PlayerData * Player)
 {
 	// todo:
 
@@ -27,7 +39,7 @@ bool PlayerLogin(struct UserData * User)
 	return true;
 }
 
-bool PlayerDisconnect(struct UserData * Data)
+bool PlayerDisconnect(struct PlayerData * Player)
 {
 	// todo:
 
@@ -36,28 +48,28 @@ bool PlayerDisconnect(struct UserData * Data)
 	return true;
 }
 
-bool PlayerExist(struct UserData * User)
+bool PlayerExist(struct PlayerData * Player)
 {
 	// todo: checks if a player exist in the database
 
 	return true;
 }
 
-bool PlayerCheckBan(struct UserData * User)
+bool PlayerCheckBan(struct PlayerData * Player)
 {
 	// todo: checks if a player is banned
 
 	return true;
 }
 
-bool PlayerCreate(struct UserData * User)
+bool PlayerCreate(struct PlayerData * Player)
 {
 	// todo: creates a new player and saves de values from input player (User)
 
 	return true;
 }
 
-bool PlayerDelete(struct UserData * User)
+bool PlayerDelete(struct PlayerData * Player)
 {
 	// todo: removes a player from database
 

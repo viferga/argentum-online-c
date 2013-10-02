@@ -280,12 +280,44 @@ bool HandlePacketLogin(struct UserData * User)
 			return false;
 		}
 
-		// Get the data
-		strcpy(User->Name, User->Connection.Packet.Login.User);
-		strcpy(User->Password, User->Connection.Packet.Login.Password);
-
 		// Login
-		return AccountLogin(DataBaseGetDefault(), User);
+		if (AccountLogin(&User->Account, User->Connection.Packet.Login.User, User->Connection.Packet.Login.Password))
+		{
+			// todo:
+
+			// (inside Packet struct)
+			//struct AccountLoginSuccessPacket
+			//{
+			//	uint32 PlayerCount;
+			//	struct PlayerAppearence {
+			//		Name;
+			//		// some basic info
+			//	} Appearence;
+			//};
+			// struct AccountLoginSuccessPacket AccLoginSuccess;
+
+			// Copy info
+			// AccLoginSuccess = User->Account;
+
+			// Send packet (just account ids / names)
+			// ProtocolSendData(User, NETWORK_TYPE_LOGIN, NETWORK_CODE_ACCOUNT, &AccLoginSuccess, sizeof(AccountLoginSuccessPacket);
+			return true;
+		}
+		else
+		{
+			if (User->Account.Banned)
+			{
+				// The account is banned
+				ProtocolSendError(User, NETWORK_ERROR_ACC_BAN);
+			}
+			else
+			{
+				// The password is incorrect
+				ProtocolSendError(User, NETWORK_ERROR_ACC_PASS);
+			}
+		
+			return false;
+		}
 	}
 						
 	return false;
@@ -306,8 +338,10 @@ bool HandlePacketPlayer(struct UserData * User)
 			return false;
 		}
 
+		// todo ..
+
 		// Login the player
-		return PlayerLogin(User);
+		//return PlayerLogin(User);
 	}
 
 	return false;
