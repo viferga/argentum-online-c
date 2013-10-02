@@ -1,0 +1,189 @@
+#ifndef DATABASE_PLAYERS_H
+#define DATABASE_PLAYERS_H
+
+////////////////////////////////////////////////////////////
+// Headers
+////////////////////////////////////////////////////////////
+#include <Database/Query.h>
+#include <Game/Users.h>
+#include <Network/Protocol.h>
+
+////////////////////////////////////////////////////////////
+// Defines
+////////////////////////////////////////////////////////////
+#define	PLAYER_TABLE_DEFAULT	"players"
+#define PLAYER_INV_MAX_SLOTS	32
+#define PLAYER_INV_MAX_OBJ		50000
+#define PLAYER_SPELLS_MAX_SLOTS	32
+#define PLAYER_NAME_MAX_SIZE	0x20
+#define PLAYER_DESC_MAX_SIZE	0xFF
+
+enum
+{
+	PLAYER_CLASS_MAGE = 0x00,
+	PLAYER_CLASS_CLERIC,
+	PLAYER_CLASS_WARRIOR,
+	PLAYER_CLASS_ASSASIN,
+	PLAYER_CLASS_THIEF,
+	PLAYER_CLASS_BARD,
+	PLAYER_CLASS_DRUID,
+	PLAYER_CLASS_BANDIT,
+	PLAYER_CLASS_PALADIN,
+	PLAYER_CLASS_HUNTER,
+	PLAYER_CLASS_FISHER,
+	PLAYER_CLASS_BLACKSMITH,
+	PLAYER_CLASS_LUMBERJACK,
+	PLAYER_CLASS_MINER,
+	PLAYER_CLASS_CARPENTER,
+	PLAYER_CLASS_PIRAT,
+
+	PLAYER_CLASS_COUNT
+};
+
+enum
+{
+	PLAYER_CITY_ULLATHORPE = 0x00,
+	PLAYER_CITY_NIX,
+	PLAYER_CITY_BANDERBILL,
+	PLAYER_CITY_LINDOS,
+	PLAYER_CITY_ARGHAL,
+
+	PLAYER_CITY_COUNT
+};
+
+enum
+{
+	PLAYER_RACE_HUMAN = 0x00,
+	PLAYER_RACE_ELF,
+	PLAYER_RACE_DROW,
+	PLAYER_RACE_GNOME,
+	PLAYER_RACE_DWARF,
+
+	PLAYER_RACE_COUNT
+};
+
+enum
+{
+	PLAYER_GENERE_FEMALE = 0x00, // ladies first :P
+	PLAYER_GENERE_MALE,
+
+	PLAYER_GENERE_COUNT
+};
+
+enum
+{
+	PLAYER_SKILL_ = 0x00,
+
+	// todo
+
+	PLAYER_SKILL_COUNT
+};
+
+enum
+{
+	PLAYER_ATTR_ = 0x00,
+
+	// todo
+
+	PLAYER_ATTR_COUNT
+};
+
+
+////////////////////////////////////////////////////////////
+// Member Data
+////////////////////////////////////////////////////////////
+struct PlayerBasicInfo
+{
+	uint16 Class;
+	uint16 Race;
+	uint16 Genere;
+	uint16 City;
+};
+
+struct PlayerStats
+{
+	uint16 Level;
+	uint32 Exp;
+	uint32 Gold;
+
+	uint16 MaxHP, MinHP;	//< HP
+	uint16 MaxMAN, MinMAN;	//< Mana
+	uint16 MaxSTA, MinSTA;	//< Stamina
+	uint16 MaxHUN, MinHUN;	//< Hunger
+	uint16 MaxTHI, MinTHI;	//< Thirst
+
+	uint16 SkillsFree;
+	uint16 Skills[PLAYER_SKILL_COUNT];
+
+	uint8 Attributes[PLAYER_ATTR_COUNT];
+
+	uint16 Spells[PLAYER_SPELLS_MAX_SLOTS];
+};
+
+struct PlayerFlags
+{
+	bool Dead;
+	bool Hidden;
+	bool Trading;
+};
+
+struct PlayerObject
+{
+	uint32	Index;
+	uint32	Amount;
+	bool	Equipped;
+};
+
+struct PlayerInventory
+{
+	uint16 SlotCount;
+	struct PlayerObject Object[PLAYER_INV_MAX_SLOTS];
+
+	uint32	WeaponEqpIndex;
+	uint16	WeaponEqpSlot;
+
+	uint32	ArmorEqpIndex;
+	uint16	ArmorEqpSlot;
+
+	uint32	ShieldEqpIndex;
+	uint16	ShieldEqpSlot;
+
+	uint32	HelmetEqpIndex;
+	uint16	HelmetEqpSlot;
+	
+	uint32	ShipEqpIndex;
+	uint16	ShipEqpSlot;
+};
+
+struct PlayerData
+{
+	bool Active;						//< Check if player is ingame
+
+	char Name[PLAYER_NAME_MAX_SIZE];
+	char Desc[PLAYER_DESC_MAX_SIZE];
+
+	struct PlayerBasicInfo	BasicInfo;
+	struct PlayerStats		Stats;
+	struct PlayerFlags		Flags;
+	struct PlayerInventory	Inventory;
+};
+
+////////////////////////////////////////////////////////////
+/// Connect the player
+////////////////////////////////////////////////////////////
+bool PlayerLogin(struct UserData * User);
+
+// todo: doc
+
+bool PlayerDisconnect(struct UserData * Data);
+
+bool PlayerExist(struct UserData * User);
+
+bool PlayerCheckBan(struct UserData * User);
+
+bool PlayerCreate(struct UserData * User);
+
+bool PlayerDelete(struct UserData * User);
+
+#endif // DATABASE_PLAYERS_H
+

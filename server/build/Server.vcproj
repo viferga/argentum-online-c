@@ -201,6 +201,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\src\Database\Players.c"
+					>
+				</File>
+				<File
 					RelativePath="..\..\common\src\Database\Query.c"
 					>
 				</File>
@@ -428,6 +432,10 @@
 				</File>
 				<File
 					RelativePath="..\..\common\src\Database\MySQL.h"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Database\Players.h"
 					>
 				</File>
 				<File

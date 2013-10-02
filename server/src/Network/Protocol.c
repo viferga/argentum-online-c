@@ -7,6 +7,7 @@
 #include <Game/Users.h>
 #include <Database/Default.h>
 #include <Database/Accounts.h>
+#include <Database/Players.h>
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -135,7 +136,7 @@ bool ProtocolParser(struct UserData * User, uint8 * Data, int32 DataSize)
 					return ProtocolHandleUser(User);
 				}
 
-				if (ByteData > 0 )
+				if (ByteData > 0)
 				{
 					User->Connection.CurrentLength = 0;
 					User->Connection.Parser = PARSER_WAITING_DATA;
@@ -306,7 +307,7 @@ bool HandlePacketPlayer(struct UserData * User)
 		}
 
 		// Login the player
-		return UserConnect(User);
+		return PlayerLogin(User);
 	}
 
 	return false;

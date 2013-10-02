@@ -292,12 +292,3 @@ void UserParseData(void * User)
 	// Remove it
 	UserRemove(UserPtr);
 }
-
-////////////////////////////////////////////////////////////
-/// Connect the user
-////////////////////////////////////////////////////////////
-bool UserConnect(struct UserData * User)
-{
-	// todo
-	return true;
-}
