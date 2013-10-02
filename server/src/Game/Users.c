@@ -98,7 +98,7 @@ struct UserData * UserCreate()
 		User->Logged = false;
 
 		// Initialize account data
-		AccountInitialize(User);
+		AccountInitialize(&User->Account);
 
 		// Set parser status
 		User->Connection.Parser = PARSER_WAITING_PREAMBLE;
