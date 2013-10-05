@@ -9,7 +9,7 @@
 ////////////////////////////////////////////////////////////
 /// Get the current system time
 ///
-/// \return System time, in seconds
+/// \return System time, in milliseconds
 ///
 ////////////////////////////////////////////////////////////
 float SystemGetTime();
@@ -17,10 +17,10 @@ float SystemGetTime();
 ////////////////////////////////////////////////////////////
 /// Suspend the execution of the current thread for a specified time
 ///
-/// \param Time : Time to sleep, in seconds
+/// \param Time : Time to sleep, in milliseconds
 ///
 ////////////////////////////////////////////////////////////
-void SystemSleep(float Seconds);
+void SystemSleep(float Milliseconds);
 
 ////////////////////////////////////////////////////////////
 /// Assign the current thread to one processor. This ensures

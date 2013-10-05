@@ -41,7 +41,7 @@ void SystemTimeInitialize()
 ////////////////////////////////////////////////////////////
 /// Get the current system time
 ////////////////////////////////////////////////////////////
-double SystemGetTime()
+float SystemGetTime()
 {
     #ifdef TIME_ACCURATE_CLOCK
         struct timespec Time = {0, 0};
@@ -67,7 +67,7 @@ double SystemGetTime()
 ////////////////////////////////////////////////////////////
 /// Suspend the execution of the current thread for a specified time
 ////////////////////////////////////////////////////////////
-void SystemSleep(float Seconds)
+void SystemSleep(float Milliseconds)
 {
-    usleep((unsigned long)(Seconds * 1000000.0f));
+    usleep((unsigned long)(Milliseconds * 1000.0f));
 }

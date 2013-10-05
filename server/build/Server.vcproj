@@ -501,10 +501,6 @@
 					>
 				</File>
 				<File
-					RelativePath="..\..\common\src\Game\Timers.c"
-					>
-				</File>
-				<File
 					RelativePath="..\src\Game\Users.c"
 					>
 				</File>

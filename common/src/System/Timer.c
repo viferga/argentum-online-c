@@ -5,6 +5,14 @@
 #include <System/Platform.h>
 
 ////////////////////////////////////////////////////////////
+// Clears the timer
+////////////////////////////////////////////////////////////
+void TimerClear(struct Timer * TimerData)
+{
+	TimerData->ElapsedTime = TimerData->LastCounter = 0.0f;
+}
+
+////////////////////////////////////////////////////////////
 // Reset the timer to 0
 ////////////////////////////////////////////////////////////
 void TimerReset(struct Timer * TimerData)
@@ -19,12 +27,12 @@ void TimerReset(struct Timer * TimerData)
 ////////////////////////////////////////////////////////////
 // Check time
 ////////////////////////////////////////////////////////////
-bool TimerCheck(struct Timer * TimerData, uint32 Time)
+bool TimerCheck(struct Timer * TimerData, float Interval)
 {
 	// Update elapsed time
 	TimerData->ElapsedTime = SystemGetTime();
 
-	if ( TimerData->ElapsedTime - TimerData->LastCounter >= Time )
+	if (TimerData->ElapsedTime - TimerData->LastCounter >= Interval)
 	{
 		TimerReset(TimerData);
 		return true;
