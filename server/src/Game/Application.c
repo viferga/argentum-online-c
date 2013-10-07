@@ -29,6 +29,10 @@ bool ApplicationInitialize()
 	if (!DataBaseInitialize())
 		return false;
 
+	// Initialize timer manager (1ms of delay by default)
+	if (!TimerManagerInitialize(1.0f))
+		return false;
+
 	// Initialize users
 	if (!UsersInitialize())
 		return false;
@@ -75,6 +79,9 @@ bool ApplicationDestroy()
 	// Destroy users
 	if (!UsersDestroy())
 		return false;
+
+	// Destroy timer manager
+	TimerManagerDestroy();
 
 	// Destroy database
 	if (!DataBaseDestroy())

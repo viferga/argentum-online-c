@@ -18,7 +18,7 @@
 ////////////////////////////////////////////////////////////
 struct TimerNode
 {
-	struct Timer	Impl;			///< Timer object
+	float			Tick;			///< Time of the next tick
 	float			Interval;		///< Timer interval
 
 	Thread			ThreadData;		///< Thread callback
@@ -37,9 +37,12 @@ struct TimerNode
 //		interval + (initial_time % interval)
 //		sort the Id array
 
-//	in the coordinator
+//	in the coordinator (when sorted)
 //		if (elapsed_time < timer[i].interval)
 //			exit for
+
+// need to sort always that a Tick value is updated
+//		timer_add, timer_set, timer_update
 
 
 struct TimerManagerData
@@ -47,7 +50,7 @@ struct TimerManagerData
 	uint32				Count;						///< Current timers working
 	struct TimerNode	Timers[TIMERS_MAX_SIZE];	///< Vector of timers
 	uint32				Id[TIMERS_MAX_SIZE];		///< Map ids to timers vector (todo: sort it in descendent interval order)
-	//Mutex				MutexData;					///< Mutex for timers
+	Mutex				MutexData;					///< Mutex for timers
 	Thread				ThreadData;					///< Thread for updating timers
 	float				Delay;						///< Delay the updating
 	bool				Run;						///< Run thread worker	
@@ -58,16 +61,48 @@ struct TimerManagerData
 ////////////////////////////////////////////////////////////
 void TimerNodeInitialize(struct TimerNode * Timer)
 {
-	TimerClear(&Timer->Impl);
-
+	// Iitialize all attributes
+	Timer->Tick = 0.0f;
 	Timer->Interval = 0.0f;
 	Timer->Callback = NULL;
 	Timer->Period = false;
 	Timer->Remove = false;
 
+	// Initialize mutex
 	MutexInitialize(&Timer->MutexData);
 
+	// Initialize condition
 	ConditionInitialize(&Timer->ConditionData);
+}
+
+////////////////////////////////////////////////////////////
+/// Set the timer interval
+////////////////////////////////////////////////////////////
+float TimerNodeSetInterval(struct TimerNode * Timer, float Interval)
+{
+	float Tick = 0.0f;
+
+	// Signal all threads
+	ConditionBroadcast(&Timer->ConditionData);
+
+	// Lock mutex
+	MutexLock(&Timer->MutexData);
+
+	// If timer is active
+	if (Timer->Interval != 0.0f)
+	{
+		// Set the interval
+		Timer->Interval = Interval;
+
+		// Set the next tick
+		Tick = Timer->Tick = SystemGetTime() + Timer->Interval;
+	}
+
+	// Unlock mutex
+	MutexUnlock(&Timer->MutexData);
+
+	// Return time of the new tick
+	return Tick;
 }
 
 ////////////////////////////////////////////////////////////
@@ -75,22 +110,27 @@ void TimerNodeInitialize(struct TimerNode * Timer)
 ////////////////////////////////////////////////////////////
 void TimerNodeShutdown(struct TimerNode * Timer)
 {
+	// Signal all threads
 	ConditionBroadcast(&Timer->ConditionData);
 
+	// Lock mutex
 	MutexLock(&Timer->MutexData);
 
-	TimerClear(&Timer->Impl);
-
+	// Reset all attributes
+	Timer->Tick = 0.0f;
 	Timer->Interval = 0.0f;
 	Timer->Period = false;
 	
 	Timer->Callback = NULL;
 	Timer->Remove = false;
 
+	// Unlock mutex
 	MutexUnlock(&Timer->MutexData);
 
+	// Wait for thread execusion
 	ThreadWait(&Timer->ThreadData);
 
+	// Terminate thread
 	ThreadTerminate(&Timer->ThreadData);
 }
 
@@ -99,8 +139,13 @@ void TimerNodeShutdown(struct TimerNode * Timer)
 ////////////////////////////////////////////////////////////
 void TimerNodeDestroy(struct TimerNode * Timer)
 {
+	// Ensure each timer thread is finished
+	ThreadTerminate(&Timer->ThreadData);
+
+	// Destroy condition
 	ConditionDestroy(&Timer->ConditionData);
 
+	// Destroy mutex
 	MutexDestroy(&Timer->MutexData);
 }
 
@@ -114,23 +159,31 @@ void TimerNodeRoutine(void * UserData)
 
 	while (RunTimerRoutine)
 	{
+		// Lock mutex
 		MutexLock(&Timer->MutexData);
 
+		// If timer is active
 		if (Timer->Interval > 0.0f)
 		{
+			// Wait until the next tick
 			ConditionWait(&Timer->ConditionData, &Timer->MutexData);
 
+			// Call to the function
 			Timer->Callback();
 
+			// If not period, exit
 			RunTimerRoutine = Timer->Period;
 		}
 		else
 		{
+			// If not active, exit
 			RunTimerRoutine = false;
 		}
 		
+		// Set remove attribute
 		Timer->Remove = !RunTimerRoutine;
 
+		// Unlock mutex
 		MutexUnlock(&Timer->MutexData);
 	}
 }
@@ -140,13 +193,16 @@ void TimerNodeRoutine(void * UserData)
 ////////////////////////////////////////////////////////////
 void TimerNodeLaunch(struct TimerNode * Timer, float Interval, CallbackType Callback, bool Period)
 {
+	// Initialize attributes
 	Timer->Interval	= Interval;
 	Timer->Callback	= Callback;
 	Timer->Period	= Period;
 	Timer->Remove	= false;
 
-	TimerReset(&Timer->Impl);
+	// Set the next tick
+	Timer->Tick = SystemGetTime() + Timer->Interval;
 
+	// Launch timer routine
 	ThreadLaunch(&Timer->ThreadData, (FuncType)&TimerNodeRoutine, (void*)Timer);
 }
 
@@ -161,18 +217,25 @@ void TimerManagerRoutine(void * UserData)
 
 	do
 	{
-//		MutexLock(&Manager->MutexData);
+		float ElapsedTime = SystemGetTime();
+
+		// Lock manager mutex
+		MutexLock(&Manager->MutexData);
 
 		// Update timers
 		for (i = 0; i < Manager->Count; i++)
 		{
-			//MutexLock(&Manager->Timers[Manager->Id[i]].MutexData);
-
 			if (Manager->Timers[Manager->Id[i]].Remove == false)
 			{
-				if (TimerCheck(&Manager->Timers[Manager->Id[i]].Impl, Manager->Timers[Manager->Id[i]].Interval))
+				if (ElapsedTime > Manager->Timers[Manager->Id[i]].Tick)
 				{
+					// Signal tick to the timer  routine
 					ConditionSignal(&Manager->Timers[Manager->Id[i]].ConditionData);
+
+					// Update next tick
+					Manager->Timers[Manager->Id[i]].Tick = ElapsedTime + Manager->Timers[Manager->Id[i]].Interval;
+
+					// todo: sort properly Id array by tick value
 				}
 			}
 			else
@@ -182,6 +245,7 @@ void TimerManagerRoutine(void * UserData)
 				// Remove
 				if (Manager->Timers[Manager->Id[i]].Interval != 0.0f)
 				{
+					// Shutdown timer routine
 					TimerNodeShutdown(&Manager->Timers[Manager->Id[i]]);
 				}
 
@@ -192,8 +256,6 @@ void TimerManagerRoutine(void * UserData)
 
 				Manager->Id[Manager->Count] = TIMERS_INVALID_ID;
 			}
-
-			//MutexUnlock(&Manager->Timers[Manager->Id[i]].MutexData);
 		}
 
 		RunManagerRoutine = Manager->Run;
@@ -202,13 +264,16 @@ void TimerManagerRoutine(void * UserData)
 		{
 			float Delay = Manager->Delay;
 
-//			MutexUnlock(&Manager->MutexData);
+			// Unlock manager mutex
+			MutexUnlock(&Manager->MutexData);
 
+			// Sleep delay
 			SystemSleep(Delay);
 		}
 		else
 		{
-//			MutexUnlock(&Manager->MutexData);
+			// Unlock manager mutex
+			MutexUnlock(&Manager->MutexData);
 		}
 
 	} while (RunManagerRoutine);
@@ -222,6 +287,7 @@ bool TimerManagerInitialize(float Delay)
 {
 	uint32 i;
 
+	// Initialize all timers
 	for (i = 0; i < TIMERS_MAX_SIZE; i++)
 	{
 		TimerNodeInitialize(&TimerManager.Timers[i]);
@@ -229,12 +295,15 @@ bool TimerManagerInitialize(float Delay)
 		TimerManager.Id[i] = TIMERS_INVALID_ID;
 	}
 
-	TimerManager.Delay = Delay;
+	// Reset attributes
 	TimerManager.Count = 0;
 	TimerManager.Run = true;
+	TimerManager.Delay = Delay;
 
-//	MutexInitialize(&TimerManager.MutexData);
+	// Initialize mutex
+	MutexInitialize(&TimerManager.MutexData);
 
+	// Launch routine
 	ThreadLaunch(&TimerManager.ThreadData, (FuncType)&TimerManagerRoutine, (void*)&TimerManager);
 
 	return true;
@@ -247,35 +316,34 @@ void TimerManagerDestroy()
 {
 	uint32 i;
 
-//	MutexLock(&TimerManager.MutexData);
+	// Mutex lock
+	MutexLock(&TimerManager.MutexData);
 
+	// Shutdown manager routine
 	TimerManager.Run = false;
 
+	// Unlock mutex
+	MutexUnlock(&TimerManager.MutexData);
+
+	// Wait until thread is finished
+	ThreadWait(&TimerManager.ThreadData);
+
+	// Destroy mutex
+	MutexDestroy(&TimerManager.MutexData);
+
+	// Clear timer array
 	for (i = 0; i < TIMERS_MAX_SIZE; i++)
 	{
-		if (TimerManager.Timers[i].Interval > 0.0f)
-		{
-			TimerNodeShutdown(&TimerManager.Timers[i]);
-		}
-		else
-		{
-			// Ensure thread is finished
-			ThreadTerminate(&TimerManager.Timers[i].ThreadData);
-		}
-
+		// Destroy timer
 		TimerNodeDestroy(&TimerManager.Timers[i]);
 
+		// Clear timer id
 		TimerManager.Id[i] = TIMERS_INVALID_ID;
 	}
 
+	// Reset manager attributes
 	TimerManager.Delay = 0.0f;
 	TimerManager.Count = 0;
-
-//	MutexUnlock(&TimerManager.MutexData);
-
-	ThreadWait(&TimerManager.ThreadData);
-
-//	MutexDestroy(&TimerManager.MutexData);
 }
 
 ////////////////////////////////////////////////////////////
@@ -301,7 +369,7 @@ uint32 TimerManagerGetShutdownId()
 ////////////////////////////////////////////////////////////
 uint32 TimerManagerAdd(float Interval, CallbackType Callback, bool Period)
 {
-//	MutexLock(&TimerManager.MutexData);
+	MutexLock(&TimerManager.MutexData);
 
 	if (TimerManager.Count < TIMERS_MAX_SIZE)
 	{
@@ -309,17 +377,19 @@ uint32 TimerManagerAdd(float Interval, CallbackType Callback, bool Period)
 
 		if (ShutdownId != TIMERS_INVALID_ID)
 		{
+			// todo: sort properly Id array by tick value (pass tick value by args on Launch?)
+
 			TimerManager.Id[TimerManager.Count++] = ShutdownId;
 
-			TimerNodeLaunch(&TimerManager.Timers[ShutdownId], Interval, Callback, Period);
-		}
+			MutexUnlock(&TimerManager.MutexData);
 
-//		MutexUnlock(&TimerManager.MutexData);
-	
-		return ShutdownId;
+			TimerNodeLaunch(&TimerManager.Timers[ShutdownId], Interval, Callback, Period);
+
+			return ShutdownId;
+		}
 	}
 
-//	MutexUnlock(&TimerManager.MutexData);
+	MutexUnlock(&TimerManager.MutexData);
 	
 	return TIMERS_INVALID_ID;
 }
@@ -329,25 +399,20 @@ uint32 TimerManagerAdd(float Interval, CallbackType Callback, bool Period)
 ////////////////////////////////////////////////////////////
 void TimerManagerSet(uint32 Id, float Interval)
 {
-//	MutexLock(&TimerManager.MutexData);
-
-	// todo
-
-	if (TimerManager.Count > 0 && Id != TIMERS_INVALID_ID)
+	if (Id != TIMERS_INVALID_ID)
 	{
-		//if (TimerManager.Timers[Id].Interval != 0.0f)
-		//{
-		MutexLock(&TimerManager.Timers[Id].MutexData);
+		// Set the interval
+		float Tick = TimerNodeSetInterval(&TimerManager.Timers[Id], Interval);
 
-		TimerReset(&TimerManager.Timers[Id].Impl);
+		// Lock manager mutex
+		MutexLock(&TimerManager.MutexData);
 
-		TimerManager.Timers[Id].Interval = Interval;
+		// Update id array by next tick value
+		// (todo)
 
-		MutexUnlock(&TimerManager.Timers[Id].MutexData);
-		//}
+		// Unlock manager mutex
+		MutexUnlock(&TimerManager.MutexData);
 	}
-
-//	MutexUnlock(&TimerManager.MutexData);
 }
 
 ////////////////////////////////////////////////////////////
@@ -355,34 +420,36 @@ void TimerManagerSet(uint32 Id, float Interval)
 ////////////////////////////////////////////////////////////
 void TimerManagerRemove(uint32 Id)
 {
-//	MutexLock(&TimerManager.MutexData);
-
 	if (Id != TIMERS_INVALID_ID)
 	{
 		uint32 i;
+
+		MutexLock(&TimerManager.MutexData);
 
 		for (i = 0; i < TimerManager.Count; i++)
 		{
 			if (TimerManager.Id[i] == Id)
 			{
-				if (TimerManager.Timers[Id].Interval != 0.0f)
-				{
-					TimerNodeShutdown(&TimerManager.Timers[Id]);
-				}
-
 				if (i != (--TimerManager.Count))
 				{
+					// todo: sort properly Id array by tick value
+
 					TimerManager.Id[i] = TimerManager.Id[TimerManager.Count];
 				}
 
 				TimerManager.Id[TimerManager.Count] = TIMERS_INVALID_ID;
 
-//				MutexUnlock(&TimerManager.MutexData);
+				MutexUnlock(&TimerManager.MutexData);
+
+				if (TimerManager.Timers[Id].Interval != 0.0f)
+				{
+					TimerNodeShutdown(&TimerManager.Timers[Id]);
+				}
 
 				return;
 			}
 		}
+
+		MutexUnlock(&TimerManager.MutexData);
 	}
-		
-//	MutexUnlock(&TimerManager.MutexData);
 }

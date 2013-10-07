@@ -34,7 +34,26 @@ bool TimerCheck(struct Timer * TimerData, float Interval)
 
 	if (TimerData->ElapsedTime - TimerData->LastCounter >= Interval)
 	{
-		TimerReset(TimerData);
+		// Reset
+		TimerData->LastCounter = TimerData->ElapsedTime;
+		return true;
+	}
+
+	return false;
+}
+
+////////////////////////////////////////////////////////////
+// Check time by specified elapsed time
+////////////////////////////////////////////////////////////
+bool TimerCheckEx(struct Timer * TimerData, float ElapsedTime, float Interval)
+{
+	// Update elapsed time
+	TimerData->ElapsedTime = ElapsedTime;
+
+	if (TimerData->ElapsedTime - TimerData->LastCounter >= Interval)
+	{
+		// Reset
+		TimerData->LastCounter = TimerData->ElapsedTime;
 		return true;
 	}
 
