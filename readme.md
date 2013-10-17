@@ -33,7 +33,7 @@ __ACKNOWLEDGMENTS__
 
 SFML (<http://www.sfml-dev.org/>) : By cross-platform socket and thread support.
 
-Pablo Ignacio Márquez (Gulfas Morgolok <morgolock@speedy.com.ar>) : For creating Argentum Online.
+Gulfas Morgolok (Pablo Ignacio Marquez <morgolock@speedy.com.ar>) : For creating Argentum Online.
 
 - - -
 
