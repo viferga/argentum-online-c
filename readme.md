@@ -1,6 +1,6 @@
 ![](https://bitbucket-assetroot.s3.amazonaws.com/c/photos/2012/Dec/26/argentum-online-c-logo-1554735323-0_avatar.png?raw=true "Distributed Math Engine")
 ### __Argentum Online C__
-__Argentum Online C is a cross-platform mmorpg which keeps the original essence of Argentum Online as combats, magics, guilds, although it has new implementations as 3D graphics engine, new gameplay, and a better performance, among others__
+__A cross-platform mmorpg which keeps the original essence of Argentum Online as combats, magics, guilds, although it has new implementations as 3D graphics engine, new gameplay, and a better performance, among others__
 
 
 
@@ -25,6 +25,15 @@ GNU Affero General Public License for more details.
 You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <http://www.gnu.org/licenses/>
 
+
+- - -
+
+
+__ACKNOWLEDGMENTS__
+
+SFML (<http://www.sfml-dev.org/>) : By cross-platform socket and thread support.
+
+Pablo Ignacio Márquez (Gulfas Morgolok <morgolock@speedy.com.ar>) : For creating Argentum Online.
 
 - - -
 
