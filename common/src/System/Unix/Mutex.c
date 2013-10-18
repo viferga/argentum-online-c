@@ -8,7 +8,11 @@
 ////////////////////////////////////////////////////////////
 void MutexInitialize(Mutex * MutexEx)
 {
-    pthread_mutex_init(MutexEx, NULL);
+#	ifdef THREADING_USE_MUTEX
+		pthread_mutex_init(MutexEx, NULL);
+#	else
+		pthread_spin_init(MutexEx, PTHREAD_PROCESS_PRIVATE);
+#	endif
 }
 
 
@@ -17,7 +21,11 @@ void MutexInitialize(Mutex * MutexEx)
 ////////////////////////////////////////////////////////////
 void MutexDestroy(Mutex * MutexEx)
 {
-    pthread_mutex_destroy(MutexEx);
+#	ifdef THREADING_USE_MUTEX
+		pthread_mutex_destroy(MutexEx);
+#	else
+		pthread_spin_destroy(MutexEx);
+#	endif
 }
 
 
@@ -26,7 +34,11 @@ void MutexDestroy(Mutex * MutexEx)
 ////////////////////////////////////////////////////////////
 void MutexLock(Mutex * MutexEx)
 {
-    pthread_mutex_lock(MutexEx);
+#	ifdef THREADING_USE_MUTEX
+		pthread_mutex_lock(MutexEx);
+#	else
+		pthread_spin_lock(MutexEx);
+#	endif
 }
 
 
@@ -35,5 +47,9 @@ void MutexLock(Mutex * MutexEx)
 ////////////////////////////////////////////////////////////
 void MutexUnlock(Mutex * MutexEx)
 {
-    pthread_mutex_unlock(MutexEx);
+#	ifdef THREADING_USE_MUTEX
+		pthread_mutex_unlock(MutexEx);
+#	else
+		pthread_spin_unlock(MutexEx);
+#	endif
 }
