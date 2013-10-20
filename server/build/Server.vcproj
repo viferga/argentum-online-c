@@ -345,7 +345,7 @@
 				Name="Database"
 				>
 				<File
-					RelativePath="..\src\Database\Accounts.c"
+					RelativePath="..\src\Database\Account.c"
 					>
 				</File>
 				<File
@@ -357,7 +357,11 @@
 					>
 				</File>
 				<File
-					RelativePath="..\src\Database\Players.c"
+					RelativePath="..\src\Database\Npc.c"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Database\Player.c"
 					>
 				</File>
 				<File
@@ -493,6 +497,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\src\Game\Character.c"
+					>
+				</File>
+				<File
 					RelativePath="..\src\Game\Console.c"
 					>
 				</File>
@@ -501,7 +509,11 @@
 					>
 				</File>
 				<File
-					RelativePath="..\src\Game\Users.c"
+					RelativePath="..\src\Game\User.c"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Game\Weather.c"
 					>
 				</File>
 			</Filter>
@@ -587,7 +599,7 @@
 				Name="Database"
 				>
 				<File
-					RelativePath="..\src\Database\Accounts.h"
+					RelativePath="..\src\Database\Account.h"
 					>
 				</File>
 				<File
@@ -603,7 +615,11 @@
 					>
 				</File>
 				<File
-					RelativePath="..\src\Database\Players.h"
+					RelativePath="..\src\Database\Npc.h"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Database\Player.h"
 					>
 				</File>
 				<File
@@ -739,6 +755,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\src\Game\Character.h"
+					>
+				</File>
+				<File
 					RelativePath="..\src\Game\Console.h"
 					>
 				</File>
@@ -747,11 +767,11 @@
 					>
 				</File>
 				<File
-					RelativePath="..\..\common\src\Game\Timers.h"
+					RelativePath="..\src\Game\User.h"
 					>
 				</File>
 				<File
-					RelativePath="..\src\Game\Users.h"
+					RelativePath="..\src\Game\Weather.h"
 					>
 				</File>
 			</Filter>

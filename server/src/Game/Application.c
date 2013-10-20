@@ -59,8 +59,8 @@ void ApplicationRun()
 	while (AppRun)
 	{
 
-		#ifdef DEBUG
-			Sleep(10);
+		#if (COMPILE_TYPE == DEBUG_MODE)
+			SystemSleep(10.0f);
 		#endif
 	}
 }

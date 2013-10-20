@@ -6,7 +6,7 @@
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct DataBase * DataBaseDefault;
+struct DataBase * DataBaseDefault = NULL;
 
 /////////////////////////////////////////////////////////////
 /// Initialize a default database
@@ -20,10 +20,22 @@ bool DataBaseInitialize()
 									  DATABASE_DEFAULT_NAME,
 									  DATABASE_DEFAULT_PORT);
 
-	if (DataBaseDefault)
-		return ConnectorInitialize(DataBaseDefault);
+	// Initialize
+	return (DataBaseDefault && ConnectorInitialize(DataBaseDefault));
+}
 
-	return false;
+/////////////////////////////////////////////////////////////
+/// Reconnect a default database
+/////////////////////////////////////////////////////////////
+bool DataBaseReconnect()
+{
+	if (!DataBaseDefault)
+	{
+		return DataBaseInitialize();
+	}
+
+	// Reset connector
+	return ConnectorReset(DataBaseDefault);
 }
 
 /////////////////////////////////////////////////////////////

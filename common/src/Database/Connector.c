@@ -3,13 +3,33 @@
 ////////////////////////////////////////////////////////////
 #include <Database/Connector.h>
 #include <Database/MySQL.h>
+#include <System/Memory/General.h>
+
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define CONNECTOR_DEFAULT_FLAGS		CLIENT_MULTI_STATEMENTS
+
+////////////////////////////////////////////////////////////
+/// Report an error in connector
+////////////////////////////////////////////////////////////
+bool ConnectorCriticalError(struct DataBase * DB)
+{
+	MessageError("Connector Error", "MySQL error %d: %s\n",
+				 mysql_errno((MYSQL*)DB->Connection),
+				 mysql_error((MYSQL*)DB->Connection));
+
+	ConnectorDestroy(DB);
+	
+	return DATABASE_ERROR;
+}
 
 ////////////////////////////////////////////////////////////
 /// Create a connector
 ////////////////////////////////////////////////////////////
 struct DataBase * ConnectorCreate(char * Server, char * User, char * Password, char * Database, uint32 Port)
 {
-	struct DataBase * DB = (struct DataBase*)malloc(sizeof(struct DataBase));
+	struct DataBase * DB = (struct DataBase*)Allocate(sizeof(struct DataBase));
 
 	if (DB)
 	{
@@ -32,23 +52,57 @@ bool ConnectorInitialize(struct DataBase * DB)
 {
 	if (DB)
 	{
+		// Initialize connection
 		DB->Connection = (void*)mysql_init(NULL);
 
-		if (DB->Connection == NULL)
+		if (DB->Connection != NULL)
 		{
-			MessageError("Connector Error", "%d: %s\n", mysql_errno((MYSQL*)DB->Connection), mysql_error((MYSQL*)DB->Connection));
-			ConnectorDestroy(DB);
-			return DATABASE_ERROR;
+			// Connect to server
+			if (mysql_real_connect((MYSQL*)DB->Connection, DB->Server, DB->User, DB->Password,
+									DB->Database, DB->Port, NULL, CONNECTOR_DEFAULT_FLAGS) != NULL)
+			{
+				// Set our database as default
+				if (!mysql_select_db(DB->Connection, DB->Database))
+				{
+					return DATABASE_SUCCESS;
+				}
+			}
 		}
 
-		if (mysql_real_connect((MYSQL*)DB->Connection, DB->Server, DB->User, DB->Password, DB->Database, 0, NULL, 0) == NULL)
+		return ConnectorCriticalError(DB);
+	}
+
+	return DATABASE_ERROR;
+}
+
+////////////////////////////////////////////////////////////
+/// Reconnect from MySQL database
+////////////////////////////////////////////////////////////
+bool ConnectorReset(struct DataBase * DB)
+{
+	if (DB)
+	{
+		// If not connected, just initialize connector
+		if (!DB->Connection)
 		{
-			MessageError("Connector Error", "MySQL error %d: %s\n", mysql_errno((MYSQL*)DB->Connection), mysql_error((MYSQL*)DB->Connection));
-			ConnectorDestroy(DB);
-			return DATABASE_ERROR;
+			return ConnectorInitialize(DB);
+		}
+		
+		// Close connection
+		mysql_close((MYSQL*)DB->Connection);
+
+		// Connect to server
+		if (mysql_real_connect((MYSQL*)DB->Connection, DB->Server, DB->User, DB->Password,
+								DB->Database, DB->Port, NULL, CONNECTOR_DEFAULT_FLAGS) != NULL)
+		{
+			// Set our database as default
+			if (!mysql_select_db(DB->Connection, DB->Database))
+			{
+				return DATABASE_SUCCESS;
+			}
 		}
 
-		return DATABASE_SUCCESS;
+		return ConnectorCriticalError(DB);
 	}
 
 	return DATABASE_ERROR;
@@ -62,6 +116,10 @@ bool ConnectorDestroy(struct DataBase * DB)
 	if (DB)
 	{
 		mysql_close((MYSQL*)DB->Connection);
+
+		DB->Connection = NULL;
+
+		Deallocate(DB);
 
 		return DATABASE_SUCCESS;
 	}

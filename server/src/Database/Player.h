@@ -1,5 +1,5 @@
-#ifndef DATABASE_PLAYERS_H
-#define DATABASE_PLAYERS_H
+#ifndef DATABASE_PLAYER_H
+#define DATABASE_PLAYER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -7,9 +7,9 @@
 #include <Database/Query.h>
 
 ////////////////////////////////////////////////////////////
-// Defines
+// Definitions
 ////////////////////////////////////////////////////////////
-#define	PLAYER_TABLE_DEFAULT	"players"
+#define	PLAYER_TABLE_DEFAULT	"player"
 #define PLAYER_INV_MAX_SLOTS	32
 #define PLAYER_INV_MAX_OBJ		50000
 #define PLAYER_SPELLS_MAX_SLOTS	32
@@ -18,7 +18,7 @@
 
 enum
 {
-	PLAYER_CLASS_MAGE = 0x00,
+	PLAYER_CLASS_MAGE = 0x00,		///< Old classes
 	PLAYER_CLASS_CLERIC,
 	PLAYER_CLASS_WARRIOR,
 	PLAYER_CLASS_ASSASIN,
@@ -34,35 +34,83 @@ enum
 	PLAYER_CLASS_MINER,
 	PLAYER_CLASS_CARPENTER,
 	PLAYER_CLASS_PIRAT,
+	PLAYER_CLASS_SHAMAN,			///< New classes
+	PLAYER_CLASS_SORCERER,
+	PLAYER_CLASS_MINDBENDER,
+	PLAYER_CLASS_PYROMANCER,
+	PLAYER_CLASS_NECROMANCER,
+	PLAYER_CLASS_ARACHNOMANCER,
+	PLAYER_CLASS_MEDIUM,
+	PLAYER_CLASS_SAGE,
+	PLAYER_CLASS_ACOLYTE,
+	PLAYER_CLASS_ARCHANGEL,
+	PLAYER_CLASS_AVATAR,
+	PLAYER_CLASS_ILLUSIONIST,
+	PLAYER_CLASS_JOKER,
+	PLAYER_CLASS_DERVISH,
+	PLAYER_CLASS_MONK,
+	PLAYER_CLASS_DAEMON,
+	PLAYER_CLASS_MASKED,
+	PLAYER_CLASS_MYSTICAL_SAILOR,
+	PLAYER_CLASS_GUARDIAN,
+	PLAYER_CLASS_RUNEMASTER,
+	PLAYER_CLASS_HERO,
+	PLAYER_CLASS_ARCANE_ROGUE,
+	PLAYER_CLASS_DRAGON_DISCIPLE,
+	PLAYER_CLASS_TAOIST,
+	PLAYER_CLASS_WATCHMAN,
+	PLAYER_CLASS_GLADIATOR,
+	PLAYER_CLASS_MASTER_OF_CHAINS,
+	PLAYER_CLASS_HITMAN,
+	PLAYER_CLASS_FIGHTER,
+	PLAYER_CLASS_MUSKETEER,
+	PLAYER_CLASS_TAMER,
+	PLAYER_CLASS_ARCHER,
+	PLAYER_CLASS_TAILOR,
+	PLAYER_CLASS_HORSEMAN,
+	PLAYER_CLASS_BERSERKER,
+	PLAYER_CLASS_FETISHIST,
 
 	PLAYER_CLASS_COUNT
 };
 
 enum
 {
-	PLAYER_CITY_ULLATHORPE = 0x00,
+	PLAYER_CITY_ULLATHORPE = 0x00,	///< Old cities
 	PLAYER_CITY_NIX,
 	PLAYER_CITY_BANDERBILL,
 	PLAYER_CITY_LINDOS,
 	PLAYER_CITY_ARGHAL,
+	//PLAYER_CITY_TODO,				///< New cities
 
 	PLAYER_CITY_COUNT
 };
 
 enum
 {
-	PLAYER_RACE_HUMAN = 0x00,
+	PLAYER_RACE_HUMAN = 0x00,		///< Old races
 	PLAYER_RACE_ELF,
 	PLAYER_RACE_DROW,
 	PLAYER_RACE_GNOME,
 	PLAYER_RACE_DWARF,
+	PLAYER_RACE_CTHULHU,			///< New races
+	PLAYER_RACE_MOON_ELF,
+	PLAYER_RACE_GHOUL,
+	PLAYER_RACE_TIEFLING,
+	PLAYER_RACE_TROLL,
+	PLAYER_RACE_ORC,
+	PLAYER_RACE_OGRE,
+	PLAYER_RACE_BASTET,
+	PLAYER_RACE_KOBOLD,
+	PLAYER_RACE_GAROU,
+	PLAYER_RACE_CENTAUR,
 
 	PLAYER_RACE_COUNT
 };
 
 enum
 {
-	PLAYER_GENERE_FEMALE = 0x00, // ladies first :P
+	PLAYER_GENERE_FEMALE = 0x00,	///< Ladies first :P
 	PLAYER_GENERE_MALE,
 
 	PLAYER_GENERE_COUNT
@@ -92,37 +140,38 @@ enum
 ////////////////////////////////////////////////////////////
 struct PlayerBasicInfo
 {
-	uint16 Class;
-	uint16 Race;
-	uint16 Genere;
-	uint16 City;
+	uint16	Class;
+	uint16	Race;
+	uint8	Genere;
+	uint16	City;
 };
 
 struct PlayerStats
 {
-	uint16 Level;
-	uint32 Exp;
-	uint32 Gold;
+	uint16	Level;
+	uint32	Exp;
+	uint32	Gold;
 
-	uint16 MaxHP, MinHP;	//< HP
-	uint16 MaxMAN, MinMAN;	//< Mana
-	uint16 MaxSTA, MinSTA;	//< Stamina
-	uint16 MaxHUN, MinHUN;	//< Hunger
-	uint16 MaxTHI, MinTHI;	//< Thirst
+	uint16	MaxHP, MinHP;	///< HP
+	uint16	MaxMAN, MinMAN;	///< Mana
+	uint16	MaxSTA, MinSTA;	///< Stamina
+	uint16	MaxHUN, MinHUN;	///< Hunger
+	uint16	MaxTHI, MinTHI;	///< Thirst
 
-	uint16 SkillsFree;
-	uint16 Skills[PLAYER_SKILL_COUNT];
+	uint16	SkillsFree;
+	uint16	Skills[PLAYER_SKILL_COUNT];
 
-	uint8 Attributes[PLAYER_ATTR_COUNT];
+	uint8	Attributes[PLAYER_ATTR_COUNT];
 
-	uint16 Spells[PLAYER_SPELLS_MAX_SLOTS];
+	uint16	Spells[PLAYER_SPELLS_MAX_SLOTS];
 };
 
 struct PlayerFlags
 {
-	bool Dead;
-	bool Hidden;
-	bool Trading;
+	bool	Dead;
+	bool	Poisoned;
+	bool	Hidden;
+	bool	Trading;
 };
 
 struct PlayerObject
@@ -134,9 +183,6 @@ struct PlayerObject
 
 struct PlayerInventory
 {
-	uint16 SlotCount;
-	struct PlayerObject Object[PLAYER_INV_MAX_SLOTS];
-
 	uint32	WeaponEqpIndex;
 	uint16	WeaponEqpSlot;
 
@@ -151,6 +197,9 @@ struct PlayerInventory
 	
 	uint32	ShipEqpIndex;
 	uint16	ShipEqpSlot;
+
+	uint16				Count;
+	struct PlayerObject	Objects[PLAYER_INV_MAX_SLOTS];
 };
 
 struct PlayerData
@@ -201,5 +250,5 @@ bool PlayerCreate(struct PlayerData * Player);
 ////////////////////////////////////////////////////////////
 bool PlayerDelete(struct PlayerData * Player);
 
-#endif // DATABASE_PLAYERS_H
+#endif // DATABASE_PLAYER_H
 

@@ -30,7 +30,7 @@ typedef enum
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct ResourceHeader
+struct ResourceFileHeader
 {
 	uint32	Version;			//< Resource version
 	char	Description[0xFF];	//< Resource description
@@ -41,13 +41,14 @@ struct ResourceHeader
 ////////////////////////////////////////////////////////////
 bool IOHelperOpen(FILE** pFile, const char * filename, const char * mode);
 
+#define fopen       IOHelperOpen
+
 ////////////////////////////////////////////////////////////
-// Read field helper method
+// Read field helper method (todo: remove this)
 ////////////////////////////////////////////////////////////
 void IOHelperReadField(char * Destination, char * Source, char Separator, uint32 Position);
 
 #define sreadfield	IOHelperReadField
-#define fopen       IOHelperOpen
 
 ////////////////////////////////////////////////////////////
 // Function defines

@@ -1,40 +1,34 @@
-#ifndef DATABASE_ACCOUNTS_H
-#define DATABASE_ACCOUNTS_H
+#ifndef DATABASE_ACCOUNT_H
+#define DATABASE_ACCOUNT_H
 
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Database/Query.h>
-#include <Database/Players.h>
+#include <Database/Player.h>
 
 ////////////////////////////////////////////////////////////
-// Table design :
-//		id			-> (autoincrement)
-//		name		-> string [64]
-//		password	-> string [64]
-//		email		-> string [64]
-//		ip			-> string [15]
-//		ban			-> boolean
-//		player[6]	-> string [32]
-///////////////////////////////////////////////////////////
-
+// Definitions
 ////////////////////////////////////////////////////////////
-// Defines
-////////////////////////////////////////////////////////////
-#define ACCOUNT_PLAYERS_SIZE	0x06
-#define	ACCOUNT_TABLE_DEFAULT	"accounts"
+#define	ACCOUNT_TABLE_DEFAULT	"account"
+#define ACCOUNT_NAME_SIZE		0x40
+#define ACCOUNT_PASS_SIZE		0x40
+#define ACCOUNT_MAIL_SIZE		0xFF
 
 ////////////////////////////////////////////////////////////
 // Member Data
 ////////////////////////////////////////////////////////////
 struct AccountData 
 {
-	char				Name[0x40];		///< Account name
-	char				Password[0x40];	///< Account password
-	char				Email[0x40];	///< Account email
-	bool				Banned;			///< Account ban status
-	bool				Logged;			///< Check if account is logged in
-	struct PlayerData *	Players;		///< Players associated to the user
+	uint32				Id;								///< Account id
+	char				Name[ACCOUNT_NAME_SIZE];		///< Account name
+	char				Password[ACCOUNT_PASS_SIZE];	///< Account password
+	char				Email[ACCOUNT_MAIL_SIZE];		///< Account email
+	bool				Banned;							///< Account ban status
+	bool				Logged;							///< Check if account is logged in
+	bool				Active;							///< Check if account is activated
+	uint32				Count;							///< Players count
+	struct PlayerData *	Players;						///< Players associated to the user
 };
 
 ////////////////////////////////////////////////////////////
@@ -50,7 +44,7 @@ bool AccountExist(struct AccountData * Account);
 ////////////////////////////////////////////////////////////
 ///	Check if the password is correct
 ////////////////////////////////////////////////////////////
-bool AccountCheckPassword(struct AccountData * Account);
+bool AccountCheckPassword(struct AccountData * Account, char * Password);
 
 ////////////////////////////////////////////////////////////
 ///	Check if the email is correct
@@ -58,23 +52,13 @@ bool AccountCheckPassword(struct AccountData * Account);
 bool AccountCheckEmail(struct AccountData * Account, char * Email);
 
 ////////////////////////////////////////////////////////////
-///	Check if the account is banned
-////////////////////////////////////////////////////////////
-bool AccountCheckBan(struct AccountData * Account);
-
-////////////////////////////////////////////////////////////
-/// Ban an account
-////////////////////////////////////////////////////////////
-bool AccountSetBan(struct AccountData * Account, bool Ban);
-
-////////////////////////////////////////////////////////////
 ///	Login account
 ////////////////////////////////////////////////////////////
-bool AccountLogin(struct AccountData * Account, char * Name, char * Password);
+bool AccountLogin(struct AccountData * Account, char * Name);
 
 ////////////////////////////////////////////////////////////
 ///	Save an account
 ////////////////////////////////////////////////////////////
 bool AccountExit(struct AccountData * Account);
 
-#endif // DATABASE_ACCOUNTS_H
+#endif // DATABASE_ACCOUNT_H

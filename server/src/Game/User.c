@@ -1,14 +1,83 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Game/Users.h>
+#include <Game/User.h>
 #include <System/Memory/General.h>
-#include <Database/Accounts.h>
+#include <Database/Account.h>
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
 struct UserListData		UserList;	///< User list
+
+////////////////////////////////////////////////////////////
+/// Create a user
+////////////////////////////////////////////////////////////
+struct UserData * UserCreate()
+{
+	struct UserData * User = (struct UserData*)Allocate(sizeof(struct UserData));
+
+	if (User)
+	{
+		// Initialize account data
+		AccountInitialize(&User->Account);
+
+		// Set parser status
+		User->Connection.Parser = PARSER_WAITING_PREAMBLE;
+
+		// Set node list pointers
+		User->Next = User->Previous = NULL;
+
+		// Initialize mutex
+		MutexInitialize(&User->MutexData);
+
+		return User;
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// User protocol parser
+////////////////////////////////////////////////////////////
+void UserParseData(void * User)
+{
+	// Socket incoming buffer
+	int8 Buffer[4096];
+
+	// Socket incoming data size
+	int32 SizeRecived = 0;
+
+	// User
+	struct UserData * UserPtr = (struct UserData*)User;
+
+	// Socket receive loop
+	do
+	{
+		// Receive data
+		if (SocketReceive(&UserPtr->Connection.Socket, Buffer, 4096, &SizeRecived) == Done)
+		{
+			// Lock until the user hasn't been processed (todo: this is correct?)
+			//MutexLock(&UserPtr->MutexData);
+
+			if (!ProtocolParser(UserPtr, (uint8*)Buffer, SizeRecived))
+			{
+				//MutexUnlock(&UserPtr->MutexData);
+
+				// Remove it
+				UsersRemove(UserPtr);
+
+				return;
+			}
+		
+			//MutexUnlock(&UserPtr->MutexData);
+		}
+
+	} while (SizeRecived > 0);
+
+	// Remove it
+	UsersRemove(UserPtr);
+}
 
 ////////////////////////////////////////////////////////////
 /// Initialize users data
@@ -86,39 +155,9 @@ void UsersClear()
 }
 
 ////////////////////////////////////////////////////////////
-/// Create a user
-////////////////////////////////////////////////////////////
-struct UserData * UserCreate()
-{
-	struct UserData * User = Allocate(sizeof(struct UserData));
-
-	if (User)
-	{
-		// Set login status
-		User->Logged = false;
-
-		// Initialize account data
-		AccountInitialize(&User->Account);
-
-		// Set parser status
-		User->Connection.Parser = PARSER_WAITING_PREAMBLE;
-
-		// Set node list pointers
-		User->Next = User->Previous = NULL;
-
-		// Initialize mutex
-		MutexInitialize(&User->MutexData);
-
-		return User;
-	}
-
-	return NULL;
-}
-
-////////////////////////////////////////////////////////////
 /// Add user in the list
 ////////////////////////////////////////////////////////////
-void UserAdd(struct UserData * User)
+void UsersAdd(struct UserData * User)
 {
 	// Lock mutex
 	MutexLock(&UserList.MutexData);
@@ -148,7 +187,7 @@ void UserAdd(struct UserData * User)
 ////////////////////////////////////////////////////////////
 /// Remove user from the list
 ////////////////////////////////////////////////////////////
-void UserRemove(struct UserData * User)
+void UsersRemove(struct UserData * User)
 {
     struct UserData * Prev;
     struct UserData * Next;
@@ -213,7 +252,7 @@ void UserRemove(struct UserData * User)
 ////////////////////////////////////////////////////////////
 /// Check if the user is on the list
 ////////////////////////////////////////////////////////////
-bool UserContains(struct UserData * User)
+bool UsersContain(struct UserData * User)
 {
 	if (User != NULL)
 	{
@@ -243,52 +282,10 @@ bool UserContains(struct UserData * User)
 ////////////////////////////////////////////////////////////
 /// Wait the thread until the user isn't removed
 ////////////////////////////////////////////////////////////
-void UserWaitUntilRemoved(struct UserData * User)
+void UsersWaitUntilRemoved(struct UserData * User)
 {
-	while (UserContains(User))
+	while (UsersContain(User))
 	{
 		ThreadWait(&User->ThreadData);
 	}
-}
-
-////////////////////////////////////////////////////////////
-/// User protocol parser
-////////////////////////////////////////////////////////////
-void UserParseData(void * User)
-{
-	// Socket incoming buffer
-	int8 Buffer[4096];
-
-	// Socket incoming data size
-	int32 SizeRecived = 0;
-
-	// User
-	struct UserData * UserPtr = (struct UserData*)User;
-
-	// Socket receive loop
-	do
-	{
-		// Receive data
-		if (SocketReceive(&UserPtr->Connection.Socket, Buffer, 4096, &SizeRecived) == Done)
-		{
-			// Lock until the user hasn't been processed (todo: this is correct?)
-			MutexLock(&UserPtr->MutexData);
-
-			if (!ProtocolParser(UserPtr, (uint8*)Buffer, SizeRecived))
-			{
-				MutexUnlock(&UserPtr->MutexData);
-
-				// Remove it
-				UserRemove(UserPtr);
-
-				return;
-			}
-		
-			MutexUnlock(&UserPtr->MutexData);
-		}
-
-	} while (SizeRecived > 0);
-
-	// Remove it
-	UserRemove(UserPtr);
 }

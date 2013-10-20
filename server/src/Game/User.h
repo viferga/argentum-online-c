@@ -1,17 +1,21 @@
-#ifndef GAME_USERS_H
-#define GAME_USERS_H
+#ifndef GAME_USER_H
+#define GAME_USER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Types.h>
-#include <Database/Accounts.h>
-#include <Network/Protocol.h>
-#include <System/Thread.h>
+#include <Types.h>				///< Type includes
+
+#include <System/Thread.h>		///< System includes
 #include <System/Mutex.h>
 
+#include <Database/Account.h>	///< Database includes
+#include <Database/Player.h>
+
+#include <Network/Protocol.h>	///< Network includes
+
 ////////////////////////////////////////////////////////////
-//Member data
+// Member data
 ////////////////////////////////////////////////////////////
 struct UserData
 {
@@ -19,8 +23,7 @@ struct UserData
 	Thread					ThreadData;				///< User thread
 	Mutex					MutexData;				///< User mutex
 	struct ConnectionData	Connection;				///< User connection data
-	bool					Logged;					///< User login status
-	struct AccountData		Account;				///< Account associated to the
+	struct AccountData		Account;				///< Account associated to the user
 
 	struct UserData*		Next;					///< Next user data
 	struct UserData*		Previous;				///< Previous user data
@@ -33,6 +36,16 @@ struct UserListData
 	uint32					Count;					///< Number of users
 	Mutex					MutexData;				///< Users mutex
 };
+
+////////////////////////////////////////////////////////////
+/// Create a user
+////////////////////////////////////////////////////////////
+struct UserData * UserCreate();
+
+////////////////////////////////////////////////////////////
+/// User protocol parser
+////////////////////////////////////////////////////////////
+void UserParseData(void * User);
 
 ////////////////////////////////////////////////////////////
 /// Initialize users data
@@ -50,33 +63,23 @@ bool UsersDestroy();
 void UsersClear();
 
 ////////////////////////////////////////////////////////////
-/// Create a user
-////////////////////////////////////////////////////////////
-struct UserData * UserCreate();
-
-////////////////////////////////////////////////////////////
 /// Add user in the list
 ////////////////////////////////////////////////////////////
-void UserAdd(struct UserData * User);
+void UsersAdd(struct UserData * User);
 
 ////////////////////////////////////////////////////////////
 /// Remove user from the list
 ////////////////////////////////////////////////////////////
-void UserRemove(struct UserData * User);
+void UsersRemove(struct UserData * User);
 
 ////////////////////////////////////////////////////////////
 /// Check if the user is on the list
 ////////////////////////////////////////////////////////////
-bool UserContains(struct UserData * User);
+bool UsersContain(struct UserData * User);
 
 ////////////////////////////////////////////////////////////
 /// Wait the thread until the user isn't removed
 ////////////////////////////////////////////////////////////
-void UserWaitUntilRemoved(struct UserData * User);
+void UsersWaitUntilRemoved(struct UserData * User);
 
-////////////////////////////////////////////////////////////
-/// User protocol parser
-////////////////////////////////////////////////////////////
-void UserParseData(void * User);
-
-#endif // GAME_USERS_H
+#endif // GAME_USER_H

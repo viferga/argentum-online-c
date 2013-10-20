@@ -5,8 +5,9 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Database/Default.h>
+#include <System/Platform.h>
 #include <System/TimerManager.h>
-#include <Game/Users.h>
+#include <Game/User.h>
 #include <Game/Console.h>
 #include <Network/Protocol.h>
 
