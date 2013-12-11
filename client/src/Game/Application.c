@@ -47,8 +47,6 @@ uint32	GameStatus		= GAME_DESTROY;	///< Game status controller
 Mutex   GameStatusMutex;                ///< Game status mutex
 Thread  GameEventsThread;               ///< Game event update thread
 
-struct StatesStack RenderStates;
-
 ////////////////////////////////////////////////////////////
 /// Initialize the application
 ////////////////////////////////////////////////////////////
@@ -147,10 +145,8 @@ bool GameInitialize()
 	#endif
 
 	// Set status to login
-	// GameSetStatus(GAME_LOGIN);
-	GameSetStatus(GAME_RUN);
-
-	StatesManagerInitialize(&RenderStates);
+	GameSetStatus(GAME_LOGIN);
+	// GameSetStatus(GAME_RUN);
 
     // Launch the event thread
     ThreadLaunch(&GameEventsThread, (FuncType)&GameEvents, NULL);
@@ -234,9 +230,6 @@ void GameRun()
 		// Clear device scene
 		DeviceClear(true, false);
 
-		// Reset the current modelview matrix
-		glLoadIdentity();
-
 		// Get the game status
 		GameGetStatus(&StatusController);
 
@@ -244,43 +237,43 @@ void GameRun()
 		switch (StatusController)
 		{
 			case GAME_LOGIN :
-//				DeviceSetState(DEVICE_RENDERING_MODE, DEVICE_RENDERING_2D);
+				DeviceBegin();
+					DeviceSetState(DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
 
-//				DeviceBegin();
+					// Render game logo
 					LoginRenderLogo();
-//				DeviceEnd();
+				DeviceEnd();
 				break;
 
 			case GAME_ACCOUNT :
 //				DeviceSetState(DEVICE_RENDERING_MODE, DEVICE_RENDERING_2D);
 
 //				DeviceBegin();
-					LoginRenderLogo();
+//					LoginRenderLogo();
 //				DeviceEnd();
 				break;
 
 			case GAME_RUN :
-//				DeviceSetState(DEVICE_RENDERING_MODE, DEVICE_RENDERING_3D);
+				DeviceBegin();
+					DeviceSetState(DEVICE_RENDERING_3D);
 
-//				DeviceBegin();
-				StatesManagerApply(&RenderStates);
-				SceneManagerRender(Scene);
-//				DeviceEnd();
+					// Render scene
+					SceneManagerRender(Scene);
+				DeviceEnd();
 
 				// ...
 
 				break;
 		}
 
-//		DeviceSetState(DEVICE_RENDERING_MODE, DEVICE_RENDERING_2D);
-
-//		DeviceBegin();
+		DeviceBegin();
+			DeviceSetState(DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
 
 			// Render GUI
-			// GuiRender();
+			GuiRender();
 
 			// Update the display
-			// DisplayUpdate();
+			DisplayUpdate();
 
 
 			// Render camera info
@@ -289,7 +282,7 @@ void GameRun()
 					SceneManagerRenderDebug();
 			#endif
 
-//		DeviceEnd();
+		DeviceEnd();
 
 		// Display on window handle
 		WindowDisplay();

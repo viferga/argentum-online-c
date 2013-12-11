@@ -183,6 +183,16 @@ void Matrix4fScaleVector(struct Matrix4f * Matrix, struct Vector3f * Vector)
 	Matrix->m[2][2] = Vector->z;
 }
 
+struct Matrix4f * Matrix4fTranslate(struct Matrix4f * Matrix, float x, float y, float z)
+{
+	Matrix->v[12] = Matrix->v[0] * x + Matrix->v[4] * y + Matrix->v[8] * z + Matrix->v[12];
+	Matrix->v[13] = Matrix->v[1] * x + Matrix->v[5] * y + Matrix->v[9] * z + Matrix->v[13];
+    Matrix->v[14] = Matrix->v[2] * x + Matrix->v[6] * y + Matrix->v[10] * z + Matrix->v[14];
+    Matrix->v[15] = Matrix->v[3] * x + Matrix->v[7] * y + Matrix->v[11] * z + Matrix->v[15];
+
+	return Matrix;
+}
+
 void Matrix4fTransform(struct Matrix4f * Matrix, float x, float y, float z)
 {
 	Matrix4fIdentity(Matrix);
@@ -200,3 +210,86 @@ void Matrix4fTransformVector(struct Matrix4f * Matrix, struct Vector3f * Vector)
 	Matrix->m[3][1] = Vector->y;
 	Matrix->m[3][2] = Vector->z;
 }
+
+struct Matrix4f * Matrix4fLoadOrtho(struct Matrix4f * Matrix, float Left, float Right, float Bottom, float Top, float Near, float Far)
+{
+	Matrix->m[0][0] = 2 / (Right - Left);
+	Matrix->m[0][1] = 0.0f;
+	Matrix->m[0][2] = 0.0f;
+	Matrix->m[0][3] = 0.0f;
+
+	Matrix->m[1][0] = 0.0f;
+	Matrix->m[1][1] = 2 / (Top - Bottom);
+	Matrix->m[1][2] = 0.0f;
+	Matrix->m[1][3] = 0.0f;
+
+	Matrix->m[2][0] = 0.0f;
+	Matrix->m[2][1] = 0.0f;
+	Matrix->m[2][2] = -2 / (Far - Near);
+	Matrix->m[2][3] = 0.0f;
+
+	Matrix->m[3][0] = -((Right + Left) / (Right - Left));
+	Matrix->m[3][1] = -((Top + Bottom) / (Top - Bottom));
+	Matrix->m[3][2] = -((Far + Near) / (Far - Near));
+	Matrix->m[3][3] = 1.0f;
+
+	return Matrix;
+}
+
+struct Matrix4f * Matrix4fLoadView(struct Matrix4f * Matrix, struct Vector3f * Front, struct Vector3f * Up, struct Vector3f * Side)
+{
+	Matrix->m[0][0] = Side->x;
+	Matrix->m[0][1] = Up->x;
+	Matrix->m[0][2] = -Front->x;
+	Matrix->m[0][3] = 0.0f;
+
+	Matrix->m[1][0] = Side->y;
+	Matrix->m[1][1] = Up->y;
+	Matrix->m[1][2] = -Front->y;
+	Matrix->m[1][3] = 0.0f;
+
+	Matrix->m[2][0] = Side->z;
+	Matrix->m[2][1] = Up->z;
+	Matrix->m[2][2] = -Front->z;
+	Matrix->m[2][3] = 0.0f;
+
+	Matrix->m[3][0] = 0.0f;
+	Matrix->m[3][1] = 0.0f;
+	Matrix->m[3][2] = 0.0f;
+	Matrix->m[3][3] = 1.0f;
+
+	return Matrix;
+}
+
+/*
+///////////////////////////////////////////////////////////////////////////////
+// glFrustum()
+///////////////////////////////////////////////////////////////////////////////
+Matrix4 setFrustum(float l, float r, float b, float t, float n, float f)
+{
+    Matrix4 mat;
+    mat[0]  = 2 * n / (r - l);
+    mat[2]  = (r + l) / (r - l);
+    mat[5]  = 2 * n / (t - b);
+    mat[6]  = (t + b) / (t - b);
+    mat[10] = -(f + n) / (f - n);
+    mat[11] = -(2 * f * n) / (f - n);
+    mat[14] = -1;
+    mat[15] = 0;
+    return mat;
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// gluPerspective()
+///////////////////////////////////////////////////////////////////////////////
+Matrix4 setFrustum(float fovY, float aspect, float front, float back)
+{
+    float tangent = tanf(fovY/2 * DEG2RAD); // tangent of half fovY
+    float height = front * tangent;         // half height of near plane
+    float width = height * aspect;          // half width of near plane
+
+    // params: left, right, bottom, top, near, far
+    return setFrustum(-width, width, -height, height, front, back);
+}
+
+*/

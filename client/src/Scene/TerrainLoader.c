@@ -14,6 +14,8 @@
 ////////////////////////////////////////////////////////////
 bool TerrainLoadFromFile(struct TerrainType * Terrain, char * Path)
 {
+	// todo
+	/*
 	FILE * File;
 	struct ResourceHeader Header;
 	uint32 PoolSize;
@@ -76,6 +78,7 @@ bool TerrainLoadFromFile(struct TerrainType * Terrain, char * Path)
 		   Terrain->HeightMap + Terrain->SizeMap,
 		   Terrain->SizeMap);
 
+	*/
 	return true;
 }
 

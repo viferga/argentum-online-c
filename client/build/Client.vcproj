@@ -420,6 +420,10 @@
 					Name="Win32"
 					>
 					<File
+						RelativePath="..\..\common\src\System\Win32\Condition.c"
+						>
+					</File>
+					<File
 						RelativePath="..\..\common\src\System\Win32\IOHelper.c"
 						>
 					</File>
@@ -433,6 +437,10 @@
 					</File>
 					<File
 						RelativePath="..\..\common\src\System\Win32\Thread.c"
+						>
+					</File>
+					<File
+						RelativePath="..\..\common\src\System\Win32\ThreadLocal.c"
 						>
 					</File>
 				</Filter>
@@ -859,6 +867,10 @@
 				Name="System"
 				>
 				<File
+					RelativePath="..\..\common\src\System\Condition.h"
+					>
+				</File>
+				<File
 					RelativePath="..\..\common\src\System\CPUInfo.h"
 					>
 				</File>
@@ -896,6 +908,10 @@
 				</File>
 				<File
 					RelativePath="..\..\common\src\System\Thread.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\System\ThreadLocal.h"
 					>
 				</File>
 				<File

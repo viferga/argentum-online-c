@@ -45,7 +45,11 @@
 #define		STATES_DITHER_DISABLED		0x00
 #define		STATES_DITHER_ENABLED		0x01
 
-#define STATES_MODE_SIZE				0x07
+#define STATES_CULLFACE_MODE			0x07
+#define		STATES_CULLFACE_DISABLED	0x00
+#define		STATES_CULLFACE_ENABLED		0x01
+
+#define STATES_MODE_SIZE				0x08
 #define STATES_STACK_SIZE				0x40
 
 ////////////////////////////////////////////////////////////

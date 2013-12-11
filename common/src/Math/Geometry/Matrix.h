@@ -55,8 +55,14 @@ void Matrix4fScale(struct Matrix4f * Matrix, float x, float y, float z);
 
 void Matrix4fScaleVector(struct Matrix4f * Matrix, struct Vector3f * Vector);
 
+struct Matrix4f * Matrix4fTranslate(struct Matrix4f * Matrix, float x, float y, float z);
+
 void Matrix4fTransform(struct Matrix4f * Matrix, float x, float y, float z);
 
 void Matrix4fTransformVector(struct Matrix4f * Matrix, struct Vector3f * Vector);
+
+struct Matrix4f * Matrix4fLoadOrtho(struct Matrix4f * Matrix, float Left, float Right, float Bottom, float Top, float Near, float Far);
+
+struct Matrix4f * Matrix4fLoadView(struct Matrix4f * Matrix, struct Vector3f * Front, struct Vector3f * Up, struct Vector3f * Side);
 
 #endif // MATH_GEOMETRY_MATRIX_H

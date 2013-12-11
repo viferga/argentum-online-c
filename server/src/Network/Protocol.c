@@ -4,10 +4,10 @@
 #include <Config.h>
 #include <Types.h>
 #include <Network/Protocol.h>
-#include <Game/Users.h>
+#include <Game/User.h>
 #include <Database/Default.h>
-#include <Database/Accounts.h>
-#include <Database/Players.h>
+#include <Database/Account.h>
+#include <Database/Player.h>
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -20,15 +20,15 @@ Thread				ListenerThread;		///< Socket listen thread
 // Packets
 ////////////////////////////////////////////////////////////
 bool HandlePacketRequest(struct UserData * User);
-bool HandlePacketLogin(struct UserData * User);
-bool HandlePacketPlayer(struct UserData * User);
+bool HandlePacketLoginAccount(struct UserData * User);
+bool HandlePacketLoginPlayer(struct UserData * User);
 
 ////////////////////////////////////////////////////////////
 /// Protocol initializer
 ////////////////////////////////////////////////////////////
 bool ProtocolInitialize(uint16 Port)
 {
-	// Initialize socket helper from Win32
+	// Initialize socket helper (Win32)
 	SocketHelperInitialize();
 
 	// Initialize Socket mutex
@@ -81,7 +81,7 @@ void ProtocolListener()
 
 			memcpy(&User->Connection.Socket, &Socket, sizeof(struct SocketData));
 			
-			UserAdd(User);
+			UsersAdd(User);
 
 			// Launch thread
 			ThreadLaunch(&User->ThreadData, (FuncType)&UserParseData, (void*)User);
@@ -165,32 +165,75 @@ bool ProtocolParser(struct UserData * User, uint8 * Data, int32 DataSize)
 ////////////////////////////////////////////////////////////
 bool ProtocolHandleUser(struct UserData * User)
 {
-	if (User->Logged == false)
+	switch (User->Connection.Type)
 	{
-		switch (User->Connection.Type)
+		case NETWORK_TYPE_LOGIN :
 		{
-			case NETWORK_TYPE_LOGIN :
-				switch (User->Connection.Code)
+			switch (User->Connection.Code)
+			{
+				case NETWORK_CODE_LOG_REQUEST :
 				{
-					case NETWORK_CODE_REQUEST :
-						return HandlePacketRequest(User);
-
-					case NETWORK_CODE_LOGIN :
-						return HandlePacketLogin(User);
-
-					case NETWORK_CODE_PLAYER :
-						return HandlePacketPlayer(User);
+					return HandlePacketRequest(User);
 				}
 
-			default : // If packet type is another else...
-				return false;
+				case NETWORK_CODE_LOG_ACCOUNT :
+				{
+					return HandlePacketLoginAccount(User);
+				}
+
+				case NETWORK_CODE_PLAYER :
+				{				
+					return HandlePacketLoginPlayer(User);
+				}
+
+				// If packet code is another else...
+				default :
+				{
+					ProtocolSendError(User, NETWORK_CODE_ERR_CODE_INVALID);
+					return false;
+				}
+			}
 		}
-	}
-	else
-	{
-		switch (User->Connection.Type)
+
+		case NETWORK_TYPE_WALK :
 		{
-			// More packets..
+			switch (User->Connection.Code)
+			{
+				//case TODO :
+				//{
+				//	return HandlePacketRun(User);
+				//}
+
+
+				// If packet code is another else...
+				default :
+				{
+					ProtocolSendError(User, NETWORK_CODE_ERR_CODE_INVALID);
+					return false;
+				}
+			}
+		}
+
+		case NETWORK_TYPE_TALK :
+		{
+			switch (User->Connection.Code)
+			{
+
+
+				// If packet code is another else...
+				default :
+				{
+					ProtocolSendError(User, NETWORK_CODE_ERR_CODE_INVALID);
+					return false;
+				}
+			}
+		}
+
+		// If packet type is another else...
+		default :
+		{
+			ProtocolSendError(User, NETWORK_CODE_ERR_TYPE_INVALID);
+			return false;
 		}
 	}
 
@@ -202,11 +245,7 @@ bool ProtocolHandleUser(struct UserData * User)
 ////////////////////////////////////////////////////////////
 void ProtocolSendError(struct UserData * User, uint32 Code)
 {
-	struct PacketError Error;
-
-	Error.Code = Code;
-
-	ProtocolSendData(User, NETWORK_TYPE_ERROR, NETWORK_CODE_ERROR, &Error, sizeof(struct PacketError));
+	ProtocolSendData(User, NETWORK_TYPE_ERROR, Code, NULL, 0);
 }
 
 ////////////////////////////////////////////////////////////
@@ -215,7 +254,7 @@ void ProtocolSendError(struct UserData * User, uint32 Code)
 void ProtocolSendData(struct UserData * User, uint8 Type, uint8 Code, void * Data, int8 Size)
 {
 	// Buffer data
-	int8 Buffer[255];
+	int8 Buffer[0xFF];
 
 	if (!SocketIsValid(&User->Connection.Socket)) return;
 
@@ -241,81 +280,105 @@ void ProtocolSendData(struct UserData * User, uint8 Type, uint8 Code, void * Dat
 ////////////////////////////////////////////////////////////
 bool HandlePacketRequest(struct UserData * User)
 {
-	if (User->Connection.PacketLength == sizeof(struct PacketRequest))
+	if (User->Connection.PacketLength == sizeof(struct PacketLoginRequest))
 	{
-		struct PacketBool Boolean;
-
-		#ifndef DEBUG
-			char MD5Code[16] = "0000000000000000";
+		#if (COMPILE_TYPE == DEBUG_MODE)
+			// Use a predefined md5 code for debug
+			char MD5Code[0x10] = "abcdefghijklmnop";
 		#else
-			char MD5Code[16] = "abcdefghijklmnop";
+			// Get md5 code (todo)
+			char MD5Code[0x10] = "0000000000000000";
 		#endif
 		
-		Boolean.Value = ( (strcmp(User->Connection.Packet.Request.MD5, MD5Code) != 0) ||
-						  (User->Connection.Packet.Request.AppMajor != APPLICATION_MAJOR_VERSION) ||
-						  (User->Connection.Packet.Request.AppMinor != APPLICATION_MINOR_VERSION) ||
-						  (User->Connection.Packet.Request.AppRevision != APPLICATION_MICRO_VERSION) );
-
-		// Send to the user
-		ProtocolSendData(User, NETWORK_TYPE_LOGIN, NETWORK_CODE_RESULT, &Boolean, sizeof(struct PacketBool));
-		
-		return Boolean.Value;
+		// Check client integrity
+		if ((strcmp(User->Connection.Packet.Request.MD5, MD5Code) != 0) ||
+			(User->Connection.Packet.Request.Version.Major != APPLICATION_MAJOR_VERSION) ||
+			(User->Connection.Packet.Request.Version.Minor != APPLICATION_MINOR_VERSION) ||
+			(User->Connection.Packet.Request.Version.Revision != APPLICATION_MICRO_VERSION) )
+		{
+			// Send ack to the user
+			ProtocolSendData(User, NETWORK_TYPE_LOGIN, NETWORK_CODE_LOG_REQUEST, NULL, 0);
+			return true;
+		}
+		else
+		{
+			// Send error to the user
+			ProtocolSendError(User, NETWORK_CODE_ERR_REQ_INVALID);
+			return false;
+		}
 	}
 
 	return false;
 }
 
 ////////////////////////////////////////////////////////////
-/// Protocol packet login handler
+/// Protocol packet login account handler
 ////////////////////////////////////////////////////////////
-bool HandlePacketLogin(struct UserData * User)
+bool HandlePacketLoginAccount(struct UserData * User)
 {
-	if (User->Connection.PacketLength == sizeof(struct PacketLogin))
+	if (User->Connection.PacketLength == sizeof(struct PacketLoginAccount))
 	{
-		// If the user is logged
-		if (User->Logged)
+		// Login the account
+		if (AccountLogin(&User->Account, User->Connection.Packet.Login.Account))
 		{
-			// Send the error
-			ProtocolSendError(User, NETWORK_ERROR_USR_LOG);
-			return false;
-		}
-
-		// Login
-		if (AccountLogin(&User->Account, User->Connection.Packet.Login.User, User->Connection.Packet.Login.Password))
-		{
-			// todo:
-
-			// (inside Packet struct)
-			//struct AccountLoginSuccessPacket
-			//{
-			//	uint32 PlayerCount;
-			//	struct PlayerAppearence {
-			//		Name;
-			//		// some basic info
-			//	} Appearence;
-			//};
-			// struct AccountLoginSuccessPacket AccLoginSuccess;
-
-			// Copy info
-			// AccLoginSuccess = User->Account;
-
-			// Send packet (just account ids / names)
-			// ProtocolSendData(User, NETWORK_TYPE_LOGIN, NETWORK_CODE_ACCOUNT, &AccLoginSuccess, sizeof(AccountLoginSuccessPacket);
-			return true;
-		}
-		else
-		{
-			if (User->Account.Banned)
+			// If the account is logged
+			if (User->Account.Logged)
 			{
-				// The account is banned
-				ProtocolSendError(User, NETWORK_ERROR_ACC_BAN);
+				// Send the error
+				ProtocolSendError(User, NETWORK_CODE_ERR_ACC_LOGGED);
+				return false;
 			}
 			else
 			{
-				// The password is incorrect
-				ProtocolSendError(User, NETWORK_ERROR_ACC_PASS);
+				if (User->Account.Banned)
+				{
+					// The account is banned
+					ProtocolSendError(User, NETWORK_CODE_ERR_ACC_BAN);
+					return false;
+				}
+				else
+				{
+					// Check the password
+					if (!AccountCheckPassword(Account, User->Connection.Packet.Login.Password))
+					{
+						// The password is wrong
+						ProtocolSendError(User, NETWORK_CODE_ERR_ACC_PASSW);
+						return false;
+					}
+					else
+					{
+						uint32 i;
+						struct PacketLoginAccountAck LoginAccountAck;
+
+						// Set packet data
+						LoginAccountAck.PlayerCount = User->Account.Count;
+
+						for (i = 0; i < LoginAccountAck.PlayerCount; i++)
+						{
+							// Copy the name
+							strcpy(LoginAccountAck.Players[i].Name, User->Account.Players[i].Name);
+							
+							// Copy the stats
+							LoginAccountAck.Players[i].Dead		= (User->Account.Players[i].Stats.MinHP == 0);
+							LoginAccountAck.Players[i].Gold		= User->Account.Players[i].Stats.Gold;
+							LoginAccountAck.Players[i].Level	= User->Account.Players[i].Stats.Level;
+
+							// Copy aparence
+							LoginAccountAck.Players[i].Aparence = User->Account.Players[i].
+						}
+
+						// Send packet
+						ProtocolSendData(User, NETWORK_TYPE_LOGIN, NETWORK_CODE_LOG_ACCOUNT, &LoginAccountAck,
+										 sizeof(uint32) + sizeof(struct PacketLoginAccPlyInfo) * LoginAccountAck.PlayerCount);
+						return true;
+					}
+				}
 			}
-		
+		}
+		else
+		{
+			// The account name doesn't exist
+			ProtocolSendError(User, NETWORK_CODE_ERR_ACC_INVALID);
 			return false;
 		}
 	}

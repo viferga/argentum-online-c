@@ -4,11 +4,6 @@
 #include <Graphics/StatesManager.h>
 #include <Graphics/Device.h>
 
-//#define STATES_LIGHT_MODE				0x06	//< All light states are saved in a single byte (8 bits)
-//#define		STATES_LIGHT(ID)			0x0##ID
-//static GLenum glLightId[]= { GL_LIGHT0, GL_LIGHT1, GL_LIGHT2, GL_LIGHT3,
-//							 GL_LIGHT4, GL_LIGHT5, GL_LIGHT6, GL_LIGHT7 };
-
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
@@ -23,9 +18,10 @@ bool StatesManagerIsModified(struct StatesStack * States, uint32 State)
 
 void StatesManagerInitialize(struct StatesStack * States)
 {
-	// Default initialization
+	// Reset states
 	StatesManagerReset(States);
 
+	// Default initialization
 	StatesManagerSet(States, STATES_DITHER_MODE,	STATES_DITHER_ENABLED);
 	StatesManagerSet(States, STATES_TEXTURING_MODE,	STATES_TEXTURING_2D);
 	StatesManagerSet(States, STATES_DEPTH_MODE,		STATES_DEPTH_ENABLED);
@@ -33,6 +29,10 @@ void StatesManagerInitialize(struct StatesStack * States)
 	StatesManagerSet(States, STATES_BLEND_MODE,		STATES_BLEND_NORMAL);
 	StatesManagerSet(States, STATES_POLYGON_MODE,	STATES_POLYGON_FILL); // STATES_POLYGON_WIREFRAME
 	StatesManagerSet(States, STATES_COLOR_MODE,		STATES_COLOR_ENABLED);
+	StatesManagerSet(States, STATES_CULLFACE_MODE,	STATES_CULLFACE_ENABLED);
+
+	// Apply default states
+	StatesManagerApply(States);
 }
 
 void StatesManagerReset(struct StatesStack * States)
@@ -113,6 +113,9 @@ void StatesManagerApply(struct StatesStack * States)
 			{
 				glBlendFunc(GL_ONE, GL_SRC_COLOR);
 			}
+
+			glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
+			glHint(GL_POINT_SMOOTH_HINT, GL_NICEST);
 		}
 	}
 
@@ -159,6 +162,7 @@ void StatesManagerApply(struct StatesStack * States)
 		else if (StatesManagerGet(States, STATES_DEPTH_MODE) == STATES_DEPTH_ENABLED)
 		{
 			glEnable(GL_DEPTH_TEST);
+			glDepthFunc(GL_LEQUAL);
 		}
 	}
 
@@ -206,6 +210,18 @@ void StatesManagerApply(struct StatesStack * States)
 		}
 	}
 
+	// Cull face mode
+	if (StatesManagerIsModified(States, STATES_CULLFACE_MODE))
+	{
+		if (StatesManagerGet(States, STATES_CULLFACE_MODE) == STATES_CULLFACE_DISABLED)
+		{
+			glDisable(GL_CULL_FACE);
+		}
+		else if (StatesManagerGet(States, STATES_CULLFACE_MODE) == STATES_CULLFACE_ENABLED)
+		{
+			glEnable(GL_CULL_FACE);
+		}
+	}
 }
 
 void StatesManagerSet(struct StatesStack * States, uint32 State, uint8 Value)

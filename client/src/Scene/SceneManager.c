@@ -49,6 +49,8 @@ float ClipTargetToScene(struct EntityType * Entity, float ForwardSpeed, float El
 
 void SceneManagerInitialize(struct SceneType * Scene)
 {
+	// todo
+	/*
 	uint32 i;
 
 	if (!TerrainManagerInitialize("data/terrain/terrain_index.raw"))
@@ -93,6 +95,7 @@ void SceneManagerInitialize(struct SceneType * Scene)
 
 	// Reset scene
 	SceneManagerReset(Scene);
+	*/
 }
 
 struct SceneType * SceneManagerCreate()
@@ -241,7 +244,7 @@ void SceneManagerUpdate(struct SceneType * Scene, float ElapsedTime)
 
 	if (CameraUpdated)
 	{
-		char TriangleCountStr[255];
+		// char TriangleCountStr[255];
 
 		// Update camera target entity
 		ForwardSpeed = ClipTargetToScene(EntityArray[CameraTarget], ForwardSpeed, ElapsedTime);

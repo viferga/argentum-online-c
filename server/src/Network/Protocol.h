@@ -5,94 +5,131 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Types.h>
-#include <Network/Socket.h>
 #include <System/Error.h>
 #include <System/Mutex.h>
 #include <System/Thread.h>
-#include <System/Platform.h>
+#include <Network/Socket.h>
+#include <Database/Account.h>
+#include <Database/Player.h>
+#include <Database/Npc.h>
+#include <Game/Character.h>
 
 ////////////////////////////////////////////////////////////
 // Protocol parser definitions
 ////////////////////////////////////////////////////////////
-#define PARSER_WAITING_PREAMBLE			0x00
-#define PARSER_WAITING_TYPE				0x01
-#define PARSER_WAITING_CODE				0x02
-#define PARSER_WAITING_LENGTH			0x03
-#define PARSER_WAITING_CLENGTH			0x04
-#define PARSER_WAITING_DATA				0x05
+#define PARSER_WAITING_PREAMBLE				0x00
+#define PARSER_WAITING_TYPE					0x01
+#define PARSER_WAITING_CODE					0x02
+#define PARSER_WAITING_LENGTH				0x03
+#define PARSER_WAITING_CLENGTH				0x04
+#define PARSER_WAITING_DATA					0x05
 
 ////////////////////////////////////////////////////////////
 // Protocol data definitions
 ////////////////////////////////////////////////////////////
-#define NETWORK_MAX_LENGTH				0xFD
-#define NETWORK_PREAMBLE				0x73
-
-////////////////////////////////////////////////////////////
-// Protocol error
-////////////////////////////////////////////////////////////
-#define NETWORK_ERROR_USR_LOG			0x00
-#define NETWORK_ERROR_ACC_PASS			0x01
-#define NETWORK_ERROR_ACC_BAN			0x02
+#define NETWORK_MAX_LENGTH					0xFD
+#define NETWORK_PREAMBLE					0x73
 
 ////////////////////////////////////////////////////////////
 // Protocol packet definitions
 ////////////////////////////////////////////////////////////
-#define NETWORK_TYPE_LOGIN				0x01
-	#define NETWORK_CODE_REQUEST		0x01
-	#define NETWORK_CODE_RESULT			0x02
-	#define NETWORK_CODE_LOGIN			0x03
-	#define NETWORK_CODE_ACCOUNT		0x04
-	#define NETWORK_CODE_ACC_ERROR		0x05
-	#define NETWORK_CODE_PLAYER			0x06
+#define NETWORK_TYPE_ERROR					0x00	///< Error packet (0)
+#	define NETWORK_CODE_ERR_TYPE_INVALID	0x00		///< Generic invalid type error
+#	define NETWORK_CODE_ERR_CODE_INVALID	0x01		///< Generic invalid code error
 
-#define NETWORK_TYPE_ERROR				0x02
-	#define NETWORK_CODE_ERROR			0x01
+#	define NETWORK_CODE_ERR_REQ_INVALID		0x02		///< Request (User Login Error)
 
-#define NETWORK_TYPE_WALK				0x03
+#	define NETWORK_CODE_ERR_ACC_INVALID		0x03		///< Account (Account Login Error)
+#	define NETWORK_CODE_ERR_ACC_LOGGED		0x04
+#	define NETWORK_CODE_ERR_ACC_BAN			0x05
+#	define NETWORK_CODE_ERR_ACC_PASSW		0x07
 
-#define NETWORK_TYPE_TALK				0x04
+#	define NETWORK_CODE_ERR_PLY_INVALID		0x08		///< Player (Player Login Error)
+#	define NETWORK_CODE_ERR_PLY_LOGGED		0x09
+#	define NETWORK_CODE_ERR_PLY_BAN			0x10
+#	define NETWORK_CODE_ERR_PLY_NOT_EXIT	0x11		///< Player (Player Logout Error)
+
+#define NETWORK_TYPE_LOGIN					0x01	///< Login packet (1) - (todo: convert to centralized login)
+#	define NETWORK_CODE_LIN_REQUEST			0x00		///< Request (check client integrity)
+#	define NETWORK_CODE_LIN_ACCOUNT			0x01		///< Account Login
+#	define NETWORK_CODE_LIN_PLAYER			0x02		///< Player Login (send all world data)
+
+#define NETWORK_TYPE_LOGOUT					0x02	///< Logout packet (2)
+#	define NETWORK_CODE_LOUT_PLAYER			0x00		///< Player Logout
+#	define NETWORK_CODE_LOUT_ACCOUNT		0x01		///< Account Logout
+
+#define NETWORK_TYPE_WALK					0x03	///< Walk packet (3)
+#	define NETWORK_CODE_WLK_TODO			0x01		///<
+
+#define NETWORK_TYPE_TALK					0x04	///< Talk packet (4) - (todo: convert to udp)
+#	define NETWORK_CODE_TLK_PUBLIC			0x00		///< Talk to public (area)
+#	define NETWORK_CODE_TLK_PLAYER			0x01		///< Talk to player (private player)
+#	define NETWORK_CODE_TLK_CLAN			0x02		///< Talk to clan (private clan)
+#	define NETWORK_CODE_TLK_BROADCAST		0x03		///< Talk to all (console broadcast)
+#	define NETWORK_CODE_TLK_GMS				0x04		///< Talk to GMs only (private GMs)
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct PacketRequest
+struct PacketLoginRequest
 {
-    unsigned char MD5[16];
-    char AppMajor;
-    char AppMinor;
-    char AppRevision;
+    uint8 MD5[0x10];
+	
+	struct
+	{
+		uint8 Major, Minor, Revision;
+	} Version;
 };
 
-struct PacketLogin
+struct PacketLoginAccount
 {
-    char User[32];
-    char Password[32];
+    char Account[ACCOUNT_NAME_SIZE];
+    char Password[ACCOUNT_PASS_SIZE];
 };
 
-struct PacketBool
+// todo:
+
+// two functions, one for get basic data
+//				  another to login with all data
+
+//	get basic data in account login
+
+//	get complet data in player login
+
+// move PacketLoginAccPlyInfo to AccountPlayerInfo
+
+
+struct PacketLoginAccPlyInfo
 {
-	uint8 Value; ///< true 1 / false 0
+	char						Name[PLAYER_NAME_MAX_SIZE];
+	uint16						Level;
+	uint32						Gold;
+	bool						Dead;
+	struct CharacterAparence	Aparence;
 };
 
-struct PacketError
+struct PacketLoginAccountAck
 {
-	uint32 Code;
-	// char Text[0xFF];
+	uint32 Count;
+	struct PacketLoginAccPlyInfo * Players;
 };
 
-struct PacketPlayer
+struct PacketLoginPlayer
 {
-	int8 Index;
+	uint8 Index;
+};
+
+struct PacketLoginPlayerAck
+{
+	uint32 todo;
 };
 
 union PacketData
 {
-	struct PacketRequest	Request;
-    struct PacketLogin		Login;
-    struct PacketBool		Boolean;
-    struct PacketError		Error;
-	struct PacketPlayer		Player;
-    char 					Buffer[NETWORK_MAX_LENGTH];
+	struct PacketLoginRequest	Request;
+    struct PacketLoginAccount	Login;
+	struct PacketLoginPlayer	Player;
+    char 						Buffer[NETWORK_MAX_LENGTH];
 };
 
 struct ConnectionData

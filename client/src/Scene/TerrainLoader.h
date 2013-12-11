@@ -21,6 +21,6 @@ bool TerrainLoadFromFile(struct TerrainType * Terrain, char * Path);
 ////////////////////////////////////////////////////////////
 /// Load the terrain from memory
 ////////////////////////////////////////////////////////////
-bool TerrainLoadFromMemory(struct TerrainType * Terrain, uint8 * Data);
+bool TerrainLoadFromMemory(struct TerrainType * Terrain, uint8 * Data, uint32 Size);
 
 #endif // SCENE_TERRAINLOADER_H

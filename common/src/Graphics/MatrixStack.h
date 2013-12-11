@@ -51,13 +51,11 @@ void StackScale(struct MatrixStack * Stack, float x, float y, float z);
 
 void StackTranslate(struct MatrixStack * Stack, float x, float y, float z);
 
-void StackRotate(struct MatrixStack * Stack, float Angle, float x, float y, float z);
+void StackRotate(struct MatrixStack * Stack, float Angle, uint32 Axis);
 
 void StackScale3f(struct MatrixStack * Stack, struct Vector3f * Vector);
 
 void StackTranslate3f(struct MatrixStack * Stack, struct Vector3f * Vector);
-
-void StackRotate3f(struct MatrixStack * Stack, float Angle, struct Vector3f * Vector);
 
 void StackPushMatrix(struct MatrixStack * Stack, struct Matrix4f * Matrix);
 

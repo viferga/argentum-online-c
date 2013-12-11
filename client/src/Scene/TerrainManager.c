@@ -149,13 +149,14 @@ bool TerrainManagerCreate(uint32 Index, struct TerrainType * Terrain)
 ////////////////////////////////////////////////////////////
 bool TerrainManagerLoad(uint32 Index)
 {
+	// todo
         char FilePath[0xFF];
 
         //#if TERRAIN_LOAD_MODE == TERRAIN_LOAD_FROM_FILE
         sprintf(FilePath, "data/terrain/%d.raw", Index);
         //Debug
         //TerrainBlock[TerrainBlockIndices[Index]] = (struct TerrainType*)Allocate(sizeof(struct TerrainType));
-        TerrainLoadFromFile(TerrainBlock[TerrainBlockIndices[Index]], FilePath, TerrainBlockSize);
+        TerrainLoadFromFile(TerrainBlock[TerrainBlockIndices[Index]], FilePath);//, TerrainBlockSize);
 
         //#elif TERRAIN_LOAD_MODE == TERRAIN_LOAD_FROM_MEMORY
         //      TerrainLoadFromMemory();

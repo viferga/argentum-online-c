@@ -22,6 +22,10 @@
 #define DEVICE_STATE_LOST				0x02
 #define DEVICE_STATE_UNKNOWN			0x03
 
+#define	DEVICE_RENDERING_2D				0x01 << 0x00
+#define	DEVICE_RENDERING_3D				0x01 << 0x01
+#define DEVICE_RENDERING_ALPHA			0x01 << 0x02
+
 #define PIPELINE_SYSTEM_FIXED			0x00
 #define PIPELINE_SYSTEM_PROGRAMMABLE	0x01
 
@@ -607,5 +611,11 @@ uint32 DeviceBindingConst(uint32 Target);
 /// Return extension OS specific pointer
 ////////////////////////////////////////////////////////////
 struct DeviceExtType * DeviceExt();
+
+void DeviceSetState(uint32 Mode);
+
+void DeviceBegin();
+
+void DeviceEnd();
 
 #endif // GRAPHICS_DEVICE_H

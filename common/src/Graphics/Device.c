@@ -2,6 +2,8 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Graphics/Device.h>
+#include <Graphics/StatesManager.h>
+#include <Graphics/MatrixStack.h>
 #include <System/Error.h>
 #include <System/IOHelper.h>
 #include <System/Memory/General.h>
@@ -32,6 +34,9 @@
 struct DeviceInfoType	DeviceInfoImpl;
 struct DeviceExtType	DeviceExtImpl;
 DeviceLibraryHandle		LibHandle;
+struct StatesStack		StatesManager;
+struct MatrixStack *	MatrixRenderStack = NULL;
+struct VideoMode *		VideoModePtr = NULL;
 
 #if PLATFORM_TYPE == PLATFORM_WINDOWS
 
@@ -175,6 +180,9 @@ void DeviceCreate(ContextType Target, struct VideoMode * Mode, struct WindowSett
     if (Params->AntialiasingLevel > 0)
         glEnable(GL_MULTISAMPLE_ARB);
 
+	// Update video mode
+	VideoModePtr = Mode;
+
 	// Initialize device
 	DeviceInitialize();
 }
@@ -184,12 +192,17 @@ void DeviceCreate(ContextType Target, struct VideoMode * Mode, struct WindowSett
 ////////////////////////////////////////////////////////////
 void DeviceDestroy()
 {
+	// Destroy render stack
+	StackDestroy(MatrixRenderStack);
+	
+	// Destroy device context
 	if (DeviceGLContext)
 	{
 		wglDeleteContext(DeviceGLContext);
 		DeviceGLContext = NULL;
 	}
 
+	// Deallocate extensions
 	Deallocate(DeviceInfoImpl.Extensions);
 }
 
@@ -244,7 +257,7 @@ void DeviceSetRenderTarget(ContextType Target)
 void DeviceReset()
 {
 	// Reset the current viewport
-	// glViewport(0, 0, 1024, 768);
+	glViewport(0, 0, VideoModePtr->Width, VideoModePtr->Height);
 }
 
 ////////////////////////////////////////////////////////////
@@ -252,6 +265,10 @@ void DeviceReset()
 ////////////////////////////////////////////////////////////
 void DeviceClear(bool Depth, bool Stencil)
 {
+	// Reset device first
+	DeviceReset();
+
+	// Clear device
 	if (Depth == true)
 	{
 		if (Stencil == true)
@@ -476,6 +493,15 @@ bool DeviceInitialize()
 	// Load device extensions
 	DeviceLoadExtensions();
 
+	// Initialize states manager
+	StatesManagerInitialize(&StatesManager);
+
+	// Initialize matrix stack
+	if (!MatrixRenderStack)
+	{
+		MatrixRenderStack = StackCreate(MATRIX_STACK_DEFAULT_SIZE);
+	}
+
 	return true;
 }
 
@@ -621,168 +647,116 @@ struct DeviceExtType * DeviceExt()
 	return &DeviceExtImpl;
 }
 
-/*
-
-
-
-////////////////////////////////////////////////////////////
-// Member data
-////////////////////////////////////////////////////////////
-static struct glInfoType		glInfo;
-
-////////////////////////////////////////////////////////////
-// Methods
-////////////////////////////////////////////////////////////
-
-
-////////////////////////////////////////////////////////////
-/// Begin rendering states
-////////////////////////////////////////////////////////////
-void OpenGLBegin()
+void DeviceSetState(uint32 Mode)
 {
-        if (RenderingStates[GL_STATES_MODE] == GL_STATES_SAVE)
-        {
-                // Save render states
-                glPushAttrib(GL_ALL_ATTRIB_BITS);
+	if (Mode & DEVICE_RENDERING_2D)
+	{
+		GLfloat Viewport[4];
+		struct Matrix4f OrthoMatrix;
 
-                // Save matrices
-                glMatrixMode(GL_MODELVIEW);
-                glPushMatrix();
-                glMatrixMode(GL_PROJECTION);
-                glPushMatrix();
-        }
+		// Set states
+		StatesManagerSet(&StatesManager, STATES_LIGHTING_MODE,	STATES_LIGHTING_DISABLED);
+		StatesManagerSet(&StatesManager, STATES_DEPTH_MODE,		STATES_DEPTH_DISABLED);
+		StatesManagerSet(&StatesManager, STATES_DITHER_MODE,	STATES_DITHER_DISABLED);
+		StatesManagerSet(&StatesManager, STATES_CULLFACE_MODE,	STATES_CULLFACE_DISABLED);
+		StatesManagerSet(&StatesManager, STATES_LIGHTING_MODE,	STATES_LIGHTING_DISABLED);
+		StatesManagerSet(&StatesManager, STATES_TEXTURING_MODE, STATES_TEXTURING_2D);
+		StatesManagerSet(&StatesManager, STATES_POLYGON_MODE,	STATES_POLYGON_FILL);
+		StatesManagerSet(&StatesManager, STATES_COLOR_MODE,		STATES_COLOR_ENABLED);
 
-        if (RenderingStates[GL_POLYGON_TYPE] == GL_POLYGON_WIREFRAME)
-        {
-                // Set the width of the lines
-                glLineWidth(1.0f);
+		// Set alpha
+		if (Mode & DEVICE_RENDERING_ALPHA)
+		{
+			StatesManagerSet(&StatesManager, STATES_BLEND_MODE, STATES_BLEND_ALPHA);
+		}
+		else
+		{
+			StatesManagerSet(&StatesManager, STATES_BLEND_MODE, STATES_BLEND_NORMAL);
+		}
 
-                // Polygon mode
-                glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-        }
-        else if (RenderingStates[GL_POLYGON_TYPE] == GL_POLYGON_FILL)
-        {
-                glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-        }
+		// Apply states
+		StatesManagerApply(&StatesManager);
 
-        if (RenderingStates[GL_RENDERING_MODE] == GL_RENDERING_2D)
-        {
-                GLint Viewport[4];
+		// Get view port
+		glGetFloatv(GL_VIEWPORT, Viewport);
 
-                glGetIntegerv(GL_VIEWPORT, Viewport);
+		// Apply projection
+		StackPush(MatrixRenderStack);
 
-        glMatrixMode(GL_PROJECTION);
-        glPushMatrix();
-        glLoadIdentity();
+		// Calculate the projection	from viewport
+		Matrix4fLoadOrtho(&OrthoMatrix, Viewport[0], Viewport[0] + Viewport[2], Viewport[1] + Viewport[3], Viewport[1], -1.0f, 1.0f);
 
-                glOrtho(Viewport[0], Viewport[0] + Viewport[2], Viewport[1] + Viewport[3], Viewport[1], -1.0f, 1.0f);
+		// Apply orthographic projection
+		StackLoadMatrix(MatrixRenderStack, &OrthoMatrix);
 
-                glMatrixMode(GL_MODELVIEW);
-                glPushMatrix();
-                glLoadIdentity();
+		// Enable stack for model view
+		StackPush(MatrixRenderStack);
+	}
+	else if (Mode & DEVICE_RENDERING_3D)
+	{
+		// Set states
+		StatesManagerSet(&StatesManager, STATES_DEPTH_MODE,		STATES_DEPTH_ENABLED);
+		StatesManagerSet(&StatesManager, STATES_DITHER_MODE,	STATES_DITHER_ENABLED);
+		StatesManagerSet(&StatesManager, STATES_CULLFACE_MODE,	STATES_CULLFACE_ENABLED);
+		StatesManagerSet(&StatesManager, STATES_LIGHTING_MODE,	STATES_LIGHTING_ENABLED);
+		StatesManagerSet(&StatesManager, STATES_TEXTURING_MODE,	STATES_TEXTURING_2D); // STATES_TEXTURING_DISABLED
+		StatesManagerSet(&StatesManager, STATES_POLYGON_MODE,	STATES_POLYGON_FILL); // STATES_POLYGON_WIREFRAME
+		StatesManagerSet(&StatesManager, STATES_COLOR_MODE,		STATES_COLOR_ENABLED);
 
-        glPushAttrib(GL_DEPTH_BUFFER_BIT | GL_LIGHTING_BIT);
+		// Set alpha (todo)
+		if (Mode & DEVICE_RENDERING_ALPHA)
+		{
+			//glEnable(GL_DEPTH_ALPHA_TEST);
+			//glAlphaFunc(GL_GREATER, 0.1f);
+		}
+		else
+		{
+			//glDisable(GL_DEPTH_ALPHA_TEST);
+		}
 
-        glDisable(GL_DEPTH_TEST);
-        glDisable(GL_LIGHTING);
-                glDisable(GL_DITHER);
+		StatesManagerSet(&StatesManager, STATES_BLEND_MODE, STATES_BLEND_NORMAL);
 
-                glEnable(GL_TEXTURE_2D);
-
-                if (RenderingStates[GL_ALPHA_MODE] == GL_ALPHA_DISABLED)
-                {
-                        glBlendFunc(GL_ONE,GL_ZERO);
-                        glDisable(GL_BLEND);
-                }
-                else if (RenderingStates[GL_ALPHA_MODE] == GL_ALPHA_ENABLED)
-                {
-                        glEnable(GL_BLEND);
-                        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-                        glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
-                        glHint(GL_POINT_SMOOTH_HINT, GL_NICEST);
-                }
-        }
-        else if (RenderingStates[GL_RENDERING_MODE] == GL_RENDERING_3D)
-        {
-                glEnable(GL_DEPTH_TEST);
-                glDepthFunc(GL_LEQUAL);
-
-                glEnable(GL_LIGHTING);
-                glEnable(GL_DITHER);
-                glEnable(GL_CULL_FACE);
-
-                glDisable(GL_TEXTURE_2D);
-
-                if (RenderingStates[GL_ALPHA_MODE] == GL_ALPHA_DISABLED)
-                {
-                        //glDisable(GL_DEPTH_ALPHA_TEST);
-                }
-                else if (RenderingStates[GL_ALPHA_MODE] == GL_ALPHA_ENABLED)
-                {
-                        //glEnable(GL_DEPTH_ALPHA_TEST);
-                        //glAlphaFunc(GL_GREATER, 0.1f);
-                }
-        }
-
-        if (RenderingStates[GL_COLOR_MODE] == GL_COLOR_ENABLE)
-        {
-                glColorMaterial(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE);
-                glEnable(GL_COLOR_MATERIAL);
-        }
+		// Apply states
+		StatesManagerApply(&StatesManager);
+	}
 }
 
-////////////////////////////////////////////////////////////
-/// End rendering states
-////////////////////////////////////////////////////////////
-void OpenGLEnd()
+void DeviceBegin()
 {
-        if (RenderingStates[GL_STATES_MODE] == GL_STATES_SAVE)
-        {
-                // Restore render states
-                glPopAttrib();
+	// Save OpenGL render states
+	glPushAttrib(GL_ALL_ATTRIB_BITS);
 
-                // Restore matrices
-                glMatrixMode(GL_PROJECTION);
-                glPopMatrix();
-                glMatrixMode(GL_MODELVIEW);
-                glPopMatrix();
-        }
+	// Save current state
+	StatesManagerSave(&StatesManager);
 
-        if (RenderingStates[GL_RENDERING_MODE] == GL_RENDERING_2D)
-        {
-        glPopAttrib();
+	// Apply projection to OpenGL
+    glMatrixMode(GL_PROJECTION);
+	glPushMatrix();
 
-                glMatrixMode(GL_PROJECTION);
-                glPopMatrix();
+	glLoadMatrixf((GLfloat*)&StackGetMatrix(MatrixRenderStack)->v[0]);
 
-                glMatrixMode(GL_MODELVIEW);
-                glPopMatrix();
+	// Enable modelview to OpenGL
+	glMatrixMode(GL_MODELVIEW);
+	glPushMatrix();
 
-                glDisable(GL_BLEND);
-                glDisable(GL_TEXTURE_2D);
-
-                glEnable(GL_DEPTH_TEST);
-        glEnable(GL_LIGHTING);
-                glEnable(GL_DITHER);
-        }
-        else if (RenderingStates[GL_RENDERING_MODE] == GL_RENDERING_3D)
-        {
-                glDisable(GL_DEPTH_TEST);
-                glDisable(GL_LIGHTING);
-                glDisable(GL_DITHER);
-                glDisable(GL_CULL_FACE);
-
-                glEnable(GL_TEXTURE_2D);
-
-                if (RenderingStates[GL_ALPHA_MODE] == GL_ALPHA_ENABLED)
-                {
-                        //glDisable(GL_DEPTH_ALPHA_TEST);
-                }
-        }
-
-        if (RenderingStates[GL_COLOR_MODE] == GL_COLOR_ENABLE)
-        {
-                glDisable(GL_COLOR_MATERIAL);
-        }
+	// Set identity by default
+	glLoadIdentity();
 }
-*/
+
+
+void DeviceEnd()
+{
+	// Restore state
+	StatesManagerRestore(&StatesManager);
+
+	// Restore render states
+	glPopAttrib();
+
+	// Restore model view
+	glMatrixMode(GL_MODELVIEW);
+	glPopMatrix();
+
+	// Restore projection
+	glMatrixMode(GL_PROJECTION);
+	glPopMatrix();
+}
