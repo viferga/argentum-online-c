@@ -89,6 +89,7 @@ uint32 LanguageMessageText(char * MessageType)
 	else if (strcmp(MessageType, "EXIT") == 0)		return MSG_EXIT;
 	else if (strcmp(MessageType, "USER") == 0)		return MSG_USER;
 	else if (strcmp(MessageType, "PASSWORD") == 0)	return MSG_PASSWORD;
+	else if (strcmp(MessageType, "ACCOUNT") == 0)	return MSG_ACCOUNT;
 
 	return LANGUAGE_MSG_ERROR;
 }

@@ -20,6 +20,6 @@ struct GuiWidget * GuiLabelCreateDefault();
 ////////////////////////////////////////////////////////////
 // Render a label
 ////////////////////////////////////////////////////////////
-void GuiLabelRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct Color4ub * Color);
+void GuiLabelRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct Color4ub * BackgroundColor, struct Color4ub * FontColor);
 
 #endif // GUI_LABEL_H

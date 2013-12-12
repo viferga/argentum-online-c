@@ -46,6 +46,6 @@ struct GuiWidget * GuiFormCreateDefault();
 ////////////////////////////////////////////////////////////
 // Render a form
 ////////////////////////////////////////////////////////////
-void GuiFormRender(struct GuiWidget * Widget, struct Color4ub * Color);
+void GuiFormRender(struct GuiWidget * Widget, struct Color4ub * BackgroundColor, struct Color4ub * FontColor);
 
 #endif // GUI_FORM_H

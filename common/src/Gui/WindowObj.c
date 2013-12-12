@@ -12,6 +12,7 @@
 ////////////////////////////////////////////////////////////
 static struct Color4ub ColorDisabled	= { 127, 127, 127, 255 };
 static struct Color4ub ColorNormal		= { 255, 255, 255, 255 };
+static struct Color4ub ColorBlack		= { 0, 0, 0, 255 };
 
 ////////////////////////////////////////////////////////////
 // Add widget to window
@@ -112,9 +113,13 @@ void GuiWindowRender(struct GuiWindow * Window, bool Focused)
 	{
 		// Update color
 		if (!Iterator->Enabled)
+		{
 			memcpy(&Color, &ColorDisabled, sizeof(struct Color4ub));
+		}
 		else
+		{
 			memcpy(&Color, &ColorNormal, sizeof(struct Color4ub));
+		}
 
 		if (Focused)
 			Color.a = 255;
@@ -126,17 +131,17 @@ void GuiWindowRender(struct GuiWindow * Window, bool Focused)
 		{
 			case GUI_WIDGET_FORM :
 				// Render the background repeating the texture
-				GuiFormRender(Iterator, &Color);
+				GuiFormRender(Iterator, &Color, &ColorBlack);
 				break;
 
 			case GUI_WIDGET_BUTTON :
 				// Render the texture, render the text centred with color
-				GuiButtonRender(Window->First, Iterator, &Color);
+				GuiButtonRender(Window->First, Iterator, &Color, &ColorBlack);
 				break;
 
 			case GUI_WIDGET_TEXTBOX :
 				// Render text
-				GuiTextBoxRender(Window->First, Iterator, &Color, (Iterator == Window->FocusWidget));
+				GuiTextBoxRender(Window->First, Iterator, &Color, &ColorBlack, (Iterator == Window->FocusWidget));
 				break;
 
 			case GUI_WIDGET_CONSOLE :
@@ -151,12 +156,12 @@ void GuiWindowRender(struct GuiWindow * Window, bool Focused)
 
 			case GUI_WIDGET_LABEL :
 				// Render label
-				GuiLabelRender(Window->First, Iterator, &Color);
+				GuiLabelRender(Window->First, Iterator, &Color, &ColorBlack);
 				break;
 
 			case GUI_WIDGET_LIST :
 				// Render the list
-				GuiListRender(Window->First, Iterator, &Color);
+				GuiListRender(Window->First, Iterator, &Color, &ColorBlack);
 				break;
 
 			default : break;

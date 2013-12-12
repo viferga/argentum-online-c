@@ -123,7 +123,7 @@ char * GuiListGetItemSelected(struct GuiList * List)
 ////////////////////////////////////////////////////////////
 // Render a button
 ////////////////////////////////////////////////////////////
-void GuiListRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct Color4ub * Color)
+void GuiListRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct Color4ub * BackgroundColor, struct Color4ub * FontColor)
 {
 	struct GuiList * List = &Widget->Attributes.List;
 	uint32 i;
@@ -132,31 +132,31 @@ void GuiListRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct Co
 	TextureRenderGrhColorRepeat(GUI_TEXTBOX_BACKGROUND,
 								Form->X + Widget->X, Form->Y + Widget->Y,
 								Form->X + Widget->X + Widget->Width, Form->Y + Widget->Y + Widget->Height,
-								Color);
+								BackgroundColor);
 
 	// Render the borders repeating it
 	TextureRenderGrhColorRepeat(GUI_TEXTBOX_VBORDER,
 								Form->X + Widget->X - IndexGetGrh(GUI_TEXTBOX_VBORDER)->PixelWidth, Form->Y + Widget->Y,
 								Form->X + Widget->X, Form->Y + Widget->Y + Widget->Height,
-								Color);
+								BackgroundColor);
 	TextureRenderGrhColorRepeat(GUI_TEXTBOX_VBORDER + 0x01,
 								Form->X + Widget->X + Widget->Width, Form->Y + Widget->Y,
 								Form->X + Widget->X + Widget->Width + IndexGetGrh(GUI_TEXTBOX_VBORDER + 0x01)->PixelWidth, Form->Y + Widget->Y + Widget->Height,
-								Color);
+								BackgroundColor);
 	TextureRenderGrhColorRepeat(GUI_TEXTBOX_HBORDER,
 								Form->X + Widget->X, Form->Y + Widget->Y - IndexGetGrh(GUI_TEXTBOX_HBORDER)->PixelHeight,
 								Form->X + Widget->X + Widget->Width, Form->Y + Widget->Y,
-								Color);
+								BackgroundColor);
 	TextureRenderGrhColorRepeat(GUI_TEXTBOX_HBORDER + 0x01,
 								Form->X + Widget->X, Form->Y + Widget->Y + Widget->Height,
 								Form->X + Widget->X + Widget->Width, Form->Y + Widget->Y + Widget->Height + IndexGetGrh(GUI_TEXTBOX_HBORDER + 0x01)->PixelHeight,
-								Color);
+								BackgroundColor);
 
 	// Render the edges
-	TextureRenderGrhColor(GUI_TEXTBOX_EDGE, Form->X + Widget->X - IndexGetGrh(GUI_TEXTBOX_EDGE)->PixelWidth, Form->Y + Widget->Y - IndexGetGrh(GUI_TEXTBOX_EDGE)->PixelHeight, Color);
-	TextureRenderGrhColor(GUI_TEXTBOX_EDGE + 0x01, Form->X + Widget->X + Widget->Width, Form->Y + Widget->Y - IndexGetGrh(GUI_TEXTBOX_EDGE + 0x01)->PixelHeight, Color);
-	TextureRenderGrhColor(GUI_TEXTBOX_EDGE + 0x02, Form->X + Widget->X - IndexGetGrh(GUI_TEXTBOX_EDGE + 0x02)->PixelWidth, Form->Y + Widget->Y + Widget->Height, Color);
-	TextureRenderGrhColor(GUI_TEXTBOX_EDGE + 0x03, Form->X + Widget->X + Widget->Width, Form->Y + Widget->Y + Widget->Height, Color);
+	TextureRenderGrhColor(GUI_TEXTBOX_EDGE, Form->X + Widget->X - IndexGetGrh(GUI_TEXTBOX_EDGE)->PixelWidth, Form->Y + Widget->Y - IndexGetGrh(GUI_TEXTBOX_EDGE)->PixelHeight, BackgroundColor);
+	TextureRenderGrhColor(GUI_TEXTBOX_EDGE + 0x01, Form->X + Widget->X + Widget->Width, Form->Y + Widget->Y - IndexGetGrh(GUI_TEXTBOX_EDGE + 0x01)->PixelHeight, BackgroundColor);
+	TextureRenderGrhColor(GUI_TEXTBOX_EDGE + 0x02, Form->X + Widget->X - IndexGetGrh(GUI_TEXTBOX_EDGE + 0x02)->PixelWidth, Form->Y + Widget->Y + Widget->Height, BackgroundColor);
+	TextureRenderGrhColor(GUI_TEXTBOX_EDGE + 0x03, Form->X + Widget->X + Widget->Width, Form->Y + Widget->Y + Widget->Height, BackgroundColor);
 
 	if (List->ItemSelected >= 0)
 	{
@@ -180,6 +180,6 @@ void GuiListRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct Co
 	for (i = 0; i < List->Size; i++)
 	{
 		FontRenderTextColor((float)(Widget->X + Form->X + 2),
-							(float)(Widget->Y + Form->Y + 2 + ((Widget->FontSize + 3) * i)), List->Items[i], Color);
+							(float)(Widget->Y + Form->Y + 2 + ((Widget->FontSize + 3) * i)), List->Items[i], FontColor);
 	}
 }

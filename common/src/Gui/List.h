@@ -54,6 +54,6 @@ char * GuiListGetItemSelected(struct GuiList * List);
 ////////////////////////////////////////////////////////////
 // Render a list
 ////////////////////////////////////////////////////////////
-void GuiListRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct Color4ub * Color);
+void GuiListRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct Color4ub * BackgroundColor, struct Color4ub * FontColor);
 
 #endif // GUI_LIST_H

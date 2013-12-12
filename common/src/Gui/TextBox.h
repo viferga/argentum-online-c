@@ -91,6 +91,6 @@ void GuiTextBoxSetCurrentPos(struct GuiWidget * Widget, int32 Position);
 ////////////////////////////////////////////////////////////
 // Render a textbox
 ////////////////////////////////////////////////////////////
-void GuiTextBoxRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct Color4ub * Color, bool Focused);
+void GuiTextBoxRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct Color4ub * BackgroundColor, struct Color4ub * FontColor, bool Focused);
 
 #endif // GUI_TEXTBOX_H

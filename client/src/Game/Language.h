@@ -14,12 +14,13 @@
 
 #define LANGUAGE_SIZE				0x02	///< Number of languages availables
 #define LANGUAGE_MESSAGE_LENGHT		0xFF	///< Max size of each message
-#define LANGUAGE_MESSAGE_SIZE		0x04	///< Number of messages
+#define LANGUAGE_MESSAGE_SIZE		0x05	///< Number of messages
 
 #define MSG_USER					0x00
 #define MSG_PASSWORD				0x01
 #define MSG_CONNECT					0x02
 #define MSG_EXIT					0x03
+#define MSG_ACCOUNT					0x04
 
 #define LANGUAGE_MSG_ERROR			0xFFFF	///< Error
 

@@ -45,7 +45,7 @@ bool TextureLoadFromFile(char * Filename, struct Texture * TextureData)
 ////////////////////////////////////////////////////////////
 /// Load pixels from an image file
 ////////////////////////////////////////////////////////////
-bool TextureLoadFromFileEx( char * Filename, struct Texture * TextureData, struct Rect * SubTexture )
+bool TextureLoadFromFileEx(char * Filename, struct Texture * TextureData, struct Rect * SubTexture)
 {
     // Load the image and get a pointer to the pixels in memory
     int32 Width, Height, Channels;

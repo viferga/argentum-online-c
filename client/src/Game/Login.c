@@ -31,6 +31,7 @@
 ////////////////////////////////////////////////////////////
 void LoginConnect_ButtonReleased(struct MouseButtonEvent * ButtonEvent)
 {
+	// todo
 	// Copy the data
 	//strcpy(UserGetData()->Name, UserTextBox->Text);
 	//strcpy(UserGetData()->Password, PasswordTextBox->Text);
@@ -38,8 +39,9 @@ void LoginConnect_ButtonReleased(struct MouseButtonEvent * ButtonEvent)
 	// Login
 	//ProtocolConnect(); // Show in render "Connecting..."
 
-	// Terrain test
-	GameSetStatus(GAME_RUN);
+	// debug
+	GameSetStatus(GAME_ACCOUNT);
+	GuiOpenWindow(GuiGetWindow("frmAccMain"));
 }
 
 ////////////////////////////////////////////////////////////
@@ -89,6 +91,8 @@ void LoginClose()
 ////////////////////////////////////////////////////////////
 void AccountConnect_ButtonReleased(struct MouseButtonEvent * ButtonEvent)
 {
+	// todo
+	/*
 	// Login the player
 	struct PacketPlayer PlayerStruct = {{0}};;
 
@@ -103,6 +107,7 @@ void AccountConnect_ButtonReleased(struct MouseButtonEvent * ButtonEvent)
 
 	// Send packet
 	ProtocolSendData(NETWORK_TYPE_LOGIN, NETWORK_CODE_PLAYER, &PlayerStruct, sizeof(struct PacketPlayer));
+	*/
 }
 
 ////////////////////////////////////////////////////////////

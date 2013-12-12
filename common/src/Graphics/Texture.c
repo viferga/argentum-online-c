@@ -55,6 +55,9 @@ bool TextureCreate(struct Texture * TextureData, bool Mipmap, bool ColorKey)
     TextureData->TextureWidth = TextureWidth;
     TextureData->TextureHeight = TextureHeight;
 
+	// Set 2D texture target by default
+	TextureData->Target = GL_TEXTURE_2D;
+
 	glEnable(TextureData->Target);
 
 	glGetIntegerv(DeviceBindingConst(TextureData->Target), &PreviousTexture);
@@ -155,9 +158,6 @@ void TextureRenderEx(struct Texture * TextureData, int32 X, int32 Y, struct Rect
 	// Calculate size
 	Width = RectData->Right - RectData->Left;
 	Height = RectData->Bottom - RectData->Top;
-
-	// Blend
-	glBlendFunc( GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA );
 
 	// Set color
 	glColor4ub(Color->r, Color->g, Color->b, Color->a);

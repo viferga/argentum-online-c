@@ -112,10 +112,6 @@ bool GameInitialize()
 	// Initialize Fonts
 	FontInitialize();
 
-	// Initialize scene
-	if (!(Scene = SceneManagerCreate()))
-		return false;
-
 	// Initialize Audio Device
 	AudioInitializeDevice();
 
@@ -135,11 +131,15 @@ bool GameInitialize()
 	// Initialize the gui
 	GuiInitialize();
 
+	// Initialize scene
+	//if (!(Scene = SceneManagerCreate()))
+	//	return false;
+
 	// Show intro
 	#if COMPILE_TYPE == RELEASE_MODE
-		DeviceSetState(DEVICE_RENDERING_MODE, DEVICE_RENDERING_2D);
-
 		DeviceBegin();
+			DeviceSetState(DEVICE_RENDERING_2D);
+
 			IntroShow();
 		DeviceEnd();
 	#endif
@@ -177,8 +177,8 @@ void GameEvents()
 			case GAME_LOGIN :
 				if (Evt.Key.Code == Esc)
 					GameSetStatus(GAME_DESTROY);
-				if (Evt.Key.Code == R)
-					GameSetStatus(GAME_RUN);
+				//if (Evt.Key.Code == R)
+				//	GameSetStatus(GAME_RUN);
 				break;
 
 			case GAME_ACCOUNT :
@@ -246,20 +246,21 @@ void GameRun()
 				break;
 
 			case GAME_ACCOUNT :
-//				DeviceSetState(DEVICE_RENDERING_MODE, DEVICE_RENDERING_2D);
+				DeviceBegin();
+					DeviceSetState(DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
 
-//				DeviceBegin();
-//					LoginRenderLogo();
-//				DeviceEnd();
+					// Render game logo
+					LoginRenderLogo();
+				DeviceEnd();
 				break;
 
 			case GAME_RUN :
-				DeviceBegin();
-					DeviceSetState(DEVICE_RENDERING_3D);
+//				DeviceBegin();
+//					DeviceSetState(DEVICE_RENDERING_3D);
 
 					// Render scene
-					SceneManagerRender(Scene);
-				DeviceEnd();
+//					SceneManagerRender(Scene);
+//				DeviceEnd();
 
 				// ...
 

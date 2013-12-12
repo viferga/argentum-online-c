@@ -63,7 +63,7 @@ void GuiButtonSetState(struct GuiButton * Button, int32 State)
 ////////////////////////////////////////////////////////////
 // Render a button
 ////////////////////////////////////////////////////////////
-void GuiButtonRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct Color4ub * Color)
+void GuiButtonRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct Color4ub * BackgroundColor, struct Color4ub * FontColor)
 {
 	struct GuiButton *	Button = &Widget->Attributes.Button;
 	int32				Texture;
@@ -87,7 +87,7 @@ void GuiButtonRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct 
 	TextureRenderGrhColor(Texture,
 						  Form->X + Widget->X,
 						  Form->Y + Widget->Y,
-						  Color);
+						  BackgroundColor);
 
 	if (Widget->Text[0] == NULLCHAR)
 		return;
@@ -96,5 +96,5 @@ void GuiButtonRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct 
 	TextX = (Widget->Width / 2) - (Widget->FontSize * (Widget->Length / 2));
 	TextY = (Widget->Height / 2) - 4 + OffsetY;
 
-	FontRenderTextColor((float)(TextX + Widget->X + Form->X), (float)(TextY + Widget->Y + Form->Y), Widget->Text, Color);
+	FontRenderTextColor((float)(TextX + Widget->X + Form->X), (float)(TextY + Widget->Y + Form->Y), Widget->Text, FontColor);
 }

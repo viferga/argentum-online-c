@@ -50,11 +50,11 @@ struct GuiWidget * GuiLabelCreateDefault()
 ////////////////////////////////////////////////////////////
 // Render a label
 ////////////////////////////////////////////////////////////
-void GuiLabelRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct Color4ub * Color)
+void GuiLabelRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct Color4ub * BackgroundColor, struct Color4ub * FontColor)
 {
 	if (Widget->Text[0] == NULLCHAR)
 		return;
 
 	FontRenderTextColor((float)(Widget->X + Form->X + 2),
-						(float)(Widget->Y + Form->Y + 3), Widget->Text, Color);
+						(float)(Widget->Y + Form->Y + 3), Widget->Text, FontColor);
 }

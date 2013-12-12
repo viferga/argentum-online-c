@@ -50,6 +50,6 @@ void GuiButtonSetState(struct GuiButton * Button, int32 State);
 ////////////////////////////////////////////////////////////
 // Render a button
 ////////////////////////////////////////////////////////////
-void GuiButtonRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct Color4ub * Color);
+void GuiButtonRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct Color4ub * BackgroundColor, struct Color4ub * FontColor);
 
 #endif // GUI_BUTTON_H
