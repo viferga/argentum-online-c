@@ -48,15 +48,29 @@
 ////////////////////////////////////////////////////////////
 #define LOGIN_SOUND_THEME				"data/audio/1.ogg"
 
-//struct GuiWindow * LoginWindow, * AccountWindow;
-//struct GuiWidget * PasswordTextBox, * UserTextBox, * AccountList;
+struct GuiWindow * LoginWindow, * AccountWindow;
+struct GuiWidget * UserTextBox, * PasswordTextBox, * AccountList;
+
+////////////////////////////////////////////////////////////
+/// Initialize the login
+////////////////////////////////////////////////////////////
+void LoginInitialize()
+{
+	// Obtain window references
+	LoginWindow = GuiGetWindow("frmAccLogin");
+	AccountWindow = GuiGetWindow("frmAccMain");
+
+	// Obtain widget references
+	//UserTextBox = GuiWindowGetWidget(LoginWindow, "txtUser");
+	//PasswordTextBox = GuiWindowGetWidget(LoginWindow, "txtPassword");
+	//AccountList = GuiWindowGetWidget(AccountWindow, "lstPlayers");
+}
 
 ////////////////////////////////////////////////////////////
 /// Connect button released event
 ////////////////////////////////////////////////////////////
 void LoginConnect_ButtonReleased(struct MouseButtonEvent * ButtonEvent)
 {
-	// todo
 	// Copy the data
 	//strcpy(UserGetData()->Name, UserTextBox->Text);
 	//strcpy(UserGetData()->Password, PasswordTextBox->Text);
@@ -64,9 +78,8 @@ void LoginConnect_ButtonReleased(struct MouseButtonEvent * ButtonEvent)
 	// Login
 	//ProtocolConnect(); // Show in render "Connecting..."
 
-	// debug
-	GameSetStatus(GAME_ACCOUNT);
-	GuiOpenWindow(GuiGetWindow("frmAccMain"));
+	// Debug (this should be in packet ack)
+	AccountOpen();
 }
 
 ////////////////////////////////////////////////////////////
@@ -74,19 +87,23 @@ void LoginConnect_ButtonReleased(struct MouseButtonEvent * ButtonEvent)
 ////////////////////////////////////////////////////////////
 void LoginExit_ButtonReleased(struct MouseButtonEvent * ButtonEvent)
 {
-	// Exit
-	GameSetStatus(GAME_DESTROY);
+	// Close login panel
+	LoginClose();
 }
 
 ////////////////////////////////////////////////////////////
-/// Initialize the login
+/// Open the login
 ////////////////////////////////////////////////////////////
-bool LoginOpen()
+void LoginOpen()
 {
-	// Play sound
-	SoundBufferPlay(LOGIN_SOUND_THEME, false, 0, 0, 0);
-	GuiOpenWindow(GuiGetWindow("frmAccLogin"));
-	return true;
+	if (LoginWindow->hStatus == GUI_WINDOW_CLOSED)
+	{
+		// Play sound
+		SoundBufferPlay(LOGIN_SOUND_THEME, false, 0, 0, 0);
+
+		// Open login
+		GuiOpenWindow(LoginWindow);
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -104,11 +121,17 @@ void LoginRenderLogo()
 ////////////////////////////////////////////////////////////
 void LoginClose()
 {
-	// Stop sound
-	SoundBufferStopByFile(LOGIN_SOUND_THEME);
+	if (LoginWindow->hStatus == GUI_WINDOW_OPENED)
+	{
+		// Stop sound
+		SoundBufferStopByFile(LOGIN_SOUND_THEME);
 
-	// Close the window
-	GuiCloseWindow(GuiGetWindow("frmAccLogin"));
+		// Close the window
+		GuiCloseWindow(LoginWindow);
+
+		// Exit
+		GameSetStatus(GAME_DESTROY);
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -133,6 +156,15 @@ void AccountConnect_ButtonReleased(struct MouseButtonEvent * ButtonEvent)
 	// Send packet
 	ProtocolSendData(NETWORK_TYPE_LOGIN, NETWORK_CODE_PLAYER, &PlayerStruct, sizeof(struct PacketPlayer));
 	*/
+
+	// debug (this should be in ack packet)
+	if (AccountWindow->hStatus == GUI_WINDOW_OPENED)
+	{
+		// Close the window
+		GuiCloseWindow(AccountWindow);
+
+		GameSetStatus(GAME_RUN);
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -140,10 +172,8 @@ void AccountConnect_ButtonReleased(struct MouseButtonEvent * ButtonEvent)
 ////////////////////////////////////////////////////////////
 void AccountExit_ButtonReleased(struct MouseButtonEvent * ButtonEvent)
 {
-	// Exit
-	GuiCloseWindow(GuiGetWindow("frmAccMain"));
-	// ProtocolDisconnect();
-	GameSetStatus(GAME_LOGIN);
+	// Close account panel
+	AccountClose();
 }
 
 
@@ -152,34 +182,33 @@ void AccountExit_ButtonReleased(struct MouseButtonEvent * ButtonEvent)
 ////////////////////////////////////////////////////////////
 void AccountOpen()
 {
-	/*if (GuiWindowStatus(AccountWindow) == GUI_WINDOW_NOTLOADED)
+	if (AccountWindow->hStatus == GUI_WINDOW_CLOSED)
 	{
-		uint32 i;
-		struct GuiWidget * ConnectButton, * ExitButton;
+		// Fill information into account list
+		//for (i = 0; i < UserGetData()->PlayersSize; i++)
+		//{
+		//	GuiListAddItem(&AccountList->Attributes.List, &UserGetData()->Players[i].Name[0]);
+		//}
 
-		AccountWindow = GuiWindowCreate();
+		// Close login
+		GuiOpenWindow(LoginWindow);
 
-		ConnectButton = GuiButtonCreate(80, 200, 8, "Login");
-		//ConnectButton->ButtonReleased = AccountConnect_ButtonReleased;
+		// Open account main
+		GuiOpenWindow(AccountWindow);
 
-		ExitButton = GuiButtonCreate(250, 200, 8, "Exit");
-		//ExitButton->ButtonReleased = AccountExit_ButtonReleased;
-
-		GuiWindowAddWidget(AccountWindow, GuiFormCreate(GUI_FORM_STYLE_2, GUI_FORM_CENTERED, GUI_FORM_CENTERED, 450, 250, 8, NULL));
-		GuiWindowAddWidget(AccountWindow, ConnectButton);
-		GuiWindowAddWidget(AccountWindow, ExitButton);
-
-		AccountList = GuiListCreate(20, 20, 200, 160, 8);
-
-		for (i = 0; i < UserGetData()->PlayersSize; i++)
-		{
-			GuiListAddItem(&AccountList->Attributes.List, &UserGetData()->Players[i].Name[0]);
-		}
-
-		GuiWindowAddWidget(AccountWindow, AccountList);
+		// Change status
+		GameSetStatus(GAME_ACCOUNT);
 	}
+}
 
-	GuiOpenWindow(AccountWindow);*/
+////////////////////////////////////////////////////////////
+/// Renders the logo of the game
+////////////////////////////////////////////////////////////
+void AccountRenderLogo()
+{
+	TextureRenderGrh(LOGIN_GRH_LOGO,
+					(WindowWidth / 2) - (IndexGetGrh(LOGIN_GRH_LOGO)->PixelWidth / 2),
+					(100 - (IndexGetGrh(LOGIN_GRH_LOGO)->PixelHeight / 2)));
 }
 
 ////////////////////////////////////////////////////////////
@@ -187,6 +216,16 @@ void AccountOpen()
 ////////////////////////////////////////////////////////////
 void AccountClose()
 {
-	// Close the window
-	GuiCloseWindow(GuiGetWindow("frmAccMain"));
+	// debug (this should be in ack packet)
+	if (AccountWindow->hStatus == GUI_WINDOW_OPENED)
+	{
+		// Close the window
+		GuiCloseWindow(AccountWindow);
+
+		// Close socket connection
+		//ProtocolDisconnect();
+		
+		// Go back to login panel
+		GameSetStatus(GAME_LOGIN);
+	}
 }

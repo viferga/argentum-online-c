@@ -35,10 +35,11 @@
 // Definitions
 ////////////////////////////////////////////////////////////
 #define GAME_INITIALIZE		0
-#define GAME_LOGIN			1
-#define GAME_ACCOUNT		2
-#define GAME_RUN			3
-#define GAME_DESTROY		4
+#define GAME_INTRO			1
+#define GAME_LOGIN			2
+#define GAME_ACCOUNT		3
+#define GAME_RUN			4
+#define GAME_DESTROY		5
 
 ////////////////////////////////////////////////////////////
 /// Initialize the application

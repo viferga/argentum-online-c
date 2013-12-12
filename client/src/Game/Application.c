@@ -156,22 +156,20 @@ bool GameInitialize()
 	// Initialize the gui
 	GuiInitialize();
 
+	// Initialize the login
+	LoginInitialize();
+
 	// Initialize scene
-	//if (!(Scene = SceneManagerCreate()))
-	//	return false;
+	if (!(Scene = SceneManagerCreate()))
+		return false;
 
-	// Show intro
+	// Set status to intro
 	#if COMPILE_TYPE == RELEASE_MODE
-		DeviceBegin();
-			DeviceSetState(DEVICE_RENDERING_2D);
-
-			IntroShow();
-		DeviceEnd();
+		GameSetStatus(GAME_INTRO);
+	#else
+		GameSetStatus(GAME_LOGIN);
+		//GameSetStatus(GAME_RUN);
 	#endif
-
-	// Set status to login
-	GameSetStatus(GAME_LOGIN);
-	// GameSetStatus(GAME_RUN);
 
     // Launch the event thread
     ThreadLaunch(&GameEventsThread, (FuncType)&GameEvents, NULL);
@@ -199,6 +197,14 @@ void GameEvents()
         // Update game status events
 		switch (StatusController)
 		{
+			case GAME_INTRO :
+				if (Evt.Key.Code == Return)
+					GameSetStatus(GAME_LOGIN);
+
+				if (Evt.Key.Code == Esc)
+					GameSetStatus(GAME_DESTROY);
+				break;
+
 			case GAME_LOGIN :
 				if (Evt.Key.Code == Esc)
 					GameSetStatus(GAME_DESTROY);
@@ -215,10 +221,9 @@ void GameEvents()
 			{
 				float ElapsedTime = TimerGetTime(&AppTimer);
 
-				if (Evt.Key.Code == Q)
+				if (Evt.Key.Code == Esc)
 				{
-					// GameSetStatus(GAME_ACCOUNT);
-					GameSetStatus(GAME_DESTROY);
+					GameSetStatus(GAME_ACCOUNT);
 				}
 
 				if (ElapsedTime > 16.6f)
@@ -261,6 +266,15 @@ void GameRun()
 		// Check keys
 		switch (StatusController)
 		{
+			case GAME_INTRO :
+				DeviceBegin();
+					DeviceSetState(DEVICE_RENDERING_2D);
+
+					// Show intro
+					IntroShow();
+				DeviceEnd();
+				break;
+
 			case GAME_LOGIN :
 				DeviceBegin();
 					DeviceSetState(DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
@@ -280,15 +294,15 @@ void GameRun()
 				break;
 
 			case GAME_RUN :
-//				DeviceBegin();
-//					DeviceSetState(DEVICE_RENDERING_3D);
+				DeviceBegin();
+					DeviceSetState(DEVICE_RENDERING_3D);
 
 					// Render scene
-//					SceneManagerRender(Scene);
-//				DeviceEnd();
+					SceneManagerRender(Scene);
 
-				// ...
+					// ...
 
+				DeviceEnd();
 				break;
 		}
 
