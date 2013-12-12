@@ -29,7 +29,9 @@
 #include <Database/Query.h>
 #include <Database/MySQL.h>
 #include <Database/Default.h>
+
 #include <stdlib.h> // atoi, strtoul
+#include <string.h> // strcpy
 
 /////////////////////////////////////////////////////////////
 /// Makes a query to the database
@@ -58,7 +60,7 @@ void * Query(char * Query, ...)
 
 		// Destroy argument list
 		va_end(ArgList);
-		
+
 		// Check if the connection is active
 		if (mysql_ping((MYSQL*)DB->Connection))
 		{
@@ -84,7 +86,7 @@ void * Query(char * Query, ...)
 			}
 		}
 	}
-	
+
 	// Show error
 	MessageError("Query", "Error: %s", mysql_error((MYSQL*)DB->Connection));
 
@@ -193,9 +195,9 @@ void QueryGetField(void * Row, uint32 Field, uint32 Type, void * Dest)
 
 		case QUERY_FIELD_TYPE_INT32 :
 		{
-			int32 * Value = (uint32*)Dest;
+			int32 * Value = (int32*)Dest;
 
-			*Value = (uint32)atoi(((MYSQL_ROW)Row)[Field]);
+			*Value = (int32)atoi(((MYSQL_ROW)Row)[Field]);
 			break;
 		}
 

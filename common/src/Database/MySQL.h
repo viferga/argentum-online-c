@@ -39,6 +39,38 @@
 #	undef __func__
 #endif
 
+#ifndef HAVE_INT8
+#   define HAVE_INT8
+#endif
+
+#ifndef HAVE_UINT8
+#   define HAVE_UINT8
+#endif
+
+#ifndef HAVE_INT16
+#   define HAVE_INT16
+#endif
+
+#ifndef HAVE_UINT16
+#   define HAVE_UINT16
+#endif
+
+#ifndef HAVE_INT32
+#   define HAVE_INT32
+#endif
+
+#ifndef HAVE_UINT32
+#   define HAVE_UINT32
+#endif
+
+#ifndef HAVE_INT64
+#   define HAVE_INT64
+#endif
+
+#ifndef HAVE_UINT64
+#   define HAVE_UINT64
+#endif
+
 #include <my_global.h>		///< MySQL includes
 #include <mysql.h>
 

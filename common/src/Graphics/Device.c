@@ -41,7 +41,6 @@
 	typedef HMODULE DeviceLibraryHandle;
 #elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
 #	include <dlfcn.h>
-#	include <GL/glx.h>
 	typedef void* DeviceLibraryHandle;
 #elif PLATFORM_TYPE == PLATFORM_MACOS
 #	include <Carbon/Carbon.h>
@@ -219,7 +218,7 @@ void DeviceDestroy()
 {
 	// Destroy render stack
 	StackDestroy(MatrixRenderStack);
-	
+
 	// Destroy device context
 	if (DeviceGLContext)
 	{

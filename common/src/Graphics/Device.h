@@ -111,6 +111,7 @@
 #       endif
 #	elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
 #		include <GL/gl.h>
+#       include <GL/glx.h>
 #		ifndef GLX_GLXEXT_PROTOTYPES
 #			define GLX_GLXEXT_PROTOTYPES
 #		endif

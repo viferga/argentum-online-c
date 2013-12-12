@@ -59,6 +59,7 @@ float SinCosAngleTable[ANGLE_CIRCLE_SIZE]; ///< Fast sinus and cosinus table
 ////////////////////////////////////////////////////////////
 inline float MathSqrtSSE(float Value)
 {
+#   if (ASM_SYNTAX_TYPE == ASM_SYNTAX_INTEL)
     __asm
     {
         movss xmm0, Value
@@ -66,6 +67,9 @@ inline float MathSqrtSSE(float Value)
         rcpss xmm0, xmm0
         movss Value, xmm0
     }
+#   elif (ASM_SYNTAX_TYPE == ASM_SYNTAX_ATANDT)
+
+#   endif
 
     return Value;
 }
@@ -73,8 +77,9 @@ inline float MathSqrtSSE(float Value)
 ////////////////////////////////////////////////////////////
 /// Converts a float to int (by NVidia web site)
 ////////////////////////////////////////////////////////////
-inline void ftoi(int * intptr, float f) 
+inline void ftoi(int * intptr, float f)
 {
+#   if (ASM_SYNTAX_TYPE == ASM_SYNTAX_INTEL)
     __asm
     {
 		fld f
@@ -82,6 +87,9 @@ inline void ftoi(int * intptr, float f)
 		FRNDINT
 		fistp dword ptr [edx];
 	}
+#   elif (ASM_SYNTAX_TYPE == ASM_SYNTAX_ATANDT)
+
+#   endif
 }
 
 ////////////////////////////////////////////////////////////
@@ -116,7 +124,7 @@ float MathSin(float Radians)
 	int Value;
 
 	ftoi(&Value, Radians * ANGLE_CIRCLE_HALF_SIZE / MATH_PI);
-	
+
 	if (Value < 0)
 	{
 		return SinCosAngleTable[(-((-Value) & ANGLE_CIRCLE_MASK)) + ANGLE_CIRCLE_SIZE];

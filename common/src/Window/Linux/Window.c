@@ -29,7 +29,6 @@
 #include <Window/Window.h>
 #include <X11/keysym.h>
 #include <X11/extensions/Xrandr.h>
-#include <GL/glx.h>
 
 ////////////////////////////////////////////////////////////
 /// Filter the events received by windows

@@ -30,6 +30,8 @@
 #include <Database/MySQL.h>
 #include <System/Memory/General.h>
 
+#include <string.h> // strcpy
+
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
@@ -45,7 +47,7 @@ bool ConnectorCriticalError(struct DataBase * DB)
 				 mysql_error((MYSQL*)DB->Connection));
 
 	ConnectorDestroy(DB);
-	
+
 	return DATABASE_ERROR;
 }
 
@@ -112,7 +114,7 @@ bool ConnectorReset(struct DataBase * DB)
 		{
 			return ConnectorInitialize(DB);
 		}
-		
+
 		// Close connection
 		mysql_close((MYSQL*)DB->Connection);
 

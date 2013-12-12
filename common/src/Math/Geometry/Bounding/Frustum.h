@@ -31,6 +31,7 @@
 ////////////////////////////////////////////////////////////
 #include <Math/Geometry/Plane.h>
 #include <Math/Geometry/Matrix.h>
+#include <Math/Geometry/Bounding/Box.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -54,8 +55,6 @@
 #define FRUSTUM_OVERLAP_LEFT	0x10
 #define FRUSTUM_OVERLAP_NEAR	0x20
 #define FRUSTUM_OVERLAP_FAR		0x40
-
-
 
 ////////////////////////////////////////////////////////////
 // Member data

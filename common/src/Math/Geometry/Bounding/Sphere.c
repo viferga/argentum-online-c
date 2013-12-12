@@ -26,10 +26,9 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Math/Geometry/Bounding/Sphere.h>
-#include <Math/Geometry/Bounding/Box.h>
-#include <Math/General.h>
 #include <System/Memory/General.h>
+#include <Math/General.h>
+#include <Math/Geometry/Bounding/Sphere.h>
 
 ////////////////////////////////////////////////////////////
 /// Create a bounding sphere
@@ -127,7 +126,7 @@ bool BoundingSphereCollisionPoint(struct BoundingSphere * Sphere, struct Vector3
 ////////////////////////////////////////////////////////////
 /// Check if a bounding sphere is colliding with a polygon
 ////////////////////////////////////////////////////////////
-bool BoundingSphereCollisionPolygon(struct BoundingSphere * Sphere, struct Plane * PlaneEquation, struct Vector3f * Vertices, uint32 Count)
+bool BoundingSphereCollisionPolygon(struct BoundingSphere * Sphere, struct PlaneType * PlaneEquation, struct Vector3f * Vertices, uint32 Count)
 {
 	// ..
 

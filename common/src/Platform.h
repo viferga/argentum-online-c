@@ -59,6 +59,10 @@
 #define ARCHITECTURE_32		0x00
 #define ARCHITECTURE_64		0x01
 
+#define ASM_SYNTAX_INTEL	0x00
+#define ASM_SYNTAX_ATANDT	0x01
+#define ASM_SYNTAX_UNKNOWN  0x02
+
 ////////////////////////////////////////////////////////////
 /// Identify the compiler
 ////////////////////////////////////////////////////////////
@@ -82,6 +86,7 @@
 #elif defined (__GNUC__)
 #	define COMPILER_TYPE COMPILER_GNUC
 #	define COMPILER_VERSION (((__GNUC__) * 100) + (__GNUC_MINOR__ * 10) + __GNUC_PATCHLEVEL__)
+#   define __cdecl __attribute__((__cdecl__)) // for maintain portability
 #elif defined(__BORLANDC__)
 #   define COMPILER_TYPE COMPILER_BORLAND
 #   define COMPILER_VERSION __BCPLUSPLUS__
@@ -176,6 +181,23 @@
 #	define ENDIAN_TYPE ENDIAN_LITTLE
 #else
 #	error This endianess is not supported
+#endif
+
+////////////////////////////////////////////////////////////
+/// Identify supported assembly language
+////////////////////////////////////////////////////////////
+
+// todo
+#define ASM_SYNTAX_TYPE ASM_SYNTAX_UNKNOWN
+
+#if (ARCH_TYPE == ARCH_IA32) || (ARCH_TYPE == ARCH_AMD64)
+#	if (COMPILER_TYPE == COMPILER_GNU)
+		// GCC assembler
+#	elif (COMPILER_TYPE == COMPILER_SUNPRO)
+		// GCC-compatible assembler
+#	endif
+//#elif (COMPILER_TYPE == COMPILER_GNU) && (COMPILER_VERSION >= compiler_version_build(4, 0, 1))
+	// GCC 4.0.1 intrinsic
 #endif
 
 #endif // PLATFORM_H

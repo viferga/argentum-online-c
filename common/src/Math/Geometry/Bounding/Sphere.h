@@ -30,6 +30,8 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Math/Geometry/Vector.h>
+#include <Math/Geometry/Plane.h>
+#include <Math/Geometry/Bounding/Box.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -89,6 +91,6 @@ bool BoundingSphereCollisionPoint(struct BoundingSphere * Sphere, struct Vector3
 ////////////////////////////////////////////////////////////
 /// Check if a bounding sphere is colliding with a polygon
 ////////////////////////////////////////////////////////////
-bool BoundingSphereCollisionPolygon(struct BoundingSphere * Sphere, struct Plane * PlaneEquation, struct Vector3f * Vertices, uint32 Count);
+bool BoundingSphereCollisionPolygon(struct BoundingSphere * Sphere, struct PlaneType * PlaneEquation, struct Vector3f * Vertices, uint32 Count);
 
 #endif // MATH_GEOMETRY_BOUNDINGVOLUME_SPHERE_H

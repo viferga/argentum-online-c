@@ -37,7 +37,7 @@
 #include <System/Error.h>
 
 #include <Game/User.h>
-#include <Game/Login.h>
+//#include <Game/Login.h>
 #include <Game/Application.h>
 
 ////////////////////////////////////////////////////////////
@@ -379,10 +379,10 @@ bool HandlePacketAccount()
 	for (i = 0; i < 6; i++)
 	{
 		sreadfield(UserGetData()->Players[i].Name, NetworkConnection.Packet.Account.Buffer, ';', i);
-		
+
 		if (!strlen(UserGetData()->Players[i].Name))
 			break;
-	
+
 		UserGetData()->PlayersSize++;
 	}
 
