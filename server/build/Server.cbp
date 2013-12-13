@@ -36,6 +36,11 @@
 			<Add directory="/usr/include" />
 			<Add directory="/usr/include/mysql" />
 		</Compiler>
+		<Linker>
+			<Add option="-lpthread" />
+			<Add option="-lm" />
+			<Add option="-Wl,-Bsymbolic-functions -rdynamic -L/usr/lib/mysql -lmysqlclient" />
+		</Linker>
 		<Unit filename="../../common/src/Database/Connector.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -95,10 +100,6 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/Math/Geometry/Vector.h" />
-		<Unit filename="../../common/src/Network/Protocol.c">
-			<Option compilerVar="CC" />
-		</Unit>
-		<Unit filename="../../common/src/Network/Protocol.h" />
 		<Unit filename="../../common/src/Network/Socket.c">
 			<Option compilerVar="CC" />
 		</Unit>

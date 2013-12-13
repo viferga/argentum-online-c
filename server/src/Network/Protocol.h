@@ -74,19 +74,17 @@
 #	define NETWORK_CODE_ERR_PLY_BAN			0x10
 #	define NETWORK_CODE_ERR_PLY_NOT_EXIT	0x11		///< Player (Player Logout Error)
 
-#define NETWORK_TYPE_LOGIN					0x01	///< Login packet (1) - (todo: convert to centralized login)
-#	define NETWORK_CODE_LIN_REQUEST			0x00		///< Request (check client integrity)
-#	define NETWORK_CODE_LIN_ACCOUNT			0x01		///< Account Login
-#	define NETWORK_CODE_LIN_PLAYER			0x02		///< Player Login (send all world data)
+#define NETWORK_TYPE_LOG					0x01	///< Login packet (1) - (todo: convert to centralized login)
+#	define NETWORK_CODE_LOG_IN_REQUEST		0x00		///< Request (check client integrity)
+#	define NETWORK_CODE_LOG_IN_ACCOUNT		0x01		///< Account Login
+#	define NETWORK_CODE_LOG_IN_PLAYER		0x02		///< Player Login (send all world data)
+#	define NETWORK_CODE_LOG_OUT_PLAYER		0x03		///< Player Logout
+#	define NETWORK_CODE_LOG_OUT_ACCOUNT		0x04		///< Account Logout
 
-#define NETWORK_TYPE_LOGOUT					0x02	///< Logout packet (2)
-#	define NETWORK_CODE_LOUT_PLAYER			0x00		///< Player Logout
-#	define NETWORK_CODE_LOUT_ACCOUNT		0x01		///< Account Logout
-
-#define NETWORK_TYPE_WALK					0x03	///< Walk packet (3)
+#define NETWORK_TYPE_WALK					0x02	///< Walk packet (3)
 #	define NETWORK_CODE_WLK_TODO			0x01		///<
 
-#define NETWORK_TYPE_TALK					0x04	///< Talk packet (4) - (todo: convert to udp)
+#define NETWORK_TYPE_TALK					0x03	///< Talk packet (4) - (todo: convert to udp)
 #	define NETWORK_CODE_TLK_PUBLIC			0x00		///< Talk to public (area)
 #	define NETWORK_CODE_TLK_PLAYER			0x01		///< Talk to player (private player)
 #	define NETWORK_CODE_TLK_CLAN			0x02		///< Talk to clan (private clan)
@@ -99,7 +97,7 @@
 struct PacketLoginRequest
 {
     uint8 MD5[0x10];
-	
+
 	struct
 	{
 		uint8 Major, Minor, Revision;
@@ -167,6 +165,8 @@ struct ConnectionData
 	union	PacketData Packet;		///< Packet data
 	struct	SocketData Socket;		///< Socket data
 };
+
+#include <Game/User.h>
 
 ////////////////////////////////////////////////////////////
 /// Protocol initializer

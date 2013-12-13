@@ -70,7 +70,7 @@ bool SocketHelperClose(SocketType Socket)
 ////////////////////////////////////////////////////////////
 void SocketHelperSetBlocking(SocketType Socket, bool Block)
 {
-    Int32 Status = fcntl(Socket, F_GETFL);
+    int32 Status = fcntl(Socket, F_GETFL);
 
     if (Block)
         fcntl(Socket, F_SETFL, Status & ~O_NONBLOCK);

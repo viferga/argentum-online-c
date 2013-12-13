@@ -36,7 +36,7 @@ void * ThreadFunc(void * UserData);
 ////////////////////////////////////////////////////////////
 void ThreadLaunch(Thread * ThreadEx, FuncType Function, void * UserData)
 {
-    Int32 Error;
+    int32 Error;
 
 	// Set data from thread
 	ThreadEx->Function  = Function;

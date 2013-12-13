@@ -27,15 +27,21 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <System/CPUInfo.h>
-#include <pdh.h>
+
+#if PLATFORM_TYPE == PLATFORM_WINDOWS
+#   include <pdh.h>
+#endif
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
 uint32		CPUFeatures		= 0;		///< CPU features list
 static bool CPUReadEnabled	= false;
-HQUERY		CPUQueryHandle;
-HCOUNTER	CPUCounterHandle;
+
+#if PLATFORM_TYPE == PLATFORM_WINDOWS
+    HQUERY		CPUQueryHandle;
+    HCOUNTER	CPUCounterHandle;
+#endif
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -46,19 +52,22 @@ HCOUNTER	CPUCounterHandle;
 ////////////////////////////////////////////////////////////
 uint32 CPUFeaturesInitialize()
 {
-	uint32 Features;
 
+#   if (ASM_SYNTAX_TYPE == ASM_SYNTAX_INTEL)
 	__asm
 	{
 		mov eax, 1			// Set request type to a feature list from processor
 		cpuid				// Send request
-		lea ebx, Features	
+		lea ebx, CPUFeatures
 		mov [ebx], edx		// Save value
 	}
 
-	CPUFeatures = Features;
+	return CPUFeatures;
+#   elif (ASM_SYNTAX_TYPE == ASM_SYNTAX_ATANDT)
 
-	return Features;
+#   endif
+
+    return 0;
 }
 
 ////////////////////////////////////////////////////////////
@@ -67,9 +76,9 @@ uint32 CPUFeaturesInitialize()
 void CPUInitialize()
 {
 	//char CounterPath[0xFF] = "\\Processor(0)\\% Processor Time";
-	
+
 	//LPTSTR lpCounterPath = (TCHAR*)Allocate(sizeof(TCHAR) * strlen(CounterPath));
-	
+
 	//_tcscpy_s(lpCounterPath, strlen(CounterPath), CounterPath);
 
 	CPUFeaturesInitialize();
@@ -77,7 +86,7 @@ void CPUInitialize()
 	// Create a query object to poll cpu usage
 	//CPUReadEnabled = (bool)(PdhOpenQuery(NULL, 0, &CPUQueryHandle) == ERROR_SUCCESS);
 
-	// Set query object to poll all cpus in the system	
+	// Set query object to poll all cpus in the system
 	//CPUReadEnabled = (bool)(PdhAddCounter(CPUQueryHandle, lpCounterPath/*"\\Processor(_Total)\\% processor time"*/, 0, &CPUCounterHandle) == ERROR_SUCCESS);
 }
 
@@ -88,7 +97,9 @@ void CPUDestroy()
 {
 	if (CPUReadEnabled)
 	{
+	    #if PLATFORM_TYPE == PLATFORM_WINDOWS
 		PdhCloseQuery(CPUQueryHandle);
+		#endif
 	}
 }
 
@@ -113,6 +124,7 @@ uint32 CPUFeatureCheck(uint32 Feature)
 ////////////////////////////////////////////////////////////
 int8 * CPUGetID()
 {
+    #   if (ASM_SYNTAX_TYPE == ASM_SYNTAX_INTEL)
 	static int8 ID[13];
 
 	__asm
@@ -131,12 +143,12 @@ CLEARID:
 	{
 		xor eax, eax		// Set request type to the string ID
 		cpuid				// Send request
-		
+
 		xchg eax, ebx		// Swap so address register can be used
 		lea ebx, ID			// Get destination string offset
-							
+
 		mov [ebx], eax		// Save first four letters of string
-		add ebx, 4			// Go up anther four bytes			
+		add ebx, 4			// Go up anther four bytes
 							// Repeat for next two registers
 		mov [ebx], edx
 		add ebx, 4
@@ -145,6 +157,11 @@ CLEARID:
 	}
 
 	return ID;
+#   elif (ASM_SYNTAX_TYPE == ASM_SYNTAX_ATANDT)
+
+#   endif
+
+    return 0;
 }
 
 ////////////////////////////////////////////////////////////
@@ -152,16 +169,18 @@ CLEARID:
 ////////////////////////////////////////////////////////////
 uint32 __cdecl CPUGetUsage()
 {
+    #if PLATFORM_TYPE == PLATFORM_WINDOWS
 	if (CPUReadEnabled)
 	{
 		PDH_FMT_COUNTERVALUE Value;
 
 		PdhCollectQueryData(CPUQueryHandle);
-        
+
 		PdhGetFormattedCounterValue(CPUCounterHandle, PDH_FMT_LONG, NULL, &Value);
 
 		return (uint32)Value.longValue;
 	}
+    #endif
 
 	return 0;
 }

@@ -30,7 +30,9 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Types.h>
-#include <math.h>
+#include <stdlib.h>		//< min, max
+#include <math.h>		//< math functions
+
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -60,13 +62,13 @@
 ////////////////////////////////////////////////////////////
 #define sqr(x)		((x) * (x))
 
-//#ifndef max
-//#	define max(a,b)	((a) > (b) ? (a) : (b))
-//#endif
+#ifndef max
+#	define max(a,b)	((a) > (b) ? (a) : (b))
+#endif
 
-//#ifndef min
-//#	define min(a,b)	((a) < (b) ? (a) : (b))
-//#endif
+#ifndef min
+#	define min(a,b)	((a) < (b) ? (a) : (b))
+#endif
 
 #ifndef clamp // a : min, b : max
 #	define clamp(x, a, b) { ( x > b ) ? b : ( x < a ) ? a : x }

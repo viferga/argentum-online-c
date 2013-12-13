@@ -43,9 +43,9 @@ bool IOHelperOpen(FILE** pFile, const char * filename, const char * mode)
 ////////////////////////////////////////////////////////////
 // Read field helper method
 ////////////////////////////////////////////////////////////
-void IOHelperReadField(char * Destination, char * Source, char Separator, UInt32 Position)
+void IOHelperReadField(char * Destination, char * Source, char Separator, uint32 Position)
 {
-	UInt32 Length, Current, Last = 0, CurPos = 0;
+	uint32 Length, Current, Last = 0, CurPos = 0;
 
 	Length = strlen(Source);
 
