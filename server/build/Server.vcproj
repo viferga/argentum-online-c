@@ -389,6 +389,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\common\src\System\Log.c"
+					>
+				</File>
+				<File
 					RelativePath="..\..\common\src\System\MD5.c"
 					>
 				</File>
@@ -668,6 +672,10 @@
 				</File>
 				<File
 					RelativePath="..\..\common\src\System\IOHelper.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\System\Log.h"
 					>
 				</File>
 				<File
