@@ -205,6 +205,10 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../src/Database/Account.h" />
+		<Unit filename="../src/Database/Character.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../src/Database/Character.h" />
 		<Unit filename="../src/Database/Npc.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -213,6 +217,10 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../src/Database/Player.h" />
+		<Unit filename="../src/Game/Account.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../src/Game/Account.h" />
 		<Unit filename="../src/Game/Application.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -225,6 +233,14 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../src/Game/Console.h" />
+		<Unit filename="../src/Game/Npc.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../src/Game/Npc.h" />
+		<Unit filename="../src/Game/Player.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../src/Game/Player.h" />
 		<Unit filename="../src/Game/User.c">
 			<Option compilerVar="CC" />
 		</Unit>

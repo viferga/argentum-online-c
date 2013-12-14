@@ -27,6 +27,9 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Database/Account.h>
+#include <System/Memory/General.h>
+
+#include <string.h> // strcmp
 
 ////////////////////////////////////////////////////////////
 ///	Initialize account data
@@ -34,9 +37,9 @@
 void AccountInitialize(struct AccountData * Account)
 {
 	Account->Name[0] = Account->Password[0] = Account->Email[0] = NULLCHAR;
-	
+
 	Account->Banned = Account->Logged = Account->Active = false;
-	
+
 	Account->Count = 0;
 
 	Account->Players = NULL;
@@ -66,7 +69,7 @@ bool AccountLogin(struct AccountData * Account, char * Name, char * Password)
 	// Get account from database
 	if (DBAccountGetDataByName(Account, Name))
 	{
-		// Check 
+		// Check
 		if (!AccountCheckPassword(Account, Password))
 		{
 			// send packet: password error
@@ -74,6 +77,8 @@ bool AccountLogin(struct AccountData * Account, char * Name, char * Password)
 
 		if (Account->Count > 0)
 		{
+            uint32 i;
+
 			// Initialize players
 			Account->Players = (struct PlayerData*)Allocate(sizeof(struct PlayerData) * Account->Count);
 

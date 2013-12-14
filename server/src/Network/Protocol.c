@@ -349,7 +349,7 @@ bool HandlePacketLoginAccount(struct UserData * User)
 	if (User->Connection.PacketLength == sizeof(struct PacketLoginAccount))
 	{
 		// Login the account
-		if (AccountLogin(&User->Account, User->Connection.Packet.Login.Account))
+		if (AccountLogin(&User->Account, User->Connection.Packet.Login.Account, User->Connection.Packet.Login.Password))
 		{
 			// If the account is logged
 			if (User->Account.Logged)

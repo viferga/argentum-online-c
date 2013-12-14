@@ -197,7 +197,7 @@ float MathSmoothStep(float a, float b, float x)
 ////////////////////////////////////////////////////////////
 /// Determines if a number is in the range [Min Max]
 ////////////////////////////////////////////////////////////
-bool MathCheckBounds(int32 * Value, int32 Min, int32 Max)
+bool MathCheckBoundsi(int32 * Value, int32 Min, int32 Max)
 {
 	bool IsInBounds = true;
 
