@@ -197,6 +197,9 @@ void LogManagerDelete(struct LogManagerType * LogManager, uint32 Position)
 
 			// Delete node
 			Deallocate(Iterator);
+
+			// Decrement the number of logs
+			LogManager->Count--;
 		}
 	}
 }
