@@ -1,0 +1,263 @@
+/////////////////////////////////////////////////////////////////////////////
+//  Argentum Online C by Parra Studios
+//
+//  A cross-platform mmorpg which keeps the original essence of
+//  Argentum Online created by Pablo Ignacio Marquez (Gulfas Morgolock),
+//  as combats, magics, guilds, although it has new implementations such as
+//  3D graphics engine, new gameplay, and a better performance, among others.
+//
+//  Copyright (C) 2009-2014 Vicente Ferrer Garcia (Parra) - vic798@gmail.com
+//
+//  This program is free software: you can redistribute it and/or modify
+//  it under the terms of the GNU Affero General Public License as
+//  published by the Free Software Foundation, either version 3 of the
+//  License, or (at your option) any later version.
+//
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//  GNU Affero General Public License for more details.
+//
+//  You should have received a copy of the GNU Affero General Public License
+//  along with this program.  If not, see <http://www.gnu.org/licenses/> or
+//  <http://www.affero.org/oagpl.html>.
+/////////////////////////////////////////////////////////////////////////////
+
+#ifndef GAME_PLAYER_H
+#define GAME_PLAYER_H
+
+////////////////////////////////////////////////////////////
+// Headers
+////////////////////////////////////////////////////////////
+#include <Types.h>
+
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define PLAYER_INV_MAX_SLOTS	32
+#define PLAYER_INV_MAX_OBJ		50000
+#define PLAYER_SPELLS_MAX_SLOTS	32
+#define PLAYER_NAME_MAX_SIZE	0x20
+#define PLAYER_DESC_MAX_SIZE	0xFF
+
+enum
+{
+	PLAYER_CLASS_MAGE = 0x00,		///< Old classes
+	PLAYER_CLASS_CLERIC,
+	PLAYER_CLASS_WARRIOR,
+	PLAYER_CLASS_ASSASIN,
+	PLAYER_CLASS_THIEF,
+	PLAYER_CLASS_BARD,
+	PLAYER_CLASS_DRUID,
+	PLAYER_CLASS_BANDIT,
+	PLAYER_CLASS_PALADIN,
+	PLAYER_CLASS_HUNTER,
+	PLAYER_CLASS_FISHER,
+	PLAYER_CLASS_BLACKSMITH,
+	PLAYER_CLASS_LUMBERJACK,
+	PLAYER_CLASS_MINER,
+	PLAYER_CLASS_CARPENTER,
+	PLAYER_CLASS_PIRAT,
+	PLAYER_CLASS_SHAMAN,			///< New classes
+	PLAYER_CLASS_SORCERER,
+	PLAYER_CLASS_MINDBENDER,
+	PLAYER_CLASS_PYROMANCER,
+	PLAYER_CLASS_NECROMANCER,
+	PLAYER_CLASS_ARACHNOMANCER,
+	PLAYER_CLASS_MEDIUM,
+	PLAYER_CLASS_SAGE,
+	PLAYER_CLASS_ACOLYTE,
+	PLAYER_CLASS_ARCHANGEL,
+	PLAYER_CLASS_AVATAR,
+	PLAYER_CLASS_ILLUSIONIST,
+	PLAYER_CLASS_JOKER,
+	PLAYER_CLASS_DERVISH,
+	PLAYER_CLASS_MONK,
+	PLAYER_CLASS_DAEMON,
+	PLAYER_CLASS_MASKED,
+	PLAYER_CLASS_MYSTICAL_SAILOR,
+	PLAYER_CLASS_GUARDIAN,
+	PLAYER_CLASS_RUNEMASTER,
+	PLAYER_CLASS_HERO,
+	PLAYER_CLASS_ARCANE_ROGUE,
+	PLAYER_CLASS_DRAGON_DISCIPLE,
+	PLAYER_CLASS_TAOIST,
+	PLAYER_CLASS_WATCHMAN,
+	PLAYER_CLASS_GLADIATOR,
+	PLAYER_CLASS_MASTER_OF_CHAINS,
+	PLAYER_CLASS_HITMAN,
+	PLAYER_CLASS_FIGHTER,
+	PLAYER_CLASS_MUSKETEER,
+	PLAYER_CLASS_TAMER,
+	PLAYER_CLASS_ARCHER,
+	PLAYER_CLASS_TAILOR,
+	PLAYER_CLASS_HORSEMAN,
+	PLAYER_CLASS_BERSERKER,
+	PLAYER_CLASS_FETISHIST,
+
+	PLAYER_CLASS_COUNT
+};
+
+enum
+{
+	PLAYER_CITY_ULLATHORPE = 0x00,	///< Old cities
+	PLAYER_CITY_NIX,
+	PLAYER_CITY_BANDERBILL,
+	PLAYER_CITY_LINDOS,
+	PLAYER_CITY_ARGHAL,
+	//PLAYER_CITY_TODO,				///< New cities
+
+	PLAYER_CITY_COUNT
+};
+
+enum
+{
+	PLAYER_RACE_HUMAN = 0x00,		///< Old races
+	PLAYER_RACE_ELF,
+	PLAYER_RACE_DROW,
+	PLAYER_RACE_GNOME,
+	PLAYER_RACE_DWARF,
+	PLAYER_RACE_CTHULHU,			///< New races
+	PLAYER_RACE_MOON_ELF,
+	PLAYER_RACE_GHOUL,
+	PLAYER_RACE_TIEFLING,
+	PLAYER_RACE_TROLL,
+	PLAYER_RACE_ORC,
+	PLAYER_RACE_OGRE,
+	PLAYER_RACE_BASTET,
+	PLAYER_RACE_KOBOLD,
+	PLAYER_RACE_GAROU,
+	PLAYER_RACE_CENTAUR,
+
+	PLAYER_RACE_COUNT
+};
+
+enum
+{
+	PLAYER_GENERE_FEMALE = 0x00,	///< Ladies first :P
+	PLAYER_GENERE_MALE,
+
+	PLAYER_GENERE_COUNT
+};
+
+enum
+{
+	PLAYER_SKILL_ = 0x00,
+
+	// todo
+
+	PLAYER_SKILL_COUNT
+};
+
+enum
+{
+	PLAYER_ATTR_ = 0x00,
+
+	// todo
+
+	PLAYER_ATTR_COUNT
+};
+
+
+////////////////////////////////////////////////////////////
+// Member Data
+////////////////////////////////////////////////////////////
+struct PlayerBasicInfo
+{
+	uint16	Class;
+	uint16	Race;
+	uint8	Genere;
+	uint16	City;
+};
+
+struct PlayerStats
+{
+	uint16	Level;
+	uint32	Exp;
+	uint32	Gold;
+
+	uint16	MaxHP, MinHP;	///< HP
+	uint16	MaxMAN, MinMAN;	///< Mana
+	uint16	MaxSTA, MinSTA;	///< Stamina
+	uint16	MaxHUN, MinHUN;	///< Hunger
+	uint16	MaxTHI, MinTHI;	///< Thirst
+
+	uint16	SkillsFree;
+	uint16	Skills[PLAYER_SKILL_COUNT];
+
+	uint8	Attributes[PLAYER_ATTR_COUNT];
+
+	uint16	Spells[PLAYER_SPELLS_MAX_SLOTS];
+};
+
+struct PlayerFlags
+{
+	bool	Dead;
+	bool	Poisoned;
+	bool	Hidden;
+	bool	Trading;
+};
+
+struct PlayerObject
+{
+	uint32	Index;
+	uint32	Amount;
+	bool	Equipped;
+};
+
+struct PlayerInventory
+{
+	uint32	WeaponEqpIndex;
+	uint16	WeaponEqpSlot;
+
+	uint32	ArmorEqpIndex;
+	uint16	ArmorEqpSlot;
+
+	uint32	ShieldEqpIndex;
+	uint16	ShieldEqpSlot;
+
+	uint32	HelmetEqpIndex;
+	uint16	HelmetEqpSlot;
+	
+	uint32	ShipEqpIndex;
+	uint16	ShipEqpSlot;
+
+	uint16				Count;
+	struct PlayerObject	Objects[PLAYER_INV_MAX_SLOTS];
+};
+
+struct PlayerData
+{
+	bool Active;						//< Check if player is ingame
+
+	char Name[PLAYER_NAME_MAX_SIZE];
+	char Desc[PLAYER_DESC_MAX_SIZE];
+
+	struct PlayerBasicInfo	BasicInfo;
+	struct PlayerStats		Stats;
+	struct PlayerFlags		Flags;
+	struct PlayerInventory	Inventory;
+};
+
+////////////////////////////////////////////////////////////
+/// Initialize the player
+////////////////////////////////////////////////////////////
+void PlayerInitialize(struct PlayerData * Player);
+
+////////////////////////////////////////////////////////////
+/// Connect the player (load it from database)
+////////////////////////////////////////////////////////////
+bool PlayerLogin(struct PlayerData * Player);
+
+////////////////////////////////////////////////////////////
+/// Disconnect the player (store it in database)
+////////////////////////////////////////////////////////////
+bool PlayerDisconnect(struct PlayerData * Player);
+
+////////////////////////////////////////////////////////////
+/// Check if a player is banned in the database
+////////////////////////////////////////////////////////////
+bool PlayerCheckBan(struct PlayerData * Player);
+
+#endif // GAME_PLAYER_H
+

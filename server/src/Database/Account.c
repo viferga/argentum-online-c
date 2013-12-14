@@ -27,27 +27,12 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Database/Account.h>
-#include <System/Memory/General.h>
-#include <string.h>
-
-////////////////////////////////////////////////////////////
-///	Initialize account data
-////////////////////////////////////////////////////////////
-void AccountInitialize(struct AccountData * Account)
-{
-	Account->Name[0] = Account->Password[0] = Account->Email[0] = NULLCHAR;
-	
-	Account->Banned = Account->Logged = Account->Active = false;
-	
-	Account->Count = 0;
-
-	Account->Players = NULL;
-}
+#include <Database/Query.h>
 
 ////////////////////////////////////////////////////////////
 ///	Check if the account exist in the database
 ////////////////////////////////////////////////////////////
-bool AccountExist(struct AccountData * Account)
+bool DBAccountExist(struct AccountData * Account)
 {
 	void * Result = Query("SELECT id FROM `%s` WHERE name='%s'", ACCOUNT_TABLE_DEFAULT, Account->Name);
 
@@ -63,25 +48,9 @@ bool AccountExist(struct AccountData * Account)
 }
 
 ////////////////////////////////////////////////////////////
-///	Check if the password is correct
+///	Get data from account
 ////////////////////////////////////////////////////////////
-bool AccountCheckPassword(struct AccountData * Account, char * Password)
-{
-	return (strcmp(Account->Password, Password) != 0);
-}
-
-////////////////////////////////////////////////////////////
-///	Check if the email is correct
-////////////////////////////////////////////////////////////
-bool AccountCheckEmail(struct AccountData * Account, char * Email)
-{
-	return (strcmp(Account->Email, Email) != 0);
-}
-
-////////////////////////////////////////////////////////////
-///	Login an account
-////////////////////////////////////////////////////////////
-bool AccountLogin(struct AccountData * Account, char * Name)
+bool DBAccountGetDataByName(struct AccountData * Account, char * Name)
 {	
 	void * Result = Query("SELECT * FROM `%s` WHERE name='%s'", ACCOUNT_TABLE_DEFAULT, Name);
 
@@ -91,8 +60,6 @@ bool AccountLogin(struct AccountData * Account, char * Name)
 
 		if (Row)
 		{
-			uint32 i;
-
 			// Get account data (ip[5] and codeactive[9] avoided)
 			QueryGetField(Row, 0, QUERY_FIELD_TYPE_UINT32, &Account->Id);
 			QueryGetField(Row, 1, QUERY_FIELD_TYPE_STR, Account->Name);
@@ -106,22 +73,6 @@ bool AccountLogin(struct AccountData * Account, char * Name)
 			// Release query
 			QueryRelease(Result);
 
-			if (Account->Count > 0)
-			{
-				// Initialize players
-				Account->Players = (struct PlayerData*)Allocate(sizeof(struct PlayerData) * Account->Count);
-
-				for (i = 0; i < Account->Count; i++)
-				{
-					PlayerInitialize(&Account->Players[i]);
-				}
-
-				// Query players (all data sure?)
-				Query("SELECT * FROM `%s` WHERE account_id='%d'", PLAYER_TABLE_DEFAULT, Account->Id);
-
-				// todo
-			}
-
 			return true;
 		}
 		else
@@ -133,34 +84,6 @@ bool AccountLogin(struct AccountData * Account, char * Name)
 		}
 
 	}
-
-	return false;
-}
-
-////////////////////////////////////////////////////////////
-///	Save an account
-////////////////////////////////////////////////////////////
-bool AccountExit(struct AccountData * Account)
-{
-	Account->Logged = false;
-
-	// Check the password (for integrity)
-	//if (AccountCheckPassword(Account))
-	//{
-		// Save the user ip
-		// ..
-
-		// Send packet
-		// ProtocolSendData(
-
-	//	return true;
-	//}
-
-	// Ban this account!
-	//AccountSetBan(Account, true);
-
-	// Send the error
-	// ProtocolSendError(User, PROTOCOL_ERROR_ACC_EXIT);
 
 	return false;
 }

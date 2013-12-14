@@ -30,14 +30,17 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Types.h>
+
 #include <System/Error.h>
 #include <System/Mutex.h>
 #include <System/Thread.h>
+
 #include <Network/Socket.h>
-#include <Database/Account.h>
-#include <Database/Player.h>
-#include <Database/Npc.h>
+
+#include <Game/Account.h>
 #include <Game/Character.h>
+#include <Game/Player.h>
+#include <Game/Npc.h>
 
 ////////////////////////////////////////////////////////////
 // Protocol parser definitions

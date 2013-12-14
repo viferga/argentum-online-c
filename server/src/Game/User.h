@@ -34,8 +34,7 @@
 #include <System/Thread.h>		///< System includes
 #include <System/Mutex.h>
 
-#include <Database/Account.h>	///< Database includes
-#include <Database/Player.h>
+#include <Game/Account.h>		///< Game includes
 
 #include <Network/Protocol.h>	///< Network includes
 

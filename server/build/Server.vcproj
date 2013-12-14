@@ -349,6 +349,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\src\Database\Character.c"
+					>
+				</File>
+				<File
 					RelativePath="..\..\common\src\Database\Connector.c"
 					>
 				</File>
@@ -493,6 +497,10 @@
 				Name="Game"
 				>
 				<File
+					RelativePath="..\src\Game\Account.c"
+					>
+				</File>
+				<File
 					RelativePath="..\src\Game\Application.c"
 					>
 				</File>
@@ -502,6 +510,14 @@
 				</File>
 				<File
 					RelativePath="..\src\Game\Console.c"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Game\Npc.c"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Game\Player.c"
 					>
 				</File>
 				<File
@@ -600,6 +616,10 @@
 				>
 				<File
 					RelativePath="..\src\Database\Account.h"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Database\Character.h"
 					>
 				</File>
 				<File
@@ -751,6 +771,10 @@
 				Name="Game"
 				>
 				<File
+					RelativePath="..\src\Game\Account.h"
+					>
+				</File>
+				<File
 					RelativePath="..\src\Game\Application.h"
 					>
 				</File>
@@ -760,6 +784,14 @@
 				</File>
 				<File
 					RelativePath="..\src\Game\Console.h"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Game\Npc.h"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Game\Player.h"
 					>
 				</File>
 				<File

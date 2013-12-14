@@ -27,14 +27,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Config.h>
-#include <Types.h>
 #include <Network/Protocol.h>
-#include <Game/User.h>
-#include <Database/Default.h>
-#include <Database/Account.h>
-#include <Database/Player.h>
-
-#include <string.h> // strcpy
 
 ////////////////////////////////////////////////////////////
 // Member data
