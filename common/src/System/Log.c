@@ -27,27 +27,60 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <System/Log.h>
+#include <System/Platform.h>
+#include <System/IOHelper.h>
 #include <System/Memory/General.h>
 
 #include <string.h> // strcpy, strlen
 
 ////////////////////////////////////////////////////////////
+/// Encapsulates the callback of on destroy event
+////////////////////////////////////////////////////////////
+void LogManagerDestroyEvent(struct LogManagerType * LogManager)
+{
+	if (LogManager && LogManager->First)
+	{
+		struct LogEntryNode * Iterator = LogManager->First;
+		char * Buffer = NULL;
+		uint32 BufferLen = 0;
+
+		// Get the length of the buffer
+		while (Iterator != NULL)
+		{
+			BufferLen += strlen(Iterator->Data.Time) + 1;			// ' '
+			BufferLen += strlen(Iterator->Data.Title) + 1;			// ':'
+			BufferLen += strlen(Iterator->Data.Description) + 1;	// '\n'
+		}
+
+		// Allocate the buffer
+		Buffer = (char*)Allocate(sizeof(char) * BufferLen);
+
+		// Copy contents to buffer
+		LogManagerToBuffer(LogManager, Buffer, BufferLen);
+
+		// Raise callback
+		LogManager->DestroyCallback(Buffer, BufferLen);
+
+		// Destroy the buffer
+		Deallocate(Buffer);
+	}
+}
+
+////////////////////////////////////////////////////////////
 /// Initialize the log manager
 ////////////////////////////////////////////////////////////
-void LogManagerInitialize(struct LogManagerType * LogManager, LogCallback Callback)
+void LogManagerInitialize(struct LogManagerType * LogManager, LogWriteCallback WriteCallback, LogDestroyCallback DestroyCallback)
 {
 	if (LogManager)
 	{
 		// Initialize log list
-		LogManager->Callback = NULL;
+		LogManager->WriteCallback = WriteCallback;
+		LogManager->DestroyCallback = DestroyCallback;
 		LogManager->First = LogManager->Last = NULL;
 		LogManager->Count = 0;
 
-		// Insert before setting the callback
+		// Insert the first log
 		LogManagerWrite(LogManager, APPLICATION_NAME " " APPLICATION_VERSION, "Log manager initialized");
-	
-		// Set the callback function
-		LogManager->Callback = Callback;
 	}
 }
 
@@ -78,7 +111,16 @@ void LogManagerClear(struct LogManagerType * LogManager)
 
 		LogManager->First = LogManager->Last = NULL;
 
-		LogManager->Callback = NULL;
+		LogManager->WriteCallback = NULL;
+
+		if (LogManager->DestroyCallback != NULL)
+		{
+			// Raise destroy event to the callback
+			LogManagerDestroyEvent(LogManager);
+
+			// Set callback to null
+			LogManager->DestroyCallback = NULL;
+		}
 	}
 }
 
@@ -90,11 +132,20 @@ void LogManagerWrite(struct LogManagerType * LogManager, char * Title, char * De
 	if (LogManager && Title && Description)
 	{
 		struct LogEntryNode * Node = (struct LogEntryNode*)Allocate(sizeof(struct LogEntryNode));
+		char TimeString[0xFF];
 
-		// Get log data
-		// Node->Data.Time = (char*)Allocate(sizeof(char) * strlen(Time)); -> todo: autogenerate
+		// Get the time when log was generated
+		sprintf(TimeString, "%f", SystemGetTime()); // todo: improve time format
+
+		// Allocate the data
+		Node->Data.Time = (char*)Allocate(sizeof(char) * strlen(TimeString));
 		Node->Data.Title = (char*)Allocate(sizeof(char) * strlen(Title));
 		Node->Data.Description = (char*)Allocate(sizeof(char) * strlen(Description));
+
+		// Get log data
+		strcpy(Node->Data.Time, TimeString);
+		strcpy(Node->Data.Title, Title);
+		strcpy(Node->Data.Description, Description);
 
 		// Initialize node
 		Node->Next = Node->Prev = NULL;
@@ -117,9 +168,9 @@ void LogManagerWrite(struct LogManagerType * LogManager, char * Title, char * De
 		LogManager->Count++;
 
 		// Callback
-		if (LogManager->Callback)
+		if (LogManager->WriteCallback)
 		{
-			LogManager->Callback(&Node->Data);
+			LogManager->WriteCallback(&Node->Data);
 		}
 	}
 }
@@ -226,7 +277,7 @@ void LogManagerToBuffer(struct LogManagerType * LogManager, char * Buffer, uint3
 			strcpy(&Buffer[Count], Iterator->Data.Title);
 			Count += strlen(Iterator->Data.Title);
 
-			Buffer[Count++] = ' ';
+			Buffer[Count++] = ':';
 
 			// Copy description
 			strcpy(&Buffer[Count], Iterator->Data.Description);
