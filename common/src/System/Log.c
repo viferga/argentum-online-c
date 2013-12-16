@@ -50,6 +50,8 @@ void LogManagerDestroyEvent(struct LogManagerType * LogManager)
 			BufferLen += strlen(Iterator->Data.Time) + 1;			// ' '
 			BufferLen += strlen(Iterator->Data.Title) + 1;			// ':'
 			BufferLen += strlen(Iterator->Data.Description) + 1;	// '\n'
+
+			Iterator = Iterator->Next;
 		}
 
 		// Allocate the buffer
