@@ -228,6 +228,9 @@ struct PlayerInventory
 
 struct PlayerData
 {
+	uint32 Id;
+	uint32 AccountId;
+
 	bool Active;						//< Check if player is ingame
 
 	char Name[PLAYER_NAME_MAX_SIZE];
@@ -243,6 +246,11 @@ struct PlayerData
 /// Initialize the player
 ////////////////////////////////////////////////////////////
 void PlayerInitialize(struct PlayerData * Player);
+
+////////////////////////////////////////////////////////////
+/// Destroy the player
+////////////////////////////////////////////////////////////
+void PlayerDestroy(struct PlayerData * Player);
 
 ////////////////////////////////////////////////////////////
 /// Connect the player (load it from database)

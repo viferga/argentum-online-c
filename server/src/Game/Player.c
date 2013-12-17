@@ -41,6 +41,14 @@ void PlayerInitialize(struct PlayerData * Player)
 }
 
 ////////////////////////////////////////////////////////////
+/// Destroy the player
+////////////////////////////////////////////////////////////
+void PlayerDestroy(struct PlayerData * Player)
+{
+
+}
+
+////////////////////////////////////////////////////////////
 /// Connect the player
 ////////////////////////////////////////////////////////////
 bool PlayerLogin(struct PlayerData * Player)
@@ -69,6 +77,9 @@ bool PlayerDisconnect(struct PlayerData * Player)
 	// todo:
 
 	// closes the player (not the connection), go from game mode to account mode
+
+	// update player into database
+	// DBPlayerStoreData
 
 	return true;
 }

@@ -345,33 +345,37 @@
 				Name="Database"
 				>
 				<File
-					RelativePath="..\src\Database\Account.c"
-					>
-				</File>
-				<File
-					RelativePath="..\src\Database\Character.c"
-					>
-				</File>
-				<File
-					RelativePath="..\..\common\src\Database\Connector.c"
-					>
-				</File>
-				<File
 					RelativePath="..\..\common\src\Database\Default.c"
 					>
 				</File>
-				<File
-					RelativePath="..\src\Database\Npc.c"
+				<Filter
+					Name="MySQL"
 					>
-				</File>
-				<File
-					RelativePath="..\src\Database\Player.c"
-					>
-				</File>
-				<File
-					RelativePath="..\..\common\src\Database\Query.c"
-					>
-				</File>
+					<File
+						RelativePath="..\src\Database\MySQL\AccountMySQL.c"
+						>
+					</File>
+					<File
+						RelativePath="..\src\Database\MySQL\CharacterMySQL.c"
+						>
+					</File>
+					<File
+						RelativePath="..\..\common\src\Database\MySQL\ConnectorMySQL.c"
+						>
+					</File>
+					<File
+						RelativePath="..\src\Database\MySQL\NpcMySQL.c"
+						>
+					</File>
+					<File
+						RelativePath="..\src\Database\MySQL\PlayerMySQL.c"
+						>
+					</File>
+					<File
+						RelativePath="..\..\common\src\Database\MySQL\QueryMySQL.c"
+						>
+					</File>
+				</Filter>
 			</Filter>
 			<Filter
 				Name="System"
@@ -635,10 +639,6 @@
 					>
 				</File>
 				<File
-					RelativePath="..\..\common\src\Database\MySQL.h"
-					>
-				</File>
-				<File
 					RelativePath="..\src\Database\Npc.h"
 					>
 				</File>
@@ -650,6 +650,14 @@
 					RelativePath="..\..\common\src\Database\Query.h"
 					>
 				</File>
+				<Filter
+					Name="MySQL"
+					>
+					<File
+						RelativePath="..\..\common\src\Database\MySQL\General.h"
+						>
+					</File>
+				</Filter>
 			</Filter>
 			<Filter
 				Name="System"

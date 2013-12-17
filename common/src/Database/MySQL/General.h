@@ -23,50 +23,55 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
+#ifndef DATABASE_MYSQL_GENERAL_H
+#define DATABASE_MYSQL_GENERAL_H
+
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Database/Player.h>
-#include <Database/Query.h>
+#include <Types.h>
 
-////////////////////////////////////////////////////////////
-/// Load the player from database
-////////////////////////////////////////////////////////////
-bool DBPlayerGetData(struct PlayerData * Player)
-{
-	// todo
+#ifdef inline
+#	undef inline
+#endif
 
-	return true;
-}
+#ifdef __func__
+#	undef __func__
+#endif
 
-////////////////////////////////////////////////////////////
-/// Disconnect the player (store it in database)
-////////////////////////////////////////////////////////////
-bool DBPlayerStoreData(struct PlayerData * Player)
-{
-	// todo
+#ifndef HAVE_INT8
+#   define HAVE_INT8
+#endif
 
-	return true;
-}
+#ifndef HAVE_UINT8
+#   define HAVE_UINT8
+#endif
 
-bool DBPlayerExist(struct PlayerData * Player)
-{
-	// todo: checks if a player exist in the database
+#ifndef HAVE_INT16
+#   define HAVE_INT16
+#endif
 
-	return true;
-}
+#ifndef HAVE_UINT16
+#   define HAVE_UINT16
+#endif
 
-bool DBPlayerCreate(struct PlayerData * Player)
-{
-	// todo: creates a new player and saves de values from input player (User)
+#ifndef HAVE_INT32
+#   define HAVE_INT32
+#endif
 
-	return true;
-}
+#ifndef HAVE_UINT32
+#   define HAVE_UINT32
+#endif
 
-bool DBPlayerDelete(struct PlayerData * Player)
-{
-	// todo: removes a player from database
+#ifndef HAVE_INT64
+#   define HAVE_INT64
+#endif
 
-	return true;
-}
+#ifndef HAVE_UINT64
+#   define HAVE_UINT64
+#endif
 
+#include <my_global.h>		///< MySQL includes
+#include <mysql.h>
+
+#endif // DATABASE_MYSQL_GENERAL_H

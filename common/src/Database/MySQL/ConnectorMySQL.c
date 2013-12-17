@@ -27,7 +27,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Database/Connector.h>
-#include <Database/MySQL.h>
+#include <Database/MySQL/General.h>
 #include <System/Memory/General.h>
 
 #include <string.h> // strcpy
