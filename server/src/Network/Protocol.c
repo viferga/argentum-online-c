@@ -187,7 +187,39 @@ bool ProtocolHandleUser(struct UserData * User)
 {
 	switch (User->Connection.Type)
 	{
-		case NETWORK_TYPE_LOG :
+		// Error packet
+
+		case NETWORK_TYPE_ERROR :
+		{
+			// Handle error
+
+			switch (User->Connection.Code)
+			{
+				case NETWORK_CODE_ERR_TYPE_INVALID :
+				{
+					
+					break;
+				}
+
+				case NETWORK_CODE_ERR_CODE_INVALID :
+				{
+					
+					break;
+				}
+
+				default :
+				{
+					ProtocolSendError(User, NETWORK_CODE_ERR_CODE_INVALID);
+					return false;
+				}
+			}
+
+			break;
+		}
+
+		// Login packet
+
+		case NETWORK_TYPE_LOG_IN :
 		{
 			switch (User->Connection.Code)
 			{
@@ -206,51 +238,133 @@ bool ProtocolHandleUser(struct UserData * User)
 					return HandlePacketLoginPlayer(User);
 				}
 
-				case NETWORK_CODE_LOG_OUT_ACCOUNT :
+				default :
 				{
-					//return HandlePacketLogoutAccount(User);
+					ProtocolSendError(User, NETWORK_CODE_ERR_CODE_INVALID);
+					return false;
+				}
+			}
+
+			break;
+		}
+
+		// Logout packet
+
+		case NETWORK_TYPE_LOG_OUT :
+		{
+			switch (User->Connection.Code)
+			{
+				case NETWORK_CODE_LOG_OUT_PLAYER :
+				{
+					return HandlePacketLogoutAccount(User);
 				}
 
 				case NETWORK_CODE_LOG_OUT_PLAYER :
 				{
-					//return HandlePacketLogoutPlayer(User);
+					return HandlePacketLogoutPlayer(User);
 				}
 
-				// If packet code is another else...
 				default :
 				{
 					ProtocolSendError(User, NETWORK_CODE_ERR_CODE_INVALID);
 					return false;
 				}
 			}
+
+			break;
 		}
 
-		case NETWORK_TYPE_WALK :
+		// World packet
+
+		case NETWORK_TYPE_WORLD :
 		{
 			switch (User->Connection.Code)
 			{
-				//case TODO :
-				//{
-				//	return HandlePacketRun(User);
-				//}
+				case NETWORK_CODE_WORLD_CHECK :
+				{
+					return HandlePacketWorldCheck(User);
+				}
 
-
-				// If packet code is another else...
 				default :
 				{
 					ProtocolSendError(User, NETWORK_CODE_ERR_CODE_INVALID);
 					return false;
 				}
 			}
+
+			break;
+		}
+
+		// Movement packet
+
+		case NETWORK_TYPE_MOVEMENT :
+		{
+			switch (User->Connection.Code)
+			{
+				case NETWORK_CODE_MOVEMENT_WALK :
+				{
+					return HandlePacketMovementWalk(User);
+				}
+
+				case NETWORK_CODE_MOVEMENT_RUN :
+				{
+					return HandlePacketMovementRun(User);
+				}
+
+				case NETWORK_CODE_MOVEMENT_JUMP :
+				{
+					return HandlePacketMovementJump(User);
+				}
+
+				case NETWORK_CODE_MOVEMENT_FLY :
+				{
+					return HandlePacketMovementFly(User);
+				}
+
+				case NETWORK_CODE_MOVEMENT_RIDE :
+				{
+					return HandlePacketMovementRide(User);
+				}
+
+				default :
+				{
+					ProtocolSendError(User, NETWORK_CODE_ERR_CODE_INVALID);
+					return false;
+				}
+			}
+
+			break;
 		}
 
 		case NETWORK_TYPE_TALK :
 		{
 			switch (User->Connection.Code)
 			{
+				case NETWORK_CODE_TALK_PUBLIC :
+				{
+					return HandlePacketTalkPublic(User);
+				}
 
+				case NETWORK_CODE_TALK_PLAYER :
+				{
+					return HandlePacketTalkPlayer(User);
+				}
 
-				// If packet code is another else...
+				case NETWORK_CODE_TALK_CLAN :
+				{
+					return HandlePacketTalkClan(User);
+				}
+
+				case NETWORK_CODE_TALK_BROADCAST :
+				{
+					return HandlePacketTalkBroadcast(User);
+				}
+
+				case NETWORK_CODE_TALK_GMS :
+				{
+					return HandlePacketTalkGMs(User);
+				}
+
 				default :
 				{
 					ProtocolSendError(User, NETWORK_CODE_ERR_CODE_INVALID);
@@ -259,7 +373,7 @@ bool ProtocolHandleUser(struct UserData * User)
 			}
 		}
 
-		// If packet type is another else...
+		// If packet type is another else
 		default :
 		{
 			ProtocolSendError(User, NETWORK_CODE_ERR_TYPE_INVALID);
@@ -296,7 +410,7 @@ void ProtocolSendData(struct UserData * User, uint8 Type, uint8 Code, void * Dat
 	Buffer[4] = ~Size;
 
 	// Put data into buffer
-	if ( Size > 0 )
+	if ( Data != NULL && Size > 0 )
 	{
 		memcpy(&Buffer[5], Data, Size);
 	}
@@ -321,10 +435,10 @@ bool HandlePacketRequest(struct UserData * User)
 		#endif
 
 		// Check client integrity
-		if ((strcmp(User->Connection.Packet.Request.MD5, MD5Code) != 0) ||
-			(User->Connection.Packet.Request.Version.Major != APPLICATION_MAJOR_VERSION) ||
-			(User->Connection.Packet.Request.Version.Minor != APPLICATION_MINOR_VERSION) ||
-			(User->Connection.Packet.Request.Version.Revision != APPLICATION_MICRO_VERSION) )
+		if (APPLICATION_VERSION_CHECK(User->Connection.IncomingPacket.Request.Version.Major,
+									  User->Connection.IncomingPacket.Request.Version.Minor,
+									  User->Connection.IncomingPacket.Request.Version.Revision) &&
+		    strcmp(User->Connection.IncomingPacket.Request.MD5, MD5Code) == 0)
 		{
 			// Send ack to the user
 			ProtocolSendData(User, NETWORK_TYPE_LOG, NETWORK_CODE_LOG_IN_REQUEST, NULL, 0);
@@ -334,6 +448,8 @@ bool HandlePacketRequest(struct UserData * User)
 		{
 			// Send error to the user
 			ProtocolSendError(User, NETWORK_CODE_ERR_REQ_INVALID);
+
+			// Critical error (disconnect)
 			return false;
 		}
 	}
@@ -349,92 +465,132 @@ bool HandlePacketLoginAccount(struct UserData * User)
 	if (User->Connection.PacketLength == sizeof(struct PacketLoginAccount))
 	{
 		// Login the account
-		if (AccountLogin(&User->Account, User->Connection.Packet.Login.Account, User->Connection.Packet.Login.Password))
+		uint32 Result = AccountLogin(&User->Account, User->Connection.Packet.Login.Account, User->Connection.Packet.Login.Password);
+
+		// Handle the result
+		switch (Result)
 		{
-			// If the account is logged
-			if (User->Account.Logged)
+			case ACCOUNT_LOGIN_ERROR_NONE :
 			{
-				// Send the error
+				struct PacketLoginAccountAck LoginAccountAck = { 0 };
+
+				// Get players info of account
+				AccountGetPlayersInfo(&User->Account, LoginAccountAck.Players, &LoginAccountAck.Count);
+
+				// Return players basic info
+				ProtocolSendData(User, NETWORK_TYPE_LOG_IN, NETWORK_CODE_LOG_IN_ACCOUNT, &LoginAccountAck,
+											 sizeof(uint32) + sizeof(struct AccountPlayerInfo) * LoginAccountAck.Count);
+				break;
+			}
+
+			case ACCOUNT_LOGIN_ERROR_LOGGED :
+			{
 				ProtocolSendError(User, NETWORK_CODE_ERR_ACC_LOGGED);
-				return false;
+				break;
 			}
-			else
+
+			case ACCOUNT_LOGIN_ERROR_BAN :
 			{
-				if (User->Account.Banned)
-				{
-					// The account is banned
-					ProtocolSendError(User, NETWORK_CODE_ERR_ACC_BAN);
-					return false;
-				}
-				else
-				{
-					// Check the password
-					if (!AccountCheckPassword(&User->Account, User->Connection.Packet.Login.Password))
-					{
-						// The password is wrong
-						ProtocolSendError(User, NETWORK_CODE_ERR_ACC_PASSW);
-						return false;
-					}
-					else
-					{
-						uint32 i;
-						struct PacketLoginAccountAck LoginAccountAck = { 0 };
+				ProtocolSendError(User, NETWORK_CODE_ERR_ACC_BAN);
+				break;
+			}
 
-						// Set packet data
-						LoginAccountAck.Count = User->Account.Count;
+			case ACCOUNT_LOGIN_ERROR_PASSWORD :
+			{
+				ProtocolSendError(User, NETWORK_CODE_ERR_ACC_PASSW);
+				break;
+			}
 
-						for (i = 0; i < LoginAccountAck.Count; i++)
-						{
-							// Copy the name
-							strcpy(LoginAccountAck.Players[i].Name, User->Account.Players[i].Name);
-
-							// Copy the stats
-							LoginAccountAck.Players[i].Dead		= (User->Account.Players[i].Stats.MinHP == 0);
-							LoginAccountAck.Players[i].Gold		= User->Account.Players[i].Stats.Gold;
-							LoginAccountAck.Players[i].Level	= User->Account.Players[i].Stats.Level;
-
-							// Copy aparence (todo)
-							// LoginAccountAck.Players[i].Aparence = User->Account.Players[i].
-						}
-
-						// Send packet
-						ProtocolSendData(User, NETWORK_TYPE_LOG, NETWORK_CODE_LOG_IN_ACCOUNT, &LoginAccountAck,
-										 sizeof(uint32) + sizeof(struct PacketLoginAccPlyInfo) * LoginAccountAck.Count);
-						return true;
-					}
-				}
+			case ACCOUNT_LOGIN_ERROR_NAME :
+			{
+				ProtocolSendError(User, NETWORK_CODE_ERR_ACC_INVALID);
+				break;
 			}
 		}
-		else
-		{
-			// The account name doesn't exist
-			ProtocolSendError(User, NETWORK_CODE_ERR_ACC_INVALID);
-			return false;
-		}
+
+		return true;
 	}
 
 	return false;
 }
 
 ////////////////////////////////////////////////////////////
-/// Protocol packet player handler
+/// Protocol packet player login handler
 ////////////////////////////////////////////////////////////
 bool HandlePacketLoginPlayer(struct UserData * User)
 {
 	if (User->Connection.PacketLength == sizeof(struct PacketLoginPlayer))
 	{
-		// If the user is logged
-		//if (User->Logged)
-		//{
-		//	// Send the error
-		//	ProtocolSendError(User, NETWORK_ERROR_USR_LOG);
-		//	return false;
-		//}
-
-		// todo ..
-
 		// Login the player
-		//return PlayerLogin(User);
+		uint32 Result = AccountPlayerLogin(&User->Account, User->Connection.IncomingPacket.Player.Index);
+
+		// Handle the result
+		switch (Result)
+		{
+			case PLAYER_LOGIN_ERROR_NONE :
+			{
+				// Send player and world data
+				// ...
+
+				break;
+			}
+
+			case PLAYER_LOGIN_ERROR_INVALID :
+			{
+				ProtocolSendError(User, NETWORK_CODE_ERR_PLY_INVALID);
+
+				// Critical error (disconnect)
+				return false;
+			}
+
+			case PLAYER_LOGIN_ERROR_LOGGED :
+			{
+				ProtocolSendError(User, NETWORK_CODE_ERR_PLY_LOGGED);
+				break;
+			}
+
+			case PLAYER_LOGIN_ERROR_BAN :
+			{
+				ProtocolSendError(User, NETWORK_CODE_ERR_PLY_BAN);
+				break;
+			}
+		}
+
+		return true;
+	}
+
+	return false;
+}
+
+////////////////////////////////////////////////////////////
+/// Protocol packet player logout handler
+////////////////////////////////////////////////////////////
+bool HandlePacketLogoutPlayer(struct UserData * User)
+{
+	if (User->Connection.PacketLength == 0)
+	{
+		if (PlayerLogout())
+		{
+
+		}
+		else
+		{
+
+
+
+	}
+
+	return false;
+}
+
+////////////////////////////////////////////////////////////
+/// Protocol packet account logout handler
+////////////////////////////////////////////////////////////
+bool HandlePacketLogoutAccount(struct UserData * User)
+{
+	if (User->Connection.PacketLength == 0)
+	{
+		
 	}
 
 	return false;

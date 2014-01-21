@@ -45,7 +45,7 @@
 ////////////////////////////////////////////////////////////
 // Protocol data definitions
 ////////////////////////////////////////////////////////////
-#define NETWORK_BUFFER_LENGTH		253			///< (Data Size - Packet Header)
+#define NETWORK_BUFFER_LENGTH		0xFD		///< (Data Size - Packet Header)
 #define NETWORK_PREAMBLE			0x73		///< Parser Preamble
 #define NETWORK_CONNECTION_PORT		12993		///< Server Port
 #define NETWORK_CONNECTION_IP		"127.0.0.1"	///< Server IP
@@ -61,76 +61,117 @@
 ////////////////////////////////////////////////////////////
 // Protocol packet definitions
 ////////////////////////////////////////////////////////////
-#define NETWORK_TYPE_LOGIN			0x01
-	#define NETWORK_CODE_REQUEST		0x01
-	#define NETWORK_CODE_RESULT			0x02
-	#define NETWORK_CODE_LOGIN			0x03
-	#define NETWORK_CODE_ACCOUNT		0x04
-	#define NETWORK_CODE_ACC_ERROR		0x05
-	#define NETWORK_CODE_PLAYER			0x06
+#define NETWORK_TYPE_ERROR					0x00	///< Error packet (0)
+#	define NETWORK_CODE_ERR_TYPE_INVALID	0x00		///< Generic invalid type error
+#	define NETWORK_CODE_ERR_CODE_INVALID	0x01		///< Generic invalid code error
 
-#define NETWORK_TYPE_ERROR			0x02
-	#define NETWORK_CODE_ERROR			0x01
+#	define NETWORK_CODE_ERR_REQ_INVALID		0x02		///< Request (User Login Error)
 
-#define NETWORK_TYPE_WALK			0x03
+#	define NETWORK_CODE_ERR_ACC_INVALID		0x03		///< Account (Account Login Error)
+#	define NETWORK_CODE_ERR_ACC_LOGGED		0x04
+#	define NETWORK_CODE_ERR_ACC_BAN			0x05
+#	define NETWORK_CODE_ERR_ACC_PASSW		0x07
 
-#define NETWORK_TYPE_TALK			0x04
+#	define NETWORK_CODE_ERR_PLY_INVALID		0x08		///< Player (Player Login Error)
+#	define NETWORK_CODE_ERR_PLY_LOGGED		0x09
+#	define NETWORK_CODE_ERR_PLY_BAN			0x0A
+#	define NETWORK_CODE_ERR_PLY_NOT_EXIT	0x0B		///< Player (Player Logout Error)
+
+#define NETWORK_TYPE_LOG_IN					0x01	///< Login packet (1) - (todo: convert to centralized login)
+#	define NETWORK_CODE_LOG_IN_REQUEST		0x00		///< Request (check client integrity)
+#	define NETWORK_CODE_LOG_IN_ACCOUNT		0x01		///< Account Login
+#	define NETWORK_CODE_LOG_IN_PLAYER		0x02		///< Player Login
+#	define NETWORK_CODE_LOG_IN_PALYER_ACK	0x03		///< Player Login Ack (send all world data)
+
+#define NETWORK_TYPE_LOG_OUT				0x02	///< Logout packet (2)
+#	define NETWORK_CODE_LOG_OUT_PLAYER		0x00		///< Player Logout Request
+#	define NETWORK_CODE_LOG_OUT_ACCOUNT		0x01		///< Account Logout Request
+
+#define NETWORK_TYPE_WORLD					0x03	///< World packet (3)
+#	define NETWORK_CODE_WORLD_CHECK			0x00		///< World Integrity Check
+#	define NETWORK_CODE_WORLD_PRELOAD		0x02		///< World Preloading (Check Ack)
+#	define NETWORK_CODE_WORLD_LOAD			0x03		///< World Loading (Related to Update)
+#	define NETWORK_CODE_WORLD_DOWNLOAD		0x04		///< World Donwloading (Check Error Response)
+#	define NETWORK_CODE_WORLD_UPDATE		0x05		///< World Entity Update
+
+#define NETWORK_TYPE_MOVEMENT				0x04	///< Movement packet (4)
+#	define NETWORK_CODE_MOVEMENT_WALK		0x00		///< Movement Walk
+#	define NETWORK_CODE_MOVEMENT_RUN		0x01		///< Movement Run
+#	define NETWORK_CODE_MOVEMENT_JUMP		0x02		///< Movement Jump
+#	define NETWORK_CODE_MOVEMENT_FLY		0x03		///< Movement Fly
+#	define NETWORK_CODE_MOVEMENT_RIDE		0x04		///< Movement Ride Pet
+
+#define NETWORK_TYPE_TALK					0x05	///< Talk packet (5) - (todo: convert to udp)
+#	define NETWORK_CODE_TALK_PUBLIC			0x00		///< Talk to public (area)
+#	define NETWORK_CODE_TALK_PLAYER			0x01		///< Talk to player (private player)
+#	define NETWORK_CODE_TALK_CLAN			0x02		///< Talk to clan (private clan)
+#	define NETWORK_CODE_TALK_BROADCAST		0x03		///< Talk to all (console broadcast)
+#	define NETWORK_CODE_TALK_GMS			0x04		///< Talk to GMs only (private GMs)
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct PacketRequest
+struct PacketError				// Incoming / Outgoing
 {
-    unsigned char MD5[16];
-    char AppMajor;
-    char AppMinor;
-    char AppRevision;
+	uint8 Code;
+
+	// Attributes
+	// int8 Payload[1];
 };
 
-struct PacketLogin
+struct PacketLoginRequest		// Outgoing
 {
-    char User[32];
-    char Password[32];
+    uint8 MD5[0x10];
+
+	struct
+	{
+		uint8 Major, Minor, Revision;
+	} Version;
 };
 
-struct PacketBool
+struct PacketLoginAccount		// Outgoing
 {
-	uint8 Value; ///< true 1 / false 0
+    char Account[ACCOUNT_NAME_SIZE];
+    char Password[ACCOUNT_PASS_SIZE];
 };
 
-struct PacketError
+struct PacketLoginAccountAck	// Incoming
 {
-	int16 Code;
-    char  Text[128];
+	uint32 Count;
+	struct AccountPlayerInfo * Players;
 };
 
-struct PacketAccount
+struct PacketLoginPlayer		// Outgoing
 {
-	char Buffer[0xC6];
+	uint8 Index; //< Index of the player to log in
 };
 
-struct PacketPlayer
+union IncomingPacketData
 {
-	int8 Index;
+	struct PacketError				Error;
+	struct PacketLoginAccountAck	AccountAck;
+    char 							Buffer[NETWORK_BUFFER_LENGTH];
 };
 
-union IncomingPacket
+union OutgoingPacketData
 {
-    struct PacketLogin		Login;
-    struct PacketBool		Boolean;
-    struct PacketAccount	Account;
-    struct PacketError		Error;
-    char 					Buffer[NETWORK_BUFFER_LENGTH];
+	struct PacketError				Error;
+	struct PacketLoginRequest		Request;
+	struct PacketLoginAccount		Account;
+	struct PacketLoginPlayer		Player;
+    char 							Buffer[NETWORK_BUFFER_LENGTH];
 };
 
 struct Connection
 {
-    int32	Parser;					///< Parser state
-    uint8	Type;					///< Packet type
-	uint8	Code;					///< Packet type code
-    uint8 	PacketLength;			///< Packet data length
-	uint8	CurrentLength;			///< Current length data
-	union IncomingPacket Packet;	///< Incoming Packet data
+    int32						Parser;			///< Parser state
+    uint8						Type;			///< Packet type
+	uint8						Code;			///< Packet type code
+    uint8 						PacketLength;	///< Packet data length
+	uint8						CurrentLength;	///< Current length data
+	union IncomingPacketData	IncomingPacket;	///< Incoming packet data
+	union OutgoingPacketData	OutgoingPacket;	///< Outgoing packet data
+
 };
 
 struct Connection NetworkConnection; ///< Connection declare
@@ -216,29 +257,5 @@ void ProtocolParser(int8 * Data, int32 DataSize);
 /// \return true : If the managment was sucessful
 ////////////////////////////////////////////////////////////
 bool ProtocolHandleData();
-
-////////////////////////////////////////////////////////////
-/// Packeting protocol
-////////////////////////////////////////////////////////////
-
-/////////////////////////////////////////////////////////////////////////////////
-/// Protocol documentation
-///
-/// Data structure
-///
-/// |||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
-/// | Preamble[0] = 0x73 |  Type[1] | Code[2] | Size[3] | ~Size[4] | Data[<255] |
-/// |||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
-///
-/// Direction	Type					Code					Data
-/// C -> S		NETWORK_TYPE_LOGIN		NETWORK_CODE_REQUEST	struct PacketRequest
-/// S -> C		NETWORK_TYPE_LOGIN		NETWORK_CODE_RESULT		struct PacketBool
-/// C -> S		NETWORK_TYPE_LOGIN		NETWORK_CODE_LOGIN		struct PacketLogin
-///
-/// S -> C		NETWORK_TYPE_ERROR		NETWORK_CODE_ERROR		struct PacketError
-///
-/////////////////////////////////////////////////////////////////////////////////
-
-void PacketSendRequest(); ///< Request from server
 
 #endif // NETWORK_PROTOCOL_H

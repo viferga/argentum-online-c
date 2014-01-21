@@ -34,11 +34,22 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define PLAYER_INV_MAX_SLOTS	32
-#define PLAYER_INV_MAX_OBJ		50000
-#define PLAYER_SPELLS_MAX_SLOTS	32
-#define PLAYER_NAME_MAX_SIZE	0x20
-#define PLAYER_DESC_MAX_SIZE	0xFF
+#define PLAYER_INV_MAX_SLOTS		32		///< Inventory Definitions
+#define PLAYER_INV_MAX_OBJ			100000
+
+#define PLAYER_STATS_MIN			0x00	///< Stats Definitions
+#define PLAYER_STATS_MAX			0x01
+#define PLAYER_STATS_COUNT			0x02
+
+#define PLAYER_SPELLS_MAX_SLOTS		32		///< Spell Definitons
+
+#define PLAYER_NAME_MAX_SIZE		0x20	///< Player Info Definitions
+#define PLAYER_DESC_MAX_SIZE		0xFF
+
+#define PLAYER_LOGIN_ERROR_INVALID	0x00	///< Player Login Errors
+#define PLAYER_LOGIN_ERROR_LOGGED	0x01
+#define PLAYER_LOGIN_ERROR_BAN		0x02
+#define PLAYER_LOGOUT_NOT_EXIT		0x03
 
 enum
 {
@@ -176,11 +187,11 @@ struct PlayerStats
 	uint32	Exp;
 	uint32	Gold;
 
-	uint16	MaxHP, MinHP;	///< HP
-	uint16	MaxMAN, MinMAN;	///< Mana
-	uint16	MaxSTA, MinSTA;	///< Stamina
-	uint16	MaxHUN, MinHUN;	///< Hunger
-	uint16	MaxTHI, MinTHI;	///< Thirst
+	uint16	Hp[PLAYER_STATS_COUNT];
+	uint16	Mana[PLAYER_STATS_COUNT];
+	uint16	Stamina[PLAYER_STATS_COUNT];
+	uint16	Hunger[PLAYER_STATS_COUNT];
+	uint16	Thirst[PLAYER_STATS_COUNT];
 
 	uint16	SkillsFree;
 	uint16	Skills[PLAYER_SKILL_COUNT];
@@ -255,7 +266,7 @@ void PlayerDestroy(struct PlayerData * Player);
 ////////////////////////////////////////////////////////////
 /// Connect the player (load it from database)
 ////////////////////////////////////////////////////////////
-bool PlayerLogin(struct PlayerData * Player);
+uint32 PlayerLogin(struct PlayerData * Player);
 
 ////////////////////////////////////////////////////////////
 /// Disconnect the player (store it in database)

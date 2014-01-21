@@ -36,13 +36,20 @@
 ////////////////////////////////////////////////////////////
 void AccountInitialize(struct AccountData * Account)
 {
+	uint32 i;
+
 	Account->Name[0] = Account->Password[0] = Account->Email[0] = NULLCHAR;
 
 	Account->Banned = Account->Logged = Account->Active = false;
 
 	Account->Count = 0;
 
-	Account->Players = NULL;
+	for (i = 0; i < ACCOUNT_PLAYER_MAX_SIZE; i++)
+	{
+		PlayerInitialize(&Account->Players[i]);
+	}
+
+	Account->PlayerLogged = ACCOUNT_PLAYER_NO_LOGGED;
 }
 
 ////////////////////////////////////////////////////////////
@@ -64,7 +71,7 @@ bool AccountCheckEmail(struct AccountData * Account, char * Email)
 ////////////////////////////////////////////////////////////
 ///	Login an account
 ////////////////////////////////////////////////////////////
-bool AccountLogin(struct AccountData * Account, char * Name, char * Password)
+bool AccountLogin(struct AccountData * Account, char * Name, char * Password, uint32 * Result)
 {
 	// Get account from database
 	if (DBAccountGetDataByName(Account, Name))
@@ -80,8 +87,6 @@ bool AccountLogin(struct AccountData * Account, char * Name, char * Password)
             uint32 i;
 
 			// Initialize players
-			Account->Players = (struct PlayerData*)Allocate(sizeof(struct PlayerData) * Account->Count);
-
 			for (i = 0; i < Account->Count; i++)
 			{
 				PlayerInitialize(&Account->Players[i]);
@@ -101,6 +106,41 @@ bool AccountLogin(struct AccountData * Account, char * Name, char * Password)
 	}
 
 	return false;
+}
+
+////////////////////////////////////////////////////////////
+///	Login a player of an account
+////////////////////////////////////////////////////////////
+uint32 AccountPlayerLogin(struct AccountData * Account, int32 Index)
+{
+	uint32 Result;
+
+	if (Account->PlayerLogged > ACCOUNT_PLAYER_NO_LOGGED)
+	{
+		return PLAYER_LOGIN_ERROR_LOGGED;
+	}
+	else if (Index > ACCOUNT_PLAYER_NO_LOGGED && Index < Account->Count)
+	{
+		Result = PlayerLogin(&Account->Player[Index]);
+
+		if (Result == PLAYER_LOGIN_ERROR_NONE)
+		{
+			// Set the current player
+			Account->PlayerLogged = Index;
+
+			return PLAYER_LOGIN_ERROR_NONE;
+		}
+		else
+		{
+			Account->PlayerLogged = ACCOUNT_PLAYER_NO_LOGGED;
+
+			return Result;
+		}
+	}
+	else
+	{
+		return PLAYER_LOGIN_ERROR_INVALID;
+	}
 }
 
 ////////////////////////////////////////////////////////////

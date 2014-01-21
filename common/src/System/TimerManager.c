@@ -69,6 +69,8 @@ struct TimerNode
 // need to sort always that a Tick value is updated
 //		timer_add, timer_set, timer_update
 
+// note:
+//	could all problems be solved with condition timed wait?
 
 struct TimerManagerData
 {

@@ -34,24 +34,42 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define ACCOUNT_NAME_SIZE		0x40
-#define ACCOUNT_PASS_SIZE		0x40
-#define ACCOUNT_MAIL_SIZE		0xFF
+#define ACCOUNT_PLAYER_NO_LOGGED		-1
+#define ACCOUNT_NAME_MAX_SIZE			0x40
+#define ACCOUNT_PASS_MAX_SIZE			0x40
+#define ACCOUNT_MAIL_MAX_SIZE			0xFF
+#define ACCOUNT_PLAYER_MAX_SIZE			0x06
+
+#define ACCOUNT_LOGIN_ERROR_NONE		0x00
+#define ACCOUNT_LOGIN_ERROR_LOGGED		0x01
+#define ACCOUNT_LOGIN_ERROR_BAN			0x02
+#define ACCOUNT_LOGIN_ERROR_PASSWORD	0x03
+#define ACCOUNT_LOGIN_ERROR_NAME		0x04
 
 ////////////////////////////////////////////////////////////
 // Member Data
 ////////////////////////////////////////////////////////////
+struct AccountPlayerInfo
+{
+	char						Name[PLAYER_NAME_MAX_SIZE];
+	uint16						Level;
+	uint32						Gold;
+	bool						Dead;
+	struct CharacterAparence	Aparence;
+};
+
 struct AccountData 
 {
-	uint32				Id;								///< Account id
-	char				Name[ACCOUNT_NAME_SIZE];		///< Account name
-	char				Password[ACCOUNT_PASS_SIZE];	///< Account password
-	char				Email[ACCOUNT_MAIL_SIZE];		///< Account email
-	bool				Banned;							///< Account ban status
-	bool				Logged;							///< Check if account is logged in
-	bool				Active;							///< Check if account is activated
-	uint32				Count;							///< Players count
-	struct PlayerData *	Players;						///< Players associated to the user
+	uint32						Id;									///< Account id
+	char						Name[ACCOUNT_NAME_MAX_SIZE];		///< Account name
+	char						Password[ACCOUNT_PASS_MAX_SIZE];	///< Account password
+	char						Email[ACCOUNT_MAIL_MAX_SIZE];		///< Account email
+	bool						Banned;								///< Account ban status
+	bool						Logged;								///< Check if account is logged in
+	bool						Active;								///< Check if account is activated
+	uint32						Count;								///< Players count
+	int32						PlayerLogged;						///< Current player logged in
+	struct AccountPlayerInfo	Players[ACCOUNT_PLAYER_MAX_SIZE];	///< Players associated to the user
 };
 
 ////////////////////////////////////////////////////////////
@@ -72,7 +90,12 @@ bool AccountCheckEmail(struct AccountData * Account, char * Email);
 ////////////////////////////////////////////////////////////
 ///	Login account
 ////////////////////////////////////////////////////////////
-bool AccountLogin(struct AccountData * Account, char * Name, char * Password);
+uint32 AccountLogin(struct AccountData * Account, char * Name, char * Password);
+
+////////////////////////////////////////////////////////////
+///	Login a player of an account
+////////////////////////////////////////////////////////////
+uint32 AccountPlayerLogin(struct AccountData * Account, int32 Index);
 
 ////////////////////////////////////////////////////////////
 ///	Save an account

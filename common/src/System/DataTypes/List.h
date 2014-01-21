@@ -36,9 +36,8 @@
 ////////////////////////////////////////////////////////////
 struct ListNode
 {
-	struct ListNode * Previous;
+	struct ListNode * Prev;
 	struct ListNode * Next;
-//	uint32			  Type;
 	int8			  Data[1];
 };
 
@@ -50,9 +49,26 @@ struct ListType
 };
 
 ////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define ListNodeAccess(ListNode, Type) (Type)&(ListNode->Data)
+
+#define ListForEach(List, Iterator, Type)	\
+	struct ListNode * Node = List->Head;	\
+	for (Iterator = ListNodeAccess(Node, Type); Node != NULL; Node = Node->Next, Iterator = ListNodeAccess(Node, Type))
+
+#define ListForEachReverse(List, Iterator, Type)	\
+	struct ListNode * Node = List->Tail;			\
+	for (Iterator = ListNodeAccess(Node, Type); Node != NULL; Node = Node->Prev, Iterator = ListNodeAccess(Node, Type))
+
+
+
+////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
 // http://stackoverflow.com/questions/3274472/c-double-linked-list-with-abstract-data-type
+// http://bazaar.launchpad.net/~ubuntu-branches/ubuntu/dapper/libabz/dapper/annotate/head:/include/abz/list.h
+// http://kernelnewbies.org/FAQ/LinkedLists
 
 #endif // SYSTEM_DATATYPES_LIST_H

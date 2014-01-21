@@ -43,4 +43,9 @@
 									(APPLICATION_MINOR_VERSION << 8) | \
 									(APPLICATION_MICRO_VERSION))
 
+#define APPLICATION_VERSION_CHECK(Major, Minor, Micro) \
+	((Major == APPLICATION_MAJOR_VERSION) && \
+	 (Minor == APPLICATION_MINOR_VERSION) && \
+	 (Micro == APPLICATION_MICRO_VERSION))
+
 #endif // CONFIG_H
