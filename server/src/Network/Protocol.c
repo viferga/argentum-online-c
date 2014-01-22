@@ -384,6 +384,35 @@ bool ProtocolHandleUser(struct UserData * User)
     return false;
 }
 
+// todo: HandleOutgoingData
+//			a function executed by a timer of timer manager
+//			with a specified delay (i.e. 30ms)
+//			making a loop over all users and sending its packets
+//			after sending, clear packets and restore buffer to 0
+//
+//			posible problem: more than one packet at a time
+//			solution: make a buffer of packets, instead using just one
+//					  (do this dinamically, otherwise it will be too overhead)
+//
+//			posible issue: will the parser handle properly multiple packets in just
+//						   one incoming buffer?
+//
+//						   check it out.
+//
+//
+//			for implementing it:
+//				- create a counter of packets (out/in) and the buffers in
+//				the Connection structure of the user
+//				- remove protocol send data arguments (Data, Size), it will be
+//				handled in the proc by a switch
+//				- make the proc with a switch calculating the size and appending
+//				the data to a buffer (not sending it) accumulating the whole size
+//
+//				- when we want to send a packet, it will not be sent at that moment,
+//				it will be appended to the buffer and periodically the whole buffer
+//				will be sent in a batch
+//
+
 ////////////////////////////////////////////////////////////
 /// Protocol send error
 ////////////////////////////////////////////////////////////
@@ -465,21 +494,30 @@ bool HandlePacketLoginAccount(struct UserData * User)
 	if (User->Connection.PacketLength == sizeof(struct PacketLoginAccount))
 	{
 		// Login the account
-		uint32 Result = AccountLogin(&User->Account, User->Connection.Packet.Login.Account, User->Connection.Packet.Login.Password);
+		uint32 Result = AccountLogin(&User->Account,
+									 User->Connection.IncomingPacket.LoginAccount.Name,
+									 User->Connection.IncomingPacket.LoginAccount.Password);
 
 		// Handle the result
 		switch (Result)
 		{
 			case ACCOUNT_LOGIN_ERROR_NONE :
 			{
-				struct PacketLoginAccountAck LoginAccountAck = { 0 };
+				uint32 PacketSize = 0;
 
 				// Get players info of account
-				AccountGetPlayersInfo(&User->Account, LoginAccountAck.Players, &LoginAccountAck.Count);
+				AccountGetPlayersInfo(&User->Account,
+									  User->Connection.OutgoingPacket.LoginAccountAck.Players,
+									  &User->Connection.OutgoingPacket.LoginAccountAck.Count);
 
-				// Return players basic info
-				ProtocolSendData(User, NETWORK_TYPE_LOG_IN, NETWORK_CODE_LOG_IN_ACCOUNT, &LoginAccountAck,
-											 sizeof(uint32) + sizeof(struct AccountPlayerInfo) * LoginAccountAck.Count);
+				// Get the size of packet
+				PacketSize = sizeof(uint32) +
+							 sizeof(struct AccountPlayerInfo) * User->Connection.OutgoingPacket.LoginAccountAck.Count;
+
+				// Send players basic info
+				ProtocolSendData(User, NETWORK_TYPE_LOG_IN, NETWORK_CODE_LOG_IN_ACCOUNT,
+								&LoginAccountAck,
+								PacketSize);
 				break;
 			}
 
@@ -522,15 +560,20 @@ bool HandlePacketLoginPlayer(struct UserData * User)
 	if (User->Connection.PacketLength == sizeof(struct PacketLoginPlayer))
 	{
 		// Login the player
-		uint32 Result = AccountPlayerLogin(&User->Account, User->Connection.IncomingPacket.Player.Index);
+		uint32 Result = AccountPlayerLogin(&User->Account, User->Connection.IncomingPacket.LoginPlayer.Index);
 
 		// Handle the result
 		switch (Result)
 		{
 			case PLAYER_LOGIN_ERROR_NONE :
 			{
-				// Send player and world data
-				// ...
+				// Obtain player data from account
+				AccountGetPlayerData(&User->Account, &User->Connection.OutgoingPacket.LoginPlayerAck.Player);
+
+				// Send player data
+				ProtocolSendData(User, NETWORK_TYPE_LOG_IN, NETWORK_CODE_LOG_IN_PLAYER,
+								 &User->Connection.OutgoingPacket.LoginPlayerAck,
+								 sizeof(struct LoginPlayerAck));
 
 				break;
 			}
@@ -569,15 +612,27 @@ bool HandlePacketLogoutPlayer(struct UserData * User)
 {
 	if (User->Connection.PacketLength == 0)
 	{
-		if (PlayerLogout())
-		{
+		uint32 Result = AccountPlayerLogout(&User->Account);
 
+		// Handle the result
+		switch (Result)
+		{
+			case PLAYER_LOGOUT_ERROR_NONE :
+			{
+				// Send ack to user
+				ProtocolSendData(User, NETWORK_TYPE_LOG_OUT, NETWORK_CODE_LOG_OUT_PLAYER, NULL, 0);
+				break;
+			}
+
+			case PLAYER_LOGOUT_ERROR_NOT_EXIT :
+			{
+				// Player cannot exit
+				ProtocolSendError(User, NETWORK_CODE_ERR_PLY_NOT_EXIT);
+				break;
+			}
 		}
-		else
-		{
 
-
-
+		return true;
 	}
 
 	return false;
@@ -590,7 +645,45 @@ bool HandlePacketLogoutAccount(struct UserData * User)
 {
 	if (User->Connection.PacketLength == 0)
 	{
-		
+		uint32 Result = AccountLogout(&User->Account);
+
+		// Handle the result
+		switch (Result)
+		{
+			case ACCOUNT_LOGOUT_ERROR_NONE :
+			{
+				// Send ack to user
+				ProtocolSendData(User, NETWORK_TYPE_LOG_OUT, NETWORK_CODE_LOG_OUT_ACCOUNT, NULL, 0);
+				break;
+			}
+
+			case ACCOUNT_LOGOUT_ERROR_NOT_EXIT :
+			{
+				// Player cannot exit
+				ProtocolSendError(User, NETWORK_CODE_ERR_ACC_NOT_EXIT);
+				break;
+			}
+		}
+
+		return true;
+	}
+
+	return false;
+}
+
+////////////////////////////////////////////////////////////
+/// Protocol packet world check
+////////////////////////////////////////////////////////////
+bool HandlePacketWorldCheck(struct UserData * User)
+{
+	if (User->Connection.PacketLength == sizeof(struct PacketWorldCheck))
+	{
+		if (WorldCheckIntegrity(User->Connection.IncomingPacket.
+
+		// if valid, send world data (update)
+		// if not, send download and then send update
+
+		return true;
 	}
 
 	return false;

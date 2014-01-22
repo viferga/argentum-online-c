@@ -71,11 +71,12 @@
 #	define NETWORK_CODE_ERR_ACC_LOGGED		0x04
 #	define NETWORK_CODE_ERR_ACC_BAN			0x05
 #	define NETWORK_CODE_ERR_ACC_PASSW		0x07
+#	define NETWORK_CODE_ERR_ACC_NOT_EXIT	0x08		///< Account (Account Logout Error)
 
-#	define NETWORK_CODE_ERR_PLY_INVALID		0x08		///< Player (Player Login Error)
-#	define NETWORK_CODE_ERR_PLY_LOGGED		0x09
-#	define NETWORK_CODE_ERR_PLY_BAN			0x0A
-#	define NETWORK_CODE_ERR_PLY_NOT_EXIT	0x0B		///< Player (Player Logout Error)
+#	define NETWORK_CODE_ERR_PLY_INVALID		0x09		///< Player (Player Login Error)
+#	define NETWORK_CODE_ERR_PLY_LOGGED		0x0A
+#	define NETWORK_CODE_ERR_PLY_BAN			0x0B
+#	define NETWORK_CODE_ERR_PLY_NOT_EXIT	0x0C		///< Player (Player Logout Error)
 
 #define NETWORK_TYPE_LOG_IN					0x01	///< Login packet (1) - (todo: convert to centralized login)
 #	define NETWORK_CODE_LOG_IN_REQUEST		0x00		///< Request (check client integrity)
@@ -131,7 +132,7 @@ struct PacketLoginRequest		// Incoming
 
 struct PacketLoginAccount		// Incoming
 {
-    char Account[ACCOUNT_NAME_SIZE];
+    char Name[ACCOUNT_NAME_SIZE];
     char Password[ACCOUNT_PASS_SIZE];
 };
 
@@ -146,20 +147,32 @@ struct PacketLoginPlayer		// Incoming
 	uint8 Index; //< Index of the player to log in
 };
 
+struct PacketLoginPlayerAck		// Outgoing
+{
+	struct PlayerData Player;	//< todo: make an intermediate object with less info
+};
+
+struct PacketWorldCheck			// Incoming
+{
+	uint32	SceneIndex;
+	uint8	CheckSum[0x10];
+};
+
 union IncomingPacketData
 {
 	struct PacketError			Error;
 	struct PacketLoginRequest	Request;
-    struct PacketLoginAccount	Account;
-	struct PacketLoginPlayer	Player;
+    struct PacketLoginAccount	LoginAccount;
+	struct PacketLoginPlayer	LoginPlayer;
+	struct PacketWorldCheck		WorldCheck;
     char 						Buffer[NETWORK_MAX_LENGTH];
 };
 
 union OutgoingPacketData
 {
 	struct PacketError				Error;
-	struct PacketLoginAccountAck	AccountAck;
-
+	struct PacketLoginAccountAck	LoginAccountAck;
+	struct PacketLoginPlayerAck		LoginPlayerAck;
     char 							Buffer[NETWORK_MAX_LENGTH];
 };
 

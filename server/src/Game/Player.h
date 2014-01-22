@@ -34,22 +34,25 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define PLAYER_INV_MAX_SLOTS		32		///< Inventory Definitions
-#define PLAYER_INV_MAX_OBJ			100000
+#define PLAYER_INV_MAX_SLOTS			32		///< Inventory Definitions
+#define PLAYER_INV_MAX_OBJ				100000
 
-#define PLAYER_STATS_MIN			0x00	///< Stats Definitions
-#define PLAYER_STATS_MAX			0x01
-#define PLAYER_STATS_COUNT			0x02
+#define PLAYER_STATS_MIN				0x00	///< Stats Definitions
+#define PLAYER_STATS_MAX				0x01
+#define PLAYER_STATS_COUNT				0x02
 
-#define PLAYER_SPELLS_MAX_SLOTS		32		///< Spell Definitons
+#define PLAYER_SPELLS_MAX_SLOTS			32		///< Spell Definitons
 
-#define PLAYER_NAME_MAX_SIZE		0x20	///< Player Info Definitions
-#define PLAYER_DESC_MAX_SIZE		0xFF
+#define PLAYER_NAME_MAX_SIZE			0x20	///< Player Info Definitions
+#define PLAYER_DESC_MAX_SIZE			0xFF
 
-#define PLAYER_LOGIN_ERROR_INVALID	0x00	///< Player Login Errors
-#define PLAYER_LOGIN_ERROR_LOGGED	0x01
-#define PLAYER_LOGIN_ERROR_BAN		0x02
-#define PLAYER_LOGOUT_NOT_EXIT		0x03
+#define PLAYER_LOGIN_ERROR_NONE			0x00	///< Player Login Errors
+#define PLAYER_LOGIN_ERROR_INVALID		0x01
+#define PLAYER_LOGIN_ERROR_LOGGED		0x02
+#define PLAYER_LOGIN_ERROR_BAN			0x03
+
+#define PLAYER_LOGOUT_ERROR_NONE		0x00	///< Player Logout Errors
+#define PLAYER_LOGOUT_ERROR_NOT_EXIT	0x01
 
 enum
 {
@@ -237,6 +240,12 @@ struct PlayerInventory
 	struct PlayerObject	Objects[PLAYER_INV_MAX_SLOTS];
 };
 
+struct PlayerWorldPosition
+{
+	uint32			SceneIndex;
+	struct Vector3f	Coords;
+};
+
 struct PlayerData
 {
 	uint32 Id;
@@ -247,10 +256,11 @@ struct PlayerData
 	char Name[PLAYER_NAME_MAX_SIZE];
 	char Desc[PLAYER_DESC_MAX_SIZE];
 
-	struct PlayerBasicInfo	BasicInfo;
-	struct PlayerStats		Stats;
-	struct PlayerFlags		Flags;
-	struct PlayerInventory	Inventory;
+	struct PlayerBasicInfo		BasicInfo;
+	struct PlayerStats			Stats;
+	struct PlayerFlags			Flags;
+	struct PlayerInventory		Inventory;
+	struct PlayerWorldPosition	Position;
 };
 
 ////////////////////////////////////////////////////////////
