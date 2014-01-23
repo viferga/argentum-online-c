@@ -109,6 +109,9 @@
 #	define NETWORK_CODE_TALK_BROADCAST		0x03		///< Talk to all (console broadcast)
 #	define NETWORK_CODE_TALK_GMS			0x04		///< Talk to GMs only (private GMs)
 
+#define NETWORK_TYPE_CHARACTER				0x06
+#	define NETWORK_CODE_CHARACTER_UPDATE
+
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
@@ -156,6 +159,19 @@ struct PacketWorldCheck			// Incoming
 {
 	uint32	SceneIndex;
 	uint8	CheckSum[0x10];
+};
+
+struct PacketWorldUpdate		// Outgoing
+{
+	
+
+	struct {
+		uint32				Index;
+		struct Vector3f		Position;
+		struct Quaternion	Rotation;
+	} EntityList[;
+
+	uint32 EntityCount;
 };
 
 union IncomingPacketData

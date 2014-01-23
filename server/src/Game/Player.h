@@ -37,10 +37,6 @@
 #define PLAYER_INV_MAX_SLOTS			32		///< Inventory Definitions
 #define PLAYER_INV_MAX_OBJ				100000
 
-#define PLAYER_STATS_MIN				0x00	///< Stats Definitions
-#define PLAYER_STATS_MAX				0x01
-#define PLAYER_STATS_COUNT				0x02
-
 #define PLAYER_SPELLS_MAX_SLOTS			32		///< Spell Definitons
 
 #define PLAYER_NAME_MAX_SIZE			0x20	///< Player Info Definitions
@@ -240,15 +236,8 @@ struct PlayerInventory
 	struct PlayerObject	Objects[PLAYER_INV_MAX_SLOTS];
 };
 
-struct PlayerWorldPosition
-{
-	uint32			SceneIndex;
-	struct Vector3f	Coords;
-};
-
 struct PlayerData
 {
-	uint32 Id;
 	uint32 AccountId;
 
 	bool Active;						//< Check if player is ingame
@@ -260,7 +249,7 @@ struct PlayerData
 	struct PlayerStats			Stats;
 	struct PlayerFlags			Flags;
 	struct PlayerInventory		Inventory;
-	struct PlayerWorldPosition	Position;
+	uint32						WorldPosition;
 };
 
 ////////////////////////////////////////////////////////////

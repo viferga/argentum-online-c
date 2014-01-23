@@ -39,9 +39,39 @@
 ////////////////////////////////////////////////////////////
 // Member Data
 ////////////////////////////////////////////////////////////
+struct NpcStats
+{
+	uint16	Level;
+
+	bool	Paralized;
+
+	uint16	Hp[CHARACTER_STATS_COUNT];
+	uint16	Hit[CHARACTER_STATS_COUNT];
+	uint16	Defense[CHARACTER_STATS_COUNT];
+	uint16	MagicDefense[CHARACTER_STATS_COUNT];
+};
+
+struct NpcFlags
+{
+	bool	Magic;
+	bool	ParalysisResistant;
+};
+
 struct NpcData
 {
-	uint32 todo;
+	struct NpcStats	Stats;
+	struct NpcFlags	Flags;
+
 };
+
+////////////////////////////////////////////////////////////
+/// Initialize the npc
+////////////////////////////////////////////////////////////
+void NpcInitialize(struct NpcData * Npc);
+
+////////////////////////////////////////////////////////////
+/// Destroy the npc
+////////////////////////////////////////////////////////////
+void NpcDestroy(struct NpcData * Npc);
 
 #endif // GAME_NPC_H

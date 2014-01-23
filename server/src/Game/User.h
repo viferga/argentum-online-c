@@ -48,15 +48,16 @@ struct UserData
 	Mutex					MutexData;				///< User mutex
 	struct ConnectionData	Connection;				///< User connection data
 	struct AccountData		Account;				///< Account associated to the user
+	struct CharacterData	Character;				///< Character associated to the user
 
-	struct UserData*		Next;					///< Next user data
-	struct UserData*		Previous;				///< Previous user data
+	struct UserData *		Next;					///< Next user data
+	struct UserData *		Previous;				///< Previous user data
 };
 
 struct UserListData
 {
-	struct UserData*		First;					///< Fisrt user on the list
-	struct UserData*		Last;					///< Last user on the list
+	struct UserData *		First;					///< Fisrt user on the list
+	struct UserData *		Last;					///< Last user on the list
 	uint32					Count;					///< Number of users
 	Mutex					MutexData;				///< Users mutex
 };

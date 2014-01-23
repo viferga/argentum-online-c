@@ -67,8 +67,8 @@ struct AccountData
 	bool						Banned;								///< Account ban status
 	bool						Logged;								///< Check if account is logged in
 	bool						Active;								///< Check if account is activated
-	uint32						Count;								///< Players count
 	int32						PlayerLogged;						///< Current player logged in
+	uint32						Count;								///< Players count
 	struct AccountPlayerInfo	Players[ACCOUNT_PLAYER_MAX_SIZE];	///< Players associated to the user
 };
 
@@ -88,6 +88,16 @@ bool AccountCheckPassword(struct AccountData * Account, char * Password);
 bool AccountCheckEmail(struct AccountData * Account, char * Email);
 
 ////////////////////////////////////////////////////////////
+///	Check if account is banned
+////////////////////////////////////////////////////////////
+bool AccountCheckBan(struct AccountData * Account);
+
+////////////////////////////////////////////////////////////
+///	Check if account is logged
+////////////////////////////////////////////////////////////
+bool AccountCheckLogged(struct AccountData * Account);
+
+////////////////////////////////////////////////////////////
 ///	Login account
 ////////////////////////////////////////////////////////////
 uint32 AccountLogin(struct AccountData * Account, char * Name, char * Password);
@@ -96,6 +106,11 @@ uint32 AccountLogin(struct AccountData * Account, char * Name, char * Password);
 ///	Login a player of an account
 ////////////////////////////////////////////////////////////
 uint32 AccountPlayerLogin(struct AccountData * Account, int32 Index);
+
+////////////////////////////////////////////////////////////
+///	Logout a player of an account
+////////////////////////////////////////////////////////////
+uint32 AccountPlayerLogout(struct AccountData * Account);
 
 ////////////////////////////////////////////////////////////
 ///	Save an account

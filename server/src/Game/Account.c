@@ -46,7 +46,7 @@ void AccountInitialize(struct AccountData * Account)
 
 	for (i = 0; i < ACCOUNT_PLAYER_MAX_SIZE; i++)
 	{
-		PlayerInitialize(&Account->Players[i]);
+		PlayerInfoInitialize(&Account->Players[i]);
 	}
 
 	Account->PlayerLogged = ACCOUNT_PLAYER_NO_LOGGED;
@@ -69,6 +69,22 @@ bool AccountCheckEmail(struct AccountData * Account, char * Email)
 }
 
 ////////////////////////////////////////////////////////////
+///	Check if account is banned
+////////////////////////////////////////////////////////////
+bool AccountCheckBan(struct AccountData * Account)
+{
+	return (Account->Banned == true);
+}
+
+////////////////////////////////////////////////////////////
+///	Check if account is logged
+////////////////////////////////////////////////////////////
+bool AccountCheckLogged(struct AccountData * Account)
+{
+	return (Account->Logged == true);
+}
+
+////////////////////////////////////////////////////////////
 ///	Login an account
 ////////////////////////////////////////////////////////////
 bool AccountLogin(struct AccountData * Account, char * Name, char * Password, uint32 * Result)
@@ -76,36 +92,59 @@ bool AccountLogin(struct AccountData * Account, char * Name, char * Password, ui
 	// Get account from database
 	if (DBAccountGetDataByName(Account, Name))
 	{
-		// Check
+		// Check password
 		if (!AccountCheckPassword(Account, Password))
 		{
-			// send packet: password error
+			return ACCOUNT_LOGIN_ERROR_PASSWORD;
 		}
 
+		// Check ban
+		if (AccountCheckBan(Account))
+		{
+			return ACCOUNT_LOGIN_ERROR_BAN;
+		}
+
+		// Check if it is logged
+		if (AccountCheckLogged(Account))
+		{
+			return ACCOUNT_LOGIN_ERROR_LOGGED;
+		}
+
+		// Update basic player data
 		if (Account->Count > 0)
 		{
-            uint32 i;
-
-			// Initialize players
-			for (i = 0; i < Account->Count; i++)
-			{
-				PlayerInitialize(&Account->Players[i]);
-			}
-
-			// Query players (all data sure?)
-			// Query("SELECT * FROM `%s` WHERE account_id='%d'", PLAYER_TABLE_DEFAULT, Account->Id);
-
-			// todo
+			DBAccountGetPlayersInfo(Account);
 		}
 
-		return true;
-	}
-	else
-	{
-		// send packet: invalid name
+		return ACCOUNT_LOGIN_ERROR_NONE;
 	}
 
-	return false;
+	// Invalid account name
+	return ACCOUNT_LOGIN_ERROR_NAME;
+}
+
+////////////////////////////////////////////////////////////
+/// Get player info list of an account
+////////////////////////////////////////////////////////////
+void AccountGetPlayersInfo(struct AccountData * Account, struct AccountPlayerInfo * PlayerList, uint32 * Count)
+{
+	uint32 i;
+
+	*Count = Account->Count;
+
+	for (i = 0; i < Account->Count; i++)
+	{
+		PlayerInfoCopy(&PlayerList[i], &Account->Players[i]);
+	}
+}
+
+
+////////////////////////////////////////////////////////////
+///	Logout a player of an account
+////////////////////////////////////////////////////////////
+uint32 AccountPlayerLogout(struct AccountData * Account)
+{
+
 }
 
 ////////////////////////////////////////////////////////////
@@ -127,6 +166,9 @@ uint32 AccountPlayerLogin(struct AccountData * Account, int32 Index)
 		{
 			// Set the current player
 			Account->PlayerLogged = Index;
+
+			// Update all information of this player from db
+			DBPlayerGetDataById(
 
 			return PLAYER_LOGIN_ERROR_NONE;
 		}

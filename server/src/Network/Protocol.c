@@ -678,7 +678,18 @@ bool HandlePacketWorldCheck(struct UserData * User)
 {
 	if (User->Connection.PacketLength == sizeof(struct PacketWorldCheck))
 	{
-		if (WorldCheckIntegrity(User->Connection.IncomingPacket.
+		if (WorldCheckIntegrity(User->Connection.IncomingPacket.WorldCheck.SceneIndex,
+								User->Connection.IncomingPacket.WorldCheck.CheckSum))
+		{
+			// Get entities updated near to the user
+			WorldGetUpdatedEntityList(
+
+
+			ProtocolSendData(User, NETWORK_TYPE_LOG_OUT, NETWORK_CODE_LOG_OUT_ACCOUNT, NULL, 0);
+		}
+		else
+		{
+
 
 		// if valid, send world data (update)
 		// if not, send download and then send update

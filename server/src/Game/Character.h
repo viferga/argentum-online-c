@@ -42,6 +42,10 @@
 #define CHARACTER_ALGIN_CRIMINAL	0x01
 #define CHARACTER_ALGIN_CIVIL		0x02
 
+#define CHARACTER_STATS_MIN			0x00	///< Stats Definitions
+#define CHARACTER_STATS_MAX			0x01
+#define CHARACTER_STATS_COUNT		0x02
+
 ////////////////////////////////////////////////////////////
 // Member Data
 ////////////////////////////////////////////////////////////
@@ -57,8 +61,9 @@ struct CharacterAparence
 	uint32 Footwear;
 };
 
-struct Character
+struct CharacterData
 {
+	uint32						Index;
 	uint32						Algin;
 	struct CharacterAparence	Aparence;
 	uint32						Type;
@@ -67,9 +72,22 @@ struct Character
 	{
 		struct PlayerData		Player;
 		struct NpcData			Npc;
-	}							Attributes;
+	} Attributes;
 };
 
+////////////////////////////////////////////////////////////
+/// Initialize the character
+////////////////////////////////////////////////////////////
+void CharacterInitialize(struct CharacterData * Character, uint32 Type);
 
+////////////////////////////////////////////////////////////
+/// Create the character
+////////////////////////////////////////////////////////////
+uint32 CharacterCreate(struct CharacterData * Character);
+
+////////////////////////////////////////////////////////////
+/// Destroy the character
+////////////////////////////////////////////////////////////
+void CharacterDestroy(struct CharacterData * Character);
 
 #endif // GAME_CHARACTER_H
