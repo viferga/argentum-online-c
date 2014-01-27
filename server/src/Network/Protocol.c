@@ -195,7 +195,15 @@ uint32 ProtocolPacketGetSize(struct UserData * User)
 		{
 			switch (User->Connection.Outgoing.Header.Code)
 			{
-				// ...
+				case NETWORK_CODE_ENVIRONMENT_AUDIO :
+				{
+					return sizeof(struct PacketEnvironmentAudio);
+				}
+
+				case NETWORK_CODE_ENVIRONMENT_SOUND :
+				{
+					return sizeof(struct PacketEnvironmentSound);
+				}
 
 				case NETWORK_CODE_ENVIRONMENT_FOG
 				{
@@ -880,6 +888,30 @@ void SendPacketLoginPlayerAck(struct UserData * User)
 }
 
 
+
+////////////////////////////////////////////////////////////
+/// Protocol packet environment audio sender
+////////////////////////////////////////////////////////////
+void SendPacketEnvironmentAudio(struct UserData * User)
+{
+	// Get audio values
+  	EnvironmentGetAudio(User, &User->Connection.Outgoing.Packet.EnvironmentAudio);
+
+ 	// Send audio data
+ 	ProtocolSendData(User, NETWORK_TYPE_ENVIRONMENT, NETWORK_CODE_ENVIRONMENT_AUDIO);
+}
+
+////////////////////////////////////////////////////////////
+/// Protocol packet environment sound sender
+////////////////////////////////////////////////////////////
+void SendPacketEnvironmentSound(struct UserData * User)
+{
+	// Get sound values
+  	EnvironmentGetSound(User, &User->Connection.Outgoing.Packet.EnvironmentSound);
+
+ 	// Send sound data
+ 	ProtocolSendData(User, NETWORK_TYPE_ENVIRONMENT, NETWORK_CODE_ENVIRONMENT_SOUND);
+}
 
 ////////////////////////////////////////////////////////////
 /// Protocol packet environment fog sender

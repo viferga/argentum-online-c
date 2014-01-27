@@ -146,7 +146,7 @@
 #define NETWORK_TYPE_WORLD_MODIFY_LENGTH	0x09	///< Max number of modify entities per packet
 
 ////////////////////////////////////////////////////////////
-// Member data
+// Packet data
 ////////////////////////////////////////////////////////////
 struct PacketLoginRequest		// Incoming
 {
@@ -218,7 +218,7 @@ struct PacketWorldUpdate		// Outgoing
 	} EntityList[NETWORK_TYPE_WORLD_UPDATE_LENGTH];
 };
 
-struct PacketWorldModify
+struct PacketWorldModify		// Outgoing
 {
 	uint8 EntityCount;
 
@@ -228,6 +228,23 @@ struct PacketWorldModify
 		// ...
 		// todo
 	} EntityPropertyList[NETWORK_TYPE_WORLD_MODIFY_LENGTH];
+};
+
+
+
+
+
+struct PacketEnvironmentAudio	// Outgoing
+{
+	uint32	Id;		// ENVIRONMENT_AUDIO_ALL for act over all audios
+	uint8	Status;	// PLAY | PAUSE | STOP | LOOP
+};
+
+struct PacketEnvironmentSound	// Outgoing
+{
+	uint32			Id;			// ENVIRONMENT_SOUND_ALL for act over all sounds
+	uint8			Status;		// PLAY | PAUSE | STOP | LOOP
+	struct Vector3f	Position;
 };
 
 struct PacketEnvironmentFog
@@ -242,6 +259,9 @@ struct PacketEnvironmentFog
 	} Properties;
 };
 
+////////////////////////////////////////////////////////////
+// Connection data
+////////////////////////////////////////////////////////////
 struct PacketHeader
 {
 	uint8 Preamble;
@@ -282,6 +302,8 @@ union OutgoingPacket
 	struct PacketLoginAccountAck	LoginAccountAck;
 	struct PacketLoginPlayerAck		LoginPlayerAck;
 
+	struct PacketEnvironmentAudio	EnvironmentAudio;
+	struct PacketEnvironmentSound	EnvironmentSound;
 	struct PacketEnvironmentFog		EnvironmentFog;
 };
 
