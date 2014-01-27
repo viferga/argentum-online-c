@@ -55,7 +55,7 @@ struct SocketData {
 /// \return True if operation has been successful
 ///
 ////////////////////////////////////////////////////////////
-enum SocketStatus SocketConnect(struct SocketData * Socket, unsigned short Port, char* HostAddress, float Timeout);
+enum SocketStatus SocketConnect(struct SocketData * Socket, uint16 Port, char * HostAddress, float Timeout);
 
 ////////////////////////////////////////////////////////////
 /// Listen to a specified port for incoming data or connections
@@ -65,7 +65,7 @@ enum SocketStatus SocketConnect(struct SocketData * Socket, unsigned short Port,
 /// \return True if operation has been successful
 ///
 ////////////////////////////////////////////////////////////
-bool SocketListenPort(struct SocketData * Socket, unsigned short Port);
+bool SocketListenPort(struct SocketData * Socket, uint16 Port);
 
 ////////////////////////////////////////////////////////////
 /// Wait for a connection (must be listening to a port).
@@ -88,7 +88,7 @@ enum SocketStatus SocketAccept(struct SocketData * SocketListener, struct Socket
 /// \return Status code
 ///
 ////////////////////////////////////////////////////////////
-enum SocketStatus SocketSend(struct SocketData * Socket, int8 * Data, int32 Size);
+enum SocketStatus SocketSend(struct SocketData * Socket, uint8 * Data, uint32 Size);
 
 ////////////////////////////////////////////////////////////
 /// Receive an array of bytes from the host (must be connected first).
@@ -101,7 +101,7 @@ enum SocketStatus SocketSend(struct SocketData * Socket, int8 * Data, int32 Size
 /// \return Status code
 ///
 ////////////////////////////////////////////////////////////
-enum SocketStatus SocketReceive(struct SocketData * Socket, int8 * Data, int32 MaxSize, int32* SizeReceived);
+enum SocketStatus SocketReceive(struct SocketData * Socket, uint8 * Data, uint32 MaxSize, uint32 * SizeReceived);
 
 ////////////////////////////////////////////////////////////
 /// Close the socket

@@ -36,7 +36,7 @@
 ////////////////////////////////////////////////////////////
 /// Connect to another computer on a specified port
 ////////////////////////////////////////////////////////////
-enum SocketStatus SocketConnect(struct SocketData * Socket, unsigned short Port, char* HostAddress, float Timeout)
+enum SocketStatus SocketConnect(struct SocketData * Socket, uint16 Port, char * HostAddress, float Timeout)
 {
 	struct sockaddr_in	SockAddr;
 	enum SocketStatus	Status;
@@ -150,7 +150,7 @@ enum SocketStatus SocketConnect(struct SocketData * Socket, unsigned short Port,
 ////////////////////////////////////////////////////////////
 /// Listen to a specified port for incoming data or connections
 ////////////////////////////////////////////////////////////
-bool SocketListenPort(struct SocketData * Socket, unsigned short Port)
+bool SocketListenPort(struct SocketData * Socket, uint16 Port)
 {
 	struct sockaddr_in SockAddr;
 
@@ -242,7 +242,7 @@ enum SocketStatus SocketAccept(struct SocketData * SocketListener, struct Socket
 ////////////////////////////////////////////////////////////
 /// Send an array of bytes to the host (must be connected first)
 ////////////////////////////////////////////////////////////
-enum SocketStatus SocketSend(struct SocketData * Socket, int8 * Data, int32 Size)
+enum SocketStatus SocketSend(struct SocketData * Socket, uint8 * Data, uint32 Size)
 {
     // First check that socket is valid
     if (!SocketIsValid(Socket))
@@ -278,7 +278,7 @@ enum SocketStatus SocketSend(struct SocketData * Socket, int8 * Data, int32 Size
 /// Receive an array of bytes from the host (must be connected first).
 /// This function will block if the socket is blocking
 ////////////////////////////////////////////////////////////
-enum SocketStatus SocketReceive(struct SocketData * Socket, int8 * Data, int32 MaxSize, int32* SizeReceived)
+enum SocketStatus SocketReceive(struct SocketData * Socket, uint8 * Data, uint32 MaxSize, uint32 * SizeReceived)
 {
     // First clear the size received
     *SizeReceived = 0;
@@ -296,7 +296,7 @@ enum SocketStatus SocketReceive(struct SocketData * Socket, int8 * Data, int32 M
         // Check the number of bytes received
         if (Received > 0)
         {
-            *SizeReceived = Received;
+            *SizeReceived = (uint32)Received;
             return Done;
         }
         else if (Received == 0)

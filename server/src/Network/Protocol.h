@@ -45,18 +45,22 @@
 ////////////////////////////////////////////////////////////
 // Protocol parser definitions
 ////////////////////////////////////////////////////////////
-#define PARSER_WAITING_PREAMBLE				0x00
-#define PARSER_WAITING_TYPE					0x01
-#define PARSER_WAITING_CODE					0x02
-#define PARSER_WAITING_LENGTH				0x03
-#define PARSER_WAITING_CLENGTH				0x04
-#define PARSER_WAITING_DATA					0x05
+#define NETWORK_PARSER_WAITING_PREAMBLE		0x00
+#define NETWORK_PARSER_WAITING_TYPE			0x01
+#define NETWORK_PARSER_WAITING_CODE			0x02
+#define NETWORK_PARSER_WAITING_LENGTH		0x03
+#define NETWORK_PARSER_WAITING_CLENGTH		0x04
+#define NETWORK_PARSER_WAITING_DATA			0x05
 
 ////////////////////////////////////////////////////////////
 // Protocol data definitions
 ////////////////////////////////////////////////////////////
-#define NETWORK_MAX_LENGTH					0xFD
-#define NETWORK_PREAMBLE					0x73
+#define NETWORK_PACKET_LENGHT				0xFF
+#define NETWORK_PACKET_HEADER_LENGTH		0x05
+#define NETWORK_PACKET_DATA_LENGTH			NETWORK_PACKET_LENGHT - NETWORK_PACKET_HEADER_LENGTH
+#define NETWORK_PACKET_DATA_EMPTY			0x00
+#define NETWORK_PACKET_INVALID_SIZE			0xFFFFFFFF
+#define NETWORK_PARSER_PREAMBLE				0x73
 
 ////////////////////////////////////////////////////////////
 // Protocol packet definitions
@@ -82,7 +86,6 @@
 #	define NETWORK_CODE_LOG_IN_REQUEST		0x00		///< Request (check client integrity)
 #	define NETWORK_CODE_LOG_IN_ACCOUNT		0x01		///< Account Login
 #	define NETWORK_CODE_LOG_IN_PLAYER		0x02		///< Player Login
-#	define NETWORK_CODE_LOG_IN_PALYER_ACK	0x03		///< Player Login Ack (send all world data)
 
 #define NETWORK_TYPE_LOG_OUT				0x02	///< Logout packet (2)
 #	define NETWORK_CODE_LOG_OUT_PLAYER		0x00		///< Player Logout Request
@@ -93,36 +96,58 @@
 #	define NETWORK_CODE_WORLD_PRELOAD		0x02		///< World Preloading (Check Ack)
 #	define NETWORK_CODE_WORLD_LOAD			0x03		///< World Loading (Related to Update)
 #	define NETWORK_CODE_WORLD_DOWNLOAD		0x04		///< World Donwloading (Check Error Response)
-#	define NETWORK_CODE_WORLD_UPDATE		0x05		///< World Entity Update
+#	define NETWORK_CODE_WORLD_CREATE		0x05		///< World Entity(ies) Create
+#	define NETWORK_CODE_WORLD_DESTROY		0x06		///< World Entity(ies) Destroy
+#	define NETWORK_CODE_WORLD_UPDATE		0x07		///< World Entity(ies) Update Position
+#	define NETWORK_CODE_WORLD_MODIFY		0x08		///< World Entity(ies) Modify Properties
 
 #define NETWORK_TYPE_MOVEMENT				0x04	///< Movement packet (4)
 #	define NETWORK_CODE_MOVEMENT_WALK		0x00		///< Movement Walk
 #	define NETWORK_CODE_MOVEMENT_RUN		0x01		///< Movement Run
 #	define NETWORK_CODE_MOVEMENT_JUMP		0x02		///< Movement Jump
 #	define NETWORK_CODE_MOVEMENT_FLY		0x03		///< Movement Fly
-#	define NETWORK_CODE_MOVEMENT_RIDE		0x04		///< Movement Ride Pet
+#	define NETWORK_CODE_MOVEMENT_RIDE		0x04		///< Movement Ride a Pet
 
 #define NETWORK_TYPE_TALK					0x05	///< Talk packet (5) - (todo: convert to udp)
-#	define NETWORK_CODE_TALK_PUBLIC			0x00		///< Talk to public (area)
-#	define NETWORK_CODE_TALK_PLAYER			0x01		///< Talk to player (private player)
-#	define NETWORK_CODE_TALK_CLAN			0x02		///< Talk to clan (private clan)
-#	define NETWORK_CODE_TALK_BROADCAST		0x03		///< Talk to all (console broadcast)
+#	define NETWORK_CODE_TALK_PUBLIC			0x00		///< Talk to Public (area)
+#	define NETWORK_CODE_TALK_PLAYER			0x01		///< Talk to Player (private player)
+#	define NETWORK_CODE_TALK_CLAN			0x02		///< Talk to Clan (private clan)
+#	define NETWORK_CODE_TALK_BROADCAST		0x03		///< Talk to All (console broadcast)
 #	define NETWORK_CODE_TALK_GMS			0x04		///< Talk to GMs only (private GMs)
 
-#define NETWORK_TYPE_CHARACTER				0x06
-#	define NETWORK_CODE_CHARACTER_UPDATE
+#define NETWORK_TYPE_CHARACTER				0x06	///< Character packet (6) - Npc & Player
+#	define NETWORK_CODE_CHARACTER_CREATE	0x00		///< Create Character(s)
+#	define NETWORK_CODE_CHARACTER_DESTROY	0x01		///< Destroy Character(s)
+#	define NETWORK_CODE_CHARACTER_APARENCE	0x02		///< Update Character(s) Appearence
+#	define NETWORK_CODE_CHARACTER_UPDATE	0x03		///< Update Character(s) Position
+#	define NETWORK_CODE_CHARACTER_ATTACK	0x04		///< Character(s) Attack
+#	define NETWORK_CODE_CHARACTER_DIE		0x05		///< Character(s) Die
+
+#define NETWORK_TYPE_PLAYER					0x07	///< Player packet (7)
+#	define NETWORK_CODE_PLAYER_HP			0x00		///< Update Player Hp
+#	define NETWORK_CODE_PLAYER_MANA			0x01		///< Update Player Mana
+#	define NETWORK_CODE_PLAYER_STAMINA		0x02		///< Update Player Stamina
+#	define NETWORK_CODE_PLAYER_HUNGER		0x03		///< Update Player Hunger
+#	define NETWORK_CODE_PLAYER_THIRST		0x04		///< Update Player Thirst
+#	define NETWORK_CODE_PLAYER_MEDITATE		0x05		///< Make a Player Meditate
+
+#define NETWORK_TYPE_NPC					0x08	///< Npc packet (8)
+#	define NETWORK_CODE_NPC_ACTION			0x00		///< Perform an Action
+
+#define NETWORK_TYPE_ENVIRONMENT			0x09	///< Environment packet (9)
+#	define NETWORK_CODE_ENVIRONMENT_SOUND	0x00		///< Play/Stop Environment Sound
+#	define NETWORK_CODE_ENVIRONMENT_AUDIO	0x01		///< Play/Stop Environment Audio Theme
+#	define NETWORK_CODE_ENVIRONMENT_FOG		0x02		///< Enable/Disable Environment Fog
+
+////////////////////////////////////////////////////////////
+// Protocol packet data constraits
+////////////////////////////////////////////////////////////
+#define NETWORK_TYPE_WORLD_UPDATE_LENGTH	0x09	///< Max number of update entities per packet
+#define NETWORK_TYPE_WORLD_MODIFY_LENGTH	0x09	///< Max number of modify entities per packet
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct PacketError				// Incoming / Outgoing
-{
-	uint8 Code;
-
-	// Attributes
-	// int8 Payload[1];
-};
-
 struct PacketLoginRequest		// Incoming
 {
     uint8 MD5[0x10];
@@ -141,18 +166,20 @@ struct PacketLoginAccount		// Incoming
 
 struct PacketLoginAccountAck	// Outgoing
 {
-	uint32 Count;
+	uint8 Count;
 	struct AccountPlayerInfo Players[ACCOUNT_PLAYER_MAX_SIZE];
 };
 
 struct PacketLoginPlayer		// Incoming
 {
-	uint8 Index; //< Index of the player to log in
+	uint8 Index;				//	Index of the player to log in
 };
 
 struct PacketLoginPlayerAck		// Outgoing
 {
-	struct PlayerData Player;	//< todo: make an intermediate object with less info
+	struct PlayerData Player;
+	// ...
+	// todo: make an intermediate object with less info
 };
 
 struct PacketWorldCheck			// Incoming
@@ -161,46 +188,123 @@ struct PacketWorldCheck			// Incoming
 	uint8	CheckSum[0x10];
 };
 
-struct PacketWorldUpdate		// Outgoing
+struct PacketWorldPreload		// Outgoing
 {
-	
-
-	struct {
-		uint32				Index;
-		struct Vector3f		Position;
-		struct Quaternion	Rotation;
-	} EntityList[;
-
-	uint32 EntityCount;
+	uint32 SceneIndex;
+	// ...
 };
 
-union IncomingPacketData
+struct PacketWorldLoad			// Outgoing
+{
+	uint32 SceneIndex;
+	// ...
+};
+
+struct PacketWorldDownload		// Outgoing
+{
+	uint32 SceneIndex
+	char RemoteServer[0xFF];	//	Http server
+};
+
+struct PacketWorldUpdate		// Outgoing
+{								//	In case of modify, check size constrait
+	uint8 EntityCount;
+
+	struct
+	{
+		uint32				Index;
+		struct Vector3f		Position;
+		struct Vector3f		Rotation;
+	} EntityList[NETWORK_TYPE_WORLD_UPDATE_LENGTH];
+};
+
+struct PacketWorldModify
+{
+	uint8 EntityCount;
+
+	struct
+	{
+		uint32				Index;
+		// ...
+		// todo
+	} EntityPropertyList[NETWORK_TYPE_WORLD_MODIFY_LENGTH];
+};
+
+struct PacketEnvironmentFog
+{
+	bool Activated;
+
+	struct Fog
+	{
+		uint8	Color[4];
+		float	Near;
+		float	Far;
+	} Properties;
+};
+
+struct PacketHeader
+{
+	uint8 Preamble;
+	uint8 Type;
+	uint8 Code;
+	uint8 DataSize;
+	uint8 Checksum;
+};
+
+cassert(sizeof(struct PacketHeader) == NETWORK_PACKET_HEADER_LENGTH);
+
+union IncomingPacket
 {
 	struct PacketError			Error;
 	struct PacketLoginRequest	Request;
-    struct PacketLoginAccount	LoginAccount;
+	struct PacketLoginAccount	LoginAccount;
 	struct PacketLoginPlayer	LoginPlayer;
 	struct PacketWorldCheck		WorldCheck;
-    char 						Buffer[NETWORK_MAX_LENGTH];
 };
 
-union OutgoingPacketData
+cassert(sizeof(union IncomingPacket) <= NETWORK_PACKET_DATA_LENGTH);
+
+union IncomingPacketData
+{
+	struct
+	{
+		struct PacketHeader		Header;
+		union IncomingPacket	Packet;
+	};
+    char 						Buffer[NETWORK_PACKET_LENGTH];
+};
+
+cassert(sizeof(union IncomingPacketData) == NETWORK_PACKET_LENGTH);
+
+union OutgoingPacket
 {
 	struct PacketError				Error;
 	struct PacketLoginAccountAck	LoginAccountAck;
 	struct PacketLoginPlayerAck		LoginPlayerAck;
-    char 							Buffer[NETWORK_MAX_LENGTH];
+
+	struct PacketEnvironmentFog		EnvironmentFog;
 };
+
+cassert(sizeof(union OutgoingPacket) <= NETWORK_PACKET_DATA_LENGTH);
+
+union OutgoingPacketData
+{
+	struct
+	{
+		struct PacketHeader		Header;
+		union OutgoingPacket	Packet;
+	};
+    char 						Buffer[NETWORK_PACKET_LENGTH];
+};
+
+cassert(sizeof(union OutgoingPacketData) == NETWORK_PACKET_LENGTH);
 
 struct ConnectionData
 {
-    int32						Parser;			///< Parser state
-    uint8						Type;			///< Packet type
-	uint8						Code;			///< Packet type code
-    uint8 						PacketLength;	///< Packet data length
-	uint8						CurrentLength;	///< Current lenght data
-	union IncomingPacketData	IncomingPacket; ///< Incoming packet data
-	union OutgoingPacketData	OutgoingPacket; ///< Outgoing packet data
+    uint32						ParserStatus;	///< Parser state
+	uint32						CurrentLength;	///< Current lenght data
+	union IncomingPacketData	Incoming;		///< Incoming packet data
+	union OutgoingPacketData	Outgoing;		///< Outgoing packet data
 	struct SocketData			Socket;			///< Socket data
 };
 
@@ -224,7 +328,7 @@ void ProtocolListener();
 ////////////////////////////////////////////////////////////
 /// Parser procediment
 ////////////////////////////////////////////////////////////
-bool ProtocolParser(struct UserData * User, uint8 * Data, int32 DataSize);
+bool ProtocolParser(struct UserData * User, uint8 * Buffer, uint32 BufferSize);
 
 ////////////////////////////////////////////////////////////
 /// Incoming user data manager procediment
@@ -245,6 +349,6 @@ void ProtocolSendError(struct UserData * User, uint32 Code);
 /// param Data : Data to send
 /// param Size : Size of data
 ////////////////////////////////////////////////////////////
-void ProtocolSendData(struct UserData * User, uint8 Type, uint8 Code, void * Data, int8 Size);
+void ProtocolSendData(struct UserData * User, uint8 Type, uint8 Code);
 
 #endif // NETWORK_PROTOCOL_H

@@ -29,7 +29,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Types.h>
+#include <Game/Character.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -39,7 +39,7 @@
 
 #define PLAYER_SPELLS_MAX_SLOTS			32		///< Spell Definitons
 
-#define PLAYER_NAME_MAX_SIZE			0x20	///< Player Info Definitions
+#define PLAYER_NAME_MAX_SIZE			0x10	///< Player Info Definitions
 #define PLAYER_DESC_MAX_SIZE			0xFF
 
 #define PLAYER_LOGIN_ERROR_NONE			0x00	///< Player Login Errors
@@ -186,11 +186,11 @@ struct PlayerStats
 	uint32	Exp;
 	uint32	Gold;
 
-	uint16	Hp[PLAYER_STATS_COUNT];
-	uint16	Mana[PLAYER_STATS_COUNT];
-	uint16	Stamina[PLAYER_STATS_COUNT];
-	uint16	Hunger[PLAYER_STATS_COUNT];
-	uint16	Thirst[PLAYER_STATS_COUNT];
+	uint16	Hp[CHARACTER_STATS_COUNT];
+	uint16	Mana[CHARACTER_STATS_COUNT];
+	uint16	Stamina[CHARACTER_STATS_COUNT];
+	uint16	Hunger[CHARACTER_STATS_COUNT];
+	uint16	Thirst[CHARACTER_STATS_COUNT];
 
 	uint16	SkillsFree;
 	uint16	Skills[PLAYER_SKILL_COUNT];

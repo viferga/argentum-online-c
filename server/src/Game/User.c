@@ -46,9 +46,6 @@ struct UserData * UserCreate()
 		// Initialize account data
 		AccountInitialize(&User->Account);
 
-		// Set parser status
-		User->Connection.Parser = PARSER_WAITING_PREAMBLE;
-
 		// Set node list pointers
 		User->Next = User->Previous = NULL;
 
@@ -67,10 +64,10 @@ struct UserData * UserCreate()
 void UserParseData(void * User)
 {
 	// Socket incoming buffer
-	int8 Buffer[4096];
+	uint8 Buffer[4096];
 
 	// Socket incoming data size
-	int32 SizeRecived = 0;
+	uint32 SizeRecived = 0;
 
 	// User
 	struct UserData * UserPtr = (struct UserData*)User;

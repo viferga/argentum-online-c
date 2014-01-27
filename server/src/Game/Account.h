@@ -51,11 +51,11 @@
 ////////////////////////////////////////////////////////////
 struct AccountPlayerInfo
 {
-	char						Name[PLAYER_NAME_MAX_SIZE];
-	uint16						Level;
-	uint32						Gold;
-	bool						Dead;
-	struct CharacterAparence	Aparence;
+	char							Name[PLAYER_NAME_MAX_SIZE];
+	uint16							Level;
+	uint32							Gold;
+	bool							Dead;
+	struct CharacterAparenceInfo	Aparence;
 };
 
 struct AccountData 

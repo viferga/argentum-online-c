@@ -37,11 +37,26 @@ Mutex				ListenerMutex;		///< Socket listen mutex
 Thread				ListenerThread;		///< Socket listen thread
 
 ////////////////////////////////////////////////////////////
-// Packets
+// Packet Handlers
 ////////////////////////////////////////////////////////////
 bool HandlePacketRequest(struct UserData * User);
+
 bool HandlePacketLoginAccount(struct UserData * User);
+
 bool HandlePacketLoginPlayer(struct UserData * User);
+
+bool HandlePacketLogoutPlayer(struct UserData * User);
+
+bool HandlePacketLogoutAccount(struct UserData * User);
+
+bool HandlePacketWorldCheck(struct UserData * User);
+
+////////////////////////////////////////////////////////////
+// Packet Senders
+////////////////////////////////////////////////////////////
+void SendPacketLoginAccountAck(struct UserData * User);
+
+void SendPacketLoginPlayerAck(struct UserData * User);
 
 ////////////////////////////////////////////////////////////
 /// Protocol initializer
@@ -54,12 +69,14 @@ bool ProtocolInitialize(uint16 Port)
 	// Initialize Socket mutex
 	MutexInitialize(&ListenerMutex);
 
+	// Initialize socket
 	SocketListen.Type = InvalidSocket();
 
+	// Bind the listen socket
 	if (!SocketListenPort(&SocketListen, Port))
 		return false;
 
-	// Launch the thread
+	// Launch the thread, start listening
 	ThreadLaunch(&ListenerThread, (FuncType)&ProtocolListener, NULL);
 
 	return true;
@@ -92,6 +109,7 @@ void ProtocolListener()
 	{
 		struct SocketData Socket;
 
+		// Accept incoming connection
 		if (SocketAccept(&SocketListen, &Socket) == Done)
 		{
 			struct UserData * User;
@@ -99,80 +117,237 @@ void ProtocolListener()
 			// Create it
 			User = UserCreate();
 
+			// Set socket data
 			memcpy(&User->Connection.Socket, &Socket, sizeof(struct SocketData));
 
+			// Set parser status
+			User->Connection.ParserStatus = PARSER_WAITING_PREAMBLE;
+
+			// Add to the user list
 			UsersAdd(User);
 
-			// Launch thread
+			// Launch user thread
 			ThreadLaunch(&User->ThreadData, (FuncType)&UserParseData, (void*)User);
 		}
 	} while (SocketIsValid(&SocketListen));
 }
 
 ////////////////////////////////////////////////////////////
+/// Get properly the size of an outgoing packet
+////////////////////////////////////////////////////////////
+uint32 ProtocolPacketGetSize(struct UserData * User)
+{
+	// todo
+
+	switch (User->Connection.Outgoing.Header.Type)
+	{
+		case NETWORK_TYPE_ERROR :
+		{
+			return NETWORK_PACKET_DATA_EMPTY;
+		}
+
+		case NETWORK_TYPE_LOG_IN :
+		{
+			switch (User->Connection.Outgoing.Header.Code)
+			{
+				case NETWORK_CODE_LOG_IN_REQUEST :
+				{
+					return NETWORK_PACKET_DATA_EMPTY;
+				}
+
+				case NETWORK_CODE_LOG_IN_ACCOUNT :
+				{
+					// Count + Players * Count
+					return sizeof(uint8) +
+						   sizeof(struct AccountPlayerInfo) * User->Connection.Outgoing.Packet.LoginAccountAck.Count;
+				}
+
+				case NETWORK_CODE_LOG_IN_PLAYER :
+				{
+					return sizeof(struct LoginPlayerAck));
+				}
+			}
+
+			break;
+		}
+
+		case NETWORK_TYPE_LOG_OUT :
+		{
+			switch (User->Connection.Outgoing.Header.Code)
+			{
+				case NETWORK_CODE_LOG_OUT_ACCOUNT :
+				{
+					return NETWORK_PACKET_DATA_EMPTY;
+				}
+
+				case NETWORK_CODE_LOG_OUT_PLAYER :
+				{
+					return NETWORK_PACKET_DATA_EMPTY;
+				}
+			}
+
+			break;
+		}
+
+
+
+		case NETWORK_TYPE_ENVIRONMENT
+		{
+			switch (User->Connection.Outgoing.Header.Code)
+			{
+				// ...
+
+				case NETWORK_CODE_ENVIRONMENT_FOG
+				{
+					return (User->Connection.Outgoing.Packet.EnvironmentFog.Activated ?
+							sizeof(struct PacketEnvironmentFog) :
+							sizeof(bool));
+				}
+			}
+
+			break;
+		}
+
+	}
+	
+
+	// If invalid type or code
+	return NETWORK_PACKET_INVALID_SIZE;
+}
+
+////////////////////////////////////////////////////////////
+/// Check properly the size of an incoming packet
+////////////////////////////////////////////////////////////
+bool ProtocolPacketCheckSize(struct UserData * User)
+{
+	// todo
+
+	uint32 Size = User->Connection.Incoming.Header.DataSize;
+
+	switch (User->Connection.Incoming.Header.Type)
+	{
+		case NETWORK_TYPE_ERROR :
+		{
+			return (Size == NETWORK_PACKET_DATA_EMPTY);
+		}
+
+		case NETWORK_TYPE_LOG_IN :
+		{
+			switch (User->Connection.Incoming.Header.Code)
+			{
+				case NETWORK_CODE_LOG_IN_REQUEST :
+				{
+					return (Size == sizeof(struct PacketLoginRequest));
+				}
+
+				case NETWORK_CODE_LOG_IN_ACCOUNT :
+				{
+					return (Size == sizeof(struct PacketLoginAccount));
+				}
+
+				// ..
+			}
+
+			break;
+		}
+
+		// ..
+	}
+
+
+
+	// Invalid size
+	return false;
+}
+
+////////////////////////////////////////////////////////////
 /// Protocol parser
 ////////////////////////////////////////////////////////////
-bool ProtocolParser(struct UserData * User, uint8 * Data, int32 DataSize)
+bool ProtocolParser(struct UserData * User, uint8 * Buffer, uint32 BufferSize)
 {
-	int32 i; uint8 ByteData;
+	uint32 i;
 
-	for (i = 0; i < DataSize; i++)
+	for (i = 0; i < BufferSize; ++i)
 	{
-		ByteData = Data[i];
-
-		switch (User->Connection.Parser)
+		switch (User->Connection.ParserStatus)
 		{
-			case PARSER_WAITING_PREAMBLE :
-				if (ByteData ==  NETWORK_PREAMBLE)
-					User->Connection.Parser = PARSER_WAITING_TYPE;
-				break;
-
-			case PARSER_WAITING_TYPE :
-				User->Connection.Type = ByteData;
-				User->Connection.Parser = PARSER_WAITING_CODE;
-				break;
-
-			case PARSER_WAITING_CODE :
-				User->Connection.Code = ByteData;
-				User->Connection.Parser = PARSER_WAITING_LENGTH;
-				break;
-
-			case PARSER_WAITING_LENGTH :
-				User->Connection.PacketLength = ByteData;
-				User->Connection.Parser = PARSER_WAITING_CLENGTH;
-				break;
-
-			case PARSER_WAITING_CLENGTH :
-
-				if (User->Connection.PacketLength + ByteData != 255)
+			case NETWORK_PARSER_WAITING_PREAMBLE :
+			{
+				if (Buffer[i] ==  NETWORK_PREAMBLE)
 				{
-					User->Connection.Parser = PARSER_WAITING_PREAMBLE;
+					// Start parsing the packet
+					User->Connection.ParserStatus = NETWORK_PARSER_WAITING_TYPE;
+				}
+				break;
+			}
+
+			case NETWORK_PARSER_WAITING_TYPE :
+			{
+				// Update packet type
+				User->Connection.Incoming.Header.Type = Buffer[i];
+				User->Connection.ParserStatus = NETWORK_PARSER_WAITING_CODE;
+				break;
+			}
+
+			case NETWORK_PARSER_WAITING_CODE :
+			{
+				// Update packet code
+				User->Connection.Incoming.Header.Code = Buffer[i];
+				User->Connection.ParserStatus = NETWORK_PARSER_WAITING_LENGTH;
+				break;
+			}
+
+			case NETWORK_PARSER_WAITING_LENGTH :
+			{
+				// Update packet data size
+				User->Connection.Incoming.Header.DataSize = Buffer[i];
+				User->Connection.ParserStatus = NETWORK_PARSER_WAITING_CLENGTH;
+				break;
+			}
+
+			case NETWORK_PARSER_WAITING_CLENGTH :
+			{
+				// Check for packet integrity
+				if ((User->Connection.Incoming.Header.DataSize | Buffer[i]) != NETWORK_PACKET_LENGHT)
+				{
+					User->Connection.ParserStatus = NETWORK_PARSER_WAITING_PREAMBLE;
 	                break;
 				}
 
-				if (ByteData == 0)
+				// If no data attached, handle user directly
+				if (User->Connection.Incoming.Header.DataSize == 0)
 				{
-					User->Connection.Parser = PARSER_WAITING_PREAMBLE;
-					return ProtocolHandleUser(User);
+					User->Connection.Parser = NETWORK_PARSER_WAITING_PREAMBLE;
+
+					return (ProtocolPacketCheckSize(User) ? ProtocolHandleUser(User) : false);
 				}
 
-				if (ByteData > 0)
+				// If attached data, parse it
+				if (User->Connection.Incoming.Header.DataSize > 0)
 				{
-					User->Connection.CurrentLength = 0;
-					User->Connection.Parser = PARSER_WAITING_DATA;
+					// Set current data counter to first byte of the structure
+					User->Connection.CurrentLength = NETWORK_PACKET_HEADER_LENGTH;
+					User->Connection.ParserStatus = NETWORK_PARSER_WAITING_DATA;
+					break;
 				}
-				break;
+			}
 
-			case PARSER_WAITING_DATA :
-				User->Connection.Packet.Buffer[User->Connection.CurrentLength++] = ByteData;
+			case NETWORK_PARSER_WAITING_DATA :
+			{
+				// Get the data
+				User->Connection.Incoming.Buffer[User->Connection.CurrentLength++] = Buffer[i];
 
-				if (User->Connection.CurrentLength == User->Connection.PacketLength)
+				// If data is read completely
+				if ((User->Connection.CurrentLength - NETWORK_PACKET_HEADER_LENGTH) ==
+					 User->Connection.Incoming.Header.DataSize)
 				{
-					User->Connection.Parser = PARSER_WAITING_PREAMBLE;
+					// Wait for the next packet
+					User->Connection.Parser = NETWORK_PARSER_WAITING_PREAMBLE;
 
 					// Return false if the data is wrong
-					return ProtocolHandleUser(User);
+					return (ProtocolPacketCheckSize(User) ? ProtocolHandleUser(User) : false);
 				}
+
 				break;
 		}
 	}
@@ -414,38 +589,40 @@ bool ProtocolHandleUser(struct UserData * User)
 //
 
 ////////////////////////////////////////////////////////////
-/// Protocol send error
-////////////////////////////////////////////////////////////
-void ProtocolSendError(struct UserData * User, uint32 Code)
-{
-	ProtocolSendData(User, NETWORK_TYPE_ERROR, Code, NULL, 0);
-}
-
-////////////////////////////////////////////////////////////
 /// Protocol send data procediment
 ////////////////////////////////////////////////////////////
-void ProtocolSendData(struct UserData * User, uint8 Type, uint8 Code, void * Data, int8 Size)
+void ProtocolSendData(struct UserData * User, uint8 Type, uint8 Code)
 {
-	// Buffer data
-	int8 Buffer[0xFF];
+	uint32 Size;
 
 	if (!SocketIsValid(&User->Connection.Socket)) return;
 
 	// Set buffer initial data
-	Buffer[0] = NETWORK_PREAMBLE;
-	Buffer[1] = Type;
-	Buffer[2] = Code;
-	Buffer[3] = Size;
-	Buffer[4] = ~Size;
+	User->Connection.Outgoing.Header.Preamble	= NETWORK_PREAMBLE;
+	User->Connection.Outgoing.Header.Type		= Type;
+	User->Connection.Outgoing.Header.Code		= Code;
+	
+	Size = ProtocolPacketGetSize(User);
 
-	// Put data into buffer
-	if ( Data != NULL && Size > 0 )
+	if (Size != NETWORK_PACKET_INVALID_SIZE && Size <= NETWORK_PACKET_DATA_LENGTH)
 	{
-		memcpy(&Buffer[5], Data, Size);
-	}
+		// Update size
+		User->Connection.Outgoing.Header.DataSize = Size;
+		User->Connection.Outgoing.Header.Checksum = ~Size;
 
-	// Send data to Server
-	SocketSend(&User->Connection.Socket, &Buffer[0], Size + 5);
+		// Send data to user
+		SocketSend(&User->Connection.Socket,
+				   &User->Connection.Outgoing.Buffer[0],
+				   User->Connection.Outgoing.Header.DataSize + NETWORK_PACKET_HEADER_LENGTH);
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Protocol send error
+////////////////////////////////////////////////////////////
+void ProtocolSendError(struct UserData * User, uint32 Code)
+{
+	ProtocolSendData(User, NETWORK_TYPE_ERROR, Code);
 }
 
 ////////////////////////////////////////////////////////////
@@ -453,37 +630,32 @@ void ProtocolSendData(struct UserData * User, uint8 Type, uint8 Code, void * Dat
 ////////////////////////////////////////////////////////////
 bool HandlePacketRequest(struct UserData * User)
 {
-	if (User->Connection.PacketLength == sizeof(struct PacketLoginRequest))
+	#if (COMPILE_TYPE == DEBUG_MODE)
+		// Use a predefined md5 code for debug
+		char MD5Code[0x10] = "abcdefghijklmnop";
+	#else
+		// Get md5 code (todo)
+		char MD5Code[0x10] = "0000000000000000";
+	#endif
+
+	// Check client integrity
+	if (APPLICATION_VERSION_CHECK(User->Connection.Incoming.Packet.Request.Version.Major,
+								  User->Connection.Incoming.Packet.Request.Version.Minor,
+								  User->Connection.Incoming.Packet.Request.Version.Revision) &&
+	    strcmp(User->Connection.Incoming.Packet.Request.MD5, MD5Code) == 0)
 	{
-		#if (COMPILE_TYPE == DEBUG_MODE)
-			// Use a predefined md5 code for debug
-			char MD5Code[0x10] = "abcdefghijklmnop";
-		#else
-			// Get md5 code (todo)
-			char MD5Code[0x10] = "0000000000000000";
-		#endif
-
-		// Check client integrity
-		if (APPLICATION_VERSION_CHECK(User->Connection.IncomingPacket.Request.Version.Major,
-									  User->Connection.IncomingPacket.Request.Version.Minor,
-									  User->Connection.IncomingPacket.Request.Version.Revision) &&
-		    strcmp(User->Connection.IncomingPacket.Request.MD5, MD5Code) == 0)
-		{
-			// Send ack to the user
-			ProtocolSendData(User, NETWORK_TYPE_LOG, NETWORK_CODE_LOG_IN_REQUEST, NULL, 0);
-			return true;
-		}
-		else
-		{
-			// Send error to the user
-			ProtocolSendError(User, NETWORK_CODE_ERR_REQ_INVALID);
-
-			// Critical error (disconnect)
-			return false;
-		}
+		// Send ack to the user
+		ProtocolSendData(User, NETWORK_TYPE_LOG, NETWORK_CODE_LOG_IN_REQUEST);
+		return true;
 	}
+	else
+	{
+		// Send error to the user
+		ProtocolSendError(User, NETWORK_CODE_ERR_REQ_INVALID);
 
-	return false;
+		// Critical error (disconnect)
+		return false;
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -491,7 +663,7 @@ bool HandlePacketRequest(struct UserData * User)
 ////////////////////////////////////////////////////////////
 bool HandlePacketLoginAccount(struct UserData * User)
 {
-	if (User->Connection.PacketLength == sizeof(struct PacketLoginAccount))
+	if (ProtocolPacketCheckSize(User))
 	{
 		// Login the account
 		uint32 Result = AccountLogin(&User->Account,
@@ -503,21 +675,8 @@ bool HandlePacketLoginAccount(struct UserData * User)
 		{
 			case ACCOUNT_LOGIN_ERROR_NONE :
 			{
-				uint32 PacketSize = 0;
-
-				// Get players info of account
-				AccountGetPlayersInfo(&User->Account,
-									  User->Connection.OutgoingPacket.LoginAccountAck.Players,
-									  &User->Connection.OutgoingPacket.LoginAccountAck.Count);
-
-				// Get the size of packet
-				PacketSize = sizeof(uint32) +
-							 sizeof(struct AccountPlayerInfo) * User->Connection.OutgoingPacket.LoginAccountAck.Count;
-
-				// Send players basic info
-				ProtocolSendData(User, NETWORK_TYPE_LOG_IN, NETWORK_CODE_LOG_IN_ACCOUNT,
-								&LoginAccountAck,
-								PacketSize);
+				// Send result to the user
+				SendPacketLoginAccountAck(User);
 				break;
 			}
 
@@ -567,14 +726,8 @@ bool HandlePacketLoginPlayer(struct UserData * User)
 		{
 			case PLAYER_LOGIN_ERROR_NONE :
 			{
-				// Obtain player data from account
-				AccountGetPlayerData(&User->Account, &User->Connection.OutgoingPacket.LoginPlayerAck.Player);
-
-				// Send player data
-				ProtocolSendData(User, NETWORK_TYPE_LOG_IN, NETWORK_CODE_LOG_IN_PLAYER,
-								 &User->Connection.OutgoingPacket.LoginPlayerAck,
-								 sizeof(struct LoginPlayerAck));
-
+				// Send result to the user
+				SendPacketLoginPlayerAck(User);
 				break;
 			}
 
@@ -620,7 +773,7 @@ bool HandlePacketLogoutPlayer(struct UserData * User)
 			case PLAYER_LOGOUT_ERROR_NONE :
 			{
 				// Send ack to user
-				ProtocolSendData(User, NETWORK_TYPE_LOG_OUT, NETWORK_CODE_LOG_OUT_PLAYER, NULL, 0);
+				ProtocolSendData(User, NETWORK_TYPE_LOG_OUT, NETWORK_CODE_LOG_OUT_PLAYER);
 				break;
 			}
 
@@ -653,7 +806,7 @@ bool HandlePacketLogoutAccount(struct UserData * User)
 			case ACCOUNT_LOGOUT_ERROR_NONE :
 			{
 				// Send ack to user
-				ProtocolSendData(User, NETWORK_TYPE_LOG_OUT, NETWORK_CODE_LOG_OUT_ACCOUNT, NULL, 0);
+				ProtocolSendData(User, NETWORK_TYPE_LOG_OUT, NETWORK_CODE_LOG_OUT_ACCOUNT);
 				break;
 			}
 
@@ -685,7 +838,7 @@ bool HandlePacketWorldCheck(struct UserData * User)
 			WorldGetUpdatedEntityList(
 
 
-			ProtocolSendData(User, NETWORK_TYPE_LOG_OUT, NETWORK_CODE_LOG_OUT_ACCOUNT, NULL, 0);
+			ProtocolSendData(User, NETWORK_TYPE_LOG_OUT, NETWORK_CODE_LOG_OUT_ACCOUNT);
 		}
 		else
 		{
@@ -698,4 +851,50 @@ bool HandlePacketWorldCheck(struct UserData * User)
 	}
 
 	return false;
+}
+
+////////////////////////////////////////////////////////////
+/// Protocol packet login account ack sender
+////////////////////////////////////////////////////////////
+void SendPacketLoginAccountAck(struct UserData * User)
+{
+	// Get players info of account
+	AccountGetPlayersInfo(&User->Account,
+						  User->Connection.Outgoing.Packet.LoginAccountAck.Players,
+						  &User->Connection.Outgoing.Packet.LoginAccountAck.Count);
+
+	// Send players basic info
+	ProtocolSendData(User, NETWORK_TYPE_LOG_IN, NETWORK_CODE_LOG_IN_ACCOUNT);
+}
+
+////////////////////////////////////////////////////////////
+/// Protocol packet login player ack sender
+////////////////////////////////////////////////////////////
+void SendPacketLoginPlayerAck(struct UserData * User)
+{
+	// Obtain player data from account
+	AccountGetPlayerData(&User->Account, &User->Connection.Outgoing.Packet.LoginPlayerAck.Player);
+
+	// Send player data
+	ProtocolSendData(User, NETWORK_TYPE_LOG_IN, NETWORK_CODE_LOG_IN_PLAYER);
+}
+
+
+
+////////////////////////////////////////////////////////////
+/// Protocol packet environment fog sender
+////////////////////////////////////////////////////////////
+void SendPacketEnvironmentFog(struct UserData * User)
+{
+	// Check if user has fog in region where he is
+	User->Connection.Outgoing.Packet.EnvironmentFog.Activated = EnvironmentFogActivated(User);
+
+	// Get fog values
+	if (User->Connection.Outgoing.Packet.EnvironmentFog.Activated)
+	{
+		EnvironmentGetFogProperties(User, &User->Connection.Outgoing.Packet.EnvironmentFog.Properties);
+	}
+
+	// Send fog data
+	ProtocolSendData(User, NETWORK_TYPE_ENVIRONMENT, NETWORK_CODE_ENVIRONMENT_FOG);
 }
