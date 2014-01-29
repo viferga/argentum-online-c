@@ -27,14 +27,23 @@
 #define GAME_NPC_H
 
 ////////////////////////////////////////////////////////////
+// Header constraints
+////////////////////////////////////////////////////////////
+#ifndef GAME_CHARACTER_H
+#	error Game/Character must be included first
+#endif
+
+////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Game/Character.h>
+#include <Types.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-
+#define NPC_STATS_MIN			0x00	///< Stats Definitions
+#define NPC_STATS_MAX			0x01
+#define NPC_STATS_COUNT			0x02
 
 ////////////////////////////////////////////////////////////
 // Member Data
@@ -45,10 +54,10 @@ struct NpcStats
 
 	bool	Paralized;
 
-	uint16	Hp[CHARACTER_STATS_COUNT];
-	uint16	Hit[CHARACTER_STATS_COUNT];
-	uint16	Defense[CHARACTER_STATS_COUNT];
-	uint16	MagicDefense[CHARACTER_STATS_COUNT];
+	uint16	Hp[NPC_STATS_COUNT];
+	uint16	Hit[NPC_STATS_COUNT];
+	uint16	Defense[NPC_STATS_COUNT];
+	uint16	MagicDefense[NPC_STATS_COUNT];
 };
 
 struct NpcFlags
@@ -61,7 +70,6 @@ struct NpcData
 {
 	struct NpcStats	Stats;
 	struct NpcFlags	Flags;
-
 };
 
 ////////////////////////////////////////////////////////////

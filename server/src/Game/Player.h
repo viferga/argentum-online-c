@@ -27,9 +27,16 @@
 #define GAME_PLAYER_H
 
 ////////////////////////////////////////////////////////////
+// Header constraints
+////////////////////////////////////////////////////////////
+#ifndef GAME_CHARACTER_H
+#	error Game/Character must be included first
+#endif
+
+////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Game/Character.h>
+#include <Types.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -50,6 +57,13 @@
 #define PLAYER_LOGOUT_ERROR_NONE		0x00	///< Player Logout Errors
 #define PLAYER_LOGOUT_ERROR_NOT_EXIT	0x01
 
+#define PLAYER_STATS_MIN				0x00	///< Stats Definitions
+#define PLAYER_STATS_MAX				0x01
+#define PLAYER_STATS_COUNT				0x02
+
+////////////////////////////////////////////////////////////
+// Enumerations
+////////////////////////////////////////////////////////////
 enum
 {
 	PLAYER_CLASS_MAGE = 0x00,		///< Old classes
@@ -186,11 +200,11 @@ struct PlayerStats
 	uint32	Exp;
 	uint32	Gold;
 
-	uint16	Hp[CHARACTER_STATS_COUNT];
-	uint16	Mana[CHARACTER_STATS_COUNT];
-	uint16	Stamina[CHARACTER_STATS_COUNT];
-	uint16	Hunger[CHARACTER_STATS_COUNT];
-	uint16	Thirst[CHARACTER_STATS_COUNT];
+	uint16	Hp[PLAYER_STATS_COUNT];
+	uint16	Mana[PLAYER_STATS_COUNT];
+	uint16	Stamina[PLAYER_STATS_COUNT];
+	uint16	Hunger[PLAYER_STATS_COUNT];
+	uint16	Thirst[PLAYER_STATS_COUNT];
 
 	uint16	SkillsFree;
 	uint16	Skills[PLAYER_SKILL_COUNT];

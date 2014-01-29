@@ -39,8 +39,6 @@
 
 #include <Game/Account.h>
 #include <Game/Character.h>
-#include <Game/Player.h>
-#include <Game/Npc.h>
 
 ////////////////////////////////////////////////////////////
 // Protocol parser definitions

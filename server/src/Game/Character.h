@@ -29,7 +29,8 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Types.h>
+#include <Game/Player.h>
+#include <Game/Npc.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -40,10 +41,6 @@
 #define CHARACTER_ALGIN_NEUTRAL		0x00
 #define CHARACTER_ALGIN_CRIMINAL	0x01
 #define CHARACTER_ALGIN_CIVIL		0x02
-
-#define CHARACTER_STATS_MIN			0x00	///< Stats Definitions
-#define CHARACTER_STATS_MAX			0x01
-#define CHARACTER_STATS_COUNT		0x02
 
 ////////////////////////////////////////////////////////////
 // Member Data
@@ -66,12 +63,6 @@ struct CharacterAparence
 
 	uint32 Footwear;
 };
-
-////////////////////////////////////////////////////////////
-// Concrete character headers
-////////////////////////////////////////////////////////////
-#include <Game/Player.h>
-#include <Game/Npc.h>
 
 struct CharacterData
 {

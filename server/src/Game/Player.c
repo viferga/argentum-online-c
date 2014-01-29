@@ -51,7 +51,7 @@ void PlayerDestroy(struct PlayerData * Player)
 ////////////////////////////////////////////////////////////
 /// Connect the player
 ////////////////////////////////////////////////////////////
-bool PlayerLogin(struct PlayerData * Player)
+uint32 PlayerLogin(struct PlayerData * Player)
 {
 	// todo:
 
