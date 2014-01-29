@@ -55,7 +55,14 @@ struct AccountPlayerInfo
 	uint16							Level;
 	uint32							Gold;
 	bool							Dead;
-	struct CharacterAparenceInfo	Aparence;
+
+	struct PlayerAparenceInfo
+	{
+		uint32 Head;
+		uint32 Body;
+		uint32 Footwear;
+	}								Aparence;
+
 };
 
 struct AccountData 
@@ -105,7 +112,7 @@ uint32 AccountLogin(struct AccountData * Account, char * Name, char * Password);
 ////////////////////////////////////////////////////////////
 ///	Login a player of an account
 ////////////////////////////////////////////////////////////
-uint32 AccountPlayerLogin(struct AccountData * Account, int32 Index);
+uint32 AccountPlayerLogin(struct AccountData * Account, uint32 Index);
 
 ////////////////////////////////////////////////////////////
 ///	Logout a player of an account

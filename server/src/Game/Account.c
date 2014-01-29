@@ -28,8 +28,19 @@
 ////////////////////////////////////////////////////////////
 #include <Database/Account.h>
 #include <System/Memory/General.h>
-
 #include <string.h> // strcmp
+
+////////////////////////////////////////////////////////////
+///	Initialize account player info data
+////////////////////////////////////////////////////////////
+void AccountPlayerInfoInitialize(struct AccountPlayerInfo * PlayerInfo)
+{
+	PlayerInfo->Name[0] = NULLCHAR;
+	PlayerInfo->Level = 0;
+	PlayerInfo->Gold = 0;
+	PlayerInfo->Dead = false;
+	PlayerInfo->Aparence.Head = PlayerInfo->Aparence.Body = PlayerInfo->Aparence.Footwear = 0;
+}
 
 ////////////////////////////////////////////////////////////
 ///	Initialize account data
@@ -46,7 +57,7 @@ void AccountInitialize(struct AccountData * Account)
 
 	for (i = 0; i < ACCOUNT_PLAYER_MAX_SIZE; i++)
 	{
-		PlayerInfoInitialize(&Account->Players[i]);
+		AccountPlayerInfoInitialize(&Account->Players[i]);
 	}
 
 	Account->PlayerLogged = ACCOUNT_PLAYER_NO_LOGGED;
@@ -87,7 +98,7 @@ bool AccountCheckLogged(struct AccountData * Account)
 ////////////////////////////////////////////////////////////
 ///	Login an account
 ////////////////////////////////////////////////////////////
-bool AccountLogin(struct AccountData * Account, char * Name, char * Password, uint32 * Result)
+uint32 AccountLogin(struct AccountData * Account, char * Name, char * Password)
 {
 	// Get account from database
 	if (DBAccountGetDataByName(Account, Name))
@@ -134,7 +145,7 @@ void AccountGetPlayersInfo(struct AccountData * Account, struct AccountPlayerInf
 
 	for (i = 0; i < Account->Count; i++)
 	{
-		PlayerInfoCopy(&PlayerList[i], &Account->Players[i]);
+		// PlayerInfoCopy(&PlayerList[i], &Account->Players[i]);
 	}
 }
 
@@ -150,7 +161,7 @@ uint32 AccountPlayerLogout(struct AccountData * Account)
 ////////////////////////////////////////////////////////////
 ///	Login a player of an account
 ////////////////////////////////////////////////////////////
-uint32 AccountPlayerLogin(struct AccountData * Account, int32 Index)
+uint32 AccountPlayerLogin(struct AccountData * Account, uint32 Index)
 {
 	uint32 Result;
 
@@ -160,7 +171,7 @@ uint32 AccountPlayerLogin(struct AccountData * Account, int32 Index)
 	}
 	else if (Index > ACCOUNT_PLAYER_NO_LOGGED && Index < Account->Count)
 	{
-		Result = PlayerLogin(&Account->Player[Index]);
+		// Result = PlayerLogin(&Account->Player[Index]);
 
 		if (Result == PLAYER_LOGIN_ERROR_NONE)
 		{
@@ -168,7 +179,7 @@ uint32 AccountPlayerLogin(struct AccountData * Account, int32 Index)
 			Account->PlayerLogged = Index;
 
 			// Update all information of this player from db
-			DBPlayerGetDataById(
+			//DBPlayerGetDataById(
 
 			return PLAYER_LOGIN_ERROR_NONE;
 		}
