@@ -52,6 +52,11 @@ bool DBAccountGetDataByName(struct AccountData * Account, char * Name);
 bool DBAccountSetLogged(struct AccountData * Account, bool Logged);
 
 ////////////////////////////////////////////////////////////
+///	Get logged field from account
+////////////////////////////////////////////////////////////
+bool DBAccountCheckLogged(struct AccountData * Account, bool * Logged);
+
+////////////////////////////////////////////////////////////
 ///	Query players basic info of an account
 ////////////////////////////////////////////////////////////
 bool DBAccountGetPlayersInfo(struct AccountData * Account);

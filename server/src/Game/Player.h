@@ -49,13 +49,13 @@
 #define PLAYER_NAME_MAX_SIZE			0x10	///< Player Info Definitions
 #define PLAYER_DESC_MAX_SIZE			0xFF
 
-#define PLAYER_LOGIN_ERROR_NONE			0x00	///< Player Login Errors
-#define PLAYER_LOGIN_ERROR_INVALID		0x01
-#define PLAYER_LOGIN_ERROR_LOGGED		0x02
-#define PLAYER_LOGIN_ERROR_BAN			0x03
+#define PLAYER_LOG_IN_ERROR_NONE		0x00	///< Player Login Errors
+#define PLAYER_LOG_IN_ERROR_INVALID		0x01
+#define PLAYER_LOG_IN_ERROR_LOGGED		0x02
+#define PLAYER_LOG_IN_ERROR_BAN			0x03
 
-#define PLAYER_LOGOUT_ERROR_NONE		0x00	///< Player Logout Errors
-#define PLAYER_LOGOUT_ERROR_NOT_EXIT	0x01
+#define PLAYER_LOG_OUT_ERROR_NONE		0x00	///< Player Logout Errors
+#define PLAYER_LOG_OUT_ERROR_NOT_EXIT	0x01
 
 #define PLAYER_STATS_MIN				0x00	///< Stats Definitions
 #define PLAYER_STATS_MAX				0x01

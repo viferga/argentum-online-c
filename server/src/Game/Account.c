@@ -106,19 +106,19 @@ uint32 AccountLogin(struct AccountData * Account, char * Name, char * Password)
 		// Check password
 		if (!AccountCheckPassword(Account, Password))
 		{
-			return ACCOUNT_LOGIN_ERROR_PASSWORD;
+			return ACCOUNT_LOG_IN_ERROR_PASSWORD;
 		}
 
 		// Check ban
 		if (AccountCheckBan(Account))
 		{
-			return ACCOUNT_LOGIN_ERROR_BAN;
+			return ACCOUNT_LOG_IN_ERROR_BAN;
 		}
 
 		// Check if it is logged
 		if (AccountCheckLogged(Account))
 		{
-			return ACCOUNT_LOGIN_ERROR_LOGGED;
+			return ACCOUNT_LOG_IN_ERROR_LOGGED;
 		}
 
 		// Update basic player data
@@ -127,11 +127,48 @@ uint32 AccountLogin(struct AccountData * Account, char * Name, char * Password)
 			DBAccountGetPlayersInfo(Account);
 		}
 
-		return ACCOUNT_LOGIN_ERROR_NONE;
+		return ACCOUNT_LOG_IN_ERROR_NONE;
 	}
 
 	// Invalid account name
-	return ACCOUNT_LOGIN_ERROR_NAME;
+	return ACCOUNT_LOG_IN_ERROR_NAME;
+}
+
+
+////////////////////////////////////////////////////////////
+///	Logout an account
+////////////////////////////////////////////////////////////
+bool AccountLogout(struct AccountData * Account)
+{
+	// todo
+
+	bool LoggedFlag = false;
+
+	// Update logged flag
+	Account->Logged = false;
+
+	// Check from database the value
+	if (DBAccountCheckLogged(Account, &LoggedFlag))
+	{
+		// Check for integrity of the account
+		if (LoggedFlag)
+		{
+			// Save the user ip
+			// ..
+		}
+		else
+		{
+			// Ban this account
+			Account->Banned = true;
+		}
+
+		// Store it
+		// ..
+
+		return LoggedFlag;
+	}
+	
+	return false;
 }
 
 ////////////////////////////////////////////////////////////
@@ -155,7 +192,17 @@ void AccountGetPlayersInfo(struct AccountData * Account, struct AccountPlayerInf
 ////////////////////////////////////////////////////////////
 uint32 AccountPlayerLogout(struct AccountData * Account)
 {
+	// todo
 
+	// Check if user can exit
+	// if ()
+	{
+	//	return PLAYER_LOG_OUT_ERROR_NONE;
+	}
+	//else
+	{
+		return PLAYER_LOG_OUT_ERROR_NOT_EXIT;
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -163,63 +210,36 @@ uint32 AccountPlayerLogout(struct AccountData * Account)
 ////////////////////////////////////////////////////////////
 uint32 AccountPlayerLogin(struct AccountData * Account, uint32 Index)
 {
-	uint32 Result;
+	// todo
 
 	if (Account->PlayerLogged > ACCOUNT_PLAYER_NO_LOGGED)
 	{
-		return PLAYER_LOGIN_ERROR_LOGGED;
+		return PLAYER_LOG_IN_ERROR_LOGGED;
 	}
-	else if (Index > ACCOUNT_PLAYER_NO_LOGGED && Index < Account->Count)
-	{
-		// Result = PlayerLogin(&Account->Player[Index]);
+	//else if (Index > ACCOUNT_PLAYER_NO_LOGGED && Index < Account->Count)
+	//{
+	//	uint32 Result = PlayerLogin(&Account->Player[Index]);
 
-		if (Result == PLAYER_LOGIN_ERROR_NONE)
-		{
+	//	if (Result == PLAYER_LOG_IN_ERROR_NONE)
+	//	{
 			// Set the current player
-			Account->PlayerLogged = Index;
+	//		Account->PlayerLogged = Index;
 
 			// Update all information of this player from db
 			//DBPlayerGetDataById(
 
-			return PLAYER_LOGIN_ERROR_NONE;
-		}
-		else
-		{
-			Account->PlayerLogged = ACCOUNT_PLAYER_NO_LOGGED;
+	//		return PLAYER_LOG_IN_ERROR_NONE;
+	//	}
+	//	else
+	//	{
+	//		Account->PlayerLogged = ACCOUNT_PLAYER_NO_LOGGED;
 
-			return Result;
-		}
-	}
+	//		return Result;
+	//	}
+	//}
 	else
 	{
-		return PLAYER_LOGIN_ERROR_INVALID;
+		return PLAYER_LOG_IN_ERROR_INVALID;
 	}
 }
 
-////////////////////////////////////////////////////////////
-///	Save an account
-////////////////////////////////////////////////////////////
-bool AccountExit(struct AccountData * Account)
-{
-	Account->Logged = false;
-
-	// Check the password (for integrity)
-	//if (AccountCheckPassword(Account))
-	//{
-		// Save the user ip
-		// ..
-
-		// Send packet
-		// ProtocolSendData(
-
-	//	return true;
-	//}
-
-	// Ban this account!
-	//AccountSetBan(Account, true);
-
-	// Send the error
-	// ProtocolSendError(User, PROTOCOL_ERROR_ACC_EXIT);
-
-	return false;
-}

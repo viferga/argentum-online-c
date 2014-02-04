@@ -40,11 +40,14 @@
 #define ACCOUNT_MAIL_MAX_SIZE			0xFF
 #define ACCOUNT_PLAYER_MAX_SIZE			0x06
 
-#define ACCOUNT_LOGIN_ERROR_NONE		0x00
-#define ACCOUNT_LOGIN_ERROR_LOGGED		0x01
-#define ACCOUNT_LOGIN_ERROR_BAN			0x02
-#define ACCOUNT_LOGIN_ERROR_PASSWORD	0x03
-#define ACCOUNT_LOGIN_ERROR_NAME		0x04
+#define ACCOUNT_LOG_IN_ERROR_NONE		0x00
+#define ACCOUNT_LOG_IN_ERROR_LOGGED		0x01
+#define ACCOUNT_LOG_IN_ERROR_BAN		0x02
+#define ACCOUNT_LOG_IN_ERROR_PASSWORD	0x03
+#define ACCOUNT_LOG_IN_ERROR_NAME		0x04
+
+#define	ACCOUNT_LOG_OUT_ERROR_NONE		0x00
+#define ACCOUNT_LOG_OUT_ERROR_NOT_EXIT	0x01
 
 ////////////////////////////////////////////////////////////
 // Member Data
@@ -110,6 +113,11 @@ bool AccountCheckLogged(struct AccountData * Account);
 uint32 AccountLogin(struct AccountData * Account, char * Name, char * Password);
 
 ////////////////////////////////////////////////////////////
+///	Logout an account
+////////////////////////////////////////////////////////////
+bool AccountLogout(struct AccountData * Account);
+
+////////////////////////////////////////////////////////////
 ///	Login a player of an account
 ////////////////////////////////////////////////////////////
 uint32 AccountPlayerLogin(struct AccountData * Account, uint32 Index);
@@ -118,10 +126,5 @@ uint32 AccountPlayerLogin(struct AccountData * Account, uint32 Index);
 ///	Logout a player of an account
 ////////////////////////////////////////////////////////////
 uint32 AccountPlayerLogout(struct AccountData * Account);
-
-////////////////////////////////////////////////////////////
-///	Save an account
-////////////////////////////////////////////////////////////
-bool AccountExit(struct AccountData * Account);
 
 #endif // GAME_ACCOUNT_H

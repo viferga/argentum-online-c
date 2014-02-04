@@ -94,6 +94,21 @@ bool DBAccountGetDataByName(struct AccountData * Account, char * Name)
 bool DBAccountSetLogged(struct AccountData * Account, bool Logged)
 {
 	// todo: modify the field logged by a mysql query
+
+	return false;
+}
+
+
+////////////////////////////////////////////////////////////
+///	Get logged field from account
+////////////////////////////////////////////////////////////
+bool DBAccountCheckLogged(struct AccountData * Account, bool * Logged)
+{
+	// todo
+
+	*Logged = false;
+
+	return false;
 }
 
 ////////////////////////////////////////////////////////////
@@ -101,7 +116,9 @@ bool DBAccountSetLogged(struct AccountData * Account, bool Logged)
 ////////////////////////////////////////////////////////////
 bool DBAccountGetPlayersInfo(struct AccountData * Account)
 {
-			// Query players (all data sure?)
-			// todo
-			// Query("SELECT * FROM `%s` WHERE account_id='%d'", PLAYER_TABLE_DEFAULT, Account->Id);
+	// Query players (all data sure?)
+	// todo
+	// Query("SELECT * FROM `%s` WHERE account_id='%d'", PLAYER_TABLE_DEFAULT, Account->Id);
+
+	return false;
 }

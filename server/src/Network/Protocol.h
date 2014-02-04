@@ -29,15 +29,18 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Types.h>
+#include <Types.h>						///< Basic includes
+#include <Config.h>
 
-#include <System/Error.h>
+#include <System/Error.h>				///< System includes
 #include <System/Mutex.h>
 #include <System/Thread.h>
 
-#include <Network/Socket.h>
+#include <Network/Socket.h>				///< Network includes
 
-#include <Game/Account.h>
+#include <Math/Geometry/Vector.h>		///< Math includes
+
+#include <Game/Account.h>				///< Game includes
 #include <Game/Character.h>
 
 ////////////////////////////////////////////////////////////
@@ -53,9 +56,9 @@
 ////////////////////////////////////////////////////////////
 // Protocol data definitions
 ////////////////////////////////////////////////////////////
-#define NETWORK_PACKET_LENGHT				0xFF
+#define NETWORK_PACKET_LENGTH				0xFF
 #define NETWORK_PACKET_HEADER_LENGTH		0x05
-#define NETWORK_PACKET_DATA_LENGTH			NETWORK_PACKET_LENGHT - NETWORK_PACKET_HEADER_LENGTH
+#define NETWORK_PACKET_DATA_LENGTH			NETWORK_PACKET_LENGTH - NETWORK_PACKET_HEADER_LENGTH
 #define NETWORK_PACKET_DATA_EMPTY			0x00
 #define NETWORK_PACKET_INVALID_SIZE			0xFFFFFFFF
 #define NETWORK_PARSER_PREAMBLE				0x73
@@ -140,15 +143,17 @@
 ////////////////////////////////////////////////////////////
 // Protocol packet data constraits
 ////////////////////////////////////////////////////////////
+#define NETWORK_TYPE_LOGIN_REQUEST_LENGTH	0x10	///< Size of MD5 code
 #define NETWORK_TYPE_WORLD_UPDATE_LENGTH	0x09	///< Max number of update entities per packet
 #define NETWORK_TYPE_WORLD_MODIFY_LENGTH	0x09	///< Max number of modify entities per packet
+#define NETWORK_TYPE_WORLD_DOWNLOAD_LENGTH	0x80	///< Size of the url of remote http download server
 
 ////////////////////////////////////////////////////////////
 // Packet data
 ////////////////////////////////////////////////////////////
 struct PacketLoginRequest		// Incoming
 {
-    uint8 MD5[0x10];
+    uint8 MD5[NETWORK_TYPE_LOGIN_REQUEST_LENGTH];
 
 	struct
 	{
@@ -158,8 +163,8 @@ struct PacketLoginRequest		// Incoming
 
 struct PacketLoginAccount		// Incoming
 {
-    char Name[ACCOUNT_NAME_SIZE];
-    char Password[ACCOUNT_PASS_SIZE];
+    char Name[ACCOUNT_NAME_MAX_SIZE];
+    char Password[ACCOUNT_PASS_MAX_SIZE];
 };
 
 struct PacketLoginAccountAck	// Outgoing
@@ -175,7 +180,8 @@ struct PacketLoginPlayer		// Incoming
 
 struct PacketLoginPlayerAck		// Outgoing
 {
-	struct PlayerData Player;
+	// struct PlayerData Player;
+	uint32 todo;
 	// ...
 	// todo: make an intermediate object with less info
 };
@@ -200,8 +206,8 @@ struct PacketWorldLoad			// Outgoing
 
 struct PacketWorldDownload		// Outgoing
 {
-	uint32 SceneIndex
-	char RemoteServer[0xFF];	//	Http server
+	uint32 SceneIndex;
+	char RemoteServer[NETWORK_TYPE_WORLD_DOWNLOAD_LENGTH];
 };
 
 struct PacketWorldUpdate		// Outgoing
@@ -273,10 +279,12 @@ cassert(sizeof(struct PacketHeader) == NETWORK_PACKET_HEADER_LENGTH);
 
 union IncomingPacket
 {
-	struct PacketError			Error;
+	//struct PacketError			Error;
+
 	struct PacketLoginRequest	Request;
 	struct PacketLoginAccount	LoginAccount;
 	struct PacketLoginPlayer	LoginPlayer;
+
 	struct PacketWorldCheck		WorldCheck;
 };
 
@@ -292,11 +300,12 @@ union IncomingPacketData
     char 						Buffer[NETWORK_PACKET_LENGTH];
 };
 
-cassert(sizeof(union IncomingPacketData) == NETWORK_PACKET_LENGTH);
+cassert(sizeof(union IncomingPacketData) == NETWORK_PACKET_LENGTH + 1);
 
 union OutgoingPacket
 {
-	struct PacketError				Error;
+	//struct PacketError				Error;
+
 	struct PacketLoginAccountAck	LoginAccountAck;
 	struct PacketLoginPlayerAck		LoginPlayerAck;
 
@@ -317,7 +326,7 @@ union OutgoingPacketData
     char 						Buffer[NETWORK_PACKET_LENGTH];
 };
 
-cassert(sizeof(union OutgoingPacketData) == NETWORK_PACKET_LENGTH);
+cassert(sizeof(union OutgoingPacketData) == NETWORK_PACKET_LENGTH + 1);
 
 struct ConnectionData
 {
@@ -370,5 +379,20 @@ void ProtocolSendError(struct UserData * User, uint32 Code);
 /// param Size : Size of data
 ////////////////////////////////////////////////////////////
 void ProtocolSendData(struct UserData * User, uint8 Type, uint8 Code);
+
+////////////////////////////////////////////////////////////
+// Packet Senders
+////////////////////////////////////////////////////////////
+void SendPacketLoginAccountAck(struct UserData * User);
+
+void SendPacketLoginPlayerAck(struct UserData * User);
+
+
+void SendPacketEnvironmentAudio(struct UserData * User);
+
+void SendPacketEnvironmentSound(struct UserData * User);
+
+void SendPacketEnvironmentFog(struct UserData * User);
+
 
 #endif // NETWORK_PROTOCOL_H
