@@ -52,7 +52,7 @@ void * Query(char * Query, ...)
 		va_start(ArgList, Query);
 
 		// sprintf arguments on string
-		#if PLATFORM_TYPE == PLATFORM_WINDOWS
+		#if PLATFORM_TYPE == PLATFORM_WINDOWS && COMPILER_TYPE == COMPILER_MSVC
 			vsprintf_s(QueryFormated, 0xFF, Query, ArgList);
 		#else
 			vsprintf(QueryFormated, Query, ArgList);

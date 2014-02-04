@@ -30,16 +30,16 @@
 		</Build>
 		<Compiler>
 			<Add option="-Wall" />
+			<Add option="`mysql_config --cflags`" />
+			<Add directory="..\include" />
 			<Add directory="..\..\common\src" />
 			<Add directory="..\src" />
-			<Add directory="..\include" />
-			<Add directory="\usr\include" />
-			<Add directory="\usr\include\mysql" />
 		</Compiler>
 		<Linker>
-			<Add option="-lpthread" />
+			<Add option="-lws2_32 -lwsock32" />
+			<Add option="-lpdh" />
 			<Add option="-lm" />
-			<Add option="-Wl,-Bsymbolic-functions -rdynamic -L/usr/lib/mysql -lmysqlclient" />
+			<Add option="-lmysql" />
 		</Linker>
 		<Unit filename="..\..\common\src\Database\Connector.h" />
 		<Unit filename="..\..\common\src\Database\Default.c">

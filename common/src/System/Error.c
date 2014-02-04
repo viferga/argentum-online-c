@@ -49,7 +49,7 @@ void MessageError(char * Title, char * Message, ...)
 	va_start(ArgList, Message);
 
 	// sprintf arguments on string
-	#if PLATFORM_TYPE == PLATFORM_WINDOWS
+	#if PLATFORM_TYPE == PLATFORM_WINDOWS && COMPILER_TYPE == COMPILER_MSVC
 		vsprintf_s(String, 0xFF, Message, ArgList);
 	#else
 		vsprintf(String, Message, ArgList);

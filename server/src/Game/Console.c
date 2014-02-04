@@ -194,7 +194,7 @@ int32 ConsoleParseBuffer(char * Buffer)
 		}
 	}
 
-	return CONSOLE_ERROR;	
+	return CONSOLE_ERROR;
 }
 
 ////////////////////////////////////////////////////////////
@@ -208,7 +208,7 @@ void ConsoleRoutine()
 	{
 		printf("Server>");
 
-		#if PLATFORM_TYPE == PLATFORM_WINDOWS
+		#if PLATFORM_TYPE == PLATFORM_WINDOWS && COMPILER_TYPE == COMPILER_MSVC
 			scanf_s("%s", Buffer, CONSOLE_BUFFER_SIZE);
 		#else
 			scanf("%s", Buffer);

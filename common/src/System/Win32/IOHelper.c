@@ -27,6 +27,9 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <System/IOHelper.h>
+
+#if PLATFORM_TYPE == PLATFORM_WINDOWS && COMPILER_TYPE == COMPILER_MSVC
+
 #include <System/Win32/vsscanf.win.c>
 
 ////////////////////////////////////////////////////////////
@@ -90,6 +93,29 @@ bool IOHelperOpen(FILE** pFile, const char * filename, const char * mode)
 	return true;
 }
 
+#else
+
+#ifdef fopen
+#   undef fopen
+#endif
+
+#include <stdio.h>
+
+////////////////////////////////////////////////////////////
+// Open helper method
+////////////////////////////////////////////////////////////
+bool IOHelperOpen(FILE** pFile, const char * filename, const char * mode)
+{
+	*pFile = fopen(filename, mode);
+
+	if (*pFile == NULL)
+		return false;
+
+	return true;
+}
+
+#endif
+
 ////////////////////////////////////////////////////////////
 // Read field helper method
 ////////////////////////////////////////////////////////////
@@ -130,7 +156,7 @@ void IOHelperReadField(char * Destination, char * Source, char Separator, uint32
 		{
 			memcpy(&Destination[0], &Source[Last + 1], Current - Last - 1);
 			Destination[Current - Last - 1] = NULLCHAR;
-		}		
+		}
 	}
 }
 
