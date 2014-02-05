@@ -3,6 +3,7 @@ development/
 web/old
 include/
 data/
+lib/
 
 # C language ignore
 
