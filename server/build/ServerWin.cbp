@@ -46,7 +46,6 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="..\..\common\src\Database\Default.h" />
-		<Unit filename="..\..\common\src\Database\MySQL.h" />
 		<Unit filename="..\..\common\src\Database\MySQL\ConnectorMySQL.c">
 			<Option compilerVar="CC" />
 		</Unit>

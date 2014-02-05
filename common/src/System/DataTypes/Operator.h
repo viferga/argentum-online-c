@@ -53,6 +53,6 @@
 //		// ComplexStructA > ComplexStructB
 //	}
 ////////////////////////////////////////////////////////////
-typedef operator(*CompareCallback)(void*, void*);
+typedef operator_type(*CompareCallback)(void*, void*);
 
 #endif // SYSTEM_DATATYPES_OPERATOR_H
