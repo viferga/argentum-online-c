@@ -1,0 +1,8 @@
+[INIT]
+CmdSize=4;
+
+[CMDLST]
+0=help;
+1=time;
+2=credits;
+3=exit;

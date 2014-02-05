@@ -1,9 +1,12 @@
 # Ignore directories and files
 development/
-web/old
-include/
-data/
-lib/
+web/old/
+client/include/*
+server/include/*
+!server/include/MinGW
+client/build/data/*
+!client/build/data/config
+lib/*
 
 # C language ignore
 
