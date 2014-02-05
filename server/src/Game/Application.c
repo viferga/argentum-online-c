@@ -47,14 +47,14 @@ bool ApplicationInitialize()
 
 	// Platform Initialize
 	#if PLATFORM_TYPE == PLATFORM_MACOS
-		InitializeWorkingDirectory(); // Specific in MacOSlo
+		InitializeWorkingDirectory(); // Specific in MacOS
 	#endif
 
 	// Initialize database
 	if (!DataBaseInitialize())
 		return false;
 
-	// Initialize timer manager (1ms of delay by default)
+	// Initialize timer manager (1ms of interval by default)
 	if (!TimerManagerInitialize(1.0f))
 		return false;
 
@@ -111,7 +111,10 @@ bool ApplicationDestroy()
 	// Destroy database
 	if (!DataBaseDestroy())
 		return false;
-	
+
+	// Destroy mutex
+	MutexDestroy(&AppMutex);
+
 	return true;
 }
 
@@ -121,6 +124,8 @@ bool ApplicationDestroy()
 void AppSetRun(bool value)
 {
 	MutexLock(&AppMutex);
+
 	AppRun = value;
+
 	MutexUnlock(&AppMutex);
 }

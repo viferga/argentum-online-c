@@ -1,6 +1,6 @@
 
 set lib_file= libmysql.lib
-set dll_file= libmySQL.dll
+set dll_file= libmysql.dll
 set def_file= libmysql.def
 set   a_file= libmysql.a
 

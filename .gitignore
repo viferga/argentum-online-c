@@ -12,6 +12,7 @@ data/
 # Libraries
 *.lib
 *.a
+*.def
 
 # Shared objects (inc. Windows DLLs)
 *.dll

@@ -42,7 +42,8 @@
 ////////////////////////////////////////////////////////////
 bool ConnectorCriticalError(struct DataBase * DB)
 {
-	MessageError("Connector Error", "MySQL error %d: %s\n",
+	MessageError("Connector Error", "MySQL (%s) error %d: %s\n",
+				 ConnectorGetVersion(DB),
 				 mysql_errno((MYSQL*)DB->Connection),
 				 mysql_error((MYSQL*)DB->Connection));
 
@@ -155,4 +156,19 @@ bool ConnectorDestroy(struct DataBase * DB)
 				 DB->Server, DB->User, DB->Database, DB->Port);
 
 	return DATABASE_ERROR;
+}
+
+////////////////////////////////////////////////////////////
+/// Get the MySQL version
+////////////////////////////////////////////////////////////
+const char * ConnectorGetVersion(struct DataBase * DB)
+{
+	if (DB)
+	{
+		return mysql_get_client_info();
+	}
+	else
+	{
+		return "unknown";
+	}
 }

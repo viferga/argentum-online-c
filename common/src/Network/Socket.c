@@ -251,12 +251,13 @@ enum SocketStatus SocketSend(struct SocketData * Socket, uint8 * Data, uint32 Si
     // Check parameters
     if (Data && Size)
     {
-        // Loop until every byte has been sent
-        int Sent = 0, Length = 0;
+        uint32 Sent = 0, Length = 0;
+
+		// Loop until every byte has been sent
         for (Length = 0; Length < Size; Length += Sent)
         {
             // Send a chunk of data
-            Sent = send(Socket->Type, (char*)(Data + Length), (Size - Length), 0);
+            Sent = send(Socket->Type, (char*)(Data + Length), (int32)(Size - Length), 0);
 
             // Check if an error occured
             if (Sent <= 0)
