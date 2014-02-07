@@ -80,10 +80,10 @@ void * Query(char * Query, ...)
 		{
 			MYSQL_RES * Result = mysql_store_result((MYSQL*)DB->Connection);
 
-			if (Result != NULL && mysql_num_rows(Result))
-			{
+			//if (Result != NULL && mysql_num_rows(Result))
+			//{
 				return (void*)Result;
-			}
+			//}
 		}
 	}
 

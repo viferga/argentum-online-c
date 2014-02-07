@@ -34,7 +34,7 @@
 ////////////////////////////////////////////////////////////
 bool DBAccountExist(struct AccountData * Account)
 {
-	void * Result = Query("SELECT id FROM `%s` WHERE name='%s'", ACCOUNT_TABLE_DEFAULT, Account->Name);
+	void * Result = Query("SELECT id FROM `%s` WHERE name='%s'", DB_ACCOUNT_TABLE_DEFAULT, Account->Name);
 
 	if (Result)
 	{
@@ -52,7 +52,7 @@ bool DBAccountExist(struct AccountData * Account)
 ////////////////////////////////////////////////////////////
 bool DBAccountGetDataByName(struct AccountData * Account, char * Name)
 {	
-	void * Result = Query("SELECT * FROM `%s` WHERE name='%s'", ACCOUNT_TABLE_DEFAULT, Name);
+	void * Result = Query("SELECT * FROM `%s` WHERE name='%s'", DB_ACCOUNT_TABLE_DEFAULT, Name);
 
 	if (Result)
 	{
@@ -61,14 +61,14 @@ bool DBAccountGetDataByName(struct AccountData * Account, char * Name)
 		if (Row)
 		{
 			// Get account data (ip[5] and codeactive[9] avoided)
-			QueryGetField(Row, 0, QUERY_FIELD_TYPE_UINT32, &Account->Id);
-			QueryGetField(Row, 1, QUERY_FIELD_TYPE_STR, Account->Name);
-			QueryGetField(Row, 2, QUERY_FIELD_TYPE_STR, Account->Password);
-			QueryGetField(Row, 3, QUERY_FIELD_TYPE_STR, Account->Email);
-			QueryGetField(Row, 4, QUERY_FIELD_TYPE_UINT32, &Account->Count);
-			QueryGetField(Row, 6, QUERY_FIELD_TYPE_BOOL, &Account->Banned);
-			QueryGetField(Row, 7, QUERY_FIELD_TYPE_BOOL, &Account->Logged);
-			QueryGetField(Row, 8, QUERY_FIELD_TYPE_BOOL, &Account->Active);
+			QueryGetField(Row, DB_ACCOUNT_FIELD_ID, QUERY_FIELD_TYPE_UINT32, &Account->Id);
+			QueryGetField(Row, DB_ACCOUNT_FIELD_NAME, QUERY_FIELD_TYPE_STR, Account->Name);
+			QueryGetField(Row, DB_ACCOUNT_FIELD_PASSWORD, QUERY_FIELD_TYPE_STR, Account->Password);
+			QueryGetField(Row, DB_ACCOUNT_FIELD_EMAIL, QUERY_FIELD_TYPE_STR, Account->Email);
+			QueryGetField(Row, DB_ACCOUNT_FIELD_COUNT, QUERY_FIELD_TYPE_UINT32, &Account->Count);
+			QueryGetField(Row, DB_ACCOUNT_FIELD_BAN, QUERY_FIELD_TYPE_BOOL, &Account->Banned);
+			QueryGetField(Row, DB_ACCOUNT_FIELD_ONLINE, QUERY_FIELD_TYPE_BOOL, &Account->Logged);
+			QueryGetField(Row, DB_ACCOUNT_FIELD_ACTIVE, QUERY_FIELD_TYPE_BOOL, &Account->Active);
 
 			// Release query
 			QueryRelease(Result);
@@ -93,9 +93,26 @@ bool DBAccountGetDataByName(struct AccountData * Account, char * Name)
 ////////////////////////////////////////////////////////////
 bool DBAccountSetLogged(struct AccountData * Account, bool Logged)
 {
-	// todo: modify the field logged by a mysql query
+	// Make the query to database
+    void * Result = Query
+	(
+        "UPDATE `%s` SET online='%d' WHERE id='%d'",
+        DB_ACCOUNT_TABLE_DEFAULT, Logged, Account->Id
+    );
 
-	return false;
+	// Release query and return the result
+    if (Result)
+	{
+		QueryRelease(Result);
+
+		return true;
+	}
+	else
+	{
+		QueryRelease(Result);
+
+		return false;
+	}
 }
 
 
@@ -104,8 +121,32 @@ bool DBAccountSetLogged(struct AccountData * Account, bool Logged)
 ////////////////////////////////////////////////////////////
 bool DBAccountCheckLogged(struct AccountData * Account, bool * Logged)
 {
-	// todo
+    void * Result = Query
+    (
+        "SELECT * FROM `%s` WHERE id='%d'",
+        DB_ACCOUNT_TABLE_DEFAULT, Account->Id
+    );
 
+    if (Result)
+    {
+		// Get the row selected
+        void * Row = QueryGetRow(Result);
+
+        if (Row)
+        {
+			// Get value and release the query
+            QueryGetField(Row, DB_ACCOUNT_FIELD_ONLINE, QUERY_FIELD_TYPE_BOOL, Logged);
+            
+			QueryRelease(Result);
+
+            return true;
+        }
+    }
+
+	// Release the query
+	QueryRelease(Result);
+
+	// Set logged flag to false
 	*Logged = false;
 
 	return false;
