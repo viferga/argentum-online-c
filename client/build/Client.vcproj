@@ -509,6 +509,10 @@
 				Name="Game"
 				>
 				<File
+					RelativePath="..\src\Game\Account.c"
+					>
+				</File>
+				<File
 					RelativePath="..\src\Game\Application.c"
 					>
 				</File>
@@ -983,6 +987,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\common\src\Network\ProtocolDef.h"
+					>
+				</File>
+				<File
 					RelativePath="..\..\common\src\Network\Socket.h"
 					>
 				</File>
@@ -994,6 +1002,14 @@
 			<Filter
 				Name="Game"
 				>
+				<File
+					RelativePath="..\src\Game\Account.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Game\AccountDef.h"
+					>
+				</File>
 				<File
 					RelativePath="..\src\Game\Application.h"
 					>

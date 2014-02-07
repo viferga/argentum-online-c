@@ -64,7 +64,7 @@ struct UserData * UserCreate()
 void UserParseData(void * User)
 {
 	// Socket incoming buffer
-	uint8 Buffer[4096];
+	uint8 Buffer[NETWORK_CONNECTION_SOCKET_MAX_SIZE];
 
 	// Socket incoming data size
 	uint32 SizeRecived = 0;
@@ -76,7 +76,7 @@ void UserParseData(void * User)
 	do
 	{
 		// Receive data
-		if (SocketReceive(&UserPtr->Connection.Socket, Buffer, 4096, &SizeRecived) == Done)
+		if (SocketReceive(&UserPtr->Connection.Socket, Buffer, NETWORK_CONNECTION_SOCKET_MAX_SIZE, &SizeRecived) == Done)
 		{
 			// Lock until the user hasn't been processed (todo: this is correct?)
 			//MutexLock(&UserPtr->MutexData);

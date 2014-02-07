@@ -28,6 +28,35 @@
 ////////////////////////////////////////////////////////////
 #include <Network/Protocol.h>
 
+// todo: HandleOutgoingData
+//			a function executed by a timer of timer manager
+//			with a specified delay (i.e. 30ms)
+//			making a loop over all users and sending its packets
+//			after sending, clear packets and restore buffer to 0
+//
+//			posible problem: more than one packet at a time
+//			solution: make a buffer of packets, instead using just one
+//					  (do this dinamically, otherwise it will be too overhead)
+//
+//			posible issue: will the parser handle properly multiple packets in just
+//						   one incoming buffer?
+//
+//						   check it out.
+//
+//
+//			for implementing it:
+//				- create a counter of packets (out/in) and the buffers in
+//				the Connection structure of the user
+//				- remove protocol send data arguments (Data, Size), it will be
+//				handled in the proc by a switch
+//				- make the proc with a switch calculating the size and appending
+//				the data to a buffer (not sending it) accumulating the whole size
+//
+//				- when we want to send a packet, it will not be sent at that moment,
+//				it will be appended to the buffer and periodically the whole buffer
+//				will be sent in a batch
+//
+
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
@@ -38,37 +67,37 @@ Thread				ListenerThread;		///< Socket listen thread
 ////////////////////////////////////////////////////////////
 // Packet Handlers
 ////////////////////////////////////////////////////////////
-bool HandlePacketLoginRequest(struct UserData * User);
+bool PacketHandleLoginRequest(struct UserData * User);
 
-bool HandlePacketLoginAccount(struct UserData * User);
+bool PacketHandleLoginAccount(struct UserData * User);
 
-bool HandlePacketLoginPlayer(struct UserData * User);
+bool PacketHandleLoginPlayer(struct UserData * User);
 
-bool HandlePacketLogoutPlayer(struct UserData * User);
+bool PacketHandleLogoutPlayer(struct UserData * User);
 
-bool HandlePacketLogoutAccount(struct UserData * User);
+bool PacketHandleLogoutAccount(struct UserData * User);
 
-bool HandlePacketWorldCheck(struct UserData * User);
+bool PacketHandleWorldCheck(struct UserData * User);
 
-bool HandlePacketMovementWalk(struct UserData * User);
+bool PacketHandleMovementWalk(struct UserData * User);
 
-bool HandlePacketMovementRun(struct UserData * User);
+bool PacketHandleMovementRun(struct UserData * User);
 
-bool HandlePacketMovementJump(struct UserData * User);
+bool PacketHandleMovementJump(struct UserData * User);
 
-bool HandlePacketMovementFly(struct UserData * User);
+bool PacketHandleMovementFly(struct UserData * User);
 
-bool HandlePacketMovementRide(struct UserData * User);
+bool PacketHandleMovementRide(struct UserData * User);
 
-bool HandlePacketTalkPublic(struct UserData * User);
+bool PacketHandleTalkPublic(struct UserData * User);
 
-bool HandlePacketTalkPlayer(struct UserData * User);
+bool PacketHandleTalkPlayer(struct UserData * User);
 
-bool HandlePacketTalkClan(struct UserData * User);
+bool PacketHandleTalkClan(struct UserData * User);
 
-bool HandlePacketTalkBroadcast(struct UserData * User);
+bool PacketHandleTalkBroadcast(struct UserData * User);
 
-bool HandlePacketTalkGMs(struct UserData * User);
+bool PacketHandleTalkGMs(struct UserData * User);
 
 ////////////////////////////////////////////////////////////
 /// Protocol initializer
@@ -103,11 +132,11 @@ bool ProtocolDestroy()
 	if (!SocketClose(&SocketListen))
 		return false;
 
-	// Destroy socket helper
-	SocketHelperCleanup();
-
 	// Destroy mutex
 	MutexDestroy(&ListenerMutex);
+
+	// Destroy socket helper
+	SocketHelperCleanup();
 
 	return true;
 }
@@ -325,6 +354,9 @@ bool ProtocolParser(struct UserData * User, uint8 * Buffer, uint32 BufferSize)
 			{
 				if (Buffer[i] ==  NETWORK_PARSER_PREAMBLE)
 				{
+					// Get the preamble token
+					User->Connection.Incoming.Header.Preamble = Buffer[i];
+
 					// Start parsing the packet
 					User->Connection.ParserStatus = NETWORK_PARSER_WAITING_TYPE;
 				}
@@ -335,6 +367,8 @@ bool ProtocolParser(struct UserData * User, uint8 * Buffer, uint32 BufferSize)
 			{
 				// Update packet type
 				User->Connection.Incoming.Header.Type = Buffer[i];
+
+				// Wait for packet code
 				User->Connection.ParserStatus = NETWORK_PARSER_WAITING_CODE;
 				break;
 			}
@@ -343,6 +377,8 @@ bool ProtocolParser(struct UserData * User, uint8 * Buffer, uint32 BufferSize)
 			{
 				// Update packet code
 				User->Connection.Incoming.Header.Code = Buffer[i];
+
+				// Wait for packet length
 				User->Connection.ParserStatus = NETWORK_PARSER_WAITING_LENGTH;
 				break;
 			}
@@ -351,6 +387,8 @@ bool ProtocolParser(struct UserData * User, uint8 * Buffer, uint32 BufferSize)
 			{
 				// Update packet data size
 				User->Connection.Incoming.Header.DataSize = Buffer[i];
+
+				// Wait for checksum
 				User->Connection.ParserStatus = NETWORK_PARSER_WAITING_CLENGTH;
 				break;
 			}
@@ -360,16 +398,20 @@ bool ProtocolParser(struct UserData * User, uint8 * Buffer, uint32 BufferSize)
 				// Check for packet integrity
 				if ((User->Connection.Incoming.Header.DataSize + Buffer[i]) != NETWORK_PACKET_LENGTH)
 				{
+					// Error, wait for next packet
 					User->Connection.ParserStatus = NETWORK_PARSER_WAITING_PREAMBLE;
-	                break;
+	                
+					break;
 				}
 
 				// If no data attached, handle user directly
 				if (User->Connection.Incoming.Header.DataSize == 0)
 				{
+					// Wait for next packet
 					User->Connection.ParserStatus = NETWORK_PARSER_WAITING_PREAMBLE;
 
-					return (ProtocolPacketCheckSize(User) ? ProtocolHandleUser(User) : false);
+					// Handle packet without data
+					return (ProtocolPacketCheckSize(User) ? ProtocolHandleIncomingData(User) : false);
 				}
 
 				// If attached data, parse it
@@ -377,7 +419,10 @@ bool ProtocolParser(struct UserData * User, uint8 * Buffer, uint32 BufferSize)
 				{
 					// Set current data counter to first byte of the structure
 					User->Connection.CurrentLength = NETWORK_PACKET_HEADER_LENGTH;
+
+					// Start parsing data
 					User->Connection.ParserStatus = NETWORK_PARSER_WAITING_DATA;
+					
 					break;
 				}
 			}
@@ -395,7 +440,7 @@ bool ProtocolParser(struct UserData * User, uint8 * Buffer, uint32 BufferSize)
 					User->Connection.ParserStatus = NETWORK_PARSER_WAITING_PREAMBLE;
 
 					// Return false if the data is wrong
-					return (ProtocolPacketCheckSize(User) ? ProtocolHandleUser(User) : false);
+					return (ProtocolPacketCheckSize(User) ? ProtocolHandleIncomingData(User) : false);
 				}
 
 				break;
@@ -409,7 +454,7 @@ bool ProtocolParser(struct UserData * User, uint8 * Buffer, uint32 BufferSize)
 ////////////////////////////////////////////////////////////
 /// Handles incoming data socket
 ////////////////////////////////////////////////////////////
-bool ProtocolHandleUser(struct UserData * User)
+bool ProtocolHandleIncomingData(struct UserData * User)
 {
 	switch (User->Connection.Incoming.Header.Type)
 	{
@@ -451,17 +496,17 @@ bool ProtocolHandleUser(struct UserData * User)
 			{
 				case NETWORK_CODE_LOG_IN_REQUEST :
 				{
-					return HandlePacketLoginRequest(User);
+					return PacketHandleLoginRequest(User);
 				}
 
 				case NETWORK_CODE_LOG_IN_ACCOUNT :
 				{
-					return HandlePacketLoginAccount(User);
+					return PacketHandleLoginAccount(User);
 				}
 
 				case NETWORK_CODE_LOG_IN_PLAYER :
 				{
-					return HandlePacketLoginPlayer(User);
+					return PacketHandleLoginPlayer(User);
 				}
 
 				default :
@@ -482,12 +527,12 @@ bool ProtocolHandleUser(struct UserData * User)
 			{
 				case NETWORK_CODE_LOG_OUT_ACCOUNT :
 				{
-					return HandlePacketLogoutAccount(User);
+					return PacketHandleLogoutAccount(User);
 				}
 
 				case NETWORK_CODE_LOG_OUT_PLAYER :
 				{
-					return HandlePacketLogoutPlayer(User);
+					return PacketHandleLogoutPlayer(User);
 				}
 
 				default :
@@ -508,7 +553,7 @@ bool ProtocolHandleUser(struct UserData * User)
 			{
 				case NETWORK_CODE_WORLD_CHECK :
 				{
-					return HandlePacketWorldCheck(User);
+					return PacketHandleWorldCheck(User);
 				}
 
 				default :
@@ -529,27 +574,27 @@ bool ProtocolHandleUser(struct UserData * User)
 			{
 				case NETWORK_CODE_MOVEMENT_WALK :
 				{
-					return HandlePacketMovementWalk(User);
+					return PacketHandleMovementWalk(User);
 				}
 
 				case NETWORK_CODE_MOVEMENT_RUN :
 				{
-					return HandlePacketMovementRun(User);
+					return PacketHandleMovementRun(User);
 				}
 
 				case NETWORK_CODE_MOVEMENT_JUMP :
 				{
-					return HandlePacketMovementJump(User);
+					return PacketHandleMovementJump(User);
 				}
 
 				case NETWORK_CODE_MOVEMENT_FLY :
 				{
-					return HandlePacketMovementFly(User);
+					return PacketHandleMovementFly(User);
 				}
 
 				case NETWORK_CODE_MOVEMENT_RIDE :
 				{
-					return HandlePacketMovementRide(User);
+					return PacketHandleMovementRide(User);
 				}
 
 				default :
@@ -568,27 +613,27 @@ bool ProtocolHandleUser(struct UserData * User)
 			{
 				case NETWORK_CODE_TALK_PUBLIC :
 				{
-					return HandlePacketTalkPublic(User);
+					return PacketHandleTalkPublic(User);
 				}
 
 				case NETWORK_CODE_TALK_PLAYER :
 				{
-					return HandlePacketTalkPlayer(User);
+					return PacketHandleTalkPlayer(User);
 				}
 
 				case NETWORK_CODE_TALK_CLAN :
 				{
-					return HandlePacketTalkClan(User);
+					return PacketHandleTalkClan(User);
 				}
 
 				case NETWORK_CODE_TALK_BROADCAST :
 				{
-					return HandlePacketTalkBroadcast(User);
+					return PacketHandleTalkBroadcast(User);
 				}
 
 				case NETWORK_CODE_TALK_GMS :
 				{
-					return HandlePacketTalkGMs(User);
+					return PacketHandleTalkGMs(User);
 				}
 
 				default :
@@ -609,35 +654,6 @@ bool ProtocolHandleUser(struct UserData * User)
 
     return false;
 }
-
-// todo: HandleOutgoingData
-//			a function executed by a timer of timer manager
-//			with a specified delay (i.e. 30ms)
-//			making a loop over all users and sending its packets
-//			after sending, clear packets and restore buffer to 0
-//
-//			posible problem: more than one packet at a time
-//			solution: make a buffer of packets, instead using just one
-//					  (do this dinamically, otherwise it will be too overhead)
-//
-//			posible issue: will the parser handle properly multiple packets in just
-//						   one incoming buffer?
-//
-//						   check it out.
-//
-//
-//			for implementing it:
-//				- create a counter of packets (out/in) and the buffers in
-//				the Connection structure of the user
-//				- remove protocol send data arguments (Data, Size), it will be
-//				handled in the proc by a switch
-//				- make the proc with a switch calculating the size and appending
-//				the data to a buffer (not sending it) accumulating the whole size
-//
-//				- when we want to send a packet, it will not be sent at that moment,
-//				it will be appended to the buffer and periodically the whole buffer
-//				will be sent in a batch
-//
 
 ////////////////////////////////////////////////////////////
 /// Protocol send data procediment
@@ -679,7 +695,7 @@ void ProtocolSendError(struct UserData * User, uint32 Code)
 ////////////////////////////////////////////////////////////
 /// Protocol packet request handler
 ////////////////////////////////////////////////////////////
-bool HandlePacketLoginRequest(struct UserData * User)
+bool PacketHandleLoginRequest(struct UserData * User)
 {
 	#if (COMPILE_TYPE == DEBUG_MODE)
 		// Use a predefined md5 code for debug
@@ -712,7 +728,7 @@ bool HandlePacketLoginRequest(struct UserData * User)
 ////////////////////////////////////////////////////////////
 /// Protocol packet login account handler
 ////////////////////////////////////////////////////////////
-bool HandlePacketLoginAccount(struct UserData * User)
+bool PacketHandleLoginAccount(struct UserData * User)
 {
 	if (ProtocolPacketCheckSize(User))
 	{
@@ -727,7 +743,7 @@ bool HandlePacketLoginAccount(struct UserData * User)
 			case ACCOUNT_LOG_IN_ERROR_NONE :
 			{
 				// Send result to the user
-				SendPacketLoginAccountAck(User);
+				PacketSendLoginAccountAck(User);
 				break;
 			}
 
@@ -765,7 +781,7 @@ bool HandlePacketLoginAccount(struct UserData * User)
 ////////////////////////////////////////////////////////////
 /// Protocol packet player login handler
 ////////////////////////////////////////////////////////////
-bool HandlePacketLoginPlayer(struct UserData * User)
+bool PacketHandleLoginPlayer(struct UserData * User)
 {
 	// Login the player
 	uint32 Result = AccountPlayerLogin(&User->Account, User->Connection.Incoming.Packet.LoginPlayer.Index);
@@ -776,7 +792,7 @@ bool HandlePacketLoginPlayer(struct UserData * User)
 		case PLAYER_LOG_IN_ERROR_NONE :
 		{
 			// Send result to the user
-			SendPacketLoginPlayerAck(User);
+			PacketSendLoginPlayerAck(User);
 			break;
 		}
 
@@ -807,7 +823,7 @@ bool HandlePacketLoginPlayer(struct UserData * User)
 ////////////////////////////////////////////////////////////
 /// Protocol packet player logout handler
 ////////////////////////////////////////////////////////////
-bool HandlePacketLogoutPlayer(struct UserData * User)
+bool PacketHandleLogoutPlayer(struct UserData * User)
 {
 	uint32 Result = AccountPlayerLogout(&User->Account);
 
@@ -835,7 +851,7 @@ bool HandlePacketLogoutPlayer(struct UserData * User)
 ////////////////////////////////////////////////////////////
 /// Protocol packet account logout handler
 ////////////////////////////////////////////////////////////
-bool HandlePacketLogoutAccount(struct UserData * User)
+bool PacketHandleLogoutAccount(struct UserData * User)
 {
 	uint32 Result = AccountLogout(&User->Account);
 
@@ -863,7 +879,7 @@ bool HandlePacketLogoutAccount(struct UserData * User)
 ////////////////////////////////////////////////////////////
 /// Protocol packet world check
 ////////////////////////////////////////////////////////////
-bool HandlePacketWorldCheck(struct UserData * User)
+bool PacketHandleWorldCheck(struct UserData * User)
 {
 	// todo
 
@@ -888,7 +904,7 @@ bool HandlePacketWorldCheck(struct UserData * User)
 ////////////////////////////////////////////////////////////
 /// Protocol packet movement walk handler
 ////////////////////////////////////////////////////////////
-bool HandlePacketMovementWalk(struct UserData * User)
+bool PacketHandleMovementWalk(struct UserData * User)
 {
 	// todo
 
@@ -898,7 +914,7 @@ bool HandlePacketMovementWalk(struct UserData * User)
 ////////////////////////////////////////////////////////////
 /// Protocol packet movement run handler
 ////////////////////////////////////////////////////////////
-bool HandlePacketMovementRun(struct UserData * User)
+bool PacketHandleMovementRun(struct UserData * User)
 {
 	// todo
 
@@ -908,7 +924,7 @@ bool HandlePacketMovementRun(struct UserData * User)
 ////////////////////////////////////////////////////////////
 /// Protocol packet movement jump handler
 ////////////////////////////////////////////////////////////
-bool HandlePacketMovementJump(struct UserData * User)
+bool PacketHandleMovementJump(struct UserData * User)
 {
 	// todo
 
@@ -918,7 +934,7 @@ bool HandlePacketMovementJump(struct UserData * User)
 ////////////////////////////////////////////////////////////
 /// Protocol packet movement fly handler
 ////////////////////////////////////////////////////////////
-bool HandlePacketMovementFly(struct UserData * User)
+bool PacketHandleMovementFly(struct UserData * User)
 {
 	// todo
 
@@ -928,7 +944,7 @@ bool HandlePacketMovementFly(struct UserData * User)
 ////////////////////////////////////////////////////////////
 /// Protocol packet movement ride handler
 ////////////////////////////////////////////////////////////
-bool HandlePacketMovementRide(struct UserData * User)
+bool PacketHandleMovementRide(struct UserData * User)
 {
 	// todo
 
@@ -938,7 +954,7 @@ bool HandlePacketMovementRide(struct UserData * User)
 ////////////////////////////////////////////////////////////
 /// Protocol packet talk public handler
 ////////////////////////////////////////////////////////////
-bool HandlePacketTalkPublic(struct UserData * User)
+bool PacketHandleTalkPublic(struct UserData * User)
 {
 	// todo
 
@@ -948,7 +964,7 @@ bool HandlePacketTalkPublic(struct UserData * User)
 ////////////////////////////////////////////////////////////
 /// Protocol packet talk player handler
 ////////////////////////////////////////////////////////////
-bool HandlePacketTalkPlayer(struct UserData * User)
+bool PacketHandleTalkPlayer(struct UserData * User)
 {
 	// todo
 
@@ -958,7 +974,7 @@ bool HandlePacketTalkPlayer(struct UserData * User)
 ////////////////////////////////////////////////////////////
 /// Protocol packet talk clan handler
 ////////////////////////////////////////////////////////////
-bool HandlePacketTalkClan(struct UserData * User)
+bool PacketHandleTalkClan(struct UserData * User)
 {
 	// todo
 
@@ -968,7 +984,7 @@ bool HandlePacketTalkClan(struct UserData * User)
 ////////////////////////////////////////////////////////////
 /// Protocol packet talk broadcast handler
 ////////////////////////////////////////////////////////////
-bool HandlePacketTalkBroadcast(struct UserData * User)
+bool PacketHandleTalkBroadcast(struct UserData * User)
 {
 	// todo
 
@@ -978,7 +994,7 @@ bool HandlePacketTalkBroadcast(struct UserData * User)
 ////////////////////////////////////////////////////////////
 /// Protocol packet talk GMs handler
 ////////////////////////////////////////////////////////////
-bool HandlePacketTalkGMs(struct UserData * User)
+bool PacketHandleTalkGMs(struct UserData * User)
 {
 	// todo
 
@@ -988,7 +1004,7 @@ bool HandlePacketTalkGMs(struct UserData * User)
 ////////////////////////////////////////////////////////////
 /// Protocol packet login account ack sender
 ////////////////////////////////////////////////////////////
-void SendPacketLoginAccountAck(struct UserData * User)
+void PacketSendLoginAccountAck(struct UserData * User)
 {
 	// todo
 
@@ -1004,7 +1020,7 @@ void SendPacketLoginAccountAck(struct UserData * User)
 ////////////////////////////////////////////////////////////
 /// Protocol packet login player ack sender
 ////////////////////////////////////////////////////////////
-void SendPacketLoginPlayerAck(struct UserData * User)
+void PacketSendLoginPlayerAck(struct UserData * User)
 {
 	// todo
 
@@ -1020,7 +1036,7 @@ void SendPacketLoginPlayerAck(struct UserData * User)
 ////////////////////////////////////////////////////////////
 /// Protocol packet environment audio sender
 ////////////////////////////////////////////////////////////
-void SendPacketEnvironmentAudio(struct UserData * User)
+void PacketSendEnvironmentAudio(struct UserData * User)
 {
 	// todo
 
@@ -1034,7 +1050,7 @@ void SendPacketEnvironmentAudio(struct UserData * User)
 ////////////////////////////////////////////////////////////
 /// Protocol packet environment sound sender
 ////////////////////////////////////////////////////////////
-void SendPacketEnvironmentSound(struct UserData * User)
+void PacketSendEnvironmentSound(struct UserData * User)
 {
 	// todo
 
@@ -1048,7 +1064,7 @@ void SendPacketEnvironmentSound(struct UserData * User)
 ////////////////////////////////////////////////////////////
 /// Protocol packet environment fog sender
 ////////////////////////////////////////////////////////////
-void SendPacketEnvironmentFog(struct UserData * User)
+void PacketSendEnvironmentFog(struct UserData * User)
 {
 	// todo
 

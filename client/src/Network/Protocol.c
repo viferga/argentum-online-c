@@ -23,69 +23,33 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-/////////////////////////////////////////////////////////////////////////////////
-/// Protocol documentation (todo)
-///
-/// Data structure
-///
-/// |||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
-/// | Preamble[0] = 0x73 |  Type[1] | Code[2] | Size[3] | ~Size[4] | Data[<255] |
-/// |||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
-///
-/// Direction	Type					Code					Data
-/// C -> S		NETWORK_TYPE_LOGIN		NETWORK_CODE_REQUEST	struct PacketRequest
-/// S -> C		NETWORK_TYPE_LOGIN		NETWORK_CODE_RESULT		struct PacketBool
-/// C -> S		NETWORK_TYPE_LOGIN		NETWORK_CODE_LOGIN		struct PacketLogin
-///
-/// S -> C		NETWORK_TYPE_ERROR		NETWORK_CODE_ERROR		struct PacketError
-///
-/////////////////////////////////////////////////////////////////////////////////
-
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Config.h>
+#include <Network/Protocol.h>	//< Network includes
 
-#include <Network/Socket.h>
-#include <Network/Protocol.h>
+#include <System/MD5.h>			//< System includes
 
-#include <System/Thread.h>
-#include <System/Mutex.h>
-#include <System/IOHelper.h>
-#include <System/Error.h>
-
-#include <Game/User.h>
+#include <Game/User.h>			//< Game includes
 #include <Game/Login.h>
 #include <Game/Application.h>
 
 ////////////////////////////////////////////////////////////
-// Member data
+/// Packets handlers
 ////////////////////////////////////////////////////////////
-uint32				ConnectionStatus = NETWORK_DESTROYED;	///< Connection status controller
-Mutex				ConnectionMutex;						///< Mutex for the connection controller
-struct SocketData	SocketClient;							///< Client socket struct
-Thread				SocketThread;							///< Protocol thread proc
-Mutex				SocketMutex;							///< Mutex for the socket proc
-
-////////////////////////////////////////////////////////////
-/// Packets
-////////////////////////////////////////////////////////////
-bool HandlePacketResult();
-bool HandlePacketAccount();
+bool PacketHandleResult();
+bool PacketHandleAccount();
 
 ////////////////////////////////////////////////////////////
 /// Create connection
 ////////////////////////////////////////////////////////////
 void ProtocolInitialize()
 {
-	// Initialize the socket mutex
-	MutexInitialize(&SocketMutex);
-
-	// Initialize the connection mutex
-	MutexInitialize(&ConnectionMutex);
-
 	// Initialize socket helper from Win32
 	SocketHelperInitialize();
+
+	// Set network status
+	NetworkConnection.Status = NETWORK_STATUS_INITIALIZED;
 }
 
 ////////////////////////////////////////////////////////////
@@ -93,26 +57,11 @@ void ProtocolInitialize()
 ////////////////////////////////////////////////////////////
 void ProtocolDestroy()
 {
-	// Destroy the scoket mutex
-	MutexDestroy(&SocketMutex);
-
-	// Destroy the connection mutex
-	MutexDestroy(&ConnectionMutex);
-
-	// Clean the socket helper from Win32
-	SocketHelperCleanup();
-}
-
-////////////////////////////////////////////////////////////
-/// Get the client socket
-////////////////////////////////////////////////////////////
-void ProtocolGetSocket(struct SocketData * Copy)
-{
-	MutexLock(&SocketMutex);
-
-	memcpy(Copy, &SocketClient, sizeof(struct SocketData));
-
-	MutexUnlock(&SocketMutex);
+	if (NetworkConnection.Status != NETWORK_STATUS_DESTROYED)
+	{
+		// Clean the socket helper from Win32
+		SocketHelperCleanup();
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -120,27 +69,7 @@ void ProtocolGetSocket(struct SocketData * Copy)
 ////////////////////////////////////////////////////////////
 uint32 ProtocolGetStatus()
 {
-	uint32 Result;
-
-	MutexLock(&ConnectionMutex);
-
-	Result = ConnectionStatus;
-
-	MutexUnlock(&ConnectionMutex);
-
-	return Result;
-}
-
-////////////////////////////////////////////////////////////
-/// Set the client connection status
-////////////////////////////////////////////////////////////
-void ProtocolSetStatus(uint32 Status)
-{
-	MutexLock(&ConnectionMutex);
-
-	ConnectionStatus = Status;
-
-	MutexUnlock(&ConnectionMutex);
+	return NetworkConnection.Status;
 }
 
 ////////////////////////////////////////////////////////////
@@ -148,14 +77,10 @@ void ProtocolSetStatus(uint32 Status)
 ////////////////////////////////////////////////////////////
 void ProtocolConnect()
 {
-	if (ProtocolGetStatus() != NETWORK_CONNECTED)
+	if (NetworkConnection.Status != NETWORK_STATUS_CONNECTED)
 	{
-		struct SocketData Socket;
-
-		ProtocolGetSocket(&Socket);
-
 		// Try to connect
-		if (SocketConnect(&Socket, NETWORK_CONNECTION_PORT, NETWORK_CONNECTION_IP, 3.0f))
+		if (SocketConnect(&NetworkConnection.Socket, NETWORK_CONNECTION_PORT, NETWORK_CONNECTION_IP, 5.0f))
 		{
 			// Initialize user
 			UserReset();
@@ -164,10 +89,10 @@ void ProtocolConnect()
 			// ...
 
 			// Connected
-			ProtocolSetStatus(NETWORK_CONNECTED);
+			NetworkConnection.Status = NETWORK_STATUS_CONNECTED;
 
 			// Launch the thread
-			ThreadLaunch(&SocketThread, (FuncType)&ProtocolListen, NULL);
+			ThreadLaunch(&NetworkConnection.SocketThread, (FuncType)&ProtocolListen, NULL);
 
 			// Send packet request to server
 			PacketSendRequest();
@@ -175,7 +100,7 @@ void ProtocolConnect()
 		else
 		{
 			// Disconnect from the server
-			SocketClose(&Socket);
+			SocketClose(&NetworkConnection.Socket);
 
 			// Show the message error
 			MessageError("ProtocolConnect", "An error ocurred when the client was trying to connect to the server.");
@@ -188,17 +113,24 @@ void ProtocolConnect()
 ////////////////////////////////////////////////////////////
 bool ProtocolDisconnect()
 {
-	// TODO: This is not clear..
-	if (ProtocolGetStatus() == NETWORK_CONNECTED)
+	if (NetworkConnection.Status == NETWORK_STATUS_CONNECTED)
 	{
-		struct SocketData Socket;
+		if (SocketClose(&NetworkConnection.Socket) == Done)
+		{
+			 // Wait until the thread finishes
+			ThreadWait(&NetworkConnection.SocketThread);
 
-		ProtocolGetSocket(&Socket);
+			// Terminate thread
+			ThreadTerminate(&NetworkConnection.SocketThread);
 
-		return (SocketClose(&Socket) == Done); // Wait until the thread finishes?
+			// Update connection status
+			NetworkConnection.Status = NETWORK_STATUS_DISCONNECTED;
+
+			return true;
+		}
 	}
 
-	return true;
+	return false;
 }
 
 ////////////////////////////////////////////////////////////
@@ -206,41 +138,52 @@ bool ProtocolDisconnect()
 ////////////////////////////////////////////////////////////
 void ProtocolListen()
 {
-	while (ProtocolGetStatus() == NETWORK_CONNECTED)
+	while (NetworkConnection.Status == NETWORK_STATUS_CONNECTED)
 	{
 		// Socket incoming buffer
-		int8 Buffer[4096];
+		uint8 Buffer[NETWORK_CONNECTION_SOCKET_MAX_SIZE];
 
 		// Socket incoming data size
-		int32 SizeRecived = 0;
-
-		// Client socket copy
-		struct SocketData Socket;
+		uint32 SizeRecived = 0;
 
 		// Check the result of the socket
 		enum SocketStatus Result;
 
-		// Get the socket
-		ProtocolGetSocket(&Socket);
-
 		// Recive data
-		Result = SocketReceive(&Socket, Buffer, 4096, &SizeRecived);
+		Result = SocketReceive(&NetworkConnection.Socket, Buffer, NETWORK_CONNECTION_SOCKET_MAX_SIZE, &SizeRecived);
 
 		// Handle the result
 		switch (Result)
 		{
 			case Done :
+			{
 				// Parse the data
-				ProtocolParser(Buffer, SizeRecived);
+				if (!ProtocolParser(Buffer, SizeRecived))
+				{
+					// Handle error
+
+					return;
+				}
+
 				break;
+			}
 
 			case Disconnected :
-				ProtocolSetStatus(NETWORK_DISCONNECTED);
+			{
+				// Disconnect
+				ProtocolDisconnect();
 				break;
+			}
 
 			default :
-				ProtocolSetStatus(NETWORK_ERROR);
+			{
+				// Disconnect
+				ProtocolDisconnect();
+
+				// Set error status
+				NetworkConnection.Status = NETWORK_STATUS_ERROR;
 				break;
+			}
 		}
 	}
 }
@@ -248,76 +191,111 @@ void ProtocolListen()
 ////////////////////////////////////////////////////////////
 /// Protocol parser
 ////////////////////////////////////////////////////////////
-void ProtocolParser(int8 * Data, int32 DataSize)
+bool ProtocolParser(uint8 * Buffer, uint32 BufferSize)
 {
-	int32 i; uint8 ByteData;
+	uint32 i;
 
-	for (i = 0; i < DataSize; i++)
+	for (i = 0; i < BufferSize; i++)
 	{
-		ByteData = Data[i];
-
-		switch (NetworkConnection.Parser)
+		switch (NetworkConnection.ParserStatus)
 		{
-			case PARSER_WAITING_PREAMBLE :
-				if (ByteData ==  NETWORK_PREAMBLE)
-					NetworkConnection.Parser = PARSER_WAITING_TYPE;
-				break;
-
-			case PARSER_WAITING_TYPE :
-				NetworkConnection.Type = ByteData;
-				NetworkConnection.Parser = PARSER_WAITING_CODE;
-				break;
-
-			case PARSER_WAITING_CODE :
-				NetworkConnection.Code = ByteData;
-				NetworkConnection.Parser = PARSER_WAITING_LENGTH;
-				break;
-
-			case PARSER_WAITING_LENGTH :
-				NetworkConnection.PacketLength = ByteData;
-				NetworkConnection.Parser = PARSER_WAITING_CLENGTH;
-				break;
-
-			case PARSER_WAITING_CLENGTH :
-
-				if (NetworkConnection.PacketLength + ByteData != 255)
+			case NETWORK_PARSER_WAITING_PREAMBLE :
+			{
+				if (Buffer[i] == NETWORK_PARSER_PREAMBLE)
 				{
-					NetworkConnection.Parser = PARSER_WAITING_PREAMBLE;
+					// Get preamble token
+					NetworkConnection.Incoming.Header.Preamble = Buffer[i];
+
+					// Start parsing packet
+					NetworkConnection.ParserStatus = NETWORK_PARSER_WAITING_TYPE;
+				}
+				break;
+			}
+
+			case NETWORK_PARSER_WAITING_TYPE :
+			{
+				// Get packet type
+				NetworkConnection.Incoming.Header.Type = Buffer[i];
+
+				// Wait for packet code
+				NetworkConnection.ParserStatus = NETWORK_PARSER_WAITING_CODE;
+				break;
+			}
+
+			case NETWORK_PARSER_WAITING_CODE :
+			{
+				// Get packet code
+				NetworkConnection.Incoming.Header.Code = Buffer[i];
+
+				// Wait for packet lenght
+				NetworkConnection.ParserStatus = NETWORK_PARSER_WAITING_LENGTH;
+				break;
+			}
+
+			case NETWORK_PARSER_WAITING_LENGTH :
+			{
+				// Obtain packet data length
+				NetworkConnection.Incoming.Header.DataSize = Buffer[i];
+
+				// Wait for checksum
+				NetworkConnection.ParserStatus = NETWORK_PARSER_WAITING_CLENGTH;
+				break;
+			}
+
+			case NETWORK_PARSER_WAITING_CLENGTH :
+			{
+				// Check integrity
+				if (NetworkConnection.Incoming.Header.DataSize + Buffer[i] != NETWORK_PACKET_LENGTH)
+				{
+					// Error, wait for next packet
+					NetworkConnection.ParserStatus = NETWORK_PARSER_WAITING_PREAMBLE;
+
 	                break;
 				}
 
-				if (ByteData == 0)
+				// If no data attached, handle user directly
+				if (NetworkConnection.Incoming.Header.DataSize == 0)
 				{
-					NetworkConnection.Parser = PARSER_WAITING_PREAMBLE;
-					ProtocolHandleData();
+					// Wait for next packet
+					NetworkConnection.ParserStatus = NETWORK_PARSER_WAITING_PREAMBLE;
+
+					// Handle packet without data
+					return (ProtocolPacketCheckSize() ? ProtocolHandleData() : false);
+				}
+
+				// If attached data, parse it
+				if (NetworkConnection.Incoming.Header.DataSize > 0)
+				{
+					// Set current data counter to first byte of the structure
+					NetworkConnection.CurrentLength = NETWORK_PACKET_HEADER_LENGTH;
+
+					// Start parsing data
+					NetworkConnection.ParserStatus = NETWORK_PARSER_WAITING_DATA;
+
 					break;
 				}
 
-				if (ByteData > 0 )
-				{
-					NetworkConnection.CurrentLength = 0;
-					NetworkConnection.Parser = PARSER_WAITING_DATA;
-				}
 				break;
+			}
 
-			case PARSER_WAITING_DATA :
-				NetworkConnection.Packet.Buffer[NetworkConnection.CurrentLength++] = ByteData;
+			case NETWORK_PARSER_WAITING_DATA :
+			{
+				// Get the data
+				NetworkConnection.Incoming.Buffer[NetworkConnection.CurrentLength++] = Buffer[i];
 
-				if (NetworkConnection.CurrentLength == NetworkConnection.PacketLength)
+				// If data is read completely
+				if ((NetworkConnection.CurrentLength - NETWORK_PACKET_HEADER_LENGTH) ==
+					 NetworkConnection.Incoming.Header.DataSize)
 				{
-					NetworkConnection.Parser = PARSER_WAITING_PREAMBLE;
+					// Wait for the next packet
+					NetworkConnection.ParserStatus = NETWORK_PARSER_WAITING_PREAMBLE;
 
-					if (ProtocolHandleData() == false)
-					{
-						// Close the connection if the data is corrupted
-						if (!ProtocolDisconnect())
-						{
-							MessageError("ProtocolParser", "Error when the socket was closing.");
-						}
-						return;
-					}
+					// Return false if the data is wrong
+					return (ProtocolPacketCheckSize() ? ProtocolHandleData() : false);
 				}
+
 				break;
+			}
 		}
 	}
 }
@@ -327,6 +305,7 @@ void ProtocolParser(int8 * Data, int32 DataSize)
 ////////////////////////////////////////////////////////////
 bool ProtocolHandleData()
 {
+	/*
 	if (UserGetData()->Logged == false)
 	{
 		switch (NetworkConnection.Type)
@@ -335,10 +314,10 @@ bool ProtocolHandleData()
 				switch (NetworkConnection.Code)
 				{
 					case NETWORK_CODE_RESULT :
-						return HandlePacketResult();
+						return PacketHandleResult();
 
 					case NETWORK_CODE_ACCOUNT :
-						return HandlePacketAccount();
+						return PacketHandleAccount();
 				}
 
 			default : // If packet type is another else...
@@ -352,6 +331,7 @@ bool ProtocolHandleData()
 			// More packets ...
 		}
 	}
+	*/
 
     return false;
 }
@@ -359,8 +339,9 @@ bool ProtocolHandleData()
 ////////////////////////////////////////////////////////////
 /// Handle the result packet
 ////////////////////////////////////////////////////////////
-bool HandlePacketResult()
+bool PacketHandleResult()
 {
+	/*
 	// Check the integrity
 	if (NetworkConnection.PacketLength != sizeof(struct PacketBool))
 		return false;
@@ -381,13 +362,17 @@ bool HandlePacketResult()
 		MessageError("Error", "Server connection Error!\n");
 		return false;
 	}
+	*/
+
+	return false;
 }
 
 ////////////////////////////////////////////////////////////
 /// Handle the account packet
 ////////////////////////////////////////////////////////////
-bool HandlePacketAccount()
+bool PacketHandleAccount()
 {
+	/*
 	uint32 i;
 
 	// Update account state
@@ -408,50 +393,43 @@ bool HandlePacketAccount()
 	AccountOpen();
 
 	return true;
+	*/
+
+	return false;
 }
 
 ////////////////////////////////////////////////////////////
 /// Protocol send data procediment
 ////////////////////////////////////////////////////////////
-void ProtocolSendData(uint8 Type, uint8 Code, void * Data, int8 Size)
+void ProtocolSendData(uint8 Type, uint8 Code)
 {
-	if (ProtocolGetStatus() == NETWORK_CONNECTED)
+	uint32 Size;
+
+	if (!SocketIsValid(&NetworkConnection.Socket)) return;
+
+	// Set buffer initial data
+	NetworkConnection.Outgoing.Header.Preamble	= NETWORK_PARSER_PREAMBLE;
+	NetworkConnection.Outgoing.Header.Type		= Type;
+	NetworkConnection.Outgoing.Header.Code		= Code;
+	
+	Size = ProtocolPacketGetSize();
+
+	if (Size != NETWORK_PACKET_INVALID_SIZE && Size <= NETWORK_PACKET_DATA_LENGTH)
 	{
-		// Buffer data
-		int8 Buffer[4096];
+		// Update size
+		NetworkConnection.Outgoing.Header.DataSize = Size;
+		NetworkConnection.Outgoing.Header.Checksum = ~Size;
 
-		// Socket data
-		struct SocketData Socket;
-
-		// Set buffer initial data
-		Buffer[0] = NETWORK_PREAMBLE;
-		Buffer[1] = Type;
-		Buffer[2] = Code;
-		Buffer[3] = Size;
-		Buffer[4] = ~Size;
-
-		// Get the client socket
-		ProtocolGetSocket(&Socket);
-
-		// Put data into buffer
-		if ( Size > 0 )
-		{
-			memcpy(&Buffer[5], Data, Size);
-		}
-
-		// Send data to server
-		SocketSend(&Socket, &Buffer[0], Size + 5);
-
-		/// \example SendData(NETWORK_TYPE_LOGIN, NETWORK_CODE_REQUEST, &RequestStruct, sizeof(struct PacketRequest));
+		// Send data to user
+		SocketSend(&NetworkConnection.Socket,
+				   &NetworkConnection.Outgoing.Buffer[0],
+				   NetworkConnection.Outgoing.Header.DataSize + NETWORK_PACKET_HEADER_LENGTH);
 	}
 }
 
 ////////////////////////////////////////////////////////////
-/// Packeting protocol
+///  Protocol packet request sender
 ////////////////////////////////////////////////////////////
-
-#include <System/MD5.h> // Packet headers
-
 void PacketSendRequest()
 {
 	struct PacketRequest RequestStruct;

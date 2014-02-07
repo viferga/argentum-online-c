@@ -34,15 +34,16 @@
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct Config AppConfig;			///< Application config
+struct ConfigData AppConfig;			///< Application config
 
 ////////////////////////////////////////////////////////////
 /// Basic error handler
 ////////////////////////////////////////////////////////////
-int32 ConfigErrorValue(uint32 Index, char Result)
+uint32 ConfigErrorValue(uint32 Index, uint32 Result)
 {
-	MessageError("Config", "An internal error ocurred : ID(%d) VALUE(%c).", Index, Result);
-	return CONFIG_ERROR;
+	MessageError("Config", "An internal error ocurred : ID(%d) VALUE(%d).", Index, Result);
+
+	return CONFIG_ERROR_INVALID;
 }
 
 ////////////////////////////////////////////////////////////
@@ -52,10 +53,10 @@ void ConfigInitialize()
 {
 	FILE * File;
 
-	if (fopen(&File, CONFIG_PATH, "r"))
+	if (fopen(&File, CONFIG_DEFAULT_PATH, "r"))
 	{
 		// Get data
-		fread(&AppConfig, sizeof(struct Config), 1, File);
+		fread(&AppConfig, sizeof(struct ConfigData), 1, File);
 
 		// Close it
 		fclose(File);
@@ -74,16 +75,16 @@ void ConfigInitialize()
 ////////////////////////////////////////////////////////////
 /// Configuration default seter
 ////////////////////////////////////////////////////////////
-void ConfigSetDefault(struct Config * Configuration)
+void ConfigSetDefault(struct ConfigData * Config)
 {
 	// Set all values as a default
-	Configuration->Language = LANGUAGE_ENGLISH;
-	Configuration->WindowStyle = Fullscreen;
-	Configuration->BitsPerPixel = 32;
-	Configuration->Vsync = true;
-	Configuration->Name[0] = NULLCHAR;
-	Configuration->Password[0] = NULLCHAR;
-	Configuration->GuiTemplate = 0;
+	Config->Language		= LANGUAGE_ENGLISH;
+	Config->WindowStyle		= Fullscreen;
+	Config->BitsPerPixel	= 32;
+	Config->Vsync			= true;
+	Config->Name[0]			= NULLCHAR;
+	Config->Password[0]		= NULLCHAR;
+	Config->GuiTemplate		= 0;
 }
 
 ////////////////////////////////////////////////////////////
@@ -93,9 +94,9 @@ bool ConfigSave()
 {
 	FILE * File;
 
-	if (!fopen(&File, CONFIG_PATH, "w"))
+	if (!fopen(&File, CONFIG_DEFAULT_PATH, "w"))
 	{
-		MessageError("ConfigDestroy", "An internal error ocurred : '%s' not found or corrupted.", CONFIG_PATH);
+		MessageError("ConfigDestroy", "An internal error ocurred : '%s' not found or corrupted.", CONFIG_DEFAULT_PATH);
 		return false;
 	}
 
@@ -104,7 +105,7 @@ bool ConfigSave()
 		ConfigSetDefault(&AppConfig);
 
 	// Put data
-	fwrite(&AppConfig, sizeof(struct Config), 1, File);
+	fwrite(&AppConfig, sizeof(struct ConfigData), 1, File);
 
 	// Close it
 	fclose(File);
@@ -115,16 +116,24 @@ bool ConfigSave()
 ////////////////////////////////////////////////////////////
 /// Check if the values are correct
 ////////////////////////////////////////////////////////////
-int32 ConfigCheckIntegrity(struct Config * Configuration)
+uint32 ConfigCheckIntegrity(struct ConfigData * Config)
 {
 	if (Configuration->Language > LANGUAGE_SIZE)
-		return ConfigErrorValue(CONFIG_LANGUAGE, Configuration->Language);
-	else if (Configuration->WindowStyle > Fullscreen)
-		return ConfigErrorValue(CONFIG_WINDOW_MODE, Configuration->WindowStyle);
-	else if (Configuration->BitsPerPixel > 32)
-		return ConfigErrorValue(CONFIG_WINDOW_BPP, Configuration->BitsPerPixel);
-	else if (Configuration->Vsync > 1)
-		return ConfigErrorValue(CONFIG_WINDOW_VSYNC, Configuration->Vsync);
+	{
+		return ConfigErrorValue(CONFIG_FLAG_LANGUAGE, Config->Language);
+	}
+	else if (Config->WindowStyle > Fullscreen)
+	{
+		return ConfigErrorValue(CONFIG_FLAG_WINDOW_MODE, Config->WindowStyle);
+	}
+	else if (Config->BitsPerPixel > 32)
+	{
+		return ConfigErrorValue(CONFIG_FLAG_WINDOW_BPP, Config->BitsPerPixel);
+	}
+	else if (Config->Vsync > 1)
+	{
+		return ConfigErrorValue(CONFIG_FLAG_WINDOW_VSYNC, Config->Vsync);
+	}
 
 	return true;
 }
@@ -132,7 +141,7 @@ int32 ConfigCheckIntegrity(struct Config * Configuration)
 ////////////////////////////////////////////////////////////
 /// Configuration getter
 ////////////////////////////////////////////////////////////
-struct Config * ConfigGet()
+struct ConfigData * ConfigGet()
 {
 	return &AppConfig;
 }
@@ -140,10 +149,10 @@ struct Config * ConfigGet()
 ////////////////////////////////////////////////////////////
 /// Get values of config from an id
 ////////////////////////////////////////////////////////////
-char * ConfigToString(char * ID)
+char * ConfigToString(char * Id)
 {
-	if		(strncmp(ID, "USER", 4) == 0)		return ConfigGet()->Name;
-	else if (strncmp(ID, "PASSWORD", 8) == 0)	return ConfigGet()->Password;
+	if		(strncmp(Id, "USER", 4) == 0)		return ConfigGet()->Name;
+	else if (strncmp(Id, "PASSWORD", 8) == 0)	return ConfigGet()->Password;
 	// else if (strncmp(ID, "LANG", 4) == 0)		return 
 	// else if (strncmp(ID, "WSTYLE", 6) == 0)		return
 

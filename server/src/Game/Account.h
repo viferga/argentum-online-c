@@ -29,45 +29,11 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Game/Character.h>
-
-////////////////////////////////////////////////////////////
-// Definitions
-////////////////////////////////////////////////////////////
-#define ACCOUNT_PLAYER_NO_LOGGED		-1
-#define ACCOUNT_NAME_MAX_SIZE			0x40
-#define ACCOUNT_PASS_MAX_SIZE			0x40
-#define ACCOUNT_MAIL_MAX_SIZE			0xFF
-#define ACCOUNT_PLAYER_MAX_SIZE			0x06
-
-#define ACCOUNT_LOG_IN_ERROR_NONE		0x00
-#define ACCOUNT_LOG_IN_ERROR_LOGGED		0x01
-#define ACCOUNT_LOG_IN_ERROR_BAN		0x02
-#define ACCOUNT_LOG_IN_ERROR_PASSWORD	0x03
-#define ACCOUNT_LOG_IN_ERROR_NAME		0x04
-
-#define	ACCOUNT_LOG_OUT_ERROR_NONE		0x00
-#define ACCOUNT_LOG_OUT_ERROR_NOT_EXIT	0x01
+#include <Game/AccountDef.h>
 
 ////////////////////////////////////////////////////////////
 // Member Data
 ////////////////////////////////////////////////////////////
-struct AccountPlayerInfo
-{
-	char							Name[PLAYER_NAME_MAX_SIZE];
-	uint16							Level;
-	uint32							Gold;
-	bool							Dead;
-
-	struct PlayerAparenceInfo
-	{
-		uint32 Head;
-		uint32 Body;
-		uint32 Footwear;
-	}								Aparence;
-
-};
-
 struct AccountData 
 {
 	uint32						Id;									///< Account id

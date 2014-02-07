@@ -63,7 +63,7 @@ bool ApplicationInitialize()
 		return false;
 
 	// Initialize protocol
-	if (!ProtocolInitialize(12993))
+	if (!ProtocolInitialize(NETWORK_CONNECTION_PORT))
 		return false;
 
 	// Initialize console

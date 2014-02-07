@@ -785,6 +785,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\common\src\Network\ProtocolDef.h"
+					>
+				</File>
+				<File
 					RelativePath="..\..\common\src\Network\Socket.h"
 					>
 				</File>
@@ -798,6 +802,10 @@
 				>
 				<File
 					RelativePath="..\src\Game\Account.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Game\AccountDef.h"
 					>
 				</File>
 				<File

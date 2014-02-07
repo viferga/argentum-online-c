@@ -29,159 +29,44 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Types.h>
-#include <Network/Socket.h>
+#include <Network/ProtocolDef.h>		///< Network includes
 
 ////////////////////////////////////////////////////////////
-// Protocol parser definitions
+// Protocol connection definitions
 ////////////////////////////////////////////////////////////
-#define PARSER_WAITING_PREAMBLE		0
-#define PARSER_WAITING_TYPE			1
-#define PARSER_WAITING_CODE			2
-#define PARSER_WAITING_LENGTH		3
-#define PARSER_WAITING_CLENGTH		4
-#define PARSER_WAITING_DATA			5
-
-////////////////////////////////////////////////////////////
-// Protocol data definitions
-////////////////////////////////////////////////////////////
-#define NETWORK_BUFFER_LENGTH		0xFD		///< (Data Size - Packet Header)
-#define NETWORK_PREAMBLE			0x73		///< Parser Preamble
-#define NETWORK_CONNECTION_PORT		12993		///< Server Port
-#define NETWORK_CONNECTION_IP		"127.0.0.1"	///< Server IP
+#define NETWORK_CONNECTION_IP				"127.0.0.1"	///< Default Server IP
 
 ////////////////////////////////////////////////////////////
 // Protocol connection status definitions
 ////////////////////////////////////////////////////////////
-#define NETWORK_CONNECTED			0x00
-#define NETWORK_DISCONNECTED		0x01
-#define NETWORK_ERROR				0x02
-#define NETWORK_DESTROYED			0x03
+#define NETWORK_STATUS_INITIALIZED			0x00
+#define NETWORK_STATUS_CONNECTED			0x01
+#define NETWORK_STATUS_DISCONNECTED			0x02
+#define NETWORK_STATUS_ERROR				0x03
+#define NETWORK_STATUS_DESTROYED			0x04
 
 ////////////////////////////////////////////////////////////
-// Protocol packet definitions
+// Packet definition
 ////////////////////////////////////////////////////////////
-#define NETWORK_TYPE_ERROR					0x00	///< Error packet (0)
-#	define NETWORK_CODE_ERR_TYPE_INVALID	0x00		///< Generic invalid type error
-#	define NETWORK_CODE_ERR_CODE_INVALID	0x01		///< Generic invalid code error
-
-#	define NETWORK_CODE_ERR_REQ_INVALID		0x02		///< Request (User Login Error)
-
-#	define NETWORK_CODE_ERR_ACC_INVALID		0x03		///< Account (Account Login Error)
-#	define NETWORK_CODE_ERR_ACC_LOGGED		0x04
-#	define NETWORK_CODE_ERR_ACC_BAN			0x05
-#	define NETWORK_CODE_ERR_ACC_PASSW		0x07
-
-#	define NETWORK_CODE_ERR_PLY_INVALID		0x08		///< Player (Player Login Error)
-#	define NETWORK_CODE_ERR_PLY_LOGGED		0x09
-#	define NETWORK_CODE_ERR_PLY_BAN			0x0A
-#	define NETWORK_CODE_ERR_PLY_NOT_EXIT	0x0B		///< Player (Player Logout Error)
-
-#define NETWORK_TYPE_LOG_IN					0x01	///< Login packet (1) - (todo: convert to centralized login)
-#	define NETWORK_CODE_LOG_IN_REQUEST		0x00		///< Request (check client integrity)
-#	define NETWORK_CODE_LOG_IN_ACCOUNT		0x01		///< Account Login
-#	define NETWORK_CODE_LOG_IN_PLAYER		0x02		///< Player Login
-#	define NETWORK_CODE_LOG_IN_PALYER_ACK	0x03		///< Player Login Ack (send all world data)
-
-#define NETWORK_TYPE_LOG_OUT				0x02	///< Logout packet (2)
-#	define NETWORK_CODE_LOG_OUT_PLAYER		0x00		///< Player Logout Request
-#	define NETWORK_CODE_LOG_OUT_ACCOUNT		0x01		///< Account Logout Request
-
-#define NETWORK_TYPE_WORLD					0x03	///< World packet (3)
-#	define NETWORK_CODE_WORLD_CHECK			0x00		///< World Integrity Check
-#	define NETWORK_CODE_WORLD_PRELOAD		0x02		///< World Preloading (Check Ack)
-#	define NETWORK_CODE_WORLD_LOAD			0x03		///< World Loading (Related to Update)
-#	define NETWORK_CODE_WORLD_DOWNLOAD		0x04		///< World Donwloading (Check Error Response)
-#	define NETWORK_CODE_WORLD_UPDATE		0x05		///< World Entity Update
-
-#define NETWORK_TYPE_MOVEMENT				0x04	///< Movement packet (4)
-#	define NETWORK_CODE_MOVEMENT_WALK		0x00		///< Movement Walk
-#	define NETWORK_CODE_MOVEMENT_RUN		0x01		///< Movement Run
-#	define NETWORK_CODE_MOVEMENT_JUMP		0x02		///< Movement Jump
-#	define NETWORK_CODE_MOVEMENT_FLY		0x03		///< Movement Fly
-#	define NETWORK_CODE_MOVEMENT_RIDE		0x04		///< Movement Ride Pet
-
-#define NETWORK_TYPE_TALK					0x05	///< Talk packet (5) - (todo: convert to udp)
-#	define NETWORK_CODE_TALK_PUBLIC			0x00		///< Talk to public (area)
-#	define NETWORK_CODE_TALK_PLAYER			0x01		///< Talk to player (private player)
-#	define NETWORK_CODE_TALK_CLAN			0x02		///< Talk to clan (private clan)
-#	define NETWORK_CODE_TALK_BROADCAST		0x03		///< Talk to all (console broadcast)
-#	define NETWORK_CODE_TALK_GMS			0x04		///< Talk to GMs only (private GMs)
+#define IncomingPacketData ServerToClientPacketData
+#define OutgoingPacketData ClientToServerPacketData
 
 ////////////////////////////////////////////////////////////
-// Member data
+// Connection data
 ////////////////////////////////////////////////////////////
-struct PacketError				// Incoming / Outgoing
+
+struct ConnectionData
 {
-	uint8 Code;
+    uint32						ParserStatus;		///< Parser state
+	uint32						CurrentLength;		///< Current lenght data
+	union IncomingPacketData	Incoming;			///< Incoming packet data
+	union OutgoingPacketData	Outgoing;			///< Outgoing packet data
+	struct SocketData			Socket;				///< Socket data
+	uint32						Status;				///< Connection status controller
+	Thread						SocketThread;		///< Protocol thread proc
+	Mutex						SocketMutexData;	///< Mutex for the socket proc
 
-	// Attributes
-	// int8 Payload[1];
-};
-
-struct PacketLoginRequest		// Outgoing
-{
-    uint8 MD5[0x10];
-
-	struct
-	{
-		uint8 Major, Minor, Revision;
-	} Version;
-};
-
-struct PacketLoginAccount		// Outgoing
-{
-    char Account[ACCOUNT_NAME_SIZE];
-    char Password[ACCOUNT_PASS_SIZE];
-};
-
-struct PacketLoginAccountAck	// Incoming
-{
-	uint32 Count;
-	struct AccountPlayerInfo * Players;
-};
-
-struct PacketLoginPlayer		// Outgoing
-{
-	uint8 Index; //< Index of the player to log in
-};
-
-union IncomingPacketData
-{
-	struct PacketError				Error;
-	struct PacketLoginAccountAck	AccountAck;
-    char 							Buffer[NETWORK_BUFFER_LENGTH];
-};
-
-union OutgoingPacketData
-{
-	struct PacketError				Error;
-	struct PacketLoginRequest		Request;
-	struct PacketLoginAccount		Account;
-	struct PacketLoginPlayer		Player;
-    char 							Buffer[NETWORK_BUFFER_LENGTH];
-};
-
-struct Connection
-{
-    int32						Parser;			///< Parser state
-    uint8						Type;			///< Packet type
-	uint8						Code;			///< Packet type code
-    uint8 						PacketLength;	///< Packet data length
-	uint8						CurrentLength;	///< Current length data
-	union IncomingPacketData	IncomingPacket;	///< Incoming packet data
-	union OutgoingPacketData	OutgoingPacket;	///< Outgoing packet data
-
-};
-
-struct Connection NetworkConnection; ///< Connection declare
-
-////////////////////////////////////////////////////////////
-/// Switch on/off the socket listener
-///
-/// \return Nothing
-////////////////////////////////////////////////////////////
-// void ConnectionSwitch(bool value);
+}								NetworkConnection;	///< Connection declare
 
 ////////////////////////////////////////////////////////////
 /// Initialize the connection with server
@@ -208,31 +93,9 @@ void ProtocolConnect();
 bool ProtocolDisconnect();
 
 ////////////////////////////////////////////////////////////
-/// Get the client socket
-////////////////////////////////////////////////////////////
-void ProtocolGetSocket(struct SocketData * Copy);
-
-////////////////////////////////////////////////////////////
 /// Get the client connection status
 ////////////////////////////////////////////////////////////
 uint32 ProtocolGetStatus();
-
-////////////////////////////////////////////////////////////
-/// Set the client connection status
-////////////////////////////////////////////////////////////
-void ProtocolSetStatus(uint32 Status);
-
-////////////////////////////////////////////////////////////
-/// Protocol send data procediment
-///
-/// \param Type : Protocol type ID
-/// \param Code : Protocol type code ID
-/// \param Data : Data to send
-/// \param Size : Size of data
-///
-/// \return Nothing
-////////////////////////////////////////////////////////////
-void ProtocolSendData(uint8 Type, uint8 Code, void * Data, int8 Size);
 
 ////////////////////////////////////////////////////////////
 /// Listen procediment
@@ -244,12 +107,12 @@ void ProtocolListen();
 ////////////////////////////////////////////////////////////
 /// Parser procediment
 ///
-/// \param Data : buffer recive data
-/// \param DataSize : buffer size data
+/// \param Buffer : stream of bytes (data buffer)
+/// \param BufferSize : size of the data buffer
 ///
 /// \return Nothing
 ////////////////////////////////////////////////////////////
-void ProtocolParser(int8 * Data, int32 DataSize);
+bool ProtocolParser(uint8 * Buffer, uint32 BufferSize);
 
 ////////////////////////////////////////////////////////////
 /// Incoming data manager procediment
@@ -257,5 +120,20 @@ void ProtocolParser(int8 * Data, int32 DataSize);
 /// \return true : If the managment was sucessful
 ////////////////////////////////////////////////////////////
 bool ProtocolHandleData();
+
+////////////////////////////////////////////////////////////
+/// Protocol send data procediment
+///
+/// \param Type : Protocol type ID
+/// \param Code : Protocol type code ID
+///
+/// \return Nothing
+////////////////////////////////////////////////////////////
+void ProtocolSendData(uint8 Type, uint8 Code);
+
+////////////////////////////////////////////////////////////
+// Packet senders
+////////////////////////////////////////////////////////////
+void PacketSendRequest();
 
 #endif // NETWORK_PROTOCOL_H

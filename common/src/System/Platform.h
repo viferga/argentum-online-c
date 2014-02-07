@@ -59,6 +59,8 @@ void SystemSetProcessorAffinity();
 #include <CoreFoundation/CoreFoundation.h>
 #include <System/IOHelper.h>
 
+#define SYSTEM_PLATFORM_WORKING_DIRECTORY_SIZE 0x1000
+
 ////////////////////////////////////////////////////////////
 /// Under Mac OS X, when launching an application from the Finder,
 /// the default working directory is the user home directory ;
@@ -71,7 +73,7 @@ void SystemSetProcessorAffinity();
 ////////////////////////////////////////////////////////////
 void InitializeWorkingDirectory(void)
 {
-	char PathBuffer[4096];
+	uint8 PathBuffer[SYSTEM_PLATFORM_WORKING_DIRECTORY_SIZE];
 	bool Encoded = false;
 
 	// Get the application bundle
@@ -87,7 +89,7 @@ void InitializeWorkingDirectory(void)
 	assert(AbsoluteURL != NULL);
 
 	// Get the path as C string
-	Encoded = CFURLGetFileSystemRepresentation(AbsoluteURL, true, (uint8 *)PathBuffer, 4096);
+	Encoded = CFURLGetFileSystemRepresentation(AbsoluteURL, true, (uint8*)PathBuffer, SYSTEM_PLATFORM_WORKING_DIRECTORY_SIZE);
 	assert(Encoded);
 
 	// Set the working directory

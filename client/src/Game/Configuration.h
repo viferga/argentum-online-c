@@ -30,30 +30,34 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Types.h>
+#include <Game/AccountDef.h>
 #include <Window/Window.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define CONFIG_PATH				"data/config"
-#define CONFIG_ERROR			-1
-#define CONFIG_LANGUAGE			0x00
-#define CONFIG_WINDOW_MODE		0x01
-#define CONFIG_WINDOW_BPP		0x02
-#define CONFIG_WINDOW_VSYNC		0x03
+#define CONFIG_DEFAULT_PATH			"data/config"
+#define CONFIG_ERROR_INVALID		0xFFFFFFFF
+#define CONFIG_FLAG_LANGUAGE		0x00000001 << 0x00
+#define CONFIG_FLAG_WINDOW_MODE		0x00000001 << 0x01
+#define CONFIG_FLAG_WINDOW_BPP		0x00000001 << 0x02
+#define CONFIG_FLAG_WINDOW_VSYNC	0x00000001 << 0x03
+#define CONFIG_FLAG_NAME			0x00000001 << 0x04
+#define CONFIG_FLAG_PASSWORD		0x00000001 << 0x05
+#define CONFIG_FLAG_TEMPLATE		0x00000001 << 0x06
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct Config
+struct ConfigData
 {
-	uint32 Language;			///< (Spanish, English)
-	enum Style WindowStyle;		///< (NonStyle, Fullscreen)
-	uint32 BitsPerPixel;		///< (16, 24, 32)
-	bool Vsync;					///< (enabled, disabled)
-	char Name[0x40];			///< User name
-	char Password[0x40];		///< User password
-	uint32 GuiTemplate;			///< Graphical user interface template
+	uint32		Language;							///< (Spanish, English)
+	enum Style	WindowStyle;						///< (NonStyle, Fullscreen)
+	uint32		BitsPerPixel;						///< (16, 24, 32)
+	bool		Vsync;								///< (enabled, disabled)
+	char		Name[ACCOUNT_NAME_MAX_SIZE];		///< User name
+	char		Password[ACCOUNT_PASS_MAX_SIZE];	///< User password
+	uint32		GuiTemplate;						///< Graphical user interface template
 };
 
 ////////////////////////////////////////////////////////////
@@ -64,7 +68,7 @@ void ConfigInitialize();
 ////////////////////////////////////////////////////////////
 /// Configuration default seter
 ////////////////////////////////////////////////////////////
-void ConfigSetDefault(struct Config * Configuration);
+void ConfigSetDefault(struct ConfigData * Config);
 
 ////////////////////////////////////////////////////////////
 /// Configuration save data
@@ -74,16 +78,16 @@ bool ConfigSave();
 ////////////////////////////////////////////////////////////
 /// Check if the values are correct
 ////////////////////////////////////////////////////////////
-int32 ConfigCheckIntegrity(struct Config * Configuration);
+uint32 ConfigCheckIntegrity(struct ConfigData * Config);
 
 ////////////////////////////////////////////////////////////
 /// Configuration getter
 ////////////////////////////////////////////////////////////
-struct Config * ConfigGet();
+struct ConfigData * ConfigGet();
 
 ////////////////////////////////////////////////////////////
 /// Get values of config from an id
 ////////////////////////////////////////////////////////////
-char * ConfigToString(char * ID);
+char * ConfigToString(char * Id);
 
 #endif // GAME_CONFIGURATION_H
