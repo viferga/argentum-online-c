@@ -817,6 +817,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\common\src\Game\CharacterDef.h"
+					>
+				</File>
+				<File
 					RelativePath="..\src\Game\Console.h"
 					>
 				</File>

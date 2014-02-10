@@ -186,4 +186,11 @@ cassert(sizeof(float64) == 8);
 #	endif
 #endif
 
+////////////////////////////////////////////////////////////
+// Generic function parameter evaluator macro (avoid warning)
+////////////////////////////////////////////////////////////
+#ifndef unused_param
+#	define unused_param(arg) do { (void)arg; } while (0)
+#endif
+
 #endif // TYPES_H

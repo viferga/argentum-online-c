@@ -29,36 +29,12 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Types.h>
+#include <Game/CharacterDef.h>
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct Char
-{
-	uint16 Body, Head, Helmet, Weapon, Shield;	///< Appearance
 
-};
-
-/*
-enum CharControls
-{
-	Up = 1 << 0,
-	Down = 1 << 1,
-	Left = 1 << 2,
-	Right = 1 << 3,
-	
-	UpLeft = Up | Left,
-	UpRight = Up | Right,
-	DownLeft = Down | Left,
-	DownRight = Down | Right,
-	
-	// Invalid controls
-	UpDown = Up | Down,
-	LeftRight = Right | Left
-};
-http://jonmacey.blogspot.com.es/search?updated-max=2012-02-17T04:22:00-08:00&max-results=7&start=14&by-date=false
-*/
 
 ////////////////////////////////////////////////////////////
 // Methods

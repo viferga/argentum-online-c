@@ -545,6 +545,14 @@
 					>
 				</File>
 				<File
+					RelativePath="..\src\Game\Npc.c"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Game\Player.c"
+					>
+				</File>
+				<File
 					RelativePath="..\src\Game\User.c"
 					>
 				</File>
@@ -1019,6 +1027,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\common\src\Game\CharacterDef.h"
+					>
+				</File>
+				<File
 					RelativePath="..\src\Game\Configuration.h"
 					>
 				</File>
@@ -1040,6 +1052,14 @@
 				</File>
 				<File
 					RelativePath="..\src\Game\Login.h"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Game\Npc.h"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Game\Player.h"
 					>
 				</File>
 				<File
