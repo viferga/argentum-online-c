@@ -603,6 +603,26 @@
 				Name="Scene"
 				>
 			</Filter>
+			<Filter
+				Name="Signal"
+				>
+				<File
+					RelativePath="..\..\common\src\Signal\Dispatcher.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Signal\Event.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Signal\Policy.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Signal\Scheduler.c"
+					>
+				</File>
+			</Filter>
 		</Filter>
 		<Filter
 			Name="Headers"
@@ -904,6 +924,26 @@
 			<Filter
 				Name="Scene"
 				>
+			</Filter>
+			<Filter
+				Name="Signal"
+				>
+				<File
+					RelativePath="..\..\common\src\Signal\Dispatcher.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Signal\Event.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Signal\Policy.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Signal\Scheduler.h"
+					>
+				</File>
 			</Filter>
 		</Filter>
 	</Files>
