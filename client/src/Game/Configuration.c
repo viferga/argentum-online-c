@@ -118,7 +118,7 @@ bool ConfigSave()
 ////////////////////////////////////////////////////////////
 uint32 ConfigCheckIntegrity(struct ConfigData * Config)
 {
-	if (Configuration->Language > LANGUAGE_SIZE)
+	if (Config->Language > LANGUAGE_SIZE)
 	{
 		return ConfigErrorValue(CONFIG_FLAG_LANGUAGE, Config->Language);
 	}

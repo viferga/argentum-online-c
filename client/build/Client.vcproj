@@ -1059,7 +1059,15 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\common\src\Game\NpcDef.h"
+					>
+				</File>
+				<File
 					RelativePath="..\src\Game\Player.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Game\PlayerDef.h"
 					>
 				</File>
 				<File

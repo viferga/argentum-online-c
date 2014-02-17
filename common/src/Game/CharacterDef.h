@@ -67,19 +67,19 @@ struct CharacterAparence
 
 enum CharacterMovement
 {
-	Up			= 0x01 << 0x00,
-	Down		= 0x01 << 0x01,
-	Left		= 0x01 << 0x02,
-	Right		= 0x01 << 0x03,
+	MoveUp			= 0x01 << 0x00,
+	MoveDown		= 0x01 << 0x01,
+	MoveLeft		= 0x01 << 0x02,
+	MoveRight		= 0x01 << 0x03,
 	
-	UpLeft		= Up | Left,
-	UpRight		= Up | Right,
-	DownLeft	= Down | Left,
-	DownRight	= Down | Right,
+	MoveUpLeft		= MoveUp | MoveLeft,
+	MoveUpRight		= MoveUp | MoveRight,
+	MoveDownLeft	= MoveDown | MoveLeft,
+	MoveDownRight	= MoveDown | MoveRight,
 	
 	// Invalid controls
-	UpDown		= Up | Down,
-	LeftRight	= Right | Left
+	MoveUpDown		= MoveUp | MoveDown,
+	MoveLeftRight	= MoveRight | MoveLeft
 };
 
 struct CharacterData

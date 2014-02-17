@@ -34,17 +34,9 @@
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
-/// Character create
-////////////////////////////////////////////////////////////
-struct Char * CharacterCreate()
-{
-	return (struct Char*)malloc(sizeof(struct Char));
-}
-
-////////////////////////////////////////////////////////////
 /// Character initialize
 ////////////////////////////////////////////////////////////
-void CharacterInitialize(uint16 Body, uint16 Head, uint16 Helmet, uint16 Weapon, uint16 Shield)
+void CharacterInitialize(struct CharacterData * Character, uint16 Body, uint16 Head, uint16 Helmet, uint16 Weapon, uint16 Shield)
 {
 
 }
@@ -52,7 +44,7 @@ void CharacterInitialize(uint16 Body, uint16 Head, uint16 Helmet, uint16 Weapon,
 ////////////////////////////////////////////////////////////
 /// Character erase
 ////////////////////////////////////////////////////////////
-void CharacterErase(struct Char * Character)
+void CharacterErase(struct CharacterData * Character)
 {
 
 }
@@ -60,7 +52,7 @@ void CharacterErase(struct Char * Character)
 ////////////////////////////////////////////////////////////
 /// Character destroy
 ////////////////////////////////////////////////////////////
-void CharacterDestroy(struct Char * Character)
+void CharacterDestroy(struct CharacterData * Character)
 {
 
 }
