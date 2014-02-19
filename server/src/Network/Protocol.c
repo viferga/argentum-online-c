@@ -198,9 +198,8 @@ uint32 ProtocolPacketGetSize(struct UserData * User)
 
 				case NETWORK_CODE_LOG_IN_ACCOUNT :
 				{
-					// Count + Players * Count
-					return sizeof(uint8) +
-						   sizeof(struct AccountPlayerInfo) * User->Connection.Outgoing.Packet.LoginAccountAck.Count;
+					// Players * Count
+					return sizeof(struct AccountPlayerInfo) * User->Connection.Outgoing.Packet.LoginAccountAck.Count;
 				}
 
 				case NETWORK_CODE_LOG_IN_PLAYER :

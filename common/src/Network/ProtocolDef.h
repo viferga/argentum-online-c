@@ -194,8 +194,8 @@ struct PacketLoginAccount		// Client -> Server
 
 struct PacketLoginAccountAck	// Server -> Client
 {
-	uint8 Count;
-	struct AccountPlayerInfo Players[ACCOUNT_PLAYER_MAX_SIZE];
+	struct AccountPlayerInfo	Players[ACCOUNT_PLAYER_MAX_SIZE];
+	uint8						Count; //	Count of players (must be at the end)
 };
 
 struct PacketLoginPlayer		// Client -> Server
@@ -237,26 +237,26 @@ struct PacketWorldDownload		// Server -> Client
 
 struct PacketWorldUpdate		// Server -> Client
 {								//	In case of modify, check size constrait
-	uint8 EntityCount;
-
 	struct
 	{
 		uint32				Index;
 		struct Vector3f		Position;
 		struct Vector3f		Rotation;
 	} EntityList[NETWORK_TYPE_WORLD_UPDATE_LENGTH];
+
+	uint8					Count; //	Count of entities (must be at the end)
 };
 
 struct PacketWorldModify		// Server -> Client
 {
-	uint8 EntityCount;
-
 	struct
 	{
 		uint32				Index;
 		// ...
 		// todo
 	} EntityPropertyList[NETWORK_TYPE_WORLD_MODIFY_LENGTH];
+
+	uint8					Count; //	Count of entities (must be at the end)
 };
 
 

@@ -189,6 +189,166 @@ void ProtocolListen()
 }
 
 ////////////////////////////////////////////////////////////
+/// Get properly the size of an outgoing packet
+////////////////////////////////////////////////////////////
+uint32 ProtocolPacketGetSize()
+{
+	// todo
+
+	switch (NetworkConnection.Outgoing.Header.Type)
+	{
+		case NETWORK_TYPE_ERROR :
+		{
+			return NETWORK_PACKET_DATA_EMPTY;
+		}
+
+		case NETWORK_TYPE_LOG_IN :
+		{
+			switch (NetworkConnection.Outgoing.Header.Code)
+			{
+				case NETWORK_CODE_LOG_IN_REQUEST :
+				{
+					return sizeof(struct PacketLoginRequest);
+				}
+
+				case NETWORK_CODE_LOG_IN_ACCOUNT :
+				{
+					return sizeof(struct PacketLoginAccount);
+				}
+
+				case NETWORK_CODE_LOG_IN_PLAYER :
+				{
+					return sizeof(struct PacketLoginPlayer);
+				}
+			}
+
+			break;
+		}
+
+		case NETWORK_TYPE_LOG_OUT :
+		{
+			switch (NetworkConnection.Outgoing.Header.Code)
+			{
+				case NETWORK_CODE_LOG_OUT_ACCOUNT :
+				{
+					return NETWORK_PACKET_DATA_EMPTY;
+				}
+
+				case NETWORK_CODE_LOG_OUT_PLAYER :
+				{
+					return NETWORK_PACKET_DATA_EMPTY;
+				}
+			}
+
+			break;
+		}
+
+		case NETWORK_TYPE_WORLD :
+		{
+			switch (NetworkConnection.Outgoing.Header.Code)
+			{
+				case NETWORK_CODE_WORLD_CHECK :
+				{
+					return sizeof(struct PacketWorldCheck);
+				}
+			}
+
+			break;
+		}
+	}
+	
+
+	// If invalid type or code
+	return NETWORK_PACKET_INVALID_SIZE;
+}
+
+////////////////////////////////////////////////////////////
+/// Check properly the size of an incoming packet
+////////////////////////////////////////////////////////////
+bool ProtocolPacketCheckSize()
+{
+	uint32 Size = NetworkConnection.Incoming.Header.DataSize;
+
+	switch (NetworkConnection.Incoming.Header.Type)
+	{
+		case NETWORK_TYPE_ERROR :
+		{
+			return (Size == NETWORK_PACKET_DATA_EMPTY);
+		}
+
+		case NETWORK_TYPE_LOG_IN :
+		{
+			switch (NetworkConnection.Incoming.Header.Code)
+			{
+				case NETWORK_CODE_LOG_IN_REQUEST :
+				{
+					return (Size == NETWORK_PACKET_DATA_EMPTY);
+				}
+
+				case NETWORK_CODE_LOG_IN_ACCOUNT :
+				{
+					return (Size % sizeof(struct AccountPlayerInfo) == 0);
+				}
+
+				case NETWORK_CODE_LOG_IN_PLAYER :
+				{
+					return (Size == sizeof(struct PacketLoginPlayerAck));
+				}
+			}
+
+			break;
+		}
+
+		case NETWORK_TYPE_LOG_OUT :
+		{
+			switch (NetworkConnection.Incoming.Header.Code)
+			{
+				case NETWORK_CODE_LOG_OUT_ACCOUNT :
+				{
+					return (Size == NETWORK_PACKET_DATA_EMPTY);
+				}
+
+				case NETWORK_CODE_LOG_OUT_PLAYER :
+				{
+					return (Size == NETWORK_PACKET_DATA_EMPTY);
+				}
+			}
+
+			break;
+		}
+
+		case NETWORK_TYPE_ENVIRONMENT :
+		{
+			switch (NetworkConnection.Incoming.Header.Code)
+			{
+				case NETWORK_CODE_ENVIRONMENT_AUDIO :
+				{
+					return (Size == sizeof(struct PacketEnvironmentAudio));
+				}
+
+				case NETWORK_CODE_ENVIRONMENT_SOUND :
+				{
+					return (Size == sizeof(struct PacketEnvironmentSound));
+				}
+
+				case NETWORK_CODE_ENVIRONMENT_FOG :
+				{
+					return (Size == sizeof(struct PacketEnvironmentFog) ||
+							Size == NETWORK_PACKET_DATA_EMPTY);
+				}
+			}
+
+			break;
+		}
+	}
+
+
+
+	// Invalid size
+	return false;
+}
+
+////////////////////////////////////////////////////////////
 /// Protocol parser
 ////////////////////////////////////////////////////////////
 bool ProtocolParser(uint8 * Buffer, uint32 BufferSize)
@@ -298,6 +458,8 @@ bool ProtocolParser(uint8 * Buffer, uint32 BufferSize)
 			}
 		}
 	}
+
+	return false;
 }
 
 ////////////////////////////////////////////////////////////
@@ -432,24 +594,22 @@ void ProtocolSendData(uint8 Type, uint8 Code)
 ////////////////////////////////////////////////////////////
 void PacketSendRequest()
 {
-	struct PacketRequest RequestStruct;
-
 	// Get MD5 File
 	#if COMPILE_TYPE == RELEASE_MODE
         #if PLATFORM_TYPE == PLATFORM_WINDOWS
-            MD5File("Client.exe", RequestStruct.MD5);
+            MD5File("Client.exe", NetworkConnection.Outgoing.Packet.Request.MD5);
         #else
-            MD5File("Client", RequestStruct.MD5);
+            MD5File("Client", NetworkConnection.Outgoing.Packet.Request.MD5);
         #endif
 	#else
-		strcpy((char*)RequestStruct.MD5, "abcdefghijklmnop");
+		strcpy((char*)NetworkConnection.Outgoing.Packet.Request.MD5, "abcdefghijklmnop");
 	#endif
 
 	// Update application version
-	RequestStruct.AppMajor		= APPLICATION_MAJOR_VERSION;
-	RequestStruct.AppMinor		= APPLICATION_MINOR_VERSION;
-	RequestStruct.AppRevision	= APPLICATION_MICRO_VERSION;
+	NetworkConnection.Outgoing.Packet.Request.Version.Major		= APPLICATION_MAJOR_VERSION;
+	NetworkConnection.Outgoing.Packet.Request.Version.Minor		= APPLICATION_MINOR_VERSION;
+	NetworkConnection.Outgoing.Packet.Request.Version.Revision	= APPLICATION_MICRO_VERSION;
 
 	// Send packet
-	ProtocolSendData(NETWORK_TYPE_LOGIN, NETWORK_CODE_REQUEST, &RequestStruct, sizeof(struct PacketRequest));
+	ProtocolSendData(NETWORK_TYPE_LOG_IN, NETWORK_CODE_LOG_IN_REQUEST);
 }
