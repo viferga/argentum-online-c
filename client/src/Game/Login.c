@@ -61,9 +61,9 @@ void LoginInitialize()
 	AccountWindow = GuiGetWindow("frmAccMain");
 
 	// Obtain widget references
-	//UserTextBox = GuiWindowGetWidget(LoginWindow, "txtUser");
-	//PasswordTextBox = GuiWindowGetWidget(LoginWindow, "txtPassword");
-	//AccountList = GuiWindowGetWidget(AccountWindow, "lstPlayers");
+	UserTextBox = GuiWindowGetWidget(LoginWindow, "txtUser");
+	PasswordTextBox = GuiWindowGetWidget(LoginWindow, "txtPassword");
+	AccountList = GuiWindowGetWidget(AccountWindow, "lstPlayers");
 }
 
 ////////////////////////////////////////////////////////////
@@ -72,14 +72,11 @@ void LoginInitialize()
 void LoginConnect_ButtonReleased(struct MouseButtonEvent * ButtonEvent)
 {
 	// Copy the data
-	//strcpy(UserGetData()->Name, UserTextBox->Text);
-	//strcpy(UserGetData()->Password, PasswordTextBox->Text);
+	strcpy(UserGetData()->Account.Name, UserTextBox->Text);
+	strcpy(UserGetData()->Account.Password, PasswordTextBox->Text);
 
 	// Login
-	//ProtocolConnect(); // Show in render "Connecting..."
-
-	// Debug (this should be in packet ack)
-	AccountOpen();
+	ProtocolConnect(); // Show in render "Connecting..."
 }
 
 ////////////////////////////////////////////////////////////
@@ -223,7 +220,7 @@ void AccountClose()
 		GuiCloseWindow(AccountWindow);
 
 		// Close socket connection
-		//ProtocolDisconnect();
+		ProtocolDisconnect();
 		
 		// Go back to login panel
 		GameSetStatus(GAME_LOGIN);

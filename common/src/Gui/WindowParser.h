@@ -73,16 +73,17 @@
 #define GUI_PARSER_VALUE_EVENT			"_"
 
 #define GUI_PARAMETER_ERROR				0x00
-#define GUI_PARAMETER_TEXT				0x01
-#define GUI_PARAMETER_STYLE				0x02
-#define GUI_PARAMETER_X					0x03
-#define GUI_PARAMETER_Y					0x04
-#define GUI_PARAMETER_HEIGHT			0x05
-#define GUI_PARAMETER_WIDTH				0x06
-#define GUI_PARAMETER_FONTSIZE			0x07
-#define GUI_PARAMETER_LENGTH			0x08
-#define GUI_PARAMETER_HIDE				0x09
-#define GUI_PARAMETER_EVENT				0x0A
+#define GUI_PARAMETER_NAME				0x01
+#define GUI_PARAMETER_TEXT				0x02
+#define GUI_PARAMETER_STYLE				0x03
+#define GUI_PARAMETER_X					0x04
+#define GUI_PARAMETER_Y					0x05
+#define GUI_PARAMETER_HEIGHT			0x06
+#define GUI_PARAMETER_WIDTH				0x07
+#define GUI_PARAMETER_FONTSIZE			0x08
+#define GUI_PARAMETER_LENGTH			0x09
+#define GUI_PARAMETER_HIDE				0x0A
+#define GUI_PARAMETER_EVENT				0x0B
 
 ////////////////////////////////////////////////////////////
 /// Initialize the template and window functions

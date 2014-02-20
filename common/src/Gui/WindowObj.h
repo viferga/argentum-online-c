@@ -84,4 +84,9 @@ void GuiWindowRender(struct GuiWindow * Window, bool Focused);
 ////////////////////////////////////////////////////////////
 uint32 GuiWindowStatus(struct GuiWindow * Window);
 
+////////////////////////////////////////////////////////////
+/// Get the specified widget by name
+////////////////////////////////////////////////////////////
+struct GuiWidget * GuiWindowGetWidget(struct GuiWindow * Window, char * Name);
+
 #endif // GUI_WINDOW_H

@@ -75,4 +75,19 @@ struct AccountPlayerInfo
 
 };
 
+////////////////////////////////////////////////////////////
+// Macros
+////////////////////////////////////////////////////////////
+#define AccountPlayerInfoCopy(dest, src)						\
+	do															\
+	{															\
+		strcpy((dest)->Name, (src)->Name);						\
+		(dest)->Level = (src)->Level;							\
+		(dest)->Gold = (src)->Gold;								\
+		(dest)->Dead = (src)->Dead;								\
+		(dest)->Aparence.Head = (src)->Aparence.Head;			\
+		(dest)->Aparence.Body = (src)->Aparence.Body;			\
+		(dest)->Aparence.Footwear = (src)->Aparence.Footwear;	\
+	} while (0)
+
 #endif // GAME_ACCOUNT_DEFINITIONS_H

@@ -96,8 +96,13 @@ struct GuiWindow * GuiGetWindow(char * WindowID)
 
 	for (Iterator = WindowList.First; Iterator != NULL; Iterator = Iterator->Next)
 	{
-		if (strncmp(Iterator->First->Text, WindowID, strlen(WindowID)) == 0)
-			return Iterator;
+		if (Iterator->First->Type == GUI_WIDGET_FORM)
+		{
+			if (strncmp(Iterator->First->Name, WindowID, strlen(WindowID)) == 0)
+			{
+				return Iterator;
+			}
+		}
 	}
 
 	return NULL;

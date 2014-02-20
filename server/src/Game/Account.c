@@ -68,7 +68,7 @@ void AccountInitialize(struct AccountData * Account)
 ////////////////////////////////////////////////////////////
 bool AccountCheckPassword(struct AccountData * Account, char * Password)
 {
-	return (strcmp(Account->Password, Password) != 0);
+	return (strcmp(Account->Password, Password) == 0);
 }
 
 ////////////////////////////////////////////////////////////

@@ -52,12 +52,16 @@
 #define GUI_WIDGET_LIST					0x07
 #define GUI_WIDGET_IMAGE                0x08
 
+#define GUI_WIDGET_NAME_LENGTH			0x40
+#define GUI_WIDGET_TEXT_LENGTH			0x40
+
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
 struct GuiWidget
 {
-	char		Text[GUI_TEXTBOX_LENGTH];		///< Text
+	char		Name[GUI_WIDGET_NAME_LENGTH];	///< Name
+	char		Text[GUI_WIDGET_TEXT_LENGTH];	///< Text
 	uint32		Length;							///< Length of characters in the text
 	uint32		FontSize;						///< Font size
 

@@ -27,7 +27,7 @@
 #define NETWORK_PROTOCOL_DEFINITIONS_H
 
 /////////////////////////////////////////////////////////////////////////////////
-/// Protocol documentation (todo)
+/// Protocol Documentation (todo)
 ///
 /// Data structure
 ///
@@ -42,6 +42,25 @@
 ///
 /// S -> C		NETWORK_TYPE_ERROR		NETWORK_CODE_ERROR		struct PacketError
 ///
+///
+///
+/// Packet Alignment (union _To_PacketData)
+///
+///		The packet is aligned in order to avoid
+///		padding between Header (5 bytes) and Packet.
+///		The compiler adds 3 padding bytes after header
+///		in order to align it.
+///
+///		This problem can be solved with a more generic
+///		and cross-platform solution, changing the design.
+///		It's possible to put the Header outside of its
+///		struct and declaring that data in the inner unnamed struct
+///		of union _To_PacketData.
+///
+///		Anyway, with packing this works fine with different platforms
+///		because when the buffer is packed in the same way in sender
+///		or receptor.
+///
 /////////////////////////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
@@ -55,6 +74,7 @@
 #include <System/Error.h>
 #include <System/Thread.h>
 #include <System/Mutex.h>
+#include <System/Memory/Alignment.h>
 
 #include <Math/Geometry/Vector.h>		///< Math includes
 
@@ -194,8 +214,8 @@ struct PacketLoginAccount		// Client -> Server
 
 struct PacketLoginAccountAck	// Server -> Client
 {
-	struct AccountPlayerInfo	Players[ACCOUNT_PLAYER_MAX_SIZE];
-	uint8						Count; //	Count of players (must be at the end)
+	uint8 Count;
+	struct AccountPlayerInfo Players[ACCOUNT_PLAYER_MAX_SIZE];
 };
 
 struct PacketLoginPlayer		// Client -> Server
@@ -237,26 +257,26 @@ struct PacketWorldDownload		// Server -> Client
 
 struct PacketWorldUpdate		// Server -> Client
 {								//	In case of modify, check size constrait
+	uint8 EntityCount;
+
 	struct
 	{
 		uint32				Index;
 		struct Vector3f		Position;
 		struct Vector3f		Rotation;
 	} EntityList[NETWORK_TYPE_WORLD_UPDATE_LENGTH];
-
-	uint8					Count; //	Count of entities (must be at the end)
 };
 
 struct PacketWorldModify		// Server -> Client
 {
+	uint8 EntityCount;
+
 	struct
 	{
 		uint32				Index;
 		// ...
 		// todo
 	} EntityPropertyList[NETWORK_TYPE_WORLD_MODIFY_LENGTH];
-
-	uint8					Count; //	Count of entities (must be at the end)
 };
 
 
@@ -317,15 +337,20 @@ cassert(sizeof(union ClientToServerPacket) <= NETWORK_PACKET_DATA_LENGTH + 1);
 
 union ClientToServerPacketData
 {
+	SYSTEM_MEMORY_PACK_ENABLE(1)
+
 	struct
 	{
 		struct PacketHeader			Header;
 		union ClientToServerPacket	Packet;
-	};
+	} SYSTEM_MEMORY_PACK;
+
+	SYSTEM_MEMORY_PACK_DISABLE()
+
     char 							Buffer[NETWORK_PACKET_LENGTH];
 };
 
-cassert(sizeof(union ClientToServerPacketData) == NETWORK_PACKET_LENGTH + 1);
+cassert(sizeof(union ClientToServerPacketData) == NETWORK_PACKET_LENGTH);
 
 union ServerToClientPacket
 {
@@ -343,14 +368,19 @@ cassert(sizeof(union ServerToClientPacket) <= NETWORK_PACKET_DATA_LENGTH + 1);
 
 union ServerToClientPacketData
 {
+	SYSTEM_MEMORY_PACK_ENABLE(1)
+
 	struct
 	{
 		struct PacketHeader			Header;
 		union ServerToClientPacket	Packet;
-	};
+	} SYSTEM_MEMORY_PACK;
+
+	SYSTEM_MEMORY_PACK_DISABLE()
+
     char 							Buffer[NETWORK_PACKET_LENGTH];
 };
 
-cassert(sizeof(union ServerToClientPacketData) == NETWORK_PACKET_LENGTH + 1);
+cassert(sizeof(union ServerToClientPacketData) == NETWORK_PACKET_LENGTH);
 
 #endif // NETWORK_PROTOCOL_DEFINITIONS_H

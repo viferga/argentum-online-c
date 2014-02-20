@@ -974,6 +974,10 @@
 					Name="Memory"
 					>
 					<File
+						RelativePath="..\..\common\src\System\Memory\Alignment.h"
+						>
+					</File>
+					<File
 						RelativePath="..\..\common\src\System\Memory\Allocator.h"
 						>
 					</File>

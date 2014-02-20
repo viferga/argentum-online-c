@@ -204,3 +204,22 @@ uint32 GuiWindowStatus(struct GuiWindow * Window)
 
 	return Window->hStatus;
 }
+
+////////////////////////////////////////////////////////////
+/// Get the specified widget by name
+////////////////////////////////////////////////////////////
+struct GuiWidget * GuiWindowGetWidget(struct GuiWindow * Window, char * Name)
+{
+	struct GuiWidget * Iterator;
+
+	// Iterate through widget list starting by the second one
+	for (Iterator = Window->First->Next; Iterator != NULL; Iterator = Iterator->Next)
+	{
+		if (strcmp(Iterator->Name, Name) == 0)
+		{
+			return Iterator;
+		}
+	}
+
+	return NULL;
+}

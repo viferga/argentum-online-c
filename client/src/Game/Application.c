@@ -406,7 +406,7 @@ void GameSetStatus(uint32 StatusController)
 			// Close the login
 			LoginClose();
 
-			UserGetData()->Logged = true;
+			//UserGetData()->Logged = true;
 
 			break;
 

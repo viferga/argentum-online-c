@@ -698,17 +698,17 @@ bool PacketHandleLoginRequest(struct UserData * User)
 {
 	#if (COMPILE_TYPE == DEBUG_MODE)
 		// Use a predefined md5 code for debug
-		char MD5Code[0x10] = "abcdefghijklmnop";
+		char MD5Code[NETWORK_TYPE_LOGIN_REQUEST_LENGTH] = "abcdefghijklmnop";
 	#else
 		// Get md5 code (todo)
-		char MD5Code[0x10] = "0000000000000000";
+		char MD5Code[NETWORK_TYPE_LOGIN_REQUEST_LENGTH] = "0000000000000000";
 	#endif
 
 	// Check client integrity
 	if (APPLICATION_VERSION_CHECK(User->Connection.Incoming.Packet.Request.Version.Major,
 								  User->Connection.Incoming.Packet.Request.Version.Minor,
 								  User->Connection.Incoming.Packet.Request.Version.Revision) &&
-	    strcmp(User->Connection.Incoming.Packet.Request.MD5, MD5Code) == 0)
+	    strncmp(User->Connection.Incoming.Packet.Request.MD5, MD5Code, NETWORK_TYPE_LOGIN_REQUEST_LENGTH) == 0)
 	{
 		// Send ack to the user
 		ProtocolSendData(User, NETWORK_TYPE_LOG_IN, NETWORK_CODE_LOG_IN_REQUEST);

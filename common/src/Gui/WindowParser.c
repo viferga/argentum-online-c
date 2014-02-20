@@ -143,7 +143,7 @@ static uint32 GuiParserWidgetType(char * Type)
 
 static uint32 GuiParserParamType(char * Param)
 {
-    if		(strcmp(Param, "name") == 0)		return GUI_PARAMETER_TEXT;
+    if		(strcmp(Param, "name") == 0)		return GUI_PARAMETER_NAME;
     else if (strcmp(Param, "text") == 0)		return GUI_PARAMETER_TEXT;
     else if (strcmp(Param, "style") == 0)		return GUI_PARAMETER_STYLE;
     else if (strcmp(Param, "x") == 0)			return GUI_PARAMETER_X;
@@ -286,6 +286,13 @@ static bool GuiParserValue(char * Value)
 {
 	switch (ParameterType)
 	{
+		case GUI_PARAMETER_NAME :
+		{
+			strcpy(ParserWidget->Name, Value);
+
+			break;
+		}
+
 		case GUI_PARAMETER_TEXT :
 		{
 			if (strlen(Value) > 3)
@@ -313,6 +320,7 @@ static bool GuiParserValue(char * Value)
 			}
 
 			strcpy(ParserWidget->Text, Value);
+
 			break;
 		}
 

@@ -31,14 +31,12 @@
 #include <System/MD5.h>			//< System includes
 
 #include <Game/User.h>			//< Game includes
-#include <Game/Login.h>
-#include <Game/Application.h>
 
 ////////////////////////////////////////////////////////////
 /// Packets handlers
 ////////////////////////////////////////////////////////////
-bool PacketHandleResult();
-bool PacketHandleAccount();
+bool PacketHandleLoginRequestAck();
+bool PacketHandleLoginAccountAck();
 
 ////////////////////////////////////////////////////////////
 /// Create connection
@@ -80,7 +78,7 @@ void ProtocolConnect()
 	if (NetworkConnection.Status != NETWORK_STATUS_CONNECTED)
 	{
 		// Try to connect
-		if (SocketConnect(&NetworkConnection.Socket, NETWORK_CONNECTION_PORT, NETWORK_CONNECTION_IP, 5.0f))
+		if (SocketConnect(&NetworkConnection.Socket, NETWORK_CONNECTION_PORT, NETWORK_CONNECTION_IP, 5.0f) == Done)
 		{
 			// Initialize user
 			UserReset();
@@ -287,7 +285,16 @@ bool ProtocolPacketCheckSize()
 
 				case NETWORK_CODE_LOG_IN_ACCOUNT :
 				{
-					return (Size % sizeof(struct AccountPlayerInfo) == 0);
+					bool ValidSize = (Size % sizeof(struct AccountPlayerInfo) == 0);
+
+					if (ValidSize)
+					{
+						uint8 PlayerCount = NetworkConnection.Incoming.Header.DataSize / sizeof(struct AccountPlayerInfo);
+
+						NetworkConnection.Incoming.Packet.LoginAccountAck.Count = PlayerCount;
+					}
+
+					return ValidSize;
 				}
 
 				case NETWORK_CODE_LOG_IN_PLAYER :
@@ -467,33 +474,80 @@ bool ProtocolParser(uint8 * Buffer, uint32 BufferSize)
 ////////////////////////////////////////////////////////////
 bool ProtocolHandleData()
 {
-	/*
-	if (UserGetData()->Logged == false)
+	switch (NetworkConnection.Incoming.Header.Type)
 	{
-		switch (NetworkConnection.Type)
-		{
-			case NETWORK_TYPE_LOGIN :
-				switch (NetworkConnection.Code)
-				{
-					case NETWORK_CODE_RESULT :
-						return PacketHandleResult();
+		// Error packet
 
-					case NETWORK_CODE_ACCOUNT :
-						return PacketHandleAccount();
+		case NETWORK_TYPE_ERROR :
+		{
+			switch (NetworkConnection.Incoming.Header.Code)
+			{
+				case NETWORK_CODE_ERR_REQ_INVALID :
+				{
+					// Invalid request -> update client
+					break;
 				}
 
-			default : // If packet type is another else...
-				return false;
+				case NETWORK_CODE_ERR_ACC_LOGGED :
+				{
+					// Account already logged
+					break;
+				}
+
+				case NETWORK_CODE_ERR_ACC_BAN :
+				{
+					// Account banned
+					break;
+				}
+
+				case NETWORK_CODE_ERR_ACC_PASSW :
+				{
+					// Invalid password
+					break;
+				}
+
+				case NETWORK_CODE_ERR_ACC_INVALID :
+				{
+					// Invalid account
+					break;
+				}
+
+				// todo ...
+
+				default :
+				{
+					// Invalid code
+					return false;
+				}
+			}
+
+			break;
 		}
-	}
-	else
-	{
-		switch (NetworkConnection.Type)
+
+		// Login packet
+
+		case NETWORK_TYPE_LOG_IN :
 		{
-			// More packets ...
+			switch (NetworkConnection.Incoming.Header.Code)
+			{
+				case NETWORK_CODE_LOG_IN_REQUEST :
+				{
+					return PacketHandleLoginRequestAck();
+				}
+
+				case NETWORK_CODE_LOG_IN_ACCOUNT :
+				{
+					return PacketHandleLoginAccountAck();
+				}
+			}
+		}
+
+		default :
+		{
+			// Invalid type
+			return false;
 		}
 	}
-	*/
 
     return false;
 }
@@ -501,63 +555,38 @@ bool ProtocolHandleData()
 ////////////////////////////////////////////////////////////
 /// Handle the result packet
 ////////////////////////////////////////////////////////////
-bool PacketHandleResult()
+bool PacketHandleLoginRequestAck()
 {
-	/*
-	// Check the integrity
-	if (NetworkConnection.PacketLength != sizeof(struct PacketBool))
-		return false;
+	// Copy user data into packet data
+	strcpy(NetworkConnection.Outgoing.Packet.LoginAccount.Name, UserGetData()->Account.Name);
+	strcpy(NetworkConnection.Outgoing.Packet.LoginAccount.Password, UserGetData()->Account.Password);
 
-	// Check if the request code was sucessful
-	if (NetworkConnection.Packet.Boolean.Value == true)
-	{
-		struct PacketLogin LoginStruct;
+	// Send login packet
+	ProtocolSendData(NETWORK_TYPE_LOG_IN, NETWORK_CODE_LOG_IN_ACCOUNT);
 
-		strcpy(LoginStruct.User, UserGetData()->Name);
-		strcpy(LoginStruct.Password, UserGetData()->Password);
-
-		ProtocolSendData(NETWORK_TYPE_LOGIN, NETWORK_CODE_LOGIN, &LoginStruct, sizeof(struct PacketLogin));
-		return true;
-	}
-	else
-	{
-		MessageError("Error", "Server connection Error!\n");
-		return false;
-	}
-	*/
-
-	return false;
+	return true;
 }
 
 ////////////////////////////////////////////////////////////
 /// Handle the account packet
 ////////////////////////////////////////////////////////////
-bool PacketHandleAccount()
+bool PacketHandleLoginAccountAck()
 {
-	/*
 	uint32 i;
 
-	// Update account state
-	GameSetStatus(GAME_ACCOUNT);
+	// Copy data into user
+	UserGetData()->Account.Count = NetworkConnection.Incoming.Packet.LoginAccountAck.Count;
 
-	// Get the data
-	for (i = 0; i < 6; i++)
+	for (i = 0; i < UserGetData()->Account.Count; i++)
 	{
-		sreadfield(UserGetData()->Players[i].Name, NetworkConnection.Packet.Account.Buffer, ';', i);
-		
-		if (!strlen(UserGetData()->Players[i].Name))
-			break;
-	
-		UserGetData()->PlayersSize++;
+		AccountPlayerInfoCopy(&UserGetData()->Account.Players[i],
+							  &NetworkConnection.Incoming.Packet.LoginAccountAck.Players[i]);
 	}
 
-	// Show accounts
-	AccountOpen();
+	// Open account
+	UserAccountOpen();
 
 	return true;
-	*/
-
-	return false;
 }
 
 ////////////////////////////////////////////////////////////
