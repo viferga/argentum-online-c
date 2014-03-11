@@ -123,7 +123,7 @@ bool GameInitialize()
 
 	// Set the processor affinity
 	#if COMPILE_TYPE == DEBUG_MODE
-		SystemSetProcessorAffinity();
+		// SystemSetProcessorAffinity();
     #endif
 
 	#if COMPILE_TYPE == DEBUG_MODE

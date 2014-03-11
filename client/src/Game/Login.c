@@ -181,11 +181,13 @@ void AccountOpen()
 {
 	if (AccountWindow->hStatus == GUI_WINDOW_CLOSED)
 	{
+		uint32 i;
+		
 		// Fill information into account list
-		//for (i = 0; i < UserGetData()->PlayersSize; i++)
-		//{
-		//	GuiListAddItem(&AccountList->Attributes.List, &UserGetData()->Players[i].Name[0]);
-		//}
+		for (i = 0; i < UserGetData()->Account.Count; i++)
+		{
+			GuiListAddItem(&AccountList->Attributes.List, &UserGetData()->Account.Players[i].Name[0]);
+		}
 
 		// Close login
 		GuiOpenWindow(LoginWindow);

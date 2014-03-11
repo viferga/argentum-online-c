@@ -34,7 +34,23 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define	PLAYER_TABLE_DEFAULT	"player"
+#define	PLAYER_TABLE_DEFAULT			"player"
+
+// todo: finish all fields
+
+#define DB_PLAYER_FIELD_ID				0x00
+#define DB_PLAYER_FIELD_NAME			0x01
+
+#define DB_PLAYER_FIELD_HEAD			0x06
+#define DB_PLAYER_FIELD_BODY			0x07
+
+#define DB_PLAYER_FIELD_LEVEL			0x0F
+
+#define DB_PLAYER_FIELD_GOLD			0x11
+
+#define DB_PLAYER_FIELD_FOOTWEAR		0x15
+
+#define DB_PLAYER_FIELD_MINHP			0x17
 
 ////////////////////////////////////////////////////////////
 /// Load the player from database

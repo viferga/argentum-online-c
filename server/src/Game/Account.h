@@ -89,6 +89,11 @@ bool AccountLogout(struct AccountData * Account);
 uint32 AccountPlayerLogin(struct AccountData * Account, uint32 Index);
 
 ////////////////////////////////////////////////////////////
+/// Get player info list of an account
+////////////////////////////////////////////////////////////
+void AccountGetPlayersInfo(struct AccountData * Account, struct AccountPlayerInfo * PlayerList, uint32 * Count);
+
+////////////////////////////////////////////////////////////
 ///	Logout a player of an account
 ////////////////////////////////////////////////////////////
 uint32 AccountPlayerLogout(struct AccountData * Account);

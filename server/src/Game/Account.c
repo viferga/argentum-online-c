@@ -178,11 +178,13 @@ void AccountGetPlayersInfo(struct AccountData * Account, struct AccountPlayerInf
 {
 	uint32 i;
 
+	// Update number of players
 	*Count = Account->Count;
 
 	for (i = 0; i < Account->Count; i++)
 	{
-		// PlayerInfoCopy(&PlayerList[i], &Account->Players[i]);
+		// Copy each information of player
+		AccountPlayerInfoCopy(&PlayerList[i], &Account->Players[i]);
 	}
 }
 

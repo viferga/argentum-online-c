@@ -729,52 +729,47 @@ bool PacketHandleLoginRequest(struct UserData * User)
 ////////////////////////////////////////////////////////////
 bool PacketHandleLoginAccount(struct UserData * User)
 {
-	if (ProtocolPacketCheckSize(User))
+	// Login the account
+	uint32 Result = AccountLogin(&User->Account,
+								 User->Connection.Incoming.Packet.LoginAccount.Name,
+								 User->Connection.Incoming.Packet.LoginAccount.Password);
+
+	// Handle the result
+	switch (Result)
 	{
-		// Login the account
-		uint32 Result = AccountLogin(&User->Account,
-									 User->Connection.Incoming.Packet.LoginAccount.Name,
-									 User->Connection.Incoming.Packet.LoginAccount.Password);
-
-		// Handle the result
-		switch (Result)
+		case ACCOUNT_LOG_IN_ERROR_NONE :
 		{
-			case ACCOUNT_LOG_IN_ERROR_NONE :
-			{
-				// Send result to the user
-				PacketSendLoginAccountAck(User);
-				break;
-			}
-
-			case ACCOUNT_LOG_IN_ERROR_LOGGED :
-			{
-				ProtocolSendError(User, NETWORK_CODE_ERR_ACC_LOGGED);
-				break;
-			}
-
-			case ACCOUNT_LOG_IN_ERROR_BAN :
-			{
-				ProtocolSendError(User, NETWORK_CODE_ERR_ACC_BAN);
-				break;
-			}
-
-			case ACCOUNT_LOG_IN_ERROR_PASSWORD :
-			{
-				ProtocolSendError(User, NETWORK_CODE_ERR_ACC_PASSW);
-				break;
-			}
-
-			case ACCOUNT_LOG_IN_ERROR_NAME :
-			{
-				ProtocolSendError(User, NETWORK_CODE_ERR_ACC_INVALID);
-				break;
-			}
+			// Send result to the user
+			PacketSendLoginAccountAck(User);
+			break;
 		}
 
-		return true;
+		case ACCOUNT_LOG_IN_ERROR_LOGGED :
+		{
+			ProtocolSendError(User, NETWORK_CODE_ERR_ACC_LOGGED);
+			break;
+		}
+
+		case ACCOUNT_LOG_IN_ERROR_BAN :
+		{
+			ProtocolSendError(User, NETWORK_CODE_ERR_ACC_BAN);
+			break;
+		}
+
+		case ACCOUNT_LOG_IN_ERROR_PASSWORD :
+		{
+			ProtocolSendError(User, NETWORK_CODE_ERR_ACC_PASSW);
+			break;
+		}
+
+		case ACCOUNT_LOG_IN_ERROR_NAME :
+		{
+			ProtocolSendError(User, NETWORK_CODE_ERR_ACC_INVALID);
+			break;
+		}
 	}
 
-	return false;
+	return true;
 }
 
 ////////////////////////////////////////////////////////////
@@ -1005,12 +1000,10 @@ bool PacketHandleTalkGMs(struct UserData * User)
 ////////////////////////////////////////////////////////////
 void PacketSendLoginAccountAck(struct UserData * User)
 {
-	// todo
-
 	// Get players info of account
-	//AccountGetPlayersInfo(&User->Account,
-	//					  User->Connection.Outgoing.Packet.LoginAccountAck.Players,
-	//					  &User->Connection.Outgoing.Packet.LoginAccountAck.Count);
+	AccountGetPlayersInfo(&User->Account,
+						  User->Connection.Outgoing.Packet.LoginAccountAck.Players,
+						  &User->Connection.Outgoing.Packet.LoginAccountAck.Count);
 
 	// Send players basic info
 	ProtocolSendData(User, NETWORK_TYPE_LOG_IN, NETWORK_CODE_LOG_IN_ACCOUNT);

@@ -27,6 +27,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Database/Account.h>
+#include <Database/Player.h>
 #include <Database/Query.h>
 
 ////////////////////////////////////////////////////////////
@@ -94,11 +95,7 @@ bool DBAccountGetDataByName(struct AccountData * Account, char * Name)
 bool DBAccountSetLogged(struct AccountData * Account, bool Logged)
 {
 	// Make the query to database
-    void * Result = Query
-	(
-        "UPDATE `%s` SET online='%d' WHERE id='%d'",
-        DB_ACCOUNT_TABLE_DEFAULT, Logged, Account->Id
-    );
+    void * Result = Query("UPDATE `%s` SET online='%d' WHERE id='%d'", DB_ACCOUNT_TABLE_DEFAULT, Logged, Account->Id);
 
 	// Release query and return the result
     if (Result)
@@ -121,11 +118,7 @@ bool DBAccountSetLogged(struct AccountData * Account, bool Logged)
 ////////////////////////////////////////////////////////////
 bool DBAccountCheckLogged(struct AccountData * Account, bool * Logged)
 {
-    void * Result = Query
-    (
-        "SELECT * FROM `%s` WHERE id='%d'",
-        DB_ACCOUNT_TABLE_DEFAULT, Account->Id
-    );
+    void * Result = Query("SELECT * FROM `%s` WHERE id='%d'", DB_ACCOUNT_TABLE_DEFAULT, Account->Id);
 
     if (Result)
     {
@@ -157,9 +150,44 @@ bool DBAccountCheckLogged(struct AccountData * Account, bool * Logged)
 ////////////////////////////////////////////////////////////
 bool DBAccountGetPlayersInfo(struct AccountData * Account)
 {
-	// Query players (all data sure?)
-	// todo
-	// Query("SELECT * FROM `%s` WHERE account_id='%d'", PLAYER_TABLE_DEFAULT, Account->Id);
+	void * Result = Query("SELECT * FROM `%s` WHERE account_id='%d'", PLAYER_TABLE_DEFAULT, Account->Id);
 
-	return false;
+	if (Result)
+	{
+		uint32 i;
+
+		// Obtain player data associated to the account (todo: finish all fields)
+		for (i = 0; i < Account->Count; i++)
+		{
+			void * Row = QueryGetRow(Result);
+
+			if (Row)
+			{
+				uint32 MinHP;
+
+				QueryGetField(Row, DB_PLAYER_FIELD_NAME, QUERY_FIELD_TYPE_STR, Account->Players[i].Name);
+				QueryGetField(Row, DB_PLAYER_FIELD_LEVEL, QUERY_FIELD_TYPE_UINT32, &Account->Players[i].Level);
+				QueryGetField(Row, DB_PLAYER_FIELD_GOLD, QUERY_FIELD_TYPE_UINT32, &Account->Players[i].Gold);
+
+				QueryGetField(Row, DB_PLAYER_FIELD_MINHP, QUERY_FIELD_TYPE_UINT32, &MinHP);
+
+				Account->Players[i].Dead = (bool)(MinHP == 0);
+
+				QueryGetField(Row, DB_PLAYER_FIELD_HEAD, QUERY_FIELD_TYPE_UINT32, &Account->Players[i].Aparence.Head);
+				QueryGetField(Row, DB_PLAYER_FIELD_BODY, QUERY_FIELD_TYPE_UINT32, &Account->Players[i].Aparence.Body);
+			}
+		}
+
+		// Release query
+		QueryRelease(Result);
+
+		return true;
+	}
+	else
+	{
+		// Release query
+		QueryRelease(Result);
+
+		return false;
+	}
 }

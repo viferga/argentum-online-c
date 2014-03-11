@@ -72,7 +72,6 @@ struct AccountPlayerInfo
 		uint32 Body;
 		uint32 Footwear;
 	}								Aparence;
-
 };
 
 ////////////////////////////////////////////////////////////
