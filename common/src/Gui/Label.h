@@ -43,6 +43,11 @@ struct GuiWidget * GuiLabelCreate(int32 X, int32 Y, uint32 FontSize, char * Text
 struct GuiWidget * GuiLabelCreateDefault();
 
 ////////////////////////////////////////////////////////////
+// Change the caption of a label
+////////////////////////////////////////////////////////////
+void GuiLabelChangeCaption(struct GuiWidget * Widget, char * Text);
+
+////////////////////////////////////////////////////////////
 // Render a label
 ////////////////////////////////////////////////////////////
 void GuiLabelRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct Color4ub * BackgroundColor, struct Color4ub * FontColor);

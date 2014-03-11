@@ -38,6 +38,7 @@ struct GuiList
 {
 	char	Items[0x20][0xFF];
 	uint32	Size;
+	int32	PrevItemSelected;
 	int32	ItemSelected;
 };
 
@@ -70,6 +71,16 @@ void GuiListRemoveItem(struct GuiList * List, char * Item);
 // Set the item selected
 ////////////////////////////////////////////////////////////
 void GuiListSetItemSelected(struct GuiWidget * Widget, uint32 Position);
+
+////////////////////////////////////////////////////////////
+// Set the item selected
+////////////////////////////////////////////////////////////
+void GuiListSetItemSelectedById(struct GuiWidget * Widget, uint32 Id);
+
+////////////////////////////////////////////////////////////
+// Check if the item selected has been changed
+////////////////////////////////////////////////////////////
+bool GuiListItemChanged(struct GuiWidget * Widget);
 
 ////////////////////////////////////////////////////////////
 // Get the item selected from the list

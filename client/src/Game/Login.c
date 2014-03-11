@@ -28,6 +28,7 @@
 ////////////////////////////////////////////////////////////
 #include <Network/Protocol.h>
 
+#include <Game/Language.h>
 #include <Game/Login.h>
 #include <Game/User.h>
 #include <Game/Application.h>
@@ -50,6 +51,8 @@
 
 struct GuiWindow * LoginWindow, * AccountWindow;
 struct GuiWidget * UserTextBox, * PasswordTextBox, * AccountList;
+struct GuiWidget * LevelLabel, * GoldLabel, * DeadLabel, * ModelRenderImage;
+
 
 ////////////////////////////////////////////////////////////
 /// Initialize the login
@@ -64,6 +67,13 @@ void LoginInitialize()
 	UserTextBox = GuiWindowGetWidget(LoginWindow, "txtUser");
 	PasswordTextBox = GuiWindowGetWidget(LoginWindow, "txtPassword");
 	AccountList = GuiWindowGetWidget(AccountWindow, "lstPlayers");
+
+	LevelLabel = GuiWindowGetWidget(AccountWindow, "lblLevel");
+	GoldLabel = GuiWindowGetWidget(AccountWindow, "lblGold");
+	DeadLabel = GuiWindowGetWidget(AccountWindow, "lblDead");
+
+	// todo:
+	ModelRenderImage = GuiWindowGetWidget(AccountWindow, "lstDemoModelRender");
 }
 
 ////////////////////////////////////////////////////////////
@@ -173,6 +183,25 @@ void AccountExit_ButtonReleased(struct MouseButtonEvent * ButtonEvent)
 	AccountClose();
 }
 
+////////////////////////////////////////////////////////////
+/// Player list on selected item change event
+////////////////////////////////////////////////////////////
+void ListPlayers_ButtonReleased(struct MouseButtonEvent * ButtonEvent)
+{
+	char LevelText[0x20], GoldText[0x80], DeadText[0x10];
+	int32 ItemSelected = AccountList->Attributes.List.ItemSelected;
+
+	if (ItemSelected >= 0)
+	{
+		sprintf(LevelText, "%d", UserGetData()->Account.Players[ItemSelected].Level);
+		sprintf(GoldText, "%d", UserGetData()->Account.Players[ItemSelected].Gold);
+		strcpy(DeadText, UserGetData()->Account.Players[ItemSelected].Dead ? LanguageMessage(MSG_YES) : LanguageMessage(MSG_NO));
+
+		GuiLabelChangeCaption(LevelLabel, LevelText);
+		GuiLabelChangeCaption(GoldLabel, GoldText);
+		GuiLabelChangeCaption(DeadLabel, DeadText);
+	}
+}
 
 ////////////////////////////////////////////////////////////
 /// Initialize the account
@@ -182,18 +211,21 @@ void AccountOpen()
 	if (AccountWindow->hStatus == GUI_WINDOW_CLOSED)
 	{
 		uint32 i;
-		
-		// Fill information into account list
-		for (i = 0; i < UserGetData()->Account.Count; i++)
-		{
-			GuiListAddItem(&AccountList->Attributes.List, &UserGetData()->Account.Players[i].Name[0]);
-		}
 
 		// Close login
 		GuiOpenWindow(LoginWindow);
 
 		// Open account main
 		GuiOpenWindow(AccountWindow);
+
+		// Fill information into account list
+		for (i = 0; i < UserGetData()->Account.Count; i++)
+		{
+			GuiListAddItem(&AccountList->Attributes.List, &UserGetData()->Account.Players[i].Name[0]);
+		}
+
+		// Select the first item
+		GuiListSetItemSelectedById(AccountList, 0);
 
 		// Change status
 		GameSetStatus(GAME_ACCOUNT);

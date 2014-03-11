@@ -49,6 +49,7 @@ struct GuiWidget * GuiListCreate(int32 X, int32 Y, uint32 Width, uint32 Height, 
 
 		// Set the attributts
 		Widget->Attributes.List.Size = 0;
+		Widget->Attributes.List.PrevItemSelected = -1;
 		Widget->Attributes.List.ItemSelected = -1;
 
 		return Widget;
@@ -73,6 +74,7 @@ struct GuiWidget * GuiListCreateDefault()
 
 		// Set the attributts
 		Widget->Attributes.List.Size = 0;
+		Widget->Attributes.List.PrevItemSelected = -1;
 		Widget->Attributes.List.ItemSelected = -1;
 
 		return Widget;
@@ -122,13 +124,51 @@ void GuiListRemoveItem(struct GuiList * List, char * Item)
 ////////////////////////////////////////////////////////////
 void GuiListSetItemSelected(struct GuiWidget * Widget, uint32 Position)
 {
-	uint32 Item = ((Position / (Widget->FontSize + 3)) - 2);
+	uint32 Item = ((Position / (Widget->FontSize + 2)));
 
-	if (Item > 0x20 || Item >= Widget->Attributes.List.Size)
+	if (Item >= 0x20 || Item >= Widget->Attributes.List.Size)
 		return;
 
 	if (Widget->Attributes.List.Items[Item][0] != NULLCHAR)
+	{
+		Widget->Attributes.List.PrevItemSelected = Widget->Attributes.List.ItemSelected;
 		Widget->Attributes.List.ItemSelected = Item;
+	}
+}
+
+////////////////////////////////////////////////////////////
+// Set the item selected by its id
+////////////////////////////////////////////////////////////
+void GuiListSetItemSelectedById(struct GuiWidget * Widget, uint32 Id)
+{
+	if (Id >= 0 && Id < 0x20)
+	{
+		if (Widget->Attributes.List.Items[Id][0] != NULLCHAR)
+		{
+			Widget->Attributes.List.ItemSelected = Id;
+
+			if (GuiListItemChanged(Widget))
+			{
+				if (Widget->ButtonReleased)
+					Widget->ButtonReleased(NULL);
+			}
+		}
+	}
+}
+
+////////////////////////////////////////////////////////////
+// Check if the item selected has been changed
+////////////////////////////////////////////////////////////
+bool GuiListItemChanged(struct GuiWidget * Widget)
+{
+	if (Widget->Attributes.List.PrevItemSelected != Widget->Attributes.List.ItemSelected)
+	{
+		Widget->Attributes.List.PrevItemSelected = Widget->Attributes.List.ItemSelected;
+
+		return true;
+	}
+
+	return false;
 }
 
 ////////////////////////////////////////////////////////////

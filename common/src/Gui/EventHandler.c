@@ -55,6 +55,7 @@ void GuiEventHandlerInitialize()
 	// Account window
 	GuiEventHandlerAdd("AccConnect_ButtonReleased", (void*)&AccountConnect_ButtonReleased);
 	GuiEventHandlerAdd("AccExit_ButtonReleased", (void*)&AccountExit_ButtonReleased);
+	GuiEventHandlerAdd("ListPlayers_ButtonReleased", (void*)ListPlayers_ButtonReleased);
 }
 
 ////////////////////////////////////////////////////////////

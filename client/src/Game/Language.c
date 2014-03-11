@@ -115,6 +115,12 @@ uint32 LanguageMessageText(char * MessageType)
 	else if (strcmp(MessageType, "USER") == 0)		return MSG_USER;
 	else if (strcmp(MessageType, "PASSWORD") == 0)	return MSG_PASSWORD;
 	else if (strcmp(MessageType, "ACCOUNT") == 0)	return MSG_ACCOUNT;
+	else if (strcmp(MessageType, "LEVEL") == 0)		return MSG_LEVEL;
+	else if (strcmp(MessageType, "GOLD") == 0)		return MSG_GOLD;
+	else if (strcmp(MessageType, "DEAD") == 0)		return MSG_DEAD;
+	else if (strcmp(MessageType, "YES") == 0)		return MSG_YES;
+	else if (strcmp(MessageType, "NO") == 0)		return MSG_NO;
+
 
 	return LANGUAGE_MSG_ERROR;
 }

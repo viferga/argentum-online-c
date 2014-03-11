@@ -323,13 +323,18 @@ void GuiUpdate(struct Event * EventData)
 
 									case GUI_WIDGET_LIST :
 										GuiListSetItemSelected(Iterator,
-											EventData->MouseButton.Y - WindowList.Focused->First->Y);
+											EventData->MouseButton.Y - WindowList.Focused->First->Y - Iterator->Y);
+
+										if (GuiListItemChanged(Iterator))
+										{
+											if (Iterator->ButtonReleased)
+												Iterator->ButtonReleased(&EventData->MouseButton);
+										}
+
 										break;
 
 									default : break;
 								}
-
-
 
 								if (Iterator->ButtonPressed)
 									Iterator->ButtonPressed(&EventData->MouseButton);
