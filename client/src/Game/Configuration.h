@@ -52,7 +52,7 @@
 struct ConfigData
 {
 	uint32		Language;							///< (Spanish, English)
-	enum Style	WindowStyle;						///< (NonStyle, Fullscreen)
+	uint32		WindowStyle;						///< (NonStyle, Fullscreen)
 	uint32		BitsPerPixel;						///< (16, 24, 32)
 	bool		Vsync;								///< (enabled, disabled)
 	char		Name[ACCOUNT_NAME_MAX_SIZE];		///< User name

@@ -188,25 +188,6 @@ void AccountGetPlayersInfo(struct AccountData * Account, struct AccountPlayerInf
 	}
 }
 
-
-////////////////////////////////////////////////////////////
-///	Logout a player of an account
-////////////////////////////////////////////////////////////
-uint32 AccountPlayerLogout(struct AccountData * Account)
-{
-	// todo
-
-	// Check if user can exit
-	// if ()
-	{
-	//	return PLAYER_LOG_OUT_ERROR_NONE;
-	}
-	//else
-	{
-		return PLAYER_LOG_OUT_ERROR_NOT_EXIT;
-	}
-}
-
 ////////////////////////////////////////////////////////////
 ///	Login a player of an account
 ////////////////////////////////////////////////////////////
@@ -245,3 +226,20 @@ uint32 AccountPlayerLogin(struct AccountData * Account, uint32 Index)
 	}
 }
 
+////////////////////////////////////////////////////////////
+///	Logout a player of an account
+////////////////////////////////////////////////////////////
+uint32 AccountPlayerLogout(struct AccountData * Account)
+{
+	// todo
+
+	// Check if user can exit
+	// if ()
+	{
+	//	return PLAYER_LOG_OUT_ERROR_NONE;
+	}
+	//else
+	{
+		return PLAYER_LOG_OUT_ERROR_NOT_EXIT;
+	}
+}

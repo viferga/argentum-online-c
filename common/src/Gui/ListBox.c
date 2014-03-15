@@ -49,8 +49,8 @@ struct GuiWidget * GuiListCreate(int32 X, int32 Y, uint32 Width, uint32 Height, 
 
 		// Set the attributts
 		Widget->Attributes.List.Size = 0;
-		Widget->Attributes.List.PrevItemSelected = -1;
-		Widget->Attributes.List.ItemSelected = -1;
+		Widget->Attributes.List.PrevItemSelected = GUI_LIST_INVALID_ITEM;
+		Widget->Attributes.List.ItemSelected = GUI_LIST_INVALID_ITEM;
 
 		return Widget;
 	}
@@ -74,8 +74,8 @@ struct GuiWidget * GuiListCreateDefault()
 
 		// Set the attributts
 		Widget->Attributes.List.Size = 0;
-		Widget->Attributes.List.PrevItemSelected = -1;
-		Widget->Attributes.List.ItemSelected = -1;
+		Widget->Attributes.List.PrevItemSelected = GUI_LIST_INVALID_ITEM;
+		Widget->Attributes.List.ItemSelected = GUI_LIST_INVALID_ITEM;
 
 		return Widget;
 	}
@@ -141,7 +141,7 @@ void GuiListSetItemSelected(struct GuiWidget * Widget, uint32 Position)
 ////////////////////////////////////////////////////////////
 void GuiListSetItemSelectedById(struct GuiWidget * Widget, uint32 Id)
 {
-	if (Id >= 0 && Id < 0x20)
+	if (Id != GUI_LIST_INVALID_ITEM && Id < 0x20)
 	{
 		if (Widget->Attributes.List.Items[Id][0] != NULLCHAR)
 		{
@@ -179,10 +179,21 @@ char * GuiListGetItemSelected(struct GuiList * List)
 	if (List == NULL)
 		return NULL;
 
-	if (List->ItemSelected < 0)
+	if (List->ItemSelected == GUI_LIST_INVALID_ITEM)
 		return NULL;
 
 	return List->Items[List->ItemSelected];
+}
+
+////////////////////////////////////////////////////////////
+// Clear all elements of a list
+////////////////////////////////////////////////////////////
+void GuiListClear(struct GuiList * List)
+{
+	// Set the attributts
+	List->Size = 0;
+	List->PrevItemSelected = GUI_LIST_INVALID_ITEM;
+	List->ItemSelected = GUI_LIST_INVALID_ITEM;
 }
 
 ////////////////////////////////////////////////////////////
@@ -223,7 +234,7 @@ void GuiListRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct Co
 	TextureRenderGrhColor(GUI_TEXTBOX_EDGE + 0x02, Form->X + Widget->X - IndexGetGrh(GUI_TEXTBOX_EDGE + 0x02)->PixelWidth, Form->Y + Widget->Y + Widget->Height, BackgroundColor);
 	TextureRenderGrhColor(GUI_TEXTBOX_EDGE + 0x03, Form->X + Widget->X + Widget->Width, Form->Y + Widget->Y + Widget->Height, BackgroundColor);
 
-	if (List->ItemSelected >= 0)
+	if (List->ItemSelected != GUI_LIST_INVALID_ITEM)
 	{
 		uint32 X, Y, Width, Height;
 

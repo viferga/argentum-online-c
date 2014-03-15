@@ -30,6 +30,7 @@
 
 #include <System/MD5.h>			//< System includes
 
+#include <Game/Login.h>			// todo: remove
 #include <Game/User.h>			//< Game includes
 
 ////////////////////////////////////////////////////////////
@@ -37,6 +38,9 @@
 ////////////////////////////////////////////////////////////
 bool PacketHandleLoginRequestAck();
 bool PacketHandleLoginAccountAck();
+bool PacketHandleLoginPlayerAck();
+bool PacketHandleLogoutAccountAck();
+bool PacketHandleLogoutPlayerAck();
 
 ////////////////////////////////////////////////////////////
 /// Create connection
@@ -542,6 +546,24 @@ bool ProtocolHandleData()
 			}
 		}
 
+		// Logout packet
+
+		case NETWORK_TYPE_LOG_OUT :
+		{
+			switch (NetworkConnection.Incoming.Header.Code)
+			{
+				case NETWORK_CODE_LOG_OUT_ACCOUNT :
+				{
+					return PacketHandleLogoutAccountAck();
+				}
+		
+				case NETWORK_CODE_LOG_OUT_PLAYER :
+				{
+					return PacketHandleLogoutPlayerAck();
+				}
+			}
+		}
+
 		default :
 		{
 			// Invalid type
@@ -557,12 +579,8 @@ bool ProtocolHandleData()
 ////////////////////////////////////////////////////////////
 bool PacketHandleLoginRequestAck()
 {
-	// Copy user data into packet data
-	strcpy(NetworkConnection.Outgoing.Packet.LoginAccount.Name, UserGetData()->Account.Name);
-	strcpy(NetworkConnection.Outgoing.Packet.LoginAccount.Password, UserGetData()->Account.Password);
-
-	// Send login packet
-	ProtocolSendData(NETWORK_TYPE_LOG_IN, NETWORK_CODE_LOG_IN_ACCOUNT);
+	// Send account login
+	PacketSendLoginAccount();
 
 	return true;
 }
@@ -585,6 +603,31 @@ bool PacketHandleLoginAccountAck()
 
 	// Open account
 	UserAccountOpen();
+
+	return true;
+}
+
+bool PacketHandleLoginPlayerAck()
+{
+	/*
+	AccountUnload();
+	*/
+	return true;
+}
+
+bool PacketHandleLogoutAccountAck()
+{
+	// Close socket connection
+	ProtocolDisconnect();
+
+	// Exit from account
+	AccountExit();
+
+	return true;
+}
+
+bool PacketHandleLogoutPlayerAck()
+{
 
 	return true;
 }
@@ -641,4 +684,48 @@ void PacketSendRequest()
 
 	// Send packet
 	ProtocolSendData(NETWORK_TYPE_LOG_IN, NETWORK_CODE_LOG_IN_REQUEST);
+}
+
+////////////////////////////////////////////////////////////
+///  Protocol packet account login sender
+////////////////////////////////////////////////////////////
+void PacketSendLoginAccount()
+{
+	// Copy user data into packet data
+	strcpy(NetworkConnection.Outgoing.Packet.LoginAccount.Name, UserGetData()->Account.Name);
+	strcpy(NetworkConnection.Outgoing.Packet.LoginAccount.Password, UserGetData()->Account.Password);
+
+	// Send login packet
+	ProtocolSendData(NETWORK_TYPE_LOG_IN, NETWORK_CODE_LOG_IN_ACCOUNT);
+}
+////////////////////////////////////////////////////////////
+///  Protocol packet player login sender
+////////////////////////////////////////////////////////////
+void PacketSendLoginPlayer()
+{	
+	if (UserGetData()->Account.PlayerLogged < ACCOUNT_PLAYER_MAX_SIZE)
+	{
+		// Set the packet data
+		NetworkConnection.Outgoing.Packet.LoginPlayer.Index = UserGetData()->Account.PlayerLogged;
+
+		// Send packet
+		ProtocolSendData(NETWORK_TYPE_LOG_IN, NETWORK_CODE_LOG_IN_PLAYER);
+	}
+}
+////////////////////////////////////////////////////////////
+///  Protocol packet account logout sender
+////////////////////////////////////////////////////////////
+void PacketSendLogoutAccount()
+{
+	// Send packet
+	ProtocolSendData(NETWORK_TYPE_LOG_OUT, NETWORK_CODE_LOG_OUT_ACCOUNT);
+}
+
+////////////////////////////////////////////////////////////
+///  Protocol packet player logout sender
+////////////////////////////////////////////////////////////
+void PacketSendLogoutPlayer()
+{
+	// Send packet
+	ProtocolSendData(NETWORK_TYPE_LOG_OUT, NETWORK_CODE_LOG_OUT_PLAYER);
 }

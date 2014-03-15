@@ -279,8 +279,8 @@ void GameRun()
 				DeviceBegin();
 					DeviceSetState(DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
 
-					// Render game logo
-					LoginRenderLogo();
+					// Render game login
+					LoginRender();
 				DeviceEnd();
 				break;
 
@@ -288,8 +288,8 @@ void GameRun()
 				DeviceBegin();
 					DeviceSetState(DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
 
-					// Render game logo
-					LoginRenderLogo();
+					// Render game account
+					AccountRender();
 				DeviceEnd();
 				break;
 

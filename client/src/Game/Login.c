@@ -94,8 +94,8 @@ void LoginConnect_ButtonReleased(struct MouseButtonEvent * ButtonEvent)
 ////////////////////////////////////////////////////////////
 void LoginExit_ButtonReleased(struct MouseButtonEvent * ButtonEvent)
 {
-	// Close login panel
-	LoginClose();
+	// Exit game
+	GameSetStatus(GAME_DESTROY);
 }
 
 ////////////////////////////////////////////////////////////
@@ -114,10 +114,11 @@ void LoginOpen()
 }
 
 ////////////////////////////////////////////////////////////
-/// Renders the logo of the game
+/// Renders the background of the login
 ////////////////////////////////////////////////////////////
-void LoginRenderLogo()
+void LoginRender()
 {
+	// Render logo
 	TextureRenderGrh(LOGIN_GRH_LOGO,
 					(WindowWidth / 2) - (IndexGetGrh(LOGIN_GRH_LOGO)->PixelWidth / 2),
 					(100 - (IndexGetGrh(LOGIN_GRH_LOGO)->PixelHeight / 2)));
@@ -135,9 +136,6 @@ void LoginClose()
 
 		// Close the window
 		GuiCloseWindow(LoginWindow);
-
-		// Exit
-		GameSetStatus(GAME_DESTROY);
 	}
 }
 
@@ -146,31 +144,13 @@ void LoginClose()
 ////////////////////////////////////////////////////////////
 void AccountConnect_ButtonReleased(struct MouseButtonEvent * ButtonEvent)
 {
-	// todo
-	/*
-	// Login the player
-	struct PacketPlayer PlayerStruct = {{0}};;
+	// Get the selected player
+	uint32 ItemSelected = AccountList->Attributes.List.ItemSelected;
 
-	// PlayerStruct.Index = (int8)AccountList->Attributes.List.ItemSelected;
-
-	if (PlayerStruct.Index < 0)
+	if (ItemSelected != GUI_LIST_INVALID_ITEM)
 	{
-		// Show alert
-
-		return;
-	}
-
-	// Send packet
-	ProtocolSendData(NETWORK_TYPE_LOGIN, NETWORK_CODE_PLAYER, &PlayerStruct, sizeof(struct PacketPlayer));
-	*/
-
-	// debug (this should be in ack packet)
-	if (AccountWindow->hStatus == GUI_WINDOW_OPENED)
-	{
-		// Close the window
-		GuiCloseWindow(AccountWindow);
-
-		GameSetStatus(GAME_RUN);
+		// Login the player selected
+		AccountLoginPlayer();
 	}
 }
 
@@ -189,9 +169,9 @@ void AccountExit_ButtonReleased(struct MouseButtonEvent * ButtonEvent)
 void ListPlayers_ButtonReleased(struct MouseButtonEvent * ButtonEvent)
 {
 	char LevelText[0x20], GoldText[0x80], DeadText[0x10];
-	int32 ItemSelected = AccountList->Attributes.List.ItemSelected;
+	uint32 ItemSelected = AccountList->Attributes.List.ItemSelected;
 
-	if (ItemSelected >= 0)
+	if (ItemSelected != GUI_LIST_INVALID_ITEM)
 	{
 		sprintf(LevelText, "%d", UserGetData()->Account.Players[ItemSelected].Level);
 		sprintf(GoldText, "%d", UserGetData()->Account.Players[ItemSelected].Gold);
@@ -233,9 +213,9 @@ void AccountOpen()
 }
 
 ////////////////////////////////////////////////////////////
-/// Renders the logo of the game
+/// Renders the background of the account panel
 ////////////////////////////////////////////////////////////
-void AccountRenderLogo()
+void AccountRender()
 {
 	TextureRenderGrh(LOGIN_GRH_LOGO,
 					(WindowWidth / 2) - (IndexGetGrh(LOGIN_GRH_LOGO)->PixelWidth / 2),
@@ -243,19 +223,52 @@ void AccountRenderLogo()
 }
 
 ////////////////////////////////////////////////////////////
+/// Login a player of an account
+////////////////////////////////////////////////////////////
+void AccountLoginPlayer()
+{
+	// Get current player logged
+	UserGetData()->Account.PlayerLogged = AccountList->Attributes.List.ItemSelected;
+	
+	PacketSendLoginPlayer();
+}
+
+////////////////////////////////////////////////////////////
 /// Close the account
 ////////////////////////////////////////////////////////////
 void AccountClose()
 {
-	// debug (this should be in ack packet)
+	PacketSendLogoutAccount();
+}
+
+////////////////////////////////////////////////////////////
+/// Hide account panel and run
+////////////////////////////////////////////////////////////
+void AccountUnload()
+{
 	if (AccountWindow->hStatus == GUI_WINDOW_OPENED)
 	{
 		// Close the window
 		GuiCloseWindow(AccountWindow);
 
-		// Close socket connection
-		ProtocolDisconnect();
-		
+		// Go to game
+		GameSetStatus(GAME_RUN);
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Exit from account
+////////////////////////////////////////////////////////////
+void AccountExit()
+{
+	if (AccountWindow->hStatus == GUI_WINDOW_OPENED)
+	{
+		// Clear account list
+		GuiListClear(&AccountList->Attributes.List);
+
+		// Close the window
+		GuiCloseWindow(AccountWindow);
+			
 		// Go back to login panel
 		GameSetStatus(GAME_LOGIN);
 	}

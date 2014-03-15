@@ -39,7 +39,7 @@ struct AccountData
 	char						Name[ACCOUNT_NAME_MAX_SIZE];		///< Account name
 	char						Password[ACCOUNT_PASS_MAX_SIZE];	///< Account password
 	bool						Logged;								///< Check if account is logged in
-	int32						PlayerLogged;						///< Current player logged in
+	uint32						PlayerLogged;						///< Current player logged in
 	uint32						Count;								///< Players count
 	struct AccountPlayerInfo	Players[ACCOUNT_PLAYER_MAX_SIZE];	///< Players associated to the user
 };
