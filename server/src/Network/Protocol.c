@@ -901,8 +901,90 @@ bool PacketHandleWorldCheck(struct UserData * User)
 bool PacketHandleMovementWalk(struct UserData * User)
 {
 	// todo
+	//uint32 Result = UserMove(User, User->Connection.Incoming.Packet.MovementWalk.Movement);
 
-	return false;
+	// ....
+
+
+	// this switch should be inside of gamelogic method (UserMove)
+	// it's not that exactly one, just an example
+
+	// note: this is the network layer, we only handle packed related functionalities
+
+/*	switch (Result)
+	{
+		case MoveNot :
+		{
+			//he released a button, stop character
+			break;
+		}
+
+		case MoveUp :
+		{
+			//if he can move then upgrade position, return true
+			//else ProtocolSendError(User, NETWORK_CODE_ERR_WALK_INVALID);
+			break;
+		}
+
+		case MoveDown :
+		{
+			//if he can move then upgrade position, return true
+			//else ProtocolSendError(User, NETWORK_CODE_ERR_WALK_INVALID);
+			break;
+		}
+
+		case MoveLeft :
+		{
+			//if he can move then upgrade position,return true;
+			//else ProtocolSendError(User, NETWORK_CODE_ERR_WALK_INVALID);
+			break;
+		}
+
+		case MoveRight :
+		{
+			//if he can move then upgrade position,return true;
+			//else ProtocolSendError(User, NETWORK_CODE_ERR_WALK_INVALID);
+			break;
+		}
+
+		case MoveDownLeft :
+		{
+			//if he can move then upgrade position,return true;
+			//else ProtocolSendError(User, NETWORK_CODE_ERR_WALK_INVALID);
+			break;
+		}
+
+		case MoveDownRight :
+		{
+			//if he can move then upgrade position,return true;
+			//else ProtocolSendError(User, NETWORK_CODE_ERR_WALK_INVALID);
+			break;
+		}
+
+		case MoveUpLeft :
+		{
+			//if he can move then upgrade position,return true;
+			//else ProtocolSendError(User, NETWORK_CODE_ERR_WALK_INVALID);
+			break;
+		}
+
+		case MoveUpRight :
+		{
+			//if he can move then upgrade position, return true;
+			//else ProtocolSendError(User, NETWORK_CODE_ERR_WALK_INVALID);
+			break;
+		}
+
+		// Invalid controls
+		default :
+		{
+			ProtocolSendError(User, NETWORK_CODE_ERR_WALK_INVALID);
+			return false;
+		};
+	}
+*/
+
+	return true;
 }
 
 ////////////////////////////////////////////////////////////
@@ -912,7 +994,20 @@ bool PacketHandleMovementRun(struct UserData * User)
 {
 	// todo
 
-	return false;
+	// move this to gamelogic
+	/*
+	if (User->Character.Attributes.Player.Flags.Running)
+	{
+		// Movement decreased X
+		 User->Character.Attributes.Player.Flags.Running = false;
+	}
+	else
+	{
+		// Movement increased X
+		User->Character.Attributes.Player.Flags.Running = true;
+	}
+	*/
+	return true;
 }
 
 ////////////////////////////////////////////////////////////
@@ -922,9 +1017,17 @@ bool PacketHandleMovementJump(struct UserData * User)
 {
 	// todo
 
-	return false;
-}
+	// move this to gamelogic
+	/*
+	if (User->Character.Attributes.Player.Flags.Jumping)
+	{
+		// Character jumps and then falls
+		 User->Character.Attributes.Player.Flags.Jumping = false;
+	}
+	*/
 
+	return true;
+}
 ////////////////////////////////////////////////////////////
 /// Protocol packet movement fly handler
 ////////////////////////////////////////////////////////////

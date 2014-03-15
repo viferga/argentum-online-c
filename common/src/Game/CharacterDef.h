@@ -67,6 +67,7 @@ struct CharacterAparence
 
 enum CharacterMovement
 {
+	MoveNot			= 0x00,
 	MoveUp			= 0x01 << 0x00,
 	MoveDown		= 0x01 << 0x01,
 	MoveLeft		= 0x01 << 0x02,

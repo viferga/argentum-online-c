@@ -136,6 +136,8 @@
 #	define NETWORK_CODE_ERR_PLY_BAN			0x0B
 #	define NETWORK_CODE_ERR_PLY_NOT_EXIT	0x0C		///< Player (Player Logout Error)
 
+#	define NETWORK_CODE_ERR_WALK_INVALID	0x0D		///< Invalid movement
+
 #define NETWORK_TYPE_LOG_IN					0x01	///< Login packet (1) - (todo: convert to centralized login)
 #	define NETWORK_CODE_LOG_IN_REQUEST		0x00		///< Request (check client integrity)
 #	define NETWORK_CODE_LOG_IN_ACCOUNT		0x01		///< Account Login
@@ -279,6 +281,22 @@ struct PacketWorldModify		// Server -> Client
 	uint32 EntityCount;
 };
 
+struct PacketMovementWalk		// Client -> Server
+{
+	uint8 Movement;
+};
+
+struct PacketTalkDefault		// Client <-> Server
+{
+	uint8 Text[1];	// Payload
+};
+
+struct PacketTalkPlayer			// Client -> Server
+{
+	uint32 PlayerId;
+	struct PacketTalkDefault Message;
+};
+
 struct PacketEnvironmentAudio	// Server -> Client
 {
 	uint32	Id;		// ENVIRONMENT_AUDIO_ALL for act over all audios
@@ -326,7 +344,12 @@ union ClientToServerPacket
 	struct PacketLoginAccount	LoginAccount;
 	struct PacketLoginPlayer	LoginPlayer;
 
+	struct PacketMovementWalk   MovementWalk;
+	
 	struct PacketWorldCheck		WorldCheck;
+
+	struct PacketTalkDefault	TalkDefault;
+	struct PacketTalkPlayer		TalkPlayer;
 };
 
 cassert(sizeof(union ClientToServerPacket) <= NETWORK_PACKET_DATA_LENGTH + 1);
@@ -354,6 +377,8 @@ union ServerToClientPacket
 
 	struct PacketLoginAccountAck	LoginAccountAck;
 	struct PacketLoginPlayerAck		LoginPlayerAck;
+
+	struct PacketTalkDefault		TalkDefault;
 
 	struct PacketEnvironmentAudio	EnvironmentAudio;
 	struct PacketEnvironmentSound	EnvironmentSound;

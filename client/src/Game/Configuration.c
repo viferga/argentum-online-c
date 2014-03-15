@@ -66,8 +66,6 @@ void ConfigInitialize()
 			return;
 	}
 
-	ConfigSetDefault(&AppConfig);
-
 	// Save the default config
 	ConfigSave();
 }
@@ -84,7 +82,7 @@ void ConfigSetDefault(struct ConfigData * Config)
 	Config->Vsync			= true;
 	Config->Name[0]			= NULLCHAR;
 	Config->Password[0]		= NULLCHAR;
-	Config->GuiTemplate		= 0xDEB00234;
+	Config->GuiTemplate		= 0;
 }
 
 ////////////////////////////////////////////////////////////

@@ -208,6 +208,8 @@ struct PlayerFlags
 	bool	Poisoned;
 	bool	Hidden;
 	bool	Trading;
+	bool	Running;
+	bool	Jumping;
 };
 
 struct PlayerObject
