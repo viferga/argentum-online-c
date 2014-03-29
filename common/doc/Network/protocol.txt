@@ -1,0 +1,28 @@
+Introduction
+	
+	Protocol works as parser of frames. Data is received in bursts of packets that are parsed.
+	
+	Size of each packed is restricted in order to simplify the header parsing.
+	
+	Each packet is identified by its type and code.
+	
+	Each packet has its data size implicit and previously registered. When it is sent or received
+	the size is computed or checked to maintain the integrity of data. It also contains a field for checksum.
+	
+	Packet header is followed by data, that is aligned in memory and in the frame to 1 byte (without gaps).
+	This trick gives us a possibility to generate a robust way to define packets as a reinterpretation in
+	runtime of the stream of bytes received by the i/o with no cost.
+	
+Optimizations
+	
+	Make generic the size of the packet (@see Distributed Math Engine for implementation details).
+	Implement a batch of packets for send or receive data (@see Protocol sources for implementation details).
+	More efficient, generic and easy way to register handlers, senders and packet properties.
+	Add packet recovery mechanisms and better integrity checkings.
+
+Packets
+
+	This is a basic example, for showing how to implement a packet in both sides of net.
+
+	
+

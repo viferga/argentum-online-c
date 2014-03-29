@@ -70,7 +70,7 @@ bool ShaderLoadFromFile(struct ShaderType * Shader, uint32 Type, char * FilePath
 	fclose(File);
 
 	ShaderSetSource(Shader, Buffer);
-	
+
 	Deallocate(Buffer);
 
 	return true;

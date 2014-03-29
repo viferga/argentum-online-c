@@ -164,6 +164,8 @@
 ////////////////////////////////////////////////////////////
 #if DEVICE_SYSTEM_TYPE == DEVICE_SYSTEM_OPENGL		//< OpenGL Definitions
 
+// todo: http://www.opensg.org/htdocs/doc-1.8/OSGGLEXT_8h_source.html
+
 #   define GL_TEXTURE_3D                            0x806F
 #   define GL_TEXTURE_BINDING_3D                    0x806A
 #   define GL_SHADING_LANGUAGE_VERSION              0x8B8C
@@ -173,6 +175,8 @@
 #	define GL_MAX_TEXTURES_UNITS_ARB				0x84E2	//< ARB_multitexture
 #	define GL_TEXTURE0_ARB							0x84C0
 #	define GL_TEXTURE1_ARB							0x84C1
+#	define GL_TEXTURE2_ARB							0x84C2
+#	define GL_TEXTURE3_ARB							0x84C3
 #	define GL_MULTISAMPLE_ARB						0x809D
 #	define GL_MAX_ELEMENTS_VERTICES					0x80E8
 #	define GL_MAX_ELEMENTS_INDICES					0x80E9
@@ -198,8 +202,17 @@
 #	define GL_CONSTANT_ARB							0x8576
 #	define GL_PRIMARY_COLOR_ARB						0x8577
 #	define GL_PREVIOUS_ARB							0x8578
+#   define GL_ARRAY_BUFFER_ARB                      0x8892
+#   define GL_STATIC_DRAW_ARB                       0x88E4
+#   define GL_DYNAMIC_DRAW_ARB                      0x88E8
 #   define GL_MAX_TESS_GEN_LEVEL                    0x8E7E
 #   define GL_MAX_PATCH_VERTICES                    0x8E7D
+
+#   if PLATFORM_TYPE == PLATFORM_MACOS
+        typedef void * GLhandleARB;
+#   else
+        typedef uint32 GLhandleARB;
+#   endif
 
 #	if PLATFORM_TYPE == PLATFORM_WINDOWS
 		// EXT_compiled_vertex_array
@@ -222,9 +235,10 @@
 		typedef void (APIENTRY * GLVERTEXATTRIBPOINTERPROC) (GLuint index, GLint size, GLenum type, GLboolean normalized,
 															 GLsizei stride, const GLvoid * pointer);
 
-        #ifndef PFNWGLSWAPINTERVALEXTPROC
-//            typedef bool (APIENTRY * PFNWGLSWAPINTERVALEXTPROC) (int interval);
+        #if COMPILER_TYPE == COMPILER_MINGW
+            typedef bool (APIENTRY * PFNWGLSWAPINTERVALEXTPROC) (int interval);
         #endif
+
         typedef int (APIENTRY * PFNWGLGETSWAPINTERVALEXTPROC) (void);
 
 

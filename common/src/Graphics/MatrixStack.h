@@ -62,11 +62,11 @@ void StackLoadIdentity(struct MatrixStack * Stack);
 
 void StackLoadMatrix(struct MatrixStack * Stack, struct Matrix4f * Matrix);
 
-void StackLoadTransform(struct MatrixStack * Stack, struct TransformType * Transform);
+//void StackLoadTransform(struct MatrixStack * Stack, struct TransformType * Transform);
 
 void StackMultMatrix(struct MatrixStack * Stack, struct Matrix4f * Matrix);
 
-void StackMultTransform(struct MatrixStack * Stack, struct TransformType * Transform);
+//void StackMultTransform(struct MatrixStack * Stack, struct TransformType * Transform);
 
 void StackPush(struct MatrixStack * Stack);
 
@@ -84,7 +84,7 @@ void StackTranslate3f(struct MatrixStack * Stack, struct Vector3f * Vector);
 
 void StackPushMatrix(struct MatrixStack * Stack, struct Matrix4f * Matrix);
 
-void StackPushTransform(struct MatrixStack * Stack, struct TransformType * Transform);
+//void StackPushTransform(struct MatrixStack * Stack, struct TransformType * Transform);
 
 struct Matrix4f * StackGetMatrix(struct MatrixStack * Stack);
 

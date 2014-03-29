@@ -34,10 +34,28 @@
 
 // Old versions of MinGW lack the definition of XBUTTON1 and XBUTTON2
 #ifndef XBUTTON1
-    #define XBUTTON1 0x0001
+#   define XBUTTON1         0x0001
 #endif
 #ifndef XBUTTON2
-    #define XBUTTON2 0x0002
+#   define XBUTTON2         0x0002
+#endif
+#ifndef WM_XBUTTONDOWN
+#   define WM_XBUTTONDOWN   0x020B
+#endif
+#ifndef WM_XBUTTONUP
+#   define WM_XBUTTONUP     0x020C
+#endif
+#ifndef VM_OEM_PLUS
+#   define VK_OEM_PLUS      0xBB
+#endif
+#ifndef VK_OEM_COMMA
+#   define VK_OEM_COMMA     0xBC
+#endif
+#ifndef VK_OEM_MINUS
+#   define VK_OEM_MINUS     0xBD
+#endif
+#ifndef VK_OEM_PERIOD
+#   define VK_OEM_PERIOD    0xBE
 #endif
 
 ////////////////////////////////////////////////////////////
@@ -74,7 +92,7 @@ void					CreateContext(struct VideoMode * Mode, struct WindowSettings * Params);
 void					Cleanup();																///< Free all the graphical resources attached to the window
 enum KeyCode			GetShiftState(bool KeyDown);											///< Check the state of the shift keys on a key event, and return the corresponding KeyCode
 enum KeyCode			VirtualKeyCode(WPARAM VirtualKey, LPARAM Flags);						///< Convert a Win32 virtual key code to a KeyCode
-void					SetKeyPressed(enum Key Code, bool Pressed);								///< Set the pressed status of a key
+void					SetKeyPressed(uint32 Code, bool Pressed);								///< Set the pressed status of a key
 
 ////////////////////////////////////////////////////////////
 /// Create (or recreate) the window
@@ -747,14 +765,14 @@ void ProcessEvent(UINT Message, WPARAM WParam, LPARAM LParam)
                 TrackMouseEvent(&MouseEvent);
 
                 WindowIsCursorIn = true;
-				
+
 				MutexLock(&WindowEventMutex);
                 WindowEvent.Type = MouseEntered;
 				EventUpdated = true;
 				MutexUnlock(&WindowEventMutex);
 				break;
             }
-			
+
 			MutexLock(&WindowEventMutex);
             WindowEvent.Type        = MouseMoved;
             WindowEvent.MouseMove.X = LOWORD(LParam);
@@ -768,7 +786,7 @@ void ProcessEvent(UINT Message, WPARAM WParam, LPARAM LParam)
         case WM_MOUSELEAVE :
         {
             WindowIsCursorIn = false;
-			
+
 			MutexLock(&WindowEventMutex);
             WindowEvent.Type = MouseLeft;
 			EventUpdated = true;
@@ -934,7 +952,7 @@ bool HasUnicodeSupport()
     {
         return VersionInfo.dwPlatformId == VER_PLATFORM_WIN32_NT;
     }
-    
+
 	return false;
 }
 
@@ -957,7 +975,7 @@ static LRESULT CALLBACK GlobalOnEvent(HWND Handle, UINT Message, WPARAM WParam, 
 	if (WindowhWnd)
 	{
 		ProcessEvent(Message, WParam, LParam);
-		
+
 		if (WindowCallback)
 			return CallWindowProc((WNDPROC)(WindowCallback), Handle, Message, WParam, LParam);
 	}
@@ -973,7 +991,7 @@ static LRESULT CALLBACK GlobalOnEvent(HWND Handle, UINT Message, WPARAM WParam, 
 ////////////////////////////////////////////////////////////
 /// Set the pressed status of a key
 ////////////////////////////////////////////////////////////
-void SetKeyPressed(enum Key Code, bool Pressed)
+void SetKeyPressed(uint32 Code, bool Pressed)
 {
 	KeyArray[Code] = Pressed;
 }
@@ -1002,7 +1020,7 @@ void WindowGetEvent(struct Event * Copy)
 ////////////////////////////////////////////////////////////
 /// Get the pressed status of a key
 ////////////////////////////////////////////////////////////
-bool WindowIsKeyPressed(enum Key Code)
+bool WindowIsKeyPressed(uint32 Code)
 {
 	return KeyArray[Code];
 }

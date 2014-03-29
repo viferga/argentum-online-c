@@ -41,10 +41,10 @@ void EntityExtractAxes(struct EntityType * Entity)
 
 	Vector3fSet(&Entity->Right, Matrix.m[0][0], Matrix.m[0][1], Matrix.m[0][2]);
 	Vector3fNormalize(&Entity->Right);
-    
+
     Vector3fSet(&Entity->Up, Matrix.m[1][0], Matrix.m[1][1], Matrix.m[1][2]);
     Vector3fNormalize(&Entity->Up);
-    
+
 	Vector3fSet(&Entity->Forward, -Matrix.m[2][0], -Matrix.m[2][1], -Matrix.m[2][2]);
     Vector3fNormalize(&Entity->Forward);
 }
@@ -70,7 +70,7 @@ struct EntityType * EntityCreate(uint32 Type)
 	Vector3fSetNull(&Entity->Velocity);
 	Vector3fSetNull(&Entity->EulerOrient);
 	Vector3fSetNull(&Entity->EulerRotate);
-    
+
     Entity->ConstrainedToWorldYAxis = false;
 
 	Entity->Type = Type;
@@ -278,8 +278,8 @@ void EntityUpdate(struct EntityType * Entity, float ElapsedTime)
 
     // Update the entity's orientation
 	QuaternionToMatrix(&Entity->Orientation, &TempMatrix);
-	QuaternionFromEulerEx(&TempQuat, &TempMatrix, &EulerRotateElapsed, Entity->ConstrainedToWorldYAxis); 
-    
+	QuaternionFromEulerEx(&TempQuat, &TempMatrix, &EulerRotateElapsed, Entity->ConstrainedToWorldYAxis);
+
     // When moving backwards invert rotations to match direction of travel
 	if (Vector3fDot(&Heading, &Entity->Forward) < 0.0f)
 	{
@@ -344,7 +344,7 @@ void EntityUpdate(struct EntityType * Entity, float ElapsedTime)
 			//ParticleUpdate(Entity->Attr.Particle, &Entity->Position);
 			break;
 		}
-	
+
 		case ENTITY_POINT :
 		{
 			PointUpdate(Entity->Attr.Point, ElapsedTime);
@@ -393,7 +393,7 @@ void EntityRender(struct EntityType * Entity)
 			//glMultMatrixf(&OffsetRotation.m[0][0]);
 
 				glMatrixMode(GL_TEXTURE);
-					DeviceExt()->glActiveTextureARB(GL_TEXTURE0);
+					DeviceExt()->glActiveTextureARB(GL_TEXTURE0_ARB);
 						glPushMatrix();
 							//Matrix4fTransformVector(&OffsetTransform, &Entity->Position);
 							//Matrix4fRotateAngle(&OffsetOrient, Entity->Orientation.z, MATRIX_AXIS_Z);
@@ -402,7 +402,7 @@ void EntityRender(struct EntityType * Entity)
 							//glMultMatrixf(&OffsetRotation.m[0][0]);
 							//glMultMatrixf(&OffsetOrient.m[0][0]);
 
-							DeviceExt()->glActiveTextureARB(GL_TEXTURE1);
+							DeviceExt()->glActiveTextureARB(GL_TEXTURE1_ARB);
 
 							glPushMatrix();
 								//glMultMatrixf(&OffsetTransform.m[0][0]);

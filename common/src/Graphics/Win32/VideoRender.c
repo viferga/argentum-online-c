@@ -45,22 +45,41 @@ inline static uint32 VideoSwapBytes(void * Buffer, uint32 Size)
 {
 	register uint32 TextureSize = Size;
 
-	__asm
-	{
-		mov ecx, TextureSize
-		mov ebx, Buffer
-		label:
-			mov al, [ebx+0]
-			mov ah, [ebx+2]
-			mov [ebx+2], al
-			mov [ebx+0], ah
-				
-			add ebx, 3
-			dec ecx
-			jnz label
-	}
+    #if COMPILER_TYPE == COMPILER_MSVC
+        __asm
+        {
+            mov ecx, TextureSize
+            mov ebx, Buffer
+            label:
+                mov al, [ebx+0]
+                mov ah, [ebx+2]
+                mov [ebx+2], al
+                mov [ebx+0], ah
 
-	//jmp [ebx+3], 0 // Color key
+                add ebx, 3
+                dec ecx
+                jnz label
+        }
+
+        //jmp [ebx+3], 0 // Color key
+    #elif COMPILER_TYPE == COMPILER_GNUC || COMPILER_TYPE == COMPILER_MINGW
+        __asm__
+        (
+            "movl TextureSize, %ecx\n\t"
+            "movl Buffer, %ebx\n\t"
+            "label:\n\t"
+                "movl (%ebx), %al\n\t"
+
+                "movl 2(%ebx), %ah\n\t"
+
+                "movl %al, 2(%ebx)\n\t"
+                "movl %ah, (%ebx)\n\t"
+
+                "addl $0x03, %ebx\n\t"
+                "decl %ecx\n\t"
+                "jnz label"
+        );
+    #endif
 }
 
 ////////////////////////////////////////////////////////////
@@ -72,23 +91,23 @@ void VideoHandleError(HRESULT hr, char * FilePath)
 
 	switch (hr)
 	{
-		case AVIERR_BADFORMAT: 
+		case AVIERR_BADFORMAT:
 			strcpy(Error, "The file couldn't be read, indicating a corrupt file or an unrecognized format");
 			break;
 
-		case AVIERR_MEMORY:		
-			strcpy(Error, "The file could not be opened because of insufficient memory"); 
+		case AVIERR_MEMORY:
+			strcpy(Error, "The file could not be opened because of insufficient memory");
 			break;
 
 		case AVIERR_FILEREAD:
-			strcpy(Error, "A disk error occurred while reading the file"); 
+			strcpy(Error, "A disk error occurred while reading the file");
 			break;
 
-		case AVIERR_FILEOPEN:		
+		case AVIERR_FILEOPEN:
 			strcpy(Error, "A disk error occurred while opening the file");
 			break;
 
-		case REGDB_E_CLASSNOTREG:		
+		case REGDB_E_CLASSNOTREG:
 			strcpy(Error, "According to the registry, the type of file specified in AVIFileOpen does not have a handler to process it");
 			break;
 
@@ -142,7 +161,7 @@ void VideoLoad(struct Video * VideoData, char * FilePath)
 		VideoData->Loaded = false;
 		return;
 	}
-	
+
 	VideoData->Loaded = true;
 }
 
@@ -240,7 +259,7 @@ void VideoRender(struct Video * VideoData, bool Loop, uint32 X, uint32 Y, uint32
 			TimerReset(&VideoData->TimerData);
 			VideoData->Started = true;
 		}
-		
+
 		VideoData->CurrentFrame = (uint32)(TimerGetTime(&VideoData->TimerData) / VideoData->MsPerFrame);
 
 		if (VideoData->CurrentFrame >= VideoData->LastFrame)

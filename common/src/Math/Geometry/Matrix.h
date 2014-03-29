@@ -48,6 +48,12 @@ struct Matrix3f
 	{
 		float m[3][3];
 		float v[9];
+		struct
+		{
+		    float _11, _12, _13;
+		    float _21, _22, _23;
+		    float _31, _32, _33;
+		};
 	};
 };
 
@@ -57,6 +63,13 @@ struct Matrix4f
 	{
 		float m[4][4];
 		float v[16];
+		struct
+		{
+		    float _11, _12, _13, _14;
+		    float _21, _22, _23, _24;
+		    float _31, _32, _33, _34;
+		    float _41, _42, _43, _44;
+		};
 	};
 };
 

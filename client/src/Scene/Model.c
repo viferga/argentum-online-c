@@ -179,7 +179,7 @@ bool ModelLoad(struct ModelType * Model, char * MeshPath, char * AnimationPath)
 		if (AnimationPath != NULL /*&& Model->AnimationName[0] != NULLCHAR*/)
 		{
 			Model->Animation = (struct ModelAnimation*)Allocate(sizeof(struct ModelAnimation));
-			
+
 			if (!ModelLoadAnim(Model, AnimationPath))
 			{
 				return false;
@@ -227,7 +227,7 @@ void ModelGenerateTangents(struct ModelType * Model)
 			Vector3fSetNull(&FinalVertex);
 
 			VertexCurrent = &Mesh->Vertices[VerticesCount];
-			
+
 			for (WeightCount = 0; WeightCount < VertexCurrent->Count; WeightCount++)
 			{
 				int32 Index = VertexCurrent->Start + WeightCount;
@@ -237,7 +237,7 @@ void ModelGenerateTangents(struct ModelType * Model)
 					struct ModelWeight * Weight = &Mesh->Weights[Index];
 					struct ModelJoint * Joint = &Model->Joints[Weight->Joint];
 					struct Vector3f Displacement;
-					
+
 					QuaternionRotatePoint(&Joint->Orient, &Weight->Position, &Displacement);
 
 					Vector3fAdd(&Displacement, &Joint->Position);
@@ -283,7 +283,7 @@ void ModelGenerateTangents(struct ModelType * Model)
 
 			//	[Tx		Ty	   Tz]	=	1 / (st1.s * st2.t - st2.s * st1.t) * [st2.t -st1.t][v1.x v1.y v1.z]
 			//	[Bx		By	   Bz]											  [-st2.s st1.s][v2.x v2.y v2.z]
-			
+
 
 			Coef = 1.0f / (st1.u * st2.v - st2.u * st1.v);
 
@@ -304,7 +304,7 @@ void ModelGenerateTangents(struct ModelType * Model)
 			Vector3fNormalize(&TangentFinalPos[VerticesCount]);
 		}
 
-		// Translating the normal orientation from object to joint space and store normals inside weights 
+		// Translating the normal orientation from object to joint space and store normals inside weights
 		for (VerticesCount = 0; VerticesCount < Mesh->VertCount; VerticesCount++)
 		{
 			VertexCurrent = &Mesh->Vertices[VerticesCount];
@@ -348,7 +348,7 @@ void ModelGenerateTangents(struct ModelType * Model)
 				Vector3fNormalize(&Weight->Tangent);
 			}
 		}
-		
+
 		Deallocate(VertexFinalPos);
 		Deallocate(NormalFinalPos);
 		Deallocate(TangentFinalPos);
@@ -363,7 +363,7 @@ void ModelGenerateVBO(struct ModelType * Model)
 	for (i = 0 ; i < Model->MeshCount; i++)
 	{
 		Mesh = &Model->Meshes[i];
-		
+
 		DeviceExt()->glGenBuffersARB(1, &Model->VertexVBO[i]);
 		DeviceExt()->glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->VertexVBO[i]);
 
@@ -374,7 +374,7 @@ void ModelGenerateVBO(struct ModelType * Model)
 		DeviceExt()->glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->TextureVBO[i]);
 		DeviceExt()->glBufferDataARB(GL_ARRAY_BUFFER_ARB, Mesh->VertCount * 2 * sizeof(float), Model->TextureArraySkin[i],
 									 GL_STATIC_DRAW_ARB);
-		
+
 		DeviceExt()->glGenBuffersARB(1, &Model->ElementsVBO[i]);
 		DeviceExt()->glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->ElementsVBO[i]);
 		DeviceExt()->glBufferDataARB(GL_ARRAY_BUFFER_ARB, Mesh->TriangleCount * 3 *  sizeof(int32), Model->ElementsSkin[i],
@@ -417,7 +417,7 @@ void ModelGenerateSkeletonsForFrame(struct ModelType * Model, uint32 FrameIndex)
 		{
 			Translation.x = FrameInfo[InfoPointer++];
 		}
-		
+
 		if (Flag & 0x02) // POSITION_UPDATE_Y
 		{
 			Translation.y = FrameInfo[InfoPointer++];
@@ -429,7 +429,7 @@ void ModelGenerateSkeletonsForFrame(struct ModelType * Model, uint32 FrameIndex)
 		}
 
 		if (Flag & 0x08) // ORIENTAT_UPDATE_X
-		{		
+		{
 			Rotation.x = FrameInfo[InfoPointer++];
 		}
 
@@ -500,14 +500,14 @@ void ModelPrepareVertex(struct ModelType * Model, uint32 MeshIndex)
 		{
 			// assert((Mesh->Vertices[i].Start + WeightCounter) >= 0);
 			// assert((Mesh->Vertices[i].Start + WeightCounter) < (int32)Mesh->WeightCount);
-			
+
 			struct ModelWeight * Weight = &CurMesh->Weights[CurVertex->Start + WeightCounter];
 			struct ModelJoint * Joint = &Model->Joints[Weight->Joint];
 			struct Vector3f Displacement;
-			
+
 			// Calculate transformed vertex for this weight
 			QuaternionRotatePoint(&Joint->Orient, &Weight->Position, &Displacement);
-			
+
 			// The sum of all weight bias should be 1.0f
 			Vector3fAdd(&Displacement, &Joint->Position);
 			Vector3fMultiply(&Displacement, Weight->Bias);
@@ -516,7 +516,7 @@ void ModelPrepareVertex(struct ModelType * Model, uint32 MeshIndex)
 			QuaternionRotatePoint(&Joint->Orient, &Weight->Normal, &Displacement);
 			Vector3fMultiply(&Displacement, Weight->Bias);
 			Vector3fAdd(&FinalNormal, &Displacement);
-			
+
 			QuaternionRotatePoint(&Joint->Orient, &Weight->Tangent, &Displacement);
 			Vector3fMultiply(&Displacement, Weight->Bias);
 			Vector3fAdd(&FinalTangent, &Displacement);
@@ -524,7 +524,7 @@ void ModelPrepareVertex(struct ModelType * Model, uint32 MeshIndex)
 
 		Vector3fNormalize(&FinalNormal);
 		Vector3fNormalize(&FinalTangent);
-		
+
 		*CurFloat++ = FinalVertex.x;
 		*CurFloat++ = FinalVertex.y;
 		*CurFloat++ = FinalVertex.z;
@@ -537,7 +537,7 @@ void ModelPrepareVertex(struct ModelType * Model, uint32 MeshIndex)
 		*CurTangent++ = FinalTangent.y;
 		*CurTangent++ = FinalTangent.z;
     }
-	
+
 	// Upload vertex array
 	DeviceExt()->glBindBufferARB(GL_ARRAY_BUFFER_ARB, Model->VertexVBO[MeshIndex]);
 	DeviceExt()->glBufferDataARB(GL_ARRAY_BUFFER_ARB, CurMesh->VertCount * 3 * sizeof(float),
@@ -578,7 +578,7 @@ bool ModelCheckAnimation(struct ModelType * Model)
 			// Assert parents
 			if (Model->Joints[i].Parent != Model->Animation->Joints[0][i].Parent)
 				return false;
-			
+
 			// Assert names
 			if (strcmp(Model->Joints[i].Name, Model->Animation->Joints[0][i].Name) != 0)
 				return false;
@@ -618,7 +618,7 @@ void ModelUpdate(struct ModelType * Model, float ElapsedTime)
 
 void ModelRenderSkin(struct ModelType * Model, uint32 MeshIndex)
 {
-	DeviceExt()->glActiveTextureARB(GL_TEXTURE2);
+	DeviceExt()->glActiveTextureARB(GL_TEXTURE2_ARB);
 
 	if (Model->Meshes[MeshIndex].Material)
 	{
@@ -635,7 +635,7 @@ void ModelRenderSkin(struct ModelType * Model, uint32 MeshIndex)
 			glBindTexture(GL_TEXTURE_2D, 0);
 		}
 
-		DeviceExt()->glActiveTextureARB(GL_TEXTURE3);
+		DeviceExt()->glActiveTextureARB(GL_TEXTURE3_ARB);
 
 		if (Model->Meshes[MeshIndex].Material->TextureList[MODEL_MATERIAL_BUMP].Id != 0)
 		{
@@ -650,7 +650,7 @@ void ModelRenderSkin(struct ModelType * Model, uint32 MeshIndex)
 			glBindTexture(GL_TEXTURE_2D, 0);
 		}
 
-		DeviceExt()->glActiveTextureARB(GL_TEXTURE1);
+		DeviceExt()->glActiveTextureARB(GL_TEXTURE1_ARB);
 
 		if (Model->Meshes[MeshIndex].Material->TextureList[MODEL_MATERIAL_DIFFUSE].Id != 0)
 		{
@@ -678,8 +678,8 @@ void ModelRenderSkin(struct ModelType * Model, uint32 MeshIndex)
 	glDrawElements(GL_TRIANGLES, Model->Meshes[MeshIndex].TriangleCount * 3 , GL_UNSIGNED_INT, Model->ElementsSkin[MeshIndex]);
 
 	// DeviceExt()->glBindBufferARB(GL_ARRAY_BUFFER_ARB,0);
-	
-	DeviceExt()->glActiveTextureARB(GL_TEXTURE0);
+
+	DeviceExt()->glActiveTextureARB(GL_TEXTURE0_ARB);
 
 
 
@@ -774,7 +774,7 @@ void ModelRenderJoints(struct ModelType * Model)
 
 	glEnd();
 	glPointSize(1.0f);
-	
+
 	glColor3f(0.0f, 1.0f, 0.0f);
 	glBegin(GL_LINES);
 
@@ -802,6 +802,6 @@ void ModelRender(struct ModelType * Model)
 		//ModelRenderNormals(Model, i);
 		//ModelRenderTangents(Model, i);
 	}
-	
+
 	//ModelRenderJoints(Model);
 }

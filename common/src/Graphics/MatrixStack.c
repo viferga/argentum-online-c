@@ -79,14 +79,14 @@ void StackLoadMatrix(struct MatrixStack * Stack, struct Matrix4f * Matrix)
 	Matrix4fCopy(&Stack->Data[Stack->Pointer], Matrix);
 }
 
-void StackLoadTransform(struct MatrixStack * Stack, struct TransformType * Transform)
-{
+//void StackLoadTransform(struct MatrixStack * Stack, struct TransformType * Transform)
+//{
 	// struct Matrix4f Matrix;
-	
+
 	// TransformGetMatrix(Transform, &Matrix);
-	
+
 	// StackLoadMatrix(Stack, &Matrix);
-}
+//}
 
 void StackMultMatrix(struct MatrixStack * Stack, struct Matrix4f * Matrix)
 {
@@ -97,14 +97,14 @@ void StackMultMatrix(struct MatrixStack * Stack, struct Matrix4f * Matrix)
 	Matrix4fMultiply(&Stack->Data[Stack->Pointer], &Temp, Matrix);
 }
 
-void StackMultTransform(struct MatrixStack * Stack, struct TransformType * Transform)
-{
+//void StackMultTransform(struct MatrixStack * Stack, struct TransformType * Transform)
+//{
 	// struct Matrix4f Matrix;
 
 	// TransformGetMatrix(Transform, &Matrix);
 
 	// StackMultMatrix(Stack, &Matrix);
-}
+//}
 
 void StackPush(struct MatrixStack * Stack)
 {
@@ -136,55 +136,55 @@ void StackScale(struct MatrixStack * Stack, float x, float y, float z)
 	struct Matrix4f Temp, Scale;
 
 	Matrix4fScale(&Scale, x, y, z);
-	
+
 	Matrix4fCopy(&Temp, &Stack->Data[Stack->Pointer]);
-	
+
 	Matrix4fMultiply(&Stack->Data[Stack->Pointer], &Temp, &Scale);
 }
 
 void StackTranslate(struct MatrixStack * Stack, float x, float y, float z)
 {
 	struct Matrix4f Temp, Translation;
-	
+
 	Matrix4fTranslate(&Translation, x, y, z);
-	
+
 	Matrix4fCopy(&Temp, &Stack->Data[Stack->Pointer]);
-	
+
 	Matrix4fMultiply(&Stack->Data[Stack->Pointer], &Temp, &Translation);
 }
 
 void StackRotate(struct MatrixStack * Stack, float Angle, uint32 Axis)
 {
 	struct Matrix4f Temp, Rotate;
-	
+
 	Matrix4fRotateAngle(&Rotate, degtorad(Angle), Axis);
-	
+
 	Matrix4fCopy(&Temp, &Stack->Data[Stack->Pointer]);
-	
+
 	Matrix4fMultiply(&Stack->Data[Stack->Pointer], &Temp, &Rotate);
 }
 
 void StackScale3f(struct MatrixStack * Stack, struct Vector3f * Vector)
 {
 	struct Matrix4f Temp, Scale;
-	
+
 	Matrix4fScaleVector(&Scale, Vector);
-	
+
 	Matrix4fCopy(&Temp, &Stack->Data[Stack->Pointer]);
-	
+
 	Matrix4fMultiply(&Stack->Data[Stack->Pointer], &Temp, &Scale);
 }
 
 void StackTranslate3f(struct MatrixStack * Stack, struct Vector3f * Vector)
 {
 	struct Matrix4f Temp, Translation;
-	
+
 	Matrix4fIdentity(&Translation);
-	
+
 	Vector3fCopy((struct Vector3f*)&Translation.m[3][0], Vector);
-	
+
 	Matrix4fCopy(&Temp, &Stack->Data[Stack->Pointer]);
-	
+
 	Matrix4fMultiply(&Stack->Data[Stack->Pointer], &Temp, &Translation);
 }
 
@@ -201,14 +201,14 @@ void StackPushMatrix(struct MatrixStack * Stack, struct Matrix4f * Matrix)
 	}
 }
 
-void StackPushTransform(struct MatrixStack * Stack, struct TransformType * Transform)
-{
+//void StackPushTransform(struct MatrixStack * Stack, struct TransformType * Transform)
+//{
 	// struct Matrix4f Matrix;
-	
+
 	// TransformGetMatrix(Transform, &Matrix);
-	
-	// StackPushMatrix(Stack, &Matrix);	
-}
+
+	// StackPushMatrix(Stack, &Matrix);
+//}
 
 struct Matrix4f * StackGetMatrix(struct MatrixStack * Stack)
 {
