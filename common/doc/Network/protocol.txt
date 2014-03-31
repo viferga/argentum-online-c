@@ -22,7 +22,220 @@ Optimizations
 
 Packets
 
-	This is a basic example, for showing how to implement a packet in both sides of net.
+	This is a basic example, for showing how to implement a packet in both sides of net:
 
+	- ProtocolDef.h (common)
 	
+	1) Declare the type (if it is need) and the code of the packet (autoincremental ids!):
+		...
+		
+		#define NETWORK_TYPE_CUSTOM					0x0A		///< Environment packet (10)
+		#	define NETWORK_CODE_CUSTOM_STUFF		0x00		///< Do some custom functionality with stuff
+		
+	In case of error acks, we have to define also our error codes:
+		...
+	
+		#	define NETWORK_CODE_ERR_WALK_INVALID	0x0D		///< Invalid movement
+		
+		#	define NETWORK_CODE_ERR_STUFF_INVALID	0x0E		///< Invalid stuff
+	
+	2) Declare data will be attached in the packet (the reinterpretation of the buffer):
+	
+	struct PacketCustomStuff
+	{
+		uint32	SomeType;
+		float	OtherType;
+		uint16	SomeVector[0x10];
+	};
 
+	struct PacketCustomStuffAck
+	{
+		bool	SomeValue;
+		uint32	SomeVariable;
+		uint16	OtherStuff;
+	};
+	
+	3) Then we declare the reinterpretation of the buffer (in both directions):
+	
+	// Client -> Server
+	union ClientToServerPacket
+	{
+		...
+		
+		struct PacketCustomStuff		CustomStuff;
+	};
+	
+	// Server -> Client
+	union ServerToClientPacket
+	{
+		...
+		
+		struct PacketCustomStuffAck		CustomStuffAck;
+	};
+	
+	- Protocol (server)
+	
+	1) First of all we define the sizes of our packet's data:
+	
+	
+	// Server -> Client (Get)
+	uint32 ProtocolPacketGetSize(struct UserData * User)
+	{
+		switch (User->Connection.Outgoing.Header.Type)
+		{
+			...
+			
+			case NETWORK_TYPE_CUSTOM :
+			{
+				switch (User->Connection.Outgoing.Header.Code)
+				{
+					case NETWORK_CODE_CUSTOM_STUFF :
+					{
+						return sizeof(struct PacketCustomStuffAck);
+					}
+
+					break;
+				}
+			}
+		}
+		
+		// If invalid type or code
+		return NETWORK_PACKET_INVALID_SIZE;
+	}
+	
+	// Client -> Server (Check)
+	bool ProtocolPacketCheckSize(struct UserData * User)
+	{
+		...
+		
+		switch (User->Connection.Incoming.Header.Type)
+		{
+			...
+			
+			case NETWORK_TYPE_CUSTOM :
+			{
+				switch (User->Connection.Incoming.Header.Code)
+				{
+					case NETWORK_CODE_CUSTOM_STUFF :
+					{
+						return (Size == sizeof(struct PacketCustomStuffAck));
+					}
+				}
+
+				break;
+			}
+		}
+	
+		...
+	}
+	
+	2) Define Senders & Handlers (@see PacketHandle warning):
+	
+	// First the handler
+	
+	...
+	
+	bool PacketHandleTalkBroadcast(struct UserData * User);
+
+	bool PacketHandleTalkGMs(struct UserData * User);
+	
+	bool PacketHandleCustomStuff(struct UserData * User);
+	
+	...
+	
+	bool PacketHandleCustomStuff(struct UserData * User)
+	{
+		struct PacketCustomStuff * CustomStuffPacket = &User->Connection.Incoming.Packet.CustomStuff;
+		uint32 Result = CUSTOM_STUFF_VALID;
+	
+		// Get data packet and store it in our custom structure
+		User->Stuff = StuffCreate(CustomStuffPacket->SomeType,
+								  CustomStuffPacket->OtherType,
+								  CustomStuffPacket->SomeVector);
+	
+		// Call some function of gamelogic
+		Result = GameLogicDoSomeCustomWorkWithStuff(User->Stuff);
+		
+		// Send result to the client
+		if (Result == CUSTOM_STUFF_VALID)
+		{
+			PacketSendCustomStuffAck(User);
+		}
+		else
+		{
+			ProtocolSendError(User, NETWORK_CODE_ERR_STUFF_INVALID);
+		}
+		
+		// WARNING:
+		//		ONLY return false in case of CRITICAL ERROR.
+		//		To return false will force to close the connection.
+		//		Not all errors are critical, most of them can be handled
+		//		to solve the problem
+		return true;
+	}
+	
+	// Then the sender
+
+	...
+
+	void PacketSendEnvironmentSound(struct UserData * User);
+
+	void PacketSendEnvironmentFog(struct UserData * User);
+	
+	void PacketSendCustomStuffAck(struct UserData * User);
+	
+	...
+	
+	void PacketSendCustomStuffAck(struct UserData * User)
+	{
+		struct PacketCustomStuffAck * CustomStuffAckPacket = &User->Connection.Incoming.Packet.CustomStuffAck;
+		
+		// Insert data calculated previously from gamelogic to the ack packet
+		GameLogicGetResultOfWorkDoneWithStuff(User->Stuff,
+											  &CustomStuffAckPacket.SomeValue,
+											  &CustomStuffAckPacket.SomeVariable,
+											  &CustomStuffAckPacket.OtherStuff);
+
+		// Send ack
+		ProtocolSendData(User, NETWORK_TYPE_CUSTOM, NETWORK_CODE_CUSTOM_STUFF);
+	}
+	
+	3) Finally we must define the handler entry in the general handler (ProtocolHandleIncomingData):
+	
+	bool ProtocolHandleIncomingData(struct UserData * User)
+	{
+		switch (User->Connection.Incoming.Header.Type)
+		{
+			...
+
+			case NETWORK_TYPE_CUSTOM :
+			{
+				// Handle error
+
+				switch (User->Connection.Incoming.Header.Code)
+				{
+					case NETWORK_CODE_CUSTOM_STUFF :
+					{
+						return PacketHandleCustomStuff(User);
+					}
+					
+					default :
+					{
+						ProtocolSendError(User, NETWORK_CODE_ERR_CODE_INVALID);
+						return false;
+					}
+				}
+
+				break;
+			}
+			
+			...
+		}
+		
+		...
+	}
+		
+	- Protocol (client)
+	
+	(todo)
+	

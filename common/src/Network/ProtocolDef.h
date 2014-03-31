@@ -340,16 +340,16 @@ union ClientToServerPacket
 {
 	//struct PacketError			Error;
 
-	struct PacketLoginRequest	Request;
-	struct PacketLoginAccount	LoginAccount;
-	struct PacketLoginPlayer	LoginPlayer;
+	struct PacketLoginRequest		Request;
+	struct PacketLoginAccount		LoginAccount;
+	struct PacketLoginPlayer		LoginPlayer;
 
-	struct PacketMovementWalk   MovementWalk;
-	
-	struct PacketWorldCheck		WorldCheck;
+	struct PacketMovementWalk		MovementWalk;
 
-	struct PacketTalkDefault	TalkDefault;
-	struct PacketTalkPlayer		TalkPlayer;
+	struct PacketWorldCheck			WorldCheck;
+
+	struct PacketTalkDefault		TalkDefault;
+	struct PacketTalkPlayer			TalkPlayer;
 };
 
 cassert(sizeof(union ClientToServerPacket) <= NETWORK_PACKET_DATA_LENGTH + 1);
@@ -383,6 +383,7 @@ union ServerToClientPacket
 	struct PacketEnvironmentAudio	EnvironmentAudio;
 	struct PacketEnvironmentSound	EnvironmentSound;
 	struct PacketEnvironmentFog		EnvironmentFog;
+
 };
 
 cassert(sizeof(union ServerToClientPacket) <= NETWORK_PACKET_DATA_LENGTH + 1);

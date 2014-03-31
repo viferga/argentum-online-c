@@ -230,7 +230,6 @@ uint32 ProtocolPacketGetSize(struct UserData * User)
 		}
 
 
-
 		case NETWORK_TYPE_ENVIRONMENT :
 		{
 			switch (User->Connection.Outgoing.Header.Code)
@@ -255,7 +254,6 @@ uint32 ProtocolPacketGetSize(struct UserData * User)
 
 			break;
 		}
-
 	}
 	
 
