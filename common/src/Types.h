@@ -34,8 +34,8 @@
 ////////////////////////////////////////////////////////////
 // Define floating point type precision
 ////////////////////////////////////////////////////////////
-#define SINGLE_PRECISION 0x00
-#define DOUBLE_PRECISION 0x01
+#define SINGLE_PRECISION	0x00
+#define DOUBLE_PRECISION	0x01
 
 #ifndef PRECISION_TYPE
 #	if ARCH_TYPE == ARCHITECTURE_64
@@ -59,7 +59,7 @@
 #	error No 8 bits integer type for this platform
 #endif
 
-cassert(sizeof(int8) == 1);
+cassert(sizeof(int8) == 1 && sizeof(uint8) == 1);
 
 // 16 bits integer types
 #if USHRT_MAX == 0xFFFF
@@ -75,7 +75,7 @@ cassert(sizeof(int8) == 1);
 #	error No 16 bits integer type for this platform
 #endif
 
-cassert(sizeof(int16) == 2);
+cassert(sizeof(int16) == 2 && sizeof(uint16) == 2);
 
 // 32 bits integer types
 #ifdef __palmos__
@@ -96,7 +96,7 @@ cassert(sizeof(int16) == 2);
 #	endif
 #endif
 
-cassert(sizeof(int32) == 4);
+cassert(sizeof(int32) == 4 && sizeof(uint32) == 4);
 
 // 64 bits integer types
 #if COMPILER_TYPE == COMPILER_MSVC || COMPILER_TYPE == COMPILER_WATCOM || COMPILER_TYPE == COMPILER_BORLAND
@@ -110,9 +110,20 @@ cassert(sizeof(int32) == 4);
 	typedef unsigned long long uint64;
 #endif
 
-cassert(sizeof(int64) == 8);
+cassert(sizeof(int64) == 8 && sizeof(uint64) == 8);
 
-// floating point types
+// Generic integer types
+#if PRECISION_TYPE == SINGLE_PRECISION
+	typedef int64	integer;
+	typedef uint64	uinteger;
+#elif PRECISION_TYPE == DOUBLE_PRECISION
+	typedef int32	integer;
+	typedef uint32	uinteger;
+#else
+#	error No floating point type for this platform
+#endif
+
+// Floating point types
 typedef float	float32;
 
 cassert(sizeof(float32) == 4);
@@ -121,6 +132,7 @@ typedef double	float64;
 
 cassert(sizeof(float64) == 8);
 
+// Generic real type
 #if PRECISION_TYPE == SINGLE_PRECISION
 	typedef float32 real;
 #elif PRECISION_TYPE == DOUBLE_PRECISION
@@ -147,10 +159,6 @@ cassert(sizeof(float64) == 8);
 ////////////////////////////////////////////////////////////
 #ifndef NULLCHAR
 #	define NULLCHAR '\0'
-#endif
-
-#ifndef string
-	typedef char* string;
 #endif
 
 ////////////////////////////////////////////////////////////
