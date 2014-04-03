@@ -351,7 +351,8 @@ void GuiUpdate(struct Event * EventData)
 
 						for (WindowItr = WindowList.First; WindowItr != NULL; WindowItr = WindowItr->Next)
 						{
-							if ( RectContainsEx(WindowItr->First->X,
+							if ( WindowItr->hStatus == GUI_WINDOW_OPENED &&
+								 RectContainsEx(WindowItr->First->X,
 												WindowItr->First->Y,
 												WindowItr->First->X + WindowItr->First->Width,
 												WindowItr->First->Y + WindowItr->First->Height,
