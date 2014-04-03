@@ -281,7 +281,7 @@ struct PacketWorldModify		// Server -> Client
 	uint32 EntityCount;
 };
 
-struct PacketMovementWalk		// Client -> Server
+struct PacketMovementWalk		// Client <-> Server
 {
 	uint8 Movement;
 };

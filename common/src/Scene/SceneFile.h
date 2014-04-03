@@ -85,6 +85,8 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Types.h>
+#include <Math/Geometry/Vector.h>
+#include <Math/Geometry/Quaternion.h>
 
 ////////////////////////////////////////////////////////////
 // Scene file definitions
@@ -131,6 +133,12 @@ struct SceneTerrainRoamChunk
 	float *				ColorCoordinates;			///< List of color coordinates for all patches
 };
 
+struct SceneTerrainCollisionChunk
+{
+	// todo
+	uint32 todo;
+};
+
 struct SceneTerrainChunk
 {
 	// Generic
@@ -140,15 +148,17 @@ struct SceneTerrainChunk
 
 	union
 	{
-		// Control
-		struct SceneTerrainCollisionChunk		Collision;
+		struct
+		{
+			struct SceneTerrainCollisionChunk	Collision;
+		} Control;
 
-		// Render
 		struct
 		{
 			struct SceneTerrainCollisionChunk	Collision;
 			struct SceneTerrainRoamChunk		Roam;
-		};
+		} Render;
+
 	} Attributes;
 };
 
@@ -160,6 +170,7 @@ struct SceneTriggerCollisionChunk
 struct SceneTriggerRenderChunk
 {
 	// todo
+	uint32 todo;
 };
 
 struct SceneTriggerChunk
@@ -168,16 +179,16 @@ struct SceneTriggerChunk
 
 	union
 	{
-		struct // Control
+		struct
 		{
 			struct SceneTriggerCollisionChunk	Collision;
-		};
+		} Control;
 
-		struct // Render
+		struct
 		{
 			struct SceneTriggerCollisionChunk	Collision;
 			struct SceneTriggerRenderChunk *	Render;
-		};
+		} Render;
 	};
 };
 
@@ -196,6 +207,7 @@ struct SceneModelPhysicsChunk
 struct SceneModelRenderChunk
 {
 	// todo
+	uint32 todo;
 };
 
 struct SceneModelChunk
@@ -215,18 +227,18 @@ struct SceneModelChunk
 	// Not stored in same file
 	union
 	{
-		struct // Control
+		struct
 		{
 			struct SceneModelCollisionChunk *	Collision;
 			struct SceneModelPhysicsChunk *		Physics;
-		};
+		} Control;
 
-		struct // Render
+		struct
 		{
 			struct SceneModelCollisionChunk *	Collision;
 			struct SceneModelPhysicsChunk *		Physics;
 			struct SceneModelRenderChunk *		Render;
-		};
+		} Render;
 	};
 };
 
@@ -249,16 +261,16 @@ struct SceneLightChunk
 	// Mixed references
 	union
 	{
-		struct // Control
+		struct
 		{
 			struct SceneLightCollisionChunk		Collision;
-		};
+		} Control;
 
-		struct // Render
+		struct
 		{
 			struct SceneLightCollisionChunk		Collision;
 			struct SceneLightRenderChunk *		Render;
-		};
+		} Render;
 	};
 };
 

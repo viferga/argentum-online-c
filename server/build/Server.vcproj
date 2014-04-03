@@ -523,6 +523,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\common\src\Game\CharacterManager.c"
+					>
+				</File>
+				<File
 					RelativePath="..\src\Game\Console.c"
 					>
 				</File>
@@ -602,6 +606,10 @@
 			<Filter
 				Name="Scene"
 				>
+				<File
+					RelativePath="..\..\common\src\Scene\SceneFile.c"
+					>
+				</File>
 			</Filter>
 		</Filter>
 		<Filter
@@ -825,6 +833,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\common\src\Game\CharacterManager.h"
+					>
+				</File>
+				<File
 					RelativePath="..\src\Game\Console.h"
 					>
 				</File>
@@ -916,6 +928,10 @@
 			<Filter
 				Name="Scene"
 				>
+				<File
+					RelativePath="..\..\common\src\Scene\SceneFile.h"
+					>
+				</File>
 			</Filter>
 		</Filter>
 	</Files>
