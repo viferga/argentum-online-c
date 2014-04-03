@@ -114,11 +114,11 @@ cassert(sizeof(int64) == 8 && sizeof(uint64) == 8);
 
 // Generic integer types
 #if PRECISION_TYPE == SINGLE_PRECISION
-	typedef int64	integer;
-	typedef uint64	uinteger;
-#elif PRECISION_TYPE == DOUBLE_PRECISION
 	typedef int32	integer;
 	typedef uint32	uinteger;
+#elif PRECISION_TYPE == DOUBLE_PRECISION
+	typedef int64	integer;
+	typedef uint64	uinteger;
 #else
 #	error No floating point type for this platform
 #endif
