@@ -28,3 +28,12 @@
 ////////////////////////////////////////////////////////////
 #include <Database/Character.h>
 
+void CharacterInitialize(struct CharacterData * Character, uint32 Type)
+{
+	
+}
+
+struct CharacterData * CharacterCreate(uint32 Type)
+{
+	return NULL;
+}

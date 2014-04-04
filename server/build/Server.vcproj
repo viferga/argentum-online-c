@@ -767,6 +767,10 @@
 						RelativePath="..\..\common\src\System\DataTypes\Operator.h"
 						>
 					</File>
+					<File
+						RelativePath="..\..\common\src\System\DataTypes\Vector.h"
+						>
+					</File>
 				</Filter>
 				<Filter
 					Name="Memory"

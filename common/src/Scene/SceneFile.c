@@ -28,3 +28,155 @@
 ////////////////////////////////////////////////////////////
 #include <Scene/SceneFile.h>
 
+
+bool SceneLoadDescriptor(struct SceneDescriptorChunk * Descriptor, uint8 * Buffer, uint32 Size)
+{
+
+	return false;
+}
+
+bool SceneStoreDescriptor(struct SceneDescriptorChunk * Descriptor, uint8 * Buffer, uint32 * Size)
+{
+
+	return false;
+}
+
+bool SceneLoadChunk(struct SceneChunk * Chunk, uint8 * Buffer, uint32 Size)
+{
+
+	return false;
+}
+
+bool SceneStoreChunk(struct SceneChunk * Chunk, uint8 * Buffer, uint32 * Size)
+{
+
+	return false;
+}
+
+bool SceneLoadChunkTable(struct SceneEntityChunkTable * Table, uint8 * Buffer, uint32 Size)
+{
+
+	return false;
+}
+
+bool SceneStoreChunkTable(struct SceneEntityChunkTable * Table, uint8 * Buffer, uint32 * Size)
+{
+
+	return false;
+}
+
+// Generic tables loading
+
+bool SceneLoadTerrainChunkTable(struct SceneEntityChunkTable * Table, uint8 * Buffer, uint32 Size)
+{
+
+	return false;
+}
+
+bool SceneLoadTriggerChunkTable(struct SceneEntityChunkTable * Table, uint8 * Buffer, uint32 Size)
+{
+
+	return false;
+}
+
+bool SceneLoadModelChunkTable(struct SceneEntityChunkTable * Table, uint8 * Buffer, uint32 Size)
+{
+
+	return false;
+}
+
+bool SceneLoadLightChunkTable(struct SceneEntityChunkTable * Table, uint8 * Buffer, uint32 Size)
+{
+
+	return false;
+}
+
+// Generic tables storing
+
+bool SceneStoreTerrainChunkTable(struct SceneEntityChunkTable * Table, uint8 * Buffer, uint32 * Size)
+{
+
+	return false;
+}
+
+bool SceneStoreTriggerChunkTable(struct SceneEntityChunkTable * Table, uint8 * Buffer, uint32 * Size)
+{
+
+	return false;
+}
+
+bool SceneStoreModelChunkTable(struct SceneEntityChunkTable * Table, uint8 * Buffer, uint32 * Size)
+{
+
+	return false;
+}
+
+bool SceneStoreLightChunkTable(struct SceneEntityChunkTable * Table, uint8 * Buffer, uint32 * Size)
+{
+
+	return false;
+}
+
+// Independent tables loading
+
+bool SceneLoadTriggerRenderTable(struct SceneTriggerRenderTable * Table, uint8 * Buffer, uint32 Size)
+{
+
+	return false;
+}
+
+bool SceneLoadModelCollisionTable(struct SceneModelCollisionTable * Table, uint8 * Buffer, uint32 Size)
+{
+
+	return false;
+}
+
+bool SceneLoadModelPhysicsTable(struct SceneModelPhysicsTable * Table, uint8 * Buffer, uint32 Size)
+{
+
+	return false;
+}
+
+bool SceneLoadModelRenderTable(struct SceneModelRenderTable * Table, uint8 * Buffer, uint32 Size)
+{
+
+	return false;
+}
+
+bool SceneLoadLightRenderTable(struct SceneLightRenderTable * Table, uint8 * Buffer, uint32 Size)
+{
+
+	return false;
+}
+
+// Independent tables storing
+
+bool SceneStoreTriggerRenderTable(struct SceneTriggerRenderTable * Table, uint8 * Buffer, uint32 * Size)
+{
+
+	return false;
+}
+
+bool SceneStoreModelCollisionTable(struct SceneModelCollisionTable * Table, uint8 * Buffer, uint32 * Size)
+{
+
+	return false;
+}
+
+bool SceneStoreModelPhysicsTable(struct SceneModelPhysicsTable * Table, uint8 * Buffer, uint32 * Size)
+{
+
+	return false;
+}
+
+bool SceneStoreModelRenderTable(struct SceneModelRenderTable * Table, uint8 * Buffer, uint32 * Size)
+{
+
+	return false;
+}
+
+bool SceneStoreLightRenderTable(struct SceneLightRenderTable * Table, uint8 * Buffer, uint32 * Size)
+{
+
+	return false;
+}

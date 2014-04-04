@@ -52,3 +52,21 @@ struct CharacterData * CharacterManagerCreate(struct CharacterManagerType * Mana
 
 	return NULL;
 }
+
+////////////////////////////////////////////////////////////
+/// Get a character by id
+////////////////////////////////////////////////////////////
+struct CharacterData * CharacterManagerGetById(struct CharacterManagerType * Manager, uint32 Id)
+{
+	uint32 i;
+
+	for (i = 0; i < VectorSize(Manager->CharacterData); i++)
+	{
+		if ((VectorAtT(Manager->CharacterData, i, struct CharacterData)).Index == Id)
+		{
+			return VectorAt(Manager->CharacterData, i);
+		}
+	}
+
+	return NULL;
+}
