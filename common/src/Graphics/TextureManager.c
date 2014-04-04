@@ -57,7 +57,7 @@ int32 TextureLastUsed();	///< Search the last used texture
 ////////////////////////////////////////////////////////////
 char * TexturePath(int32 Index)
 {
-	char * Path = (char*)(Allocate(sizeof(char) * 255));
+	char * Path = (char*)(MemoryAllocate(sizeof(char) * 255));
 
 	sprintf(Path, "data/graphics/%d.png", Index);
 
@@ -111,7 +111,7 @@ bool TextureLoad(int32 Index, uint8 * Data, bool StaticTexture, struct Rect * Su
 		}
 
 		// Delete it
-		Deallocate(Path);
+		MemoryDeallocate(Path);
 	}
 	else
 	{

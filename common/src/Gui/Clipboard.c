@@ -28,7 +28,6 @@
 ////////////////////////////////////////////////////////////
 #include <Gui/Clipboard.h>
 #include <System/Memory/General.h>
-#include <string.h>
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -52,7 +51,7 @@ void GuiClipboardSet(char * Text, uint32 Size)
 	{
 		if (strlen(Text) < GUI_CLIPBOARD_SIZE)
 		{
-			memcpy(ClipboardText, Text, Size);
+			MemoryCopy(ClipboardText, Text, Size);
 
 			ClipboardText[Size] = NULLCHAR;
 		}

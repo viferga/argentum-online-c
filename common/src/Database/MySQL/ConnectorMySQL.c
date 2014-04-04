@@ -57,7 +57,7 @@ bool ConnectorCriticalError(struct DataBase * DB)
 ////////////////////////////////////////////////////////////
 struct DataBase * ConnectorCreate(char * Server, char * User, char * Password, char * Database, uint32 Port)
 {
-	struct DataBase * DB = (struct DataBase*)Allocate(sizeof(struct DataBase));
+	struct DataBase * DB = (struct DataBase*)MemoryAllocate(sizeof(struct DataBase));
 
 	if (DB)
 	{
@@ -147,7 +147,7 @@ bool ConnectorDestroy(struct DataBase * DB)
 
 		DB->Connection = NULL;
 
-		Deallocate(DB);
+		MemoryDeallocate(DB);
 
 		return DATABASE_SUCCESS;
 	}

@@ -39,7 +39,7 @@ struct BoundingQuad QuadGetInstance = {{0.0f}};
 ////////////////////////////////////////////////////////////
 struct BoundingQuad * BoundingQuadCreate()
 {
-	struct BoundingQuad * Ptr = (struct BoundingQuad*)Allocate(sizeof(struct BoundingQuad));
+	struct BoundingQuad * Ptr = (struct BoundingQuad*)MemoryAllocate(sizeof(struct BoundingQuad));
 
 	Vector2fSetNull(&Ptr->Bounds[0]);
 	Vector2fSetNull(&Ptr->Bounds[1]);
@@ -53,7 +53,7 @@ struct BoundingQuad * BoundingQuadCreate()
 ////////////////////////////////////////////////////////////
 void BoundingQuadDestroy(struct BoundingQuad * Quad)
 {
-	Deallocate(Quad);
+	MemoryDeallocate(Quad);
 }
 
 ////////////////////////////////////////////////////////////

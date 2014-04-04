@@ -44,7 +44,7 @@
 
 struct FogType * FogCreate(uint32 Mode, struct Color4f * Color, float Density, float Near, float Far)
 {
-	struct FogType * Fog = (struct FogType*)Allocate(sizeof(struct FogType));
+	struct FogType * Fog = (struct FogType*)MemoryAllocate(sizeof(struct FogType));
 
 	if (Fog == NULL)
 		return NULL;
@@ -58,7 +58,7 @@ void FogDestroy(struct FogType * Fog)
 {
 	if (Fog != NULL)
 	{
-		Deallocate(Fog);
+		MemoryDeallocate(Fog);
 	}
 }
 

@@ -28,7 +28,6 @@
 ////////////////////////////////////////////////////////////
 #include <System/String/Lexer.h>
 #include <System/Memory/General.h>
-#include <string.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -92,7 +91,7 @@ struct Lexer * LexerCreate(FILE * File)
 
 	if (File != NULL)
 	{
-		Result = (struct Lexer*)Allocate(sizeof(struct Lexer));
+		Result = (struct Lexer*)MemoryAllocate(sizeof(struct Lexer));
 
 		if (Result != NULL)
 		{
@@ -120,7 +119,7 @@ void LexerDestroy(struct Lexer * LexPtr)
 	if (LexPtr->OwnItem)
 		bdestroy(LexPtr->Item);
 	
-	Deallocate(LexPtr);
+	MemoryDeallocate(LexPtr);
 }
 
 ////////////////////////////////////////////////////////////

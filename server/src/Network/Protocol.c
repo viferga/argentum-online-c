@@ -27,6 +27,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Network/Protocol.h>
+#include <System/Memory/General.h>
 
 // todo: HandleOutgoingData
 //			a function executed by a timer of timer manager
@@ -159,7 +160,7 @@ void ProtocolListener()
 			User = UserCreate();
 
 			// Set socket data
-			memcpy(&User->Connection.Socket, &Socket, sizeof(struct SocketData));
+			MemoryCopy(&User->Connection.Socket, &Socket, sizeof(struct SocketData));
 
 			// Set parser status
 			User->Connection.ParserStatus = NETWORK_PARSER_WAITING_PREAMBLE;

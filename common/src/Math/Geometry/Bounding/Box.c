@@ -36,7 +36,7 @@
 ////////////////////////////////////////////////////////////
 struct BoundingBox * BoundingBoxCreate()
 {
-	struct BoundingBox * BBoxPtr = (struct BoundingBox*)Allocate(sizeof(struct BoundingBox));
+	struct BoundingBox * BBoxPtr = (struct BoundingBox*)MemoryAllocate(sizeof(struct BoundingBox));
 
 	Vector3fSetNull(&BBoxPtr->Bounds[BOUNDING_BOX_MIN]);
 	Vector3fSetNull(&BBoxPtr->Bounds[BOUNDING_BOX_MAX]);
@@ -50,7 +50,7 @@ struct BoundingBox * BoundingBoxCreate()
 ////////////////////////////////////////////////////////////
 void BoundingBoxDestroy(struct BoundingBox * Box)
 {
-	Deallocate(Box);
+	MemoryDeallocate(Box);
 }
 
 ////////////////////////////////////////////////////////////

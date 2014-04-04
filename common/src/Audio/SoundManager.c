@@ -62,7 +62,7 @@ void SoundBufferDestroy()
 			ALCheck(alDeleteBuffers(1, &SoundData[i].Buffer));
 
 			// Free data
-			Deallocate(SoundData[i].Samples);
+			MemoryDeallocate(SoundData[i].Samples);
 		}
 	}
 }
@@ -141,7 +141,7 @@ void SoundBufferLoad(struct Sound ** SoundPtr, char * File)
 				if (SoundFileOpenReadFromMemory(&SoundData[i], BufferData, BufferSize))
 				{
 					// Destroy data
-					Deallocate(BufferData);
+					MemoryDeallocate(BufferData);
 					Loaded = true;
 				}
 			}

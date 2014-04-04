@@ -77,7 +77,7 @@ void CPUInitialize()
 {
 	//char CounterPath[0xFF] = "\\Processor(0)\\% Processor Time";
 
-	//LPTSTR lpCounterPath = (TCHAR*)Allocate(sizeof(TCHAR) * strlen(CounterPath));
+	//LPTSTR lpCounterPath = (TCHAR*)MemoryAllocate(sizeof(TCHAR) * strlen(CounterPath));
 
 	//_tcscpy_s(lpCounterPath, strlen(CounterPath), CounterPath);
 

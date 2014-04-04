@@ -74,8 +74,8 @@
 #define bstr__memmove(d,s,l) memmove ((d), (s), (l))
 #endif
 
-#ifndef bstr__memset
-#define bstr__memset(d,c,l) memset ((d), (c), (l))
+#ifndef bstr_memset
+#define bstr_memset(d,c,l) memset ((d), (c), (l))
 #endif
 
 #ifndef bstr__memcmp
@@ -86,7 +86,7 @@
 #define bstr__memchr(s,c,l) memchr ((s), (c), (l))
 #endif
 
-/* Just a length safe wrapper for memmove. */
+/* Just a length safe wrapper for MemoryMove. */
 
 #define bBlockCopy(D,S,L) { if ((L) > 0) bstr__memmove ((D),(S),(L)); }
 
@@ -1450,7 +1450,7 @@ bstring aux = (bstring) b1;
 
 	/* Fill in "fill" character as necessary */
 	if (pos > newlen) {
-		bstr__memset (b0->data + b0->slen, (int) fill, (size_t) (pos - b0->slen));
+		bstr_memset (b0->data + b0->slen, (int) fill, (size_t) (pos - b0->slen));
 		newlen = pos;
 	}
 
@@ -1500,7 +1500,7 @@ bstring aux = (bstring) b2;
 			if (aux != b2) bdestroy (aux);
 			return BSTR_ERR;
 		}
-		bstr__memset (b1->data + b1->slen, (int) fill, (size_t) (pos - b1->slen));
+		bstr_memset (b1->data + b1->slen, (int) fill, (size_t) (pos - b1->slen));
 		b1->slen = l;
 	} else {
 		/* Inserting in the middle of the string */

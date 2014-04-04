@@ -57,7 +57,7 @@ void TrianglePoolCreate(struct TrianglePoolType * Pool, uint32 Size)
 {
 	Pool->Count = 0;
 	Pool->Size	= Size;
-	Pool->Nodes = (struct TriangleNode*)Allocate(sizeof(struct TriangleNode) * Pool->Size);
+	Pool->Nodes = (struct TriangleNode*)MemoryAllocate(sizeof(struct TriangleNode) * Pool->Size);
 }
 
 ////////////////////////////////////////////////////////////
@@ -66,7 +66,7 @@ void TrianglePoolCreate(struct TrianglePoolType * Pool, uint32 Size)
 void TrianglePoolDestroy(struct TrianglePoolType * Pool)
 {
 	Pool->Count = Pool->Size = 0;
-	Deallocate(Pool->Nodes);
+	MemoryDeallocate(Pool->Nodes);
 }
 
 
@@ -104,8 +104,8 @@ void PatchCreate(struct PatchType * Patch, struct Vector2f * Position, uint8 * H
 ////////////////////////////////////////////////////////////
 void PatchDestroy(struct PatchType * Patch)
 {
-	Deallocate(Patch->VarianceLeft);
-	Deallocate(Patch->VarianceRight);
+	MemoryDeallocate(Patch->VarianceLeft);
+	MemoryDeallocate(Patch->VarianceRight);
 }
 
 ////////////////////////////////////////////////////////////

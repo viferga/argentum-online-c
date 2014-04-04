@@ -29,7 +29,7 @@
 
 struct PointType * PointCreate(float Size, struct Color4ub * Color)
 {
-	struct PointType * Point = (struct PointType*)(Allocate(sizeof(struct PointType)));
+	struct PointType * Point = (struct PointType*)(MemoryAllocate(sizeof(struct PointType)));
 
 	if (!Point)
 		return NULL;
@@ -50,7 +50,7 @@ struct PointType * PointCreate(float Size, struct Color4ub * Color)
 
 void PointDestroy(struct PointType * Point)
 {
-	Deallocate(Point);
+	MemoryDeallocate(Point);
 }
 
 void PointUpdate(struct PointType * Point, float ElapsedTime)

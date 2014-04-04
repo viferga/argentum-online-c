@@ -27,6 +27,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Network/Socket.h>
+#include <System/Memory/General.h>
 #include <System/Error.h>
 
 #ifdef _MSC_VER
@@ -68,7 +69,7 @@ enum SocketStatus SocketConnect(struct SocketData * Socket, uint16 Port, char * 
 	}
 
     // Build the host address
-    memset(SockAddr.sin_zero, 0, sizeof(SockAddr.sin_zero));
+    MemorySet(SockAddr.sin_zero, 0, sizeof(SockAddr.sin_zero));
     SockAddr.sin_family      = AF_INET;
     SockAddr.sin_port        = htons(Port);
     SockAddr.sin_addr.s_addr = inet_addr(HostAddress);
@@ -184,7 +185,7 @@ bool SocketListenPort(struct SocketData * Socket, uint16 Port)
     }
 
     // Build the address
-    memset(SockAddr.sin_zero, 0, sizeof(SockAddr.sin_zero));
+    MemorySet(SockAddr.sin_zero, 0, sizeof(SockAddr.sin_zero));
     SockAddr.sin_addr.s_addr = htonl(INADDR_ANY);
     SockAddr.sin_family      = AF_INET;
     SockAddr.sin_port        = htons(Port);

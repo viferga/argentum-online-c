@@ -51,7 +51,7 @@ void EntityExtractAxes(struct EntityType * Entity)
 
 struct EntityType * EntityCreate(uint32 Type)
 {
-	struct EntityType * Entity = (struct EntityType*)Allocate(sizeof(struct EntityType));
+	struct EntityType * Entity = (struct EntityType*)MemoryAllocate(sizeof(struct EntityType));
 
 	if (Entity == NULL)
 		return NULL;
@@ -166,7 +166,7 @@ void EntityDestroy(struct EntityType * Entity)
 		}
 	}
 
-	Deallocate(Entity);
+	MemoryDeallocate(Entity);
 }
 
 void EntitySetVelocity(struct EntityType * Entity, float x, float y, float z)

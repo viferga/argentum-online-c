@@ -113,7 +113,7 @@ bool TerrainManagerInitialize()
 
                 fread(&TerrainBlockHeight, sizeof(uint32), 1, File);
 
-                TerrainBlockIndices = (uint32*)Allocate(TerrainBlockWidth * TerrainBlockHeight * sizeof(uint32));
+                TerrainBlockIndices = (uint32*)MemoryAllocate(TerrainBlockWidth * TerrainBlockHeight * sizeof(uint32));
 
                 fread(TerrainBlockIndices, sizeof(uint32), TerrainBlockWidth * TerrainBlockHeight, File);
 
@@ -138,7 +138,7 @@ void TerrainManagerDestroy()
                 {
                         TerrainIndexSave();
                 }
-                Deallocate(TerrainBlockIndices);
+                MemoryDeallocate(TerrainBlockIndices);
         }
 
 
@@ -146,7 +146,7 @@ void TerrainManagerDestroy()
         for (i = 0; i < 9; ++i) {
                 if (TerrainBlock[i] != NULL) {
                         // TerrainDestroy(TerrainBlock[i]);
-                        Deallocate(TerrainBlock[i]);
+                        MemoryDeallocate(TerrainBlock[i]);
                 }
         }
 }

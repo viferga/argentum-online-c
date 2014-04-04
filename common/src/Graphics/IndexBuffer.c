@@ -35,7 +35,7 @@
 
 struct IndexBuffer * IndexBufferCreate(uint32 Size, bool Dynamic, uint32 IndexSize)
 {
-	struct IndexBuffer * Buffer = (struct IndexBuffer*)Allocate(sizeof(struct IndexBuffer));
+	struct IndexBuffer * Buffer = (struct IndexBuffer*)MemoryAllocate(sizeof(struct IndexBuffer));
 
 	if (Buffer)
 	{
@@ -46,11 +46,11 @@ struct IndexBuffer * IndexBufferCreate(uint32 Size, bool Dynamic, uint32 IndexSi
 
 		if (Buffer->IndexSize == sizeof(uint16))
 		{
-			Buffer->Data = Buffer->Data16 = (uint16*)Allocate(sizeof(uint16) * Buffer->Size);
+			Buffer->Data = Buffer->Data16 = (uint16*)MemoryAllocate(sizeof(uint16) * Buffer->Size);
 		}
 		else if (Buffer->IndexSize == sizeof(uint32))
 		{
-			Buffer->Data = Buffer->Data32 = (uint32*)Allocate(sizeof(uint32) * Buffer->Size);
+			Buffer->Data = Buffer->Data32 = (uint32*)MemoryAllocate(sizeof(uint32) * Buffer->Size);
 		}
 		else
 		{
@@ -69,10 +69,10 @@ void IndexBufferDestroy(struct IndexBuffer * Buffer)
 	{
 		if (Buffer->Data)
 		{
-			Deallocate(Buffer->Data);
+			MemoryDeallocate(Buffer->Data);
 		}
 
-		Deallocate(Buffer);
+		MemoryDeallocate(Buffer);
 	}
 }
 

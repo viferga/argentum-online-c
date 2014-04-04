@@ -83,14 +83,14 @@ void GuiWindowRemoveWidget(struct GuiWindow * Window, struct GuiWidget * Widget)
 struct GuiWindow * GuiWindowCreate()
 {
 	// Set status and pointers
-	struct GuiWindow * Window = (struct GuiWindow *)Allocate(sizeof(struct GuiWindow));
+	struct GuiWindow * Window = (struct GuiWindow *)MemoryAllocate(sizeof(struct GuiWindow));
 
 	if (Window)
 	{
 		Window->hStatus		= GUI_WINDOW_NOTLOADED;
-		Window->First = NULL;
-		Window->Last  = NULL;
-		Window->FocusWidget = NULL;
+		Window->First		= NULL;
+		Window->Last		= NULL;
+		Window->FocusWidget	= NULL;
 
 		return Window;
 	}
@@ -122,7 +122,7 @@ void GuiWindowDestroy(struct GuiWindow * Window)
 		Window->FocusWidget = NULL;
 
 		// Set status
-		Deallocate(Window);
+		MemoryDeallocate(Window);
 	}
 }
 
@@ -139,11 +139,11 @@ void GuiWindowRender(struct GuiWindow * Window, bool Focused)
 		// Update color
 		if (!Iterator->Enabled)
 		{
-			memcpy(&Color, &ColorDisabled, sizeof(struct Color4ub));
+			MemoryCopy(&Color, &ColorDisabled, sizeof(struct Color4ub));
 		}
 		else
 		{
-			memcpy(&Color, &ColorNormal, sizeof(struct Color4ub));
+			MemoryCopy(&Color, &ColorNormal, sizeof(struct Color4ub));
 		}
 
 		if (Focused)

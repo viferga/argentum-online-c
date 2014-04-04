@@ -331,7 +331,7 @@ void WindowSetIcon(uint32 Width, uint32 Height, uint8* Pixels)
     if (WindowIcon)
         DestroyIcon(WindowIcon);
 
-	IconPixels = (uint8*)Allocate(Width * Height * 4);
+	IconPixels = (uint8*)MemoryAllocate(Width * Height * 4);
 
     // Windows wants BGRA pixels : swap red and blue channels
     for (i = 0; i < sizeof(IconPixels) / 4; ++i)
@@ -356,7 +356,7 @@ void WindowSetIcon(uint32 Width, uint32 Height, uint8* Pixels)
         MessageError("WindowSetIcon", "Failed to set the window's icon.");
     }
 
-	Deallocate(IconPixels);
+	MemoryDeallocate(IconPixels);
 }
 
 
@@ -1007,9 +1007,9 @@ void WindowGetEvent(struct Event * Copy)
 	{
 		MutexLock(&WindowEventMutex);
 
-		memcpy(Copy, &WindowEvent, sizeof(struct Event));
+		MemoryCopy(Copy, &WindowEvent, sizeof(struct Event));
 
-		memset(&WindowEvent, 0, sizeof(struct Event));
+		MemorySet(&WindowEvent, 0, sizeof(struct Event));
 
 		MutexUnlock(&WindowEventMutex);
 

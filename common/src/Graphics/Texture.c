@@ -257,7 +257,7 @@ void TextureDelete(struct Texture * TextureData)
 		glDeleteTextures(1, &TextureData->Id);
 
 		// Delete memory
-		Deallocate(TextureData->Pixels);
+		MemoryDeallocate(TextureData->Pixels);
 	}
 }
 
@@ -267,7 +267,7 @@ void TextureDelete(struct Texture * TextureData)
 bool TextureSave(char * Filename, int32 Width, int32 Height, int32 Channels, uint8 * Data, uint32 Format)
 {
 	// Check integrity
-	if( (Width < 1) || (Height < 1) ||
+	if ( (Width < 1) || (Height < 1) ||
 		(Channels < 1) || (Channels > 4) ||
 		(Data == NULL) ||
 		(Filename == NULL) )
@@ -346,7 +346,7 @@ void TextureScreenShot(int32 Width, int32 Height)
 		return;
 
     // Get the data from OpenGL
-    Data = (uint8*)Allocate( 3 * Width * Height );
+    Data = (uint8*)MemoryAllocate( 3 * Width * Height );
     glReadPixels(0, 0, Width, Height, GL_RGB, GL_UNSIGNED_BYTE, Data);
 
     // Invert the image
@@ -371,5 +371,5 @@ void TextureScreenShot(int32 Width, int32 Height)
     }
 
     // And deallocate the memory
-    Deallocate(Data);
+    MemoryDeallocate(Data);
 }

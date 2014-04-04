@@ -45,15 +45,25 @@
 // Definitions
 ////////////////////////////////////////////////////////////
 #if MEMORY_SYSTEM_TYPE == MEMORY_SYSTEM_DEFAULT
-#	include <stdlib.h>
-#	ifndef Allocate
-#		define Allocate malloc
+#	include <stdlib.h>	// malloc, realloc, free
+#	include <string.h>	// memcpy, memmove
+#	ifndef MemoryAllocate
+#		define MemoryAllocate malloc
 #	endif
-#	ifndef Reallocate
-#		define Reallocate realloc
+#	ifndef MemoryReallocate
+#		define MemoryReallocate realloc
 #	endif
-#	ifndef Deallocate
-#		define Deallocate(ptr) { if (ptr) { free((void*)ptr); (ptr) = NULL; } }
+#	ifndef MemoryDeallocate
+#		define MemoryDeallocate(Ptr) { if (Ptr) { free((void*)Ptr); (Ptr) = NULL; } }
+#	endif
+#	ifndef MemoryCopy
+#		define MemoryCopy(Dest, Src, Size) memcpy(Dest, Src, Size)
+#	endif
+#	ifndef MemoryMove
+#		define MemoryMove(Dest, Src, Size) memmove(Dest, Src, Size)
+#	endif
+#	ifndef MemorySet
+#		define MemorySet(Ptr, Value, Size) memset(Ptr, Value, Size)
 #	endif
 #elif MEMORY_SYSTEM_TYPE == MEMORY_SYSTEM_CUSTOM
 #	include <System/Memory/Pool.h>

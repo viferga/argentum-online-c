@@ -32,8 +32,10 @@
 #include <System/Platform.h>
 #include <System/Memory/General.h>
 
+////////////////////////////////////////////////////////////
+// SND File library Headers
+////////////////////////////////////////////////////////////
 #include <sndfile.h>
-#include <string.h>
 
 ////////////////////////////////////////////////////////////
 /// Open a sound file for reading
@@ -68,7 +70,7 @@ bool SoundFileOpenReadFromFile(struct Sound * SoundData, char * Filename)
 	strcpy(SoundData->File, Filename);
 
 	// Read the samples from the opened file
-	SoundData->Samples = (int16*)(Allocate(sizeof(int16) * SoundData->SamplesCount));
+	SoundData->Samples = (int16*)(MemoryAllocate(sizeof(int16) * SoundData->SamplesCount));
 
 	if (sf_read_short(FileDescriptor, &SoundData->Samples[0], SoundData->SamplesCount) == SoundData->SamplesCount)
 	{

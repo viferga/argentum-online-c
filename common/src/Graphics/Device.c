@@ -227,7 +227,7 @@ void DeviceDestroy()
 	}
 
 	// Deallocate extensions
-	Deallocate(DeviceInfoImpl.Extensions);
+	MemoryDeallocate(DeviceInfoImpl.Extensions);
 }
 
 ////////////////////////////////////////////////////////////
@@ -461,7 +461,7 @@ bool DeviceInitialize()
 		char * DevExtImpl = (char*)((PFNWGLGETEXTENSIONSSTRINGEXTPROC)DeviceGetExtension("wglGetExtensionsStringEXT"))();
 		uint32 DevExtSize = strlen(DevExt);
 		uint32 ExtStrSize = DevExtSize + strlen(DevExtImpl);
-		DeviceInfoImpl.Extensions = Allocate(ExtStrSize + 1);
+		DeviceInfoImpl.Extensions = MemoryAllocate(ExtStrSize + 1);
 
 		strcpy(DeviceInfoImpl.Extensions, DevExt);
 		strcpy(&DeviceInfoImpl.Extensions[DevExtSize], DevExtImpl);

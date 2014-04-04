@@ -97,7 +97,7 @@ struct Dictionary * DictionaryNew(int size);
 ///	@param    d   dictionary object to deallocate.
 ///	@return   void
 ///	
-///	Deallocate a dictionary object and all memory associated to it.
+///	MemoryReallocate a dictionary object and all memory associated to it.
 ////////////////////////////////////////////////////////////
 void DictionaryDel(struct Dictionary * vd);
 

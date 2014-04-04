@@ -39,7 +39,7 @@ struct UserListData		UserList;	///< User list
 ////////////////////////////////////////////////////////////
 struct UserData * UserCreate()
 {
-	struct UserData * User = (struct UserData*)Allocate(sizeof(struct UserData));
+	struct UserData * User = (struct UserData*)MemoryAllocate(sizeof(struct UserData));
 
 	if (User)
 	{
@@ -163,7 +163,7 @@ void UsersClear()
 		MutexDestroy(&TempUser->MutexData);
 
 		// Free it
-		Deallocate(TempUser);
+		MemoryDeallocate(TempUser);
 
 		TempUser = NULL;
 	}
@@ -267,7 +267,7 @@ void UsersRemove(struct UserData * User)
 	MutexDestroy(&User->MutexData);
 
 	// Delete user
-	Deallocate(User);
+	MemoryDeallocate(User);
 }
 
 ////////////////////////////////////////////////////////////

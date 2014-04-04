@@ -29,15 +29,13 @@
 #include <Graphics/VertexBuffer.h>
 #include <System/Memory/General.h>
 
-#include <string.h> // memcpy
-
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
 struct VertexBuffer * VertexBufferCreate(uint32 VertexSize, struct VertexAttrib * Attribs, uint32 Size, bool Dynamic)
 {
-	struct VertexBuffer * Buffer = (struct VertexBuffer*)Allocate(sizeof(struct VertexBuffer));
+	struct VertexBuffer * Buffer = (struct VertexBuffer*)MemoryAllocate(sizeof(struct VertexBuffer));
 
 	if (Buffer)
 	{
@@ -45,7 +43,7 @@ struct VertexBuffer * VertexBufferCreate(uint32 VertexSize, struct VertexAttrib 
 		Buffer->Attribs		= Attribs;
 		Buffer->Size		= Size;
 		Buffer->Count		= 0;
-		Buffer->Data		= (uint8*)Allocate(Buffer->Size * Buffer->VertexSize);
+		Buffer->Data		= (uint8*)MemoryAllocate(Buffer->Size * Buffer->VertexSize);
 		Buffer->Dynamic		= Dynamic;
 	}
 
@@ -58,10 +56,10 @@ void VertexBufferDestroy(struct VertexBuffer * Buffer)
 	{
 		if (Buffer->Data)
 		{
-			Deallocate(Buffer->Data);
+			MemoryDeallocate(Buffer->Data);
 		}
 
-		Deallocate(Buffer);
+		MemoryDeallocate(Buffer);
 	}
 }
 
@@ -69,7 +67,7 @@ void VertexBufferAdd(struct VertexBuffer * Buffer, void * Vertex)
 {
 	if (VertexBufferIsAvailable(Buffer, 1))
 	{
-		memcpy(Buffer->Data + Buffer->VertexSize * Buffer->Count, Vertex, Buffer->VertexSize);
+		MemoryCopy(Buffer->Data + Buffer->VertexSize * Buffer->Count, Vertex, Buffer->VertexSize);
 		++Buffer->Count;
 	}
 }

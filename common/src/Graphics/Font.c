@@ -88,13 +88,13 @@ void FontDestroy()
 ////////////////////////////////////////////////////////////
 FontGlyph * FontGlyphLoad(char * Filename, int Size)
 {
-	FontGlyph * Font = (FontGlyph*)Allocate(sizeof(FontGlyph));
+	FontGlyph * Font = (FontGlyph*)MemoryAllocate(sizeof(FontGlyph));
 
 	// load the Font from the file
 	if (FT_New_Face(FreeTypeLib, Filename, 0, &(Font->face)))
 	{
 		MessageError("FontGlyphLoad", "Failed when the program was trying load a Font: %s.", Filename);
-		Deallocate(Font);
+		MemoryDeallocate(Font);
 		return NULL;
 	}
 
@@ -134,7 +134,7 @@ bool MakeGlyphTexture(FontGlyph * gf, FontTexture * tf, unsigned char ch)
 	width = MathPowerOfTwo(bitmap.width);
 	height = MathPowerOfTwo(bitmap.rows);
 
-	expanded_data = (GLubyte*)Allocate(sizeof(GLubyte)* 2 * width * height);
+	expanded_data = (GLubyte*)MemoryAllocate(sizeof(GLubyte)* 2 * width * height);
 
 	for (j = 0; j < height; j++)
 	{
@@ -164,7 +164,7 @@ bool MakeGlyphTexture(FontGlyph * gf, FontTexture * tf, unsigned char ch)
 
     glTexImage2D(GL_TEXTURE_2D, 0, GL_ALPHA16, width, height, 0, GL_LUMINANCE_ALPHA, GL_UNSIGNED_BYTE, expanded_data);
 
-    Deallocate(expanded_data);
+    MemoryDeallocate(expanded_data);
 
 	tf->wids[ch] = (float)(face->glyph->advance.x >> 6);
 	tf->hoss[ch] = (float)((face->glyph->metrics.horiBearingY - face->glyph->metrics.height) >> 6);
@@ -184,18 +184,18 @@ bool MakeGlyphTexture(FontGlyph * gf, FontTexture * tf, unsigned char ch)
 FontTexture * FontTextureFromGlyph(FontGlyph * Font)
 {
 	register uint32 i;
-	FontTexture * tf = (FontTexture*)Allocate(sizeof(FontTexture));
+	FontTexture * tf = (FontTexture*)MemoryAllocate(sizeof(FontTexture));
 
 	tf->pt = Font->pt;
 
 	// prepare the OpenGL textures / display lists
-	tf->wids = (float*)Allocate(sizeof(float)*255);
-	tf->hoss = (float*)Allocate(sizeof(float)*255);
-	tf->qvws = (int32*)Allocate(sizeof(int32)*255);
-	tf->qvhs = (int32*)Allocate(sizeof(int32)*255);
-	tf->qtws = (float*)Allocate(sizeof(float)*255);
-	tf->qths = (float*)Allocate(sizeof(float)*255);
-	tf->textures = (uint32*)Allocate(sizeof(uint32)*255);
+	tf->wids = (float*)MemoryAllocate(sizeof(float)*255);
+	tf->hoss = (float*)MemoryAllocate(sizeof(float)*255);
+	tf->qvws = (int32*)MemoryAllocate(sizeof(int32)*255);
+	tf->qvhs = (int32*)MemoryAllocate(sizeof(int32)*255);
+	tf->qtws = (float*)MemoryAllocate(sizeof(float)*255);
+	tf->qths = (float*)MemoryAllocate(sizeof(float)*255);
+	tf->textures = (uint32*)MemoryAllocate(sizeof(uint32)*255);
 
 	glGenTextures(255, tf->textures);
 
@@ -219,7 +219,7 @@ void FontGlyphDestroy(FontGlyph * Font)
 	if (Font != NULL)
 	{
 		FT_Done_Face(Font->face);
-		Deallocate(Font);
+		MemoryDeallocate(Font);
 	}
 }
 
@@ -231,13 +231,13 @@ void FontTextureDestroy(FontTexture * Font)
 	if (Font != NULL)
 	{
 		glDeleteTextures(255, Font->textures);
-		Deallocate(Font->wids);
-		Deallocate(Font->textures);
-		Deallocate(Font->qvws);
-		Deallocate(Font->qvhs);
-		Deallocate(Font->qtws);
-		Deallocate(Font->qths);
-		Deallocate(Font);
+		MemoryDeallocate(Font->wids);
+		MemoryDeallocate(Font->textures);
+		MemoryDeallocate(Font->qvws);
+		MemoryDeallocate(Font->qvhs);
+		MemoryDeallocate(Font->qtws);
+		MemoryDeallocate(Font->qths);
+		MemoryDeallocate(Font);
 	}
 }
 

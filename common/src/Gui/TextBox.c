@@ -124,8 +124,8 @@ void GuiTextBoxEraseSelection(struct GuiWidget * Widget)
 		}
 
 		// Update the text
-		memcpy(&Text[0], &Widget->Text[Max], Length);
-		memcpy(&Widget->Text[Min], &Text[0], Length);
+		MemoryCopy(&Text[0], &Widget->Text[Max], Length);
+		MemoryCopy(&Widget->Text[Min], &Text[0], Length);
 
 		if (Min == TextBox->SelectionPos)
 		{
@@ -204,8 +204,8 @@ void GuiTextBoxPasteSelection(struct GuiWidget * Widget)
 		Length -= ((Length + Widget->Length) - GUI_TEXTBOX_LENGTH);
 	}
 	
-	memcpy(&Widget->Text[Widget->Attributes.TextBox.CurrentPos + Length], &Widget->Text[Widget->Attributes.TextBox.CurrentPos], Length);
-	memcpy(&Widget->Text[Widget->Attributes.TextBox.CurrentPos], &GuiClipboardGet()[0], Length);
+	MemoryCopy(&Widget->Text[Widget->Attributes.TextBox.CurrentPos + Length], &Widget->Text[Widget->Attributes.TextBox.CurrentPos], Length);
+	MemoryCopy(&Widget->Text[Widget->Attributes.TextBox.CurrentPos], &GuiClipboardGet()[0], Length);
 
 	Widget->Attributes.TextBox.CurrentPos += Length;	
 }
@@ -251,8 +251,8 @@ void GuiTextBoxRemoveChar(struct GuiWidget * Widget)
 	if (TextBox->SelectionPos != GUI_TEXTBOX_NOT_SELECTED)
 	{
 		uint32 Size = TextBox->CurrentPos - TextBox->SelectionPos;
-		memcpy(&Widget->Text[TextBox->SelectionPos], &Widget->Text[TextBox->CurrentPos], Size);
-		memset(&Widget->Text[Widget->Length - Size], NULLCHAR, Size);
+		MemoryCopy(&Widget->Text[TextBox->SelectionPos], &Widget->Text[TextBox->CurrentPos], Size);
+		MemorySet(&Widget->Text[Widget->Length - Size], NULLCHAR, Size);
 
 		TextBox->CurrentPos = TextBox->SelectionPos;
 		GuiTextBoxClearSelection(Widget);
@@ -354,12 +354,12 @@ void GuiTextBoxRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct
 		}
 		else
 		{
-			char * TextHide = (char*)Allocate(Widget->Length + 1);
-			memset(&TextHide[0], '*', (Widget->Length - TextBox->StartOffset));
+			char * TextHide = (char*)MemoryAllocate(Widget->Length + 1);
+			MemorySet(&TextHide[0], '*', (Widget->Length - TextBox->StartOffset));
 			TextHide[Widget->Length] = NULLCHAR;
 			FontRenderTextColor((float)(Widget->X + Form->X + 1),
 								(float)(Widget->Y + Form->Y + 3), TextHide, FontColor);
-			Deallocate(TextHide);
+			MemoryDeallocate(TextHide);
 		}
 
 		if (Widget->Enabled && Focused)

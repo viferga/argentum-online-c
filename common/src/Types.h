@@ -113,14 +113,14 @@ cassert(sizeof(int32) == 4 && sizeof(uint32) == 4);
 cassert(sizeof(int64) == 8 && sizeof(uint64) == 8);
 
 // Generic integer types
-#if PRECISION_TYPE == SINGLE_PRECISION
+#if ARCH_TYPE == ARCHITECTURE_32
 	typedef int32	integer;
 	typedef uint32	uinteger;
-#elif PRECISION_TYPE == DOUBLE_PRECISION
+#elif ARCH_TYPE == ARCHITECTURE_64
 	typedef int64	integer;
 	typedef uint64	uinteger;
 #else
-#	error No floating point type for this platform
+#	error No integer type for this platform
 #endif
 
 // Floating point types

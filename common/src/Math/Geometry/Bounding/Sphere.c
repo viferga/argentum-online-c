@@ -35,7 +35,7 @@
 ////////////////////////////////////////////////////////////
 struct BoundingSphere * BoundingSphereCreate()
 {
-	struct BoundingSphere * SpherePtr = (struct BoundingSphere*)Allocate(sizeof(struct BoundingSphere));
+	struct BoundingSphere * SpherePtr = (struct BoundingSphere*)MemoryAllocate(sizeof(struct BoundingSphere));
 
 	if (SpherePtr)
 	{
@@ -52,7 +52,7 @@ struct BoundingSphere * BoundingSphereCreate()
 ////////////////////////////////////////////////////////////
 void BoundingSphereDestroy(struct BoundingSphere * Sphere)
 {
-	Deallocate(Sphere);
+	MemoryDeallocate(Sphere);
 }
 
 ////////////////////////////////////////////////////////////

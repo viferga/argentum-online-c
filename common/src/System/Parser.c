@@ -35,6 +35,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <System/Parser.h>
+#include <System/Memory/General.h>
 #include <ctype.h>
 #include <stdlib.h>
 
@@ -79,7 +80,7 @@ static char * strlwc(const char * s)
     if (s == NULL)
 		return NULL;
 
-    memset(l, 0, ASCIILINESZ+1);
+    MemorySet(l, 0, ASCIILINESZ+1);
     i = 0;
 
 	while (s[i] && i < ASCIILINESZ)
@@ -114,7 +115,7 @@ static char * strstrip(char * s)
 		return NULL;
 
 	while (isspace((int)*s) && *s) s++;
-	memset(l, 0, ASCIILINESZ+1);
+	MemorySet(l, 0, ASCIILINESZ+1);
 	strcpy(l, s);
 	last = l + strlen(l);
 
@@ -595,10 +596,10 @@ struct Dictionary * ParserLoad(const char * ininame)
         return NULL;
     }
 
-    memset(line,    0, ASCIILINESZ);
-    memset(section, 0, ASCIILINESZ);
-    memset(key,     0, ASCIILINESZ);
-    memset(val,     0, ASCIILINESZ);
+    MemorySet(line,    0, ASCIILINESZ);
+    MemorySet(section, 0, ASCIILINESZ);
+    MemorySet(key,     0, ASCIILINESZ);
+    MemorySet(val,     0, ASCIILINESZ);
     last = 0;
 
     while ( fgets(line+last, ASCIILINESZ-last, in) != NULL )
@@ -654,7 +655,7 @@ struct Dictionary * ParserLoad(const char * ininame)
             default :  break;
         }
 
-        memset(line, 0, ASCIILINESZ);
+        MemorySet(line, 0, ASCIILINESZ);
         last = 0;
 
         if (errs < 0)

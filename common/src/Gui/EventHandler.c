@@ -63,7 +63,7 @@ void GuiEventHandlerInitialize()
 ////////////////////////////////////////////////////////////
 struct EventNode * GuiEventHandlerCreate()
 {
-	struct EventNode * Event = (struct EventNode*)Allocate(sizeof(struct EventNode));
+	struct EventNode * Event = (struct EventNode*)MemoryAllocate(sizeof(struct EventNode));
 
 	if (!Event)
 		return NULL;
@@ -181,7 +181,7 @@ void GuiEventHandlerAdd(char * ID, void * Func)
                 break;
 
             default :       // By default, no add the function
-				Deallocate(Node);
+				MemoryDeallocate(Node);
                 return;
         }
 
@@ -244,7 +244,7 @@ void GuiEventHandlerRemove(char * ID)
 		}
 
 		// Destroy it
-		Deallocate(Temp);
+		MemoryDeallocate(Temp);
 	}
 }
 
@@ -273,7 +273,7 @@ void GuiEventHandlerDestroy()
 		// Iterator->Data.Ptr = NULL;
 
 		// Delete it
-		Deallocate(Iterator);
+		MemoryDeallocate(Iterator);
 
 		Iterator = Temp;
 	}

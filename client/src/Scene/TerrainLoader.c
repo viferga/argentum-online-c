@@ -48,7 +48,7 @@ bool TerrainLoadFromFile(struct TerrainType * Terrain, char * Path)
 	// Open it
 	if (!fopen(&File, Path, "rb"))
 	{
-		// memset(Terrain->HeightMap, 0, Size * Size * sizeof(uint8) + Size * 2);
+		// MemorySet(Terrain->HeightMap, 0, Size * Size * sizeof(uint8) + Size * 2);
 		Terrain->HeightMap = NULL;
 		return false;
 	}
@@ -96,10 +96,10 @@ bool TerrainLoadFromFile(struct TerrainType * Terrain, char * Path)
 	fclose(File);
 
 	// Copy the last row of the height map into the extra first row
-	memcpy(Terrain->HeightMap, Terrain->HeightMap + (Terrain->SizeMap * Terrain->SizeMap), Terrain->SizeMap);
+	MemoryCopy(Terrain->HeightMap, Terrain->HeightMap + (Terrain->SizeMap * Terrain->SizeMap), Terrain->SizeMap);
 
 	// Copy the first row of the height map into the extra last row
-	memcpy(Terrain->HeightMap + (Terrain->SizeMap * Terrain->SizeMap) + Terrain->SizeMap,
+	MemoryCopy(Terrain->HeightMap + (Terrain->SizeMap * Terrain->SizeMap) + Terrain->SizeMap,
 		   Terrain->HeightMap + Terrain->SizeMap,
 		   Terrain->SizeMap);
 

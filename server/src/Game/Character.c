@@ -37,3 +37,8 @@ struct CharacterData * CharacterCreate(uint32 Type)
 {
 	return NULL;
 }
+
+void CharacterDestroy(struct CharacterData * Character)
+{
+
+}

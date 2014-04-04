@@ -26,9 +26,10 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <stdlib.h> // qsort, bsearch
 #include <Config.h>
 #include <Game/Console.h>
-#include <stdlib.h> // qsort, bsearch
+#include <System/Memory/General.h>
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -138,12 +139,12 @@ void ConsoleParseArguments(struct CommandData * Command, char * Arguments)
 			{
 				if (LastPos == 0)
 				{
-					memcpy(Command->Arguments[i], &Arguments[0], j);
+					MemoryCopy(Command->Arguments[i], &Arguments[0], j);
 					Command->Arguments[i][j] = NULLCHAR;
 				}
 				else
 				{
-					memcpy(Command->Arguments[i], &Arguments[LastPos], (j - LastPos));
+					MemoryCopy(Command->Arguments[i], &Arguments[LastPos], (j - LastPos));
 					Command->Arguments[i][j] = NULLCHAR;
 				}
 
@@ -175,13 +176,13 @@ int32 ConsoleParseBuffer(char * Buffer)
 			int32 CommandID;
 
 			// Copy command
-			memcpy(Command, Buffer, i);
+			MemoryCopy(Command, Buffer, i);
 
 			// Set finally null char
 			Command[i] = NULLCHAR;
 
 			// Copy arguments
-			memcpy(&Buffer[0], &Buffer[i+1], strlen(Buffer - i));
+			MemoryCopy(&Buffer[0], &Buffer[i+1], strlen(Buffer - i));
 
 			// Parse command
 			CommandID = ConsoleParseCommand(Command);

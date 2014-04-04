@@ -51,7 +51,7 @@ void VideoModeGetSupportedModes(struct VideoModeStruct* ModeList)
 
     	if (ModeList->Modes == NULL)
     	{
-			ModeList->Modes = (struct VideoMode*)(Allocate(sizeof(struct VideoMode)));
+			ModeList->Modes = (struct VideoMode*)(MemoryAllocate(sizeof(struct VideoMode)));
 			ModeList->Modes[0] = Mode;
     	}
 
@@ -66,7 +66,7 @@ void VideoModeGetSupportedModes(struct VideoModeStruct* ModeList)
 				{
 					ModeList->Size++;
 
-					ModeList->Modes = (struct VideoMode *)(Reallocate(ModeList->Modes, (ModeList->Size+1) * sizeof(struct VideoMode)));
+					ModeList->Modes = (struct VideoMode *)(MemoryReallocate(ModeList->Modes, (ModeList->Size+1) * sizeof(struct VideoMode)));
 
 					ModeList->Modes[ModeList->Size].Width = Mode.Width;
 					ModeList->Modes[ModeList->Size].Height = Mode.Height;

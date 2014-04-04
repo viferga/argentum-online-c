@@ -57,7 +57,7 @@ void ConditionInitialize(Condition * ConditionData)
 		// Condition variable implementation for Windows XP
 		ConditionData->Count	= 0;
 		ConditionData->Size		= 1 << 3;  // by default
-		ConditionData->Handles	= (HANDLE*)Allocate(sizeof(HANDLE) * ConditionData->Size);
+		ConditionData->Handles	= (HANDLE*)MemoryAllocate(sizeof(HANDLE) * ConditionData->Size);
 
 		MutexInitialize(&ConditionData->MutexData);
 
@@ -76,7 +76,7 @@ void ConditionDestroy(Condition * ConditionData)
 #	if (_WIN32_WINNT < 0x0600)
 		MutexDestroy(&ConditionData->MutexData);
 		
-		Deallocate(ConditionData->Handles);
+		MemoryDeallocate(ConditionData->Handles);
 
 		ConditionRefCount--;
 
@@ -98,7 +98,7 @@ void ConditionSignal(Condition * ConditionData)
 		if (ConditionData->Count > 0)
 		{
 			SetEvent(ConditionData->Handles[0]);
-			memmove(&ConditionData->Handles[0], &ConditionData->Handles[1], --ConditionData->Count);
+			MemoryMove(&ConditionData->Handles[0], &ConditionData->Handles[1], --ConditionData->Count);
 		}
 
 		MutexUnlock(&ConditionData->MutexData);
@@ -152,7 +152,7 @@ void ConditionWait(Condition * ConditionData, Mutex * Spinlock)
 		if ((ConditionData->Count + 1) > ConditionData->Size)
 		{
 			ConditionData->Size <<= 1;
-			ConditionData->Handles = Reallocate(ConditionData->Handles, ConditionData->Size);
+			ConditionData->Handles = MemoryReallocate(ConditionData->Handles, ConditionData->Size);
 		}
 
 		ConditionData->Handles[ConditionData->Count++] = EventHandle;
@@ -177,7 +177,7 @@ void ConditionWait(Condition * ConditionData, Mutex * Spinlock)
 				{
 					if (i != ConditionData->Count - 1)
 					{
-						memmove(&ConditionData->Handles[i],
+						MemoryMove(&ConditionData->Handles[i],
 								&ConditionData->Handles[i + 1],
 								(ConditionData->Count - i - 1) * sizeof(HANDLE));
 					}

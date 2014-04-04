@@ -27,6 +27,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <System/MD5.h>
+#include <System/Memory/General.h>
 #include <System/IOHelper.h>
 #include <System/Error.h>
 
@@ -118,7 +119,7 @@ void MD5Update(struct MD5Context * Context, unsigned char * Input, unsigned int 
 	// Transform as many times as possible
 	if (InputLen >= PartLen)
 	{
-		memcpy((uint8*)&Context->Buffer[Index], (uint8*)Input, PartLen);
+		MemoryCopy((uint8*)&Context->Buffer[Index], (uint8*)Input, PartLen);
 		MD5Transform(Context->State, Context->Buffer);
 
 		for (i = PartLen; i + 63 < InputLen; i += 64)
@@ -132,7 +133,7 @@ void MD5Update(struct MD5Context * Context, unsigned char * Input, unsigned int 
 	}
 
 	// Buffer remaining Input
-	memcpy((uint8*)&Context->Buffer[Index], (uint8*)&Input[i], InputLen-i);
+	MemoryCopy((uint8*)&Context->Buffer[Index], (uint8*)&Input[i], InputLen-i);
 }
 
 ////////////////////////////////////////////////////////////
@@ -159,7 +160,7 @@ void MD5Final(unsigned char Digest[16], struct MD5Context * Context)
 	Encode(Digest, Context->State, 16);
 
 	// Zeroize sensitive information.
-	memset((uint8*)Context, 0, sizeof(*Context));
+	MemorySet((uint8*)Context, 0, sizeof(*Context));
 }
 
 ////////////////////////////////////////////////////////////
@@ -250,7 +251,7 @@ static void MD5Transform(uint32 State[4], unsigned char Block[64])
 	State[3] += d;
 
 	// Zeroize sensitive information.
-	memset((uint8*)x, 0, sizeof(x));
+	MemorySet((uint8*)x, 0, sizeof(x));
 }
 
 ////////////////////////////////////////////////////////////

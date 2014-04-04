@@ -42,7 +42,7 @@
 ////////////////////////////////////////////////////////////
 char * PackGetFilePath( char * FilesPath, int32 FileIndex )
 {
-	char * FilePath = (char*)(Allocate(sizeof(char) * 64));
+	char * FilePath = (char*)(MemoryAllocate(sizeof(char) * 64));
 
 	switch (FilesPath[5])
 	{
@@ -75,7 +75,7 @@ bool PackSaveData( char * PackPath, char * FilesPath, int32 FilesSize )
 	int32  DataOffset = 0;
 	struct PackHeader FileHeader;
 	struct PackFile FileEntry;
-	struct PackFile * FileEntries = (struct PackFile*)(Allocate(sizeof(struct PackFile) * FilesSize));
+	struct PackFile * FileEntries = (struct PackFile*)(MemoryAllocate(sizeof(struct PackFile) * FilesSize));
 
 	// Streams to open the files
 	FILE * FilePack = NULL;
@@ -85,9 +85,9 @@ bool PackSaveData( char * PackPath, char * FilesPath, int32 FilesSize )
 	char Buffer[1];
 
 	// Initialize the file header
-    memset(&FileHeader, 0, sizeof(struct PackHeader));	// Set memory to 0
-    memcpy(&FileHeader.UniqueID, "#0!CPE\0", 7);		// Set unique id
-    memcpy(&FileHeader.Version, "0.0.1\0", 6);			// Set the version
+    MemorySet(&FileHeader, 0, sizeof(struct PackHeader));	// Set memory to 0
+    MemoryCopy(&FileHeader.UniqueID, "#0!CPE\0", 7);		// Set unique id
+    MemoryCopy(&FileHeader.Version, "0.0.1\0", 6);			// Set the version
     FileHeader.FileCount = FilesSize;					// Set the number of files to include
 
 	// File indexes
@@ -98,7 +98,7 @@ bool PackSaveData( char * PackPath, char * FilesPath, int32 FilesSize )
 		if ( File )
 		{
 			// Reset the file entry memory
-            memset(&FileEntry, 0, sizeof(struct PackFile));
+            MemorySet(&FileEntry, 0, sizeof(struct PackFile));
 
             // Set the index of the file
             FileEntry.Index = Index;
@@ -112,14 +112,14 @@ bool PackSaveData( char * PackPath, char * FilesPath, int32 FilesSize )
 			fclose(File);
 
             // Add the file entry into vector
-            memcpy(&FileEntries[Index], &FileEntry, sizeof(struct PackFile));
+            MemoryCopy(&FileEntries[Index], &FileEntry, sizeof(struct PackFile));
 		}
 		else
 		{
 			// Remove data from memory
-			Deallocate(FileEntries);
-			Deallocate(FilePack);
-			Deallocate(File);
+			MemoryDeallocate(FileEntries);
+			MemoryDeallocate(FilePack);
+			MemoryDeallocate(File);
 			printf("Error when the program tried to open the file: %s.\n", PackGetFilePath(FilesPath, Index));
 			return false;
 		}
@@ -178,17 +178,17 @@ bool PackSaveData( char * PackPath, char * FilesPath, int32 FilesSize )
 	else
 	{
 		// Remove data from memory
-		Deallocate(FileEntries);
-		Deallocate(FilePack);
-		Deallocate(File);
+		MemoryDeallocate(FileEntries);
+		MemoryDeallocate(FilePack);
+		MemoryDeallocate(File);
 		printf("Error when the program tried to create the pack: %s.\n", PackPath);
 		return false;
 	}
 
 	// Remove data from memory
-	Deallocate(FileEntries);
-	Deallocate(FilePack);
-	Deallocate(File);
+	MemoryDeallocate(FileEntries);
+	MemoryDeallocate(FilePack);
+	MemoryDeallocate(File);
 
 	return true;
 }
@@ -211,7 +211,7 @@ bool PackExtractData(char * PackPath, char * ExtractPath)
 	if ( FilePack )
 	{
 		// Ser memory
-		memset(&FileHeader, 0, sizeof(struct PackHeader));
+		MemorySet(&FileHeader, 0, sizeof(struct PackHeader));
 
 		// Write the header
 		fread(&FileHeader, sizeof(struct PackHeader), 1, FilePack);
@@ -237,7 +237,7 @@ bool PackExtractData(char * PackPath, char * ExtractPath)
 
 		if (!PackLoadData(PackPath, Index, &Buffer, &Size))
 		{
-			Deallocate(Buffer);
+			MemoryDeallocate(Buffer);
 			return false;
 		}
 
@@ -248,14 +248,14 @@ bool PackExtractData(char * PackPath, char * ExtractPath)
 			// Put the buffer into the pack
 			fwrite(Buffer, sizeof(uint8), Size, File);
 
-			Deallocate(Buffer);
+			MemoryDeallocate(Buffer);
 
 			// Close archive
 			fclose(File);
 		}
 		else
 		{
-			Deallocate(Buffer);
+			MemoryDeallocate(Buffer);
 			return false;
 		}
 	}
@@ -281,7 +281,7 @@ bool PackLoadData( char * PackPath, uint32 FileIndex, uint8 ** Data, int32 * Siz
 		struct PackFile FileEntry;
 
 		// Ser memory
-		memset(&FileHeader, 0, sizeof(struct PackHeader));
+		MemorySet(&FileHeader, 0, sizeof(struct PackHeader));
 
 		// Write the header
 		fread(&FileHeader, sizeof(struct PackHeader), 1, File);
@@ -291,7 +291,7 @@ bool PackLoadData( char * PackPath, uint32 FileIndex, uint8 ** Data, int32 * Siz
 			 (strcmp(FileHeader.Version, "0.0.1\0") != 0)	||
 			 (FileHeader.FileCount < FileIndex) )
 		{
-			fclose(File); Deallocate(File);
+			fclose(File); MemoryDeallocate(File);
 			return false;
 		}
 
@@ -303,7 +303,7 @@ bool PackLoadData( char * PackPath, uint32 FileIndex, uint8 ** Data, int32 * Siz
 
 		if (FileEntry.Index != FileIndex)
 		{
-			fclose(File); Deallocate(File);
+			fclose(File); MemoryDeallocate(File);
 			return false;
 		}
 
@@ -313,8 +313,8 @@ bool PackLoadData( char * PackPath, uint32 FileIndex, uint8 ** Data, int32 * Siz
 		// Set size
 		*Size = FileEntry.Size;
 
-		// Allocate memory
-		*Data = (uint8*)(Allocate(*Size));
+		// MemoryAllocate memory
+		*Data = (uint8*)(MemoryAllocate(*Size));
 
 		// Read the data
 		fread(*Data, sizeof(uint8), *Size, File);
@@ -323,13 +323,13 @@ bool PackLoadData( char * PackPath, uint32 FileIndex, uint8 ** Data, int32 * Siz
 		fclose(File);
 
 		// Destroy memory data
-		Deallocate(File);
+		MemoryDeallocate(File);
 
 		return true;
 	}
 
 	// Destroy memory data
-	Deallocate(File);
+	MemoryDeallocate(File);
 
 	return false;
 }

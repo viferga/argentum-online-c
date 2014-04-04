@@ -27,6 +27,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <System/IOHelper.h>
+#include <System/Memory/General.h>
 
 #if PLATFORM_TYPE == PLATFORM_WINDOWS && COMPILER_TYPE == COMPILER_MSVC
 
@@ -142,19 +143,19 @@ void IOHelperReadField(char * Destination, char * Source, char Separator, uint32
 
 	if (Position == 0)
 	{
-		memcpy(&Destination[0], &Source[Last], Current - Last);
+		MemoryCopy(&Destination[0], &Source[Last], Current - Last);
 		Destination[Current - Last] = NULLCHAR;
 	}
 	else
 	{
 		if (Current == (Length - 1))
 		{
-			memcpy(&Destination[0], &Source[Last + 1], Current - Last);
+			MemoryCopy(&Destination[0], &Source[Last + 1], Current - Last);
 			Destination[Current - Last] = NULLCHAR;
 		}
 		else
 		{
-			memcpy(&Destination[0], &Source[Last + 1], Current - Last - 1);
+			MemoryCopy(&Destination[0], &Source[Last + 1], Current - Last - 1);
 			Destination[Current - Last - 1] = NULLCHAR;
 		}
 	}

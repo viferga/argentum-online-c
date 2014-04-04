@@ -29,7 +29,6 @@
 #include <Window/Window.h>
 #include <Graphics/Font.h>
 #include <System/Memory/General.h>
-#include <string.h>
 
 #define TARGET_FORWARD_SPEED	120.0f
 #define TARGET_HEADING_SPEED	120.0f / 4.0f
@@ -125,7 +124,7 @@ void SceneManagerInitialize(struct SceneType * Scene)
 
 struct SceneType * SceneManagerCreate()
 {
-	struct SceneType * Scene = (struct SceneType *)Allocate(sizeof(struct SceneType));
+	struct SceneType * Scene = (struct SceneType *)MemoryAllocate(sizeof(struct SceneType));
 
 	if (Scene)
 	{
@@ -155,7 +154,7 @@ void SceneManagerDestroy(struct SceneType * Scene)
 
 		TerrainManagerDestroy();
 
-		Deallocate(Scene);
+		MemoryDeallocate(Scene);
 	}
 }
 

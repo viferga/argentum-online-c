@@ -54,8 +54,8 @@ void LogManagerDestroyEvent(struct LogManagerType * LogManager)
 			Iterator = Iterator->Next;
 		}
 
-		// Allocate the buffer
-		Buffer = (char*)Allocate(sizeof(char) * BufferLen);
+		// MemoryAllocate the buffer
+		Buffer = (char*)MemoryAllocate(sizeof(char) * BufferLen);
 
 		// Copy contents to buffer
 		LogManagerToBuffer(LogManager, Buffer, BufferLen);
@@ -64,7 +64,7 @@ void LogManagerDestroyEvent(struct LogManagerType * LogManager)
 		LogManager->DestroyCallback(Buffer, BufferLen);
 
 		// Destroy the buffer
-		Deallocate(Buffer);
+		MemoryDeallocate(Buffer);
 	}
 }
 
@@ -99,13 +99,13 @@ void LogManagerClear(struct LogManagerType * LogManager)
 		{
 			struct LogEntryNode * Next = Iterator->Next;
 
-			// Deallocate the data
-			Deallocate(Iterator->Data.Time);
-			Deallocate(Iterator->Data.Title);
-			Deallocate(Iterator->Data.Description);
+			// MemoryReallocate the data
+			MemoryDeallocate(Iterator->Data.Time);
+			MemoryDeallocate(Iterator->Data.Title);
+			MemoryDeallocate(Iterator->Data.Description);
 
-			// Deallocate the node
-			Deallocate(Iterator);
+			// MemoryReallocate the node
+			MemoryDeallocate(Iterator);
 
 			// Skip to the next node
 			Iterator = Next;
@@ -133,16 +133,16 @@ void LogManagerWrite(struct LogManagerType * LogManager, char * Title, char * De
 {
 	if (LogManager && Title && Description)
 	{
-		struct LogEntryNode * Node = (struct LogEntryNode*)Allocate(sizeof(struct LogEntryNode));
+		struct LogEntryNode * Node = (struct LogEntryNode*)MemoryAllocate(sizeof(struct LogEntryNode));
 		char TimeString[0xFF];
 
 		// Get the time when log was generated
 		sprintf(TimeString, "%f", SystemGetTime()); // todo: improve time format
 
-		// Allocate the data
-		Node->Data.Time = (char*)Allocate(sizeof(char) * strlen(TimeString));
-		Node->Data.Title = (char*)Allocate(sizeof(char) * strlen(Title));
-		Node->Data.Description = (char*)Allocate(sizeof(char) * strlen(Description));
+		// MemoryAllocate the data
+		Node->Data.Time = (char*)MemoryAllocate(sizeof(char) * strlen(TimeString));
+		Node->Data.Title = (char*)MemoryAllocate(sizeof(char) * strlen(Title));
+		Node->Data.Description = (char*)MemoryAllocate(sizeof(char) * strlen(Description));
 
 		// Get log data
 		strcpy(Node->Data.Time, TimeString);
@@ -243,13 +243,13 @@ void LogManagerDelete(struct LogManagerType * LogManager, uint32 Position)
 				}
 			}
 
-			// Deallocate the data
-			Deallocate(Iterator->Data.Time);
-			Deallocate(Iterator->Data.Title);
-			Deallocate(Iterator->Data.Description);
+			// MemoryReallocate the data
+			MemoryDeallocate(Iterator->Data.Time);
+			MemoryDeallocate(Iterator->Data.Title);
+			MemoryDeallocate(Iterator->Data.Description);
 
 			// Delete node
-			Deallocate(Iterator);
+			MemoryDeallocate(Iterator);
 
 			// Decrement the number of logs
 			LogManager->Count--;

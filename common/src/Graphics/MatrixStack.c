@@ -35,19 +35,19 @@
 
 struct MatrixStack * StackCreate(uint32 Depth)
 {
-	struct MatrixStack * Stack = Allocate(sizeof(struct MatrixStack));
+	struct MatrixStack * Stack = MemoryAllocate(sizeof(struct MatrixStack));
 
 	if (!Stack)
 		return NULL;
 
 	Stack->Depth	= Depth;
 	Stack->Pointer	= 0;
-	Stack->Data		= Allocate(sizeof(struct Matrix4f) * Depth);
+	Stack->Data		= MemoryAllocate(sizeof(struct Matrix4f) * Depth);
 	Stack->Error	= MATRIX_STACK_ERROR_OK;
 
 	if (!Stack->Data)
 	{
-		Deallocate(Stack);
+		MemoryDeallocate(Stack);
 		return NULL;
 	}
 
@@ -62,10 +62,10 @@ void StackDestroy(struct MatrixStack * Stack)
 	{
 		if (Stack->Data)
 		{
-			Deallocate(Stack->Data);
+			MemoryDeallocate(Stack->Data);
 		}
 
-		Deallocate(Stack);
+		MemoryDeallocate(Stack);
 	}
 }
 

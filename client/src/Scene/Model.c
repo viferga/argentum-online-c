@@ -47,7 +47,7 @@ void ModelAnimate(struct ModelType * Model, uint32 FrameIndex, float Percent);
 
 struct ModelType * ModelCreate()
 {
-	struct ModelType * Model = (struct ModelType*)(Allocate(sizeof(struct ModelType)));
+	struct ModelType * Model = (struct ModelType*)(MemoryAllocate(sizeof(struct ModelType)));
 
 	if (!Model)
 		return NULL;
@@ -93,10 +93,10 @@ void ModelDestroy(struct ModelType * Model)
 			{
 				for (i = 0; i < Model->Animation->FrameCount; i++)
 				{
-					Deallocate(Model->Animation->Joints[i]);
+					MemoryDeallocate(Model->Animation->Joints[i]);
 				}
 
-				Deallocate(Model->Animation->Joints);
+				MemoryDeallocate(Model->Animation->Joints);
 			}
 
 			// Delete animation frames
@@ -104,68 +104,68 @@ void ModelDestroy(struct ModelType * Model)
 			{
 				for (i = 0; i < Model->Animation->FrameCount; i++)
 				{
-					Deallocate(Model->Animation->Frames[i]);
+					MemoryDeallocate(Model->Animation->Frames[i]);
 				}
 
-				Deallocate(Model->Animation->Frames);
+				MemoryDeallocate(Model->Animation->Frames);
 			}
 
 			// Delete animation base frame
-			Deallocate(Model->Animation->BaseFrame);
+			MemoryDeallocate(Model->Animation->BaseFrame);
 
 			// Delete bounding boxes
-			Deallocate(Model->Animation->Boxes);
+			MemoryDeallocate(Model->Animation->Boxes);
 
 			// Delete hierarchy
-			Deallocate(Model->Animation->Hierarchy);
+			MemoryDeallocate(Model->Animation->Hierarchy);
 
 			// Delete animations
-			Deallocate(Model->Animation);
+			MemoryDeallocate(Model->Animation);
 		}
 
 		// Delete joints
-		Deallocate(Model->Joints);
+		MemoryDeallocate(Model->Joints);
 
 		for (i = 0; i < Model->MeshCount; i++)
 		{
 			// Delete material
-			Deallocate(Model->Meshes[i].Material);
+			MemoryDeallocate(Model->Meshes[i].Material);
 
 			// Delete triangles
-			Deallocate(Model->Meshes[i].Triangles);
+			MemoryDeallocate(Model->Meshes[i].Triangles);
 
 			// Delete vertices
-			Deallocate(Model->Meshes[i].Vertices);
+			MemoryDeallocate(Model->Meshes[i].Vertices);
 
 			// Delete weights
-			Deallocate(Model->Meshes[i].Weights);
+			MemoryDeallocate(Model->Meshes[i].Weights);
 
 			// Delete skin sub arrays
-			Deallocate(Model->ElementsSkin[i]);
-			Deallocate(Model->VertexArraySkin[i]);
-			Deallocate(Model->NormalArraySkin[i]);
-			Deallocate(Model->TangentArraySkin[i]);
-			Deallocate(Model->TextureArraySkin[i]);
+			MemoryDeallocate(Model->ElementsSkin[i]);
+			MemoryDeallocate(Model->VertexArraySkin[i]);
+			MemoryDeallocate(Model->NormalArraySkin[i]);
+			MemoryDeallocate(Model->TangentArraySkin[i]);
+			MemoryDeallocate(Model->TextureArraySkin[i]);
 		}
 
 		// Delete skin arrays
-		Deallocate(Model->ElementsSkin);
-		Deallocate(Model->VertexArraySkin);
-		Deallocate(Model->NormalArraySkin);
-		Deallocate(Model->TangentArraySkin);
-		Deallocate(Model->TextureArraySkin);
+		MemoryDeallocate(Model->ElementsSkin);
+		MemoryDeallocate(Model->VertexArraySkin);
+		MemoryDeallocate(Model->NormalArraySkin);
+		MemoryDeallocate(Model->TangentArraySkin);
+		MemoryDeallocate(Model->TextureArraySkin);
 
 		// Delete meshes
-		Deallocate(Model->Meshes);
+		MemoryDeallocate(Model->Meshes);
 
 		// Delete vertex buffer objects
-		Deallocate(Model->ElementsVBO);
-		Deallocate(Model->VertexVBO);
-		Deallocate(Model->NormalVBO);
-		Deallocate(Model->TextureVBO);
+		MemoryDeallocate(Model->ElementsVBO);
+		MemoryDeallocate(Model->VertexVBO);
+		MemoryDeallocate(Model->NormalVBO);
+		MemoryDeallocate(Model->TextureVBO);
 
 		// Delete model
-		Deallocate(Model);
+		MemoryDeallocate(Model);
 	}
 }
 
@@ -178,7 +178,7 @@ bool ModelLoad(struct ModelType * Model, char * MeshPath, char * AnimationPath)
 
 		if (AnimationPath != NULL /*&& Model->AnimationName[0] != NULLCHAR*/)
 		{
-			Model->Animation = (struct ModelAnimation*)Allocate(sizeof(struct ModelAnimation));
+			Model->Animation = (struct ModelAnimation*)MemoryAllocate(sizeof(struct ModelAnimation));
 
 			if (!ModelLoadAnim(Model, AnimationPath))
 			{
@@ -216,9 +216,9 @@ void ModelGenerateTangents(struct ModelType * Model)
 
 		Mesh = &Model->Meshes[MeshCount];
 
-		VertexFinalPos = (struct Vector3f*)Allocate(sizeof(struct Vector3f) * Mesh->VertCount);
-		NormalFinalPos = (struct Vector3f*)Allocate(sizeof(struct Vector3f) * Mesh->VertCount);
-		TangentFinalPos = (struct Vector3f*)Allocate(sizeof(struct Vector3f) * Mesh->VertCount);
+		VertexFinalPos = (struct Vector3f*)MemoryAllocate(sizeof(struct Vector3f) * Mesh->VertCount);
+		NormalFinalPos = (struct Vector3f*)MemoryAllocate(sizeof(struct Vector3f) * Mesh->VertCount);
+		TangentFinalPos = (struct Vector3f*)MemoryAllocate(sizeof(struct Vector3f) * Mesh->VertCount);
 
 		for (VerticesCount = 0; VerticesCount < Mesh->VertCount; VerticesCount++)
 		{
@@ -349,9 +349,9 @@ void ModelGenerateTangents(struct ModelType * Model)
 			}
 		}
 
-		Deallocate(VertexFinalPos);
-		Deallocate(NormalFinalPos);
-		Deallocate(TangentFinalPos);
+		MemoryDeallocate(VertexFinalPos);
+		MemoryDeallocate(NormalFinalPos);
+		MemoryDeallocate(TangentFinalPos);
 	}
 }
 

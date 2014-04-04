@@ -28,24 +28,39 @@
 ////////////////////////////////////////////////////////////
 #include <Game/CharacterManager.h>
 
+////////////////////////////////////////////////////////////
+/// Gets concrete object type from manager
+////////////////////////////////////////////////////////////
+uint32 CharacterManagerTypeImpl(struct CharacterManagerType * Manager)
+{
+	switch (Manager->Type)
+	{
+		case GAME_CHARACTER_MANAGER_TYPE_PLAYER :
+		{
+			return CHARACTER_TYPE_PLAYER;
+		}
 
+		case GAME_CHARACTER_MANAGER_TYPE_NPC :
+		{
+			return CHARACTER_TYPE_NPC;
+		}
+	}
 
-
-
-
-
-
+	return CHARACTER_TYPE_INVALID;
+}
 
 ////////////////////////////////////////////////////////////
 /// Create a new character
 ////////////////////////////////////////////////////////////
 struct CharacterData * CharacterManagerCreate(struct CharacterManagerType * Manager)
 {
-	struct CharacterData * Character = CharacterCreate(Manager->Type);
+	uint32 CharacterType = CharacterManagerTypeImpl(Manager);
+
+	struct CharacterData * Character = CharacterCreate(CharacterType);
 
 	if (Character)
 	{
-		CharacterInitialize(Character, Manager->Type);
+		CharacterInitialize(Character, CharacterType);
 
 		return Character;
 	}
@@ -69,4 +84,32 @@ struct CharacterData * CharacterManagerGetById(struct CharacterManagerType * Man
 	}
 
 	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Remove a character from manager by its id
+////////////////////////////////////////////////////////////
+void CharacterManagerRemoveById(struct CharacterManagerType * Manager, uint32 Id)
+{
+	uint32 i;
+
+	for (i = 0; i < VectorSize(Manager->CharacterData); i++)
+	{
+		struct CharacterData * Character = VectorAt(Manager->CharacterData, i);
+
+		if (Character->Index == Id)
+		{
+			CharacterDestroy(Character);
+
+			VectorErase(Manager->CharacterData, i);
+		}
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Remove a character from manager
+////////////////////////////////////////////////////////////
+void CharacterManagerRemove(struct CharacterManagerType * Manager, struct CharacterData * Character)
+{
+	CharacterManagerRemoveById(Manager, Character->Index);
 }

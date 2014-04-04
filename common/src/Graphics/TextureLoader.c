@@ -34,7 +34,6 @@
 #endif
 #include <System/Error.h>
 #include <System/Memory/General.h>
-#include <string.h>
 
 ////////////////////////////////////////////////////////////
 /// Load pixels from an image file
@@ -48,14 +47,14 @@ bool TextureLoadFromFile(char * Filename, struct Texture * TextureData)
     if (PixelsPtr)
     {
         // Copy the loaded pixels to the pixel buffer
-		TextureData->Pixels = (struct Color4ub *)(Allocate(Width * Height * sizeof(struct Color4ub)));
-        memcpy(TextureData->Pixels, PixelsPtr, Width * Height * sizeof(struct Color4ub));
+		TextureData->Pixels = (struct Color4ub *)(MemoryAllocate(Width * Height * sizeof(struct Color4ub)));
+        MemoryCopy(TextureData->Pixels, PixelsPtr, Width * Height * sizeof(struct Color4ub));
 
         TextureData->Width = Width;
         TextureData->Height = Height;
 
         // Free the loaded pixels (they are now in our own pixel buffer)
-        Deallocate(PixelsPtr);
+        MemoryDeallocate(PixelsPtr);
 
         return true;
     }
@@ -84,7 +83,7 @@ bool TextureLoadFromFileEx(char * Filename, struct Texture * TextureData, struct
 		int32 SubHeight = SubTexture->Bottom - SubTexture->Top;
 
         // Copy the loaded pixels to the pixel buffer
-		TextureData->Pixels = (struct Color4ub *)(Allocate(SubWidth * SubHeight * sizeof(struct Color4ub)));
+		TextureData->Pixels = (struct Color4ub *)(MemoryAllocate(SubWidth * SubHeight * sizeof(struct Color4ub)));
         
 		for (x0 = 0, x1 = (SubTexture->Left * 4); x0 < SubWidth && x1 < (Width * 4); x0++, x1+=4)
 		{
@@ -104,7 +103,7 @@ bool TextureLoadFromFileEx(char * Filename, struct Texture * TextureData, struct
         TextureData->Height = SubHeight;
 
         // Free the loaded pixels (they are now in our own pixel buffer)
-        Deallocate(PixelsPtr);
+        MemoryDeallocate(PixelsPtr);
 
         return true;
     }
@@ -119,7 +118,7 @@ bool TextureLoadFromFileEx(char * Filename, struct Texture * TextureData, struct
 ////////////////////////////////////////////////////////////
 /// Load pixels from an image file in memory
 ////////////////////////////////////////////////////////////
-bool TextureLoadFromMemory(uint8 * Data, int32 SizeInBytes, struct Texture * TextureData )
+bool TextureLoadFromMemory(uint8 * Data, int32 SizeInBytes, struct Texture * TextureData)
 {
     // Load the image and get a pointer to the pixels in memory
     int32 Width, Height, Channels;
@@ -129,14 +128,14 @@ bool TextureLoadFromMemory(uint8 * Data, int32 SizeInBytes, struct Texture * Tex
     {
 
         // Copy the loaded pixels to the pixel buffer
-        TextureData->Pixels = (struct Color4ub *)(Allocate(Width * Height * sizeof(struct Color4ub)));
-        memcpy(TextureData->Pixels, PixelsPtr, Width * Height * sizeof(struct Color4ub));
+        TextureData->Pixels = (struct Color4ub *)(MemoryAllocate(Width * Height * sizeof(struct Color4ub)));
+        MemoryCopy(TextureData->Pixels, PixelsPtr, Width * Height * sizeof(struct Color4ub));
 
         TextureData->Width = Width;
         TextureData->Height = Height;
 
         // Free the loaded pixels (they are now in our own pixel buffer)
-        Deallocate(PixelsPtr);
+        MemoryDeallocate(PixelsPtr);
 
         return true;
     }

@@ -66,8 +66,8 @@ static void * mem_double(void * ptr, int size)
     if (newptr==NULL)
 		return NULL;
 
-    memcpy(newptr, ptr, size);
-    Deallocate(ptr);
+    MemoryCopy(newptr, ptr, size);
+    MemoryDeallocate(ptr);
 
     return newptr;
 }
@@ -75,7 +75,7 @@ static void * mem_double(void * ptr, int size)
 ////////////////////////////////////////////////////////////
 ///	@brief    Duplicate a string
 ///	@param    s String to duplicate
-///	@return   Pointer to a newly allocated string, to be deallocated with Deallocate()
+///	@return   Pointer to a newly allocated string, to be deallocated with MemoryReallocate()
 ///
 ///	This is a replacement for strdup(). This implementation is provided
 ///	for systems that do not have it.
@@ -84,7 +84,7 @@ static char * xstrdup(char * s)
 {
     char * t;
     if (!s) return NULL;
-    t = Allocate(strlen(s)+1);
+    t = MemoryAllocate(strlen(s)+1);
     if (t)
         strcpy(t,s);
     return t;
@@ -158,7 +158,7 @@ struct Dictionary * DictionaryNew(int size)
 ///	@param	d	Dictionary object to deallocate.
 ///	@return	void
 ///
-///	Deallocate a Dictionary object and all memory associated to it.
+///	MemoryReallocate a Dictionary object and all memory associated to it.
 ////////////////////////////////////////////////////////////
 void DictionaryDel(struct Dictionary * d)
 {
@@ -168,14 +168,14 @@ void DictionaryDel(struct Dictionary * d)
 
 	for (i = 0; i < d->size; i++)
 	{
-		Deallocate(d->key[i]);
-		Deallocate(d->val[i]);
+		MemoryDeallocate(d->key[i]);
+		MemoryDeallocate(d->val[i]);
 	}
 
-	Deallocate(d->val);
-	Deallocate(d->key);
-	Deallocate(d->hash);
-	Deallocate(d);
+	MemoryDeallocate(d->val);
+	MemoryDeallocate(d->key);
+	MemoryDeallocate(d->hash);
+	MemoryDeallocate(d);
 
 	return;
 }
@@ -265,7 +265,7 @@ int DictionarySet(struct Dictionary * d, char * key, char * val)
 				if (!strcmp(key, d->key[i]))
 				{
 					// Found a value: modify and return
-					Deallocate(d->val[i]);
+					MemoryDeallocate(d->val[i]);
 
                     d->val[i] = val ? xstrdup(val) : NULL ;
 
@@ -346,8 +346,8 @@ void DictionaryUnset(struct Dictionary * d, char * key)
     if (i >= d->size)
         return;	// Key not found
 
-    Deallocate(d->key[i]);
-    Deallocate(d->val[i]);
+    MemoryDeallocate(d->key[i]);
+    MemoryDeallocate(d->val[i]);
 
     d->hash[i] = 0;
     d->n--;

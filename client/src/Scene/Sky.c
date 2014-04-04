@@ -82,7 +82,7 @@ void SkyDestroy(struct SkyType * Sky)
 		TextureDelete(&Sky->TextureList[0]);
 	}
 
-	Deallocate(Sky);
+	MemoryDeallocate(Sky);
 }
 
 void SkyRender(struct SkyType * Sky, struct CameraType * Camera)

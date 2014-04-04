@@ -31,7 +31,7 @@ void OctreeDebugRender(struct Vector3f * Center, float Radius);
 
 struct OctreeType * OctreeCreate()
 {
-	struct OctreeType * Octree = (struct OctreeType*)Allocate(sizeof(struct OctreeType));
+	struct OctreeType * Octree = (struct OctreeType*)MemoryAllocate(sizeof(struct OctreeType));
 
 	if (Octree)
 	{
@@ -119,7 +119,7 @@ void OctreeDestroy(struct OctreeType * Octree)
 		EntityManagerDestroy(Octree->List);
 	}
 
-	Deallocate(Octree);
+	MemoryDeallocate(Octree);
 }
 
 void OctreeRender(struct OctreeType * Octree, struct CameraType * Camera, bool Debug)

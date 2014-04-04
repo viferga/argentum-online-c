@@ -146,7 +146,7 @@ void CameraUpdateViewMatrixEx(struct CameraType * Camera, float ElapsedTime)
 }
 
 struct CameraType * CameraCreate() {
-	struct CameraType * Camera = (struct CameraType*)(Allocate(sizeof(struct CameraType)));
+	struct CameraType * Camera = (struct CameraType*)(MemoryAllocate(sizeof(struct CameraType)));
 
 	if (Camera == NULL)
 		return NULL;
@@ -183,7 +183,7 @@ struct CameraType * CameraCreate() {
 
 void CameraDestroy(struct CameraType * Camera)
 {
-	Deallocate(Camera);
+	MemoryDeallocate(Camera);
 }
 
 void CameraLookAt(struct CameraType * Camera, struct Vector3f * Target)

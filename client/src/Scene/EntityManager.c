@@ -38,7 +38,7 @@
 ////////////////////////////////////////////////////////////
 struct EntityList * EntityManagerCreate()
 {
-	struct EntityList * List = (struct EntityList*)(Allocate(sizeof(struct EntityList)));
+	struct EntityList * List = (struct EntityList*)(MemoryAllocate(sizeof(struct EntityList)));
 
 	if (List)
 	{
@@ -74,7 +74,7 @@ void EntityManagerRelease(struct EntityList * List, bool Remove)
 			EntityDestroy(Iterator->Data);
 		}
 
-		Deallocate(Iterator);
+		MemoryDeallocate(Iterator);
 
 		Iterator = Next;
 	}
@@ -96,7 +96,7 @@ void EntityManagerClear(struct EntityList * List)
 void EntityManagerDestroy(struct EntityList * List)
 {
 	EntityManagerRelease(List, true);
-	Deallocate(List);
+	MemoryDeallocate(List);
 }
 
 ////////////////////////////////////////////////////////////
@@ -104,7 +104,7 @@ void EntityManagerDestroy(struct EntityList * List)
 ////////////////////////////////////////////////////////////
 void EntityManagerInsert(struct EntityList * List, struct EntityType * Entity)
 {
-	struct EntityNode * Node = (struct EntityNode*)(Allocate(sizeof(struct EntityNode)));
+	struct EntityNode * Node = (struct EntityNode*)(MemoryAllocate(sizeof(struct EntityNode)));
 
 	Node->Data = Entity;
 	Node->Next = NULL;
@@ -153,7 +153,7 @@ void EntityManagerRemove(struct EntityList * List, struct EntityType * Entity)
 			Iterator->Data = NULL;
 			Iterator->Next = NULL;
 
-			Deallocate(Iterator);
+			MemoryDeallocate(Iterator);
 
 			return;
 		}

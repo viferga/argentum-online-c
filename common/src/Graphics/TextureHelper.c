@@ -3183,7 +3183,7 @@ static int tga_info(stbi *s, int *x, int *y, int *comp)
     int sz;
     get8u(s);                   // discard Offset
     sz = get8u(s);              // color type
-    if( sz > 1 ) {
+    if ( sz > 1 ) {
         stbi_rewind(s);
         return 0;      // only RGB or indexed allowed
     }
@@ -3192,12 +3192,12 @@ static int tga_info(stbi *s, int *x, int *y, int *comp)
     if ((sz != 1) && (sz != 2) && (sz != 3) && (sz != 9) && (sz != 10) && (sz != 11)) return 0;
     skip(s,9);
     tga_w = get16le(s);
-    if( tga_w < 1 ) {
+    if ( tga_w < 1 ) {
         stbi_rewind(s);
         return 0;   // test width
     }
     tga_h = get16le(s);
-    if( tga_h < 1 ) {
+    if ( tga_h < 1 ) {
         stbi_rewind(s);
         return 0;   // test height
     }
@@ -5330,7 +5330,7 @@ static void stb__PrepareOptTable(unsigned char *Table,const unsigned char *expan
             // unbiased - better safe than sorry).
             err += abs(maxe - mine) * 3 / 100;
             
-            if(err < bestErr)
+            if (err < bestErr)
             { 
                Table[i*2+0] = mx;
                Table[i*2+1] = mn;
@@ -5407,13 +5407,13 @@ static unsigned int stb__MatchColorsBlock(unsigned char *block, unsigned char *c
    halfPoint = (stops[3] + stops[2]) >> 1;
    c3Point   = (stops[2] + stops[0]) >> 1;
 
-   if(!dither) {
+   if (!dither) {
       // the version without dithering is straightforward
       for (i=15;i>=0;i--) {
          int dot = dots[i];
          mask <<= 2;
 
-         if(dot < halfPoint)
+         if (dot < halfPoint)
            mask |= (dot < c0Point) ? 1 : 3;
          else
            mask |= (dot < c3Point) ? 2 : 0;
@@ -5434,7 +5434,7 @@ static unsigned int stb__MatchColorsBlock(unsigned char *block, unsigned char *c
          int dot,lmask,step;
 
          dot = (dp[0] << 4) + (3*ep2[1] + 5*ep2[0]);
-         if(dot < halfPoint)
+         if (dot < halfPoint)
            step = (dot < c0Point) ? 1 : 3;
          else
            step = (dot < c3Point) ? 2 : 0;
@@ -5442,7 +5442,7 @@ static unsigned int stb__MatchColorsBlock(unsigned char *block, unsigned char *c
          lmask = step;
 
          dot = (dp[1] << 4) + (7*ep1[0] + 3*ep2[2] + 5*ep2[1] + ep2[0]);
-         if(dot < halfPoint)
+         if (dot < halfPoint)
            step = (dot < c0Point) ? 1 : 3;
          else
            step = (dot < c3Point) ? 2 : 0;
@@ -5450,7 +5450,7 @@ static unsigned int stb__MatchColorsBlock(unsigned char *block, unsigned char *c
          lmask |= step<<2;
 
          dot = (dp[2] << 4) + (7*ep1[1] + 3*ep2[3] + 5*ep2[2] + ep2[1]);
-         if(dot < halfPoint)
+         if (dot < halfPoint)
            step = (dot < c0Point) ? 1 : 3;
          else
            step = (dot < c3Point) ? 2 : 0;
@@ -5458,7 +5458,7 @@ static unsigned int stb__MatchColorsBlock(unsigned char *block, unsigned char *c
          lmask |= step<<4;
 
          dot = (dp[3] << 4) + (7*ep1[2] + 5*ep2[3] + ep2[2]);
-         if(dot < halfPoint)
+         if (dot < halfPoint)
            step = (dot < c0Point) ? 1 : 3;
          else
            step = (dot < c3Point) ? 2 : 0;
@@ -5548,7 +5548,7 @@ static void stb__OptimizeColorsBlock(unsigned char *block, unsigned short *pmax1
   if (fabs(vfg) > magn) magn = fabs(vfg);
   if (fabs(vfb) > magn) magn = fabs(vfb);
 
-   if(magn < 4.0f) { // too small, default to luminance
+   if (magn < 4.0f) { // too small, default to luminance
       v_r = 299; // JPEG YCbCr luma coefs, scaled by 1000.
       v_g = 587;
       v_b = 114;
@@ -5607,7 +5607,7 @@ static int stb__RefineBlock(unsigned char *block, unsigned short *pmax16, unsign
    oldMin = *pmin16;
    oldMax = *pmax16;
 
-   if((mask ^ (mask<<2)) < 4) // all pixels have the same index?
+   if ((mask ^ (mask<<2)) < 4) // all pixels have the same index?
    {
       // yes, linear system would be singular; solve using optimal
       // single-color match on average color
@@ -5686,14 +5686,14 @@ static void stb__CompressColorBlock(unsigned char *dest, unsigned char *block, i
       if (((unsigned int *) block)[i] != ((unsigned int *) block)[0])
          break;
 
-   if(i == 16) { // constant color
+   if (i == 16) { // constant color
       int r = block[0], g = block[1], b = block[2];
       mask  = 0xaaaaaaaa;
       max16 = (stb__OMatch5[r][0]<<11) | (stb__OMatch6[g][0]<<5) | stb__OMatch5[b][0];
       min16 = (stb__OMatch5[r][1]<<11) | (stb__OMatch6[g][1]<<5) | stb__OMatch5[b][1];
    } else {
       // first step: compute dithered version for PCA if desired
-      if(dither)
+      if (dither)
          stb__DitherBlock(dblock,block);
 
       // second step: pca+map along principal axis
@@ -5718,13 +5718,13 @@ static void stb__CompressColorBlock(unsigned char *dest, unsigned char *block, i
             }
          }
          
-         if(mask == lastmask)
+         if (mask == lastmask)
             break;
       }
   }
 
   // write the color block
-  if(max16 < min16)
+  if (max16 < min16)
   {
      unsigned short t = min16;
      min16 = max16;
@@ -5787,7 +5787,7 @@ static void stb__CompressAlphaBlock(unsigned char *dest,unsigned char *src,int m
 
       // write index
       mask |= ind << bits;
-      if((bits += 3) >= 8) {
+      if ((bits += 3) >= 8) {
          *dest++ = mask;
          mask >>= 8;
          bits -= 8;

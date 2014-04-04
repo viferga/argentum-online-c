@@ -160,7 +160,7 @@ struct TerrainType * TerrainCreate()
 	struct TerrainType * Terrain;
 
 	// Allocate object
-	Terrain = (struct TerrainType*)Allocate(sizeof(struct TerrainType));
+	Terrain = (struct TerrainType*)MemoryAllocate(sizeof(struct TerrainType));
 
 	if (Terrain != NULL)
 	{
@@ -191,17 +191,17 @@ void TerrainDestroy(struct TerrainType * Terrain)
 		PatchDestroy(&Terrain->Patches[i]);
 	}
 	
-	Deallocate(Terrain->Patches);
+	MemoryDeallocate(Terrain->Patches);
 
 	// Destroy the triangle pool
 	TrianglePoolDestroy(&Terrain->TrianglePool);
 
 	// Deallocate heightmap
-	Deallocate(Terrain->HeightMap);
+	MemoryDeallocate(Terrain->HeightMap);
 
 	// Deallocate texture stuff
-	Deallocate(Terrain->ZoneCoord);
-	Deallocate(Terrain->Hypotenuse);
+	MemoryDeallocate(Terrain->ZoneCoord);
+	MemoryDeallocate(Terrain->Hypotenuse);
 }
 
 bool TerrainInitialize(struct TerrainType * Terrain, char * Path)
@@ -224,7 +224,7 @@ bool TerrainInitialize(struct TerrainType * Terrain, char * Path)
 
 		Terrain->VarianceDepth = (uint32)(sqrt(Terrain->PatchSize) + 1);
 
-		Terrain->Patches = (struct PatchType*)Allocate(sizeof(struct PatchType) * Terrain->PatchCount * Terrain->PatchCount);
+		Terrain->Patches = (struct PatchType*)MemoryAllocate(sizeof(struct PatchType) * Terrain->PatchCount * Terrain->PatchCount);
 
 		for (y = 0; y < Terrain->PatchCount; y++)
 		{
@@ -242,8 +242,8 @@ bool TerrainInitialize(struct TerrainType * Terrain, char * Path)
 				PatchCreate(Patch, &Position, &Terrain->HeightMap[HeightMapPointer]);
 
 				// Initialize variance trees
-				Patch->VarianceLeft = (uint8*)Allocate(sizeof(uint8) * (1 << Terrain->VarianceDepth));
-				Patch->VarianceRight = (uint8*)Allocate(sizeof(uint8) * (1 << Terrain->VarianceDepth));
+				Patch->VarianceLeft = (uint8*)MemoryAllocate(sizeof(uint8) * (1 << Terrain->VarianceDepth));
+				Patch->VarianceRight = (uint8*)MemoryAllocate(sizeof(uint8) * (1 << Terrain->VarianceDepth));
 
 				TerrainPatchComputeVariance(Terrain, Patch);
 			}
