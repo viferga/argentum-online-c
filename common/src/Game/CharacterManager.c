@@ -50,6 +50,52 @@ uint32 CharacterManagerTypeImpl(struct CharacterManagerType * Manager)
 }
 
 ////////////////////////////////////////////////////////////
+/// Initialize character manager
+////////////////////////////////////////////////////////////
+bool CharacterManagerInitialize(struct CharacterManagerType * Manager, uint32 Type)
+{
+	if (CharacterManagerLoad(Manager))
+	{
+		// ...
+
+		return true;
+	}
+
+	return false;
+}
+
+////////////////////////////////////////////////////////////
+/// Load character manager from persistence
+////////////////////////////////////////////////////////////
+bool CharacterManagerLoad(struct CharacterManagerType * Manager)
+{
+	// Load from db
+
+	return false;
+}
+////////////////////////////////////////////////////////////
+/// Stores character manager into persistence
+////////////////////////////////////////////////////////////
+bool CharacterManagerStore(struct CharacterManagerType * Manager)
+{
+	// Store to db
+
+	return false;
+}
+////////////////////////////////////////////////////////////
+/// Destroy character manager
+////////////////////////////////////////////////////////////
+void CharacterManagerDestroy(struct CharacterManagerType * Manager)
+{
+	if (!CharacterManagerStore(Manager))
+	{
+		// Handle error
+	}
+
+	VectorDestroy(Manager->CharacterData);
+}
+
+////////////////////////////////////////////////////////////
 /// Create a new character
 ////////////////////////////////////////////////////////////
 struct CharacterData * CharacterManagerCreate(struct CharacterManagerType * Manager)
@@ -66,6 +112,22 @@ struct CharacterData * CharacterManagerCreate(struct CharacterManagerType * Mana
 	}
 
 	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Add a new character to the manager
+////////////////////////////////////////////////////////////
+uint32 CharacterManagerAdd(struct CharacterManagerType * Manager, struct CharacterData * Character)
+{
+	if (Character)
+	{
+		VectorPushBack(Manager->CharacterData, Character);
+		
+		// todo
+		// return ?;
+	}
+
+	return 0xFFFFFFFF;
 }
 
 ////////////////////////////////////////////////////////////
@@ -112,4 +174,24 @@ void CharacterManagerRemoveById(struct CharacterManagerType * Manager, uint32 Id
 void CharacterManagerRemove(struct CharacterManagerType * Manager, struct CharacterData * Character)
 {
 	CharacterManagerRemoveById(Manager, Character->Index);
+}
+
+////////////////////////////////////////////////////////////
+// Concrete Methods
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Find list of players form account id
+////////////////////////////////////////////////////////////
+void PlayerManagerGetByAccountId(struct CharacterManagerType * Manager, uint32 AccountId, uint32 * Ids, uint32 * Size)
+{
+	uint32 i;
+
+	for (i = 0; i < VectorSize(Manager->CharacterData); i++)
+	{
+		if (VectorAtT(Manager->CharacterData, i, struct CharacterData).Attributes.Player.AccountId == AccountId)
+		{
+			Ids[(*Size++)] = i; 
+		}
+	}
 }
