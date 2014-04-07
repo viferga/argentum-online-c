@@ -226,7 +226,7 @@ static inline void VectorReserve(Vector v, uinteger Capacity)
         Capacity = VECTOR_CAPACITY_MIN;
     if (Capacity != v->Capacity) 
     {
-        register void *newData = realloc(v->Data, Capacity * v->TypeSize);
+        register void *newData = MemoryReallocate(v->Data, Capacity * v->TypeSize);
         if (newData == NULL) 
         {
 			// Handle error
