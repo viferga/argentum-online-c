@@ -31,7 +31,14 @@
 
 bool SceneLoadDescriptor(struct SceneDescriptorChunk * Descriptor, uint8 * Buffer, uint32 Size)
 {
+	uint32 i;
 
+	// Read descriptor info
+	Descriptor->Info.Width = BufferRead(uint32, Buffer);
+	Descriptor->Info.Height = BufferRead(uint32, Buffer);
+	
+	for (i = 0; i < Width * 
+	
 	return false;
 }
 
@@ -153,13 +160,13 @@ bool SceneLoadLightRenderTable(struct SceneLightRenderTable * Table, uint8 * Buf
 
 bool SceneStoreTriggerRenderTable(struct SceneTriggerRenderTable * Table, uint8 * Buffer, uint32 * Size)
 {
-
+	
 	return false;
 }
 
 bool SceneStoreModelCollisionTable(struct SceneModelCollisionTable * Table, uint8 * Buffer, uint32 * Size)
 {
-
+	
 	return false;
 }
 
