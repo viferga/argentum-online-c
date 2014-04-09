@@ -53,6 +53,7 @@
 #include <Game/Language.h>
 #include <Game/Intro.h>
 #include <Game/Login.h>
+// #include <Game/GuiTest.h>
 #include <Game/Index.h>
 #include <Game/Display.h>
 #include <Game/User.h>
@@ -198,24 +199,36 @@ void GameEvents()
 		switch (StatusController)
 		{
 			case GAME_INTRO :
+			{
 				if (Evt.Key.Code == Return)
 					GameSetStatus(GAME_LOGIN);
 
 				if (Evt.Key.Code == Esc)
 					GameSetStatus(GAME_DESTROY);
+
 				break;
+			}
 
 			case GAME_LOGIN :
+			{
 				if (Evt.Key.Code == Esc)
 					GameSetStatus(GAME_DESTROY);
-				//if (Evt.Key.Code == R)
-				//	GameSetStatus(GAME_RUN);
+
+				#if COMPILE_TYPE == DEBUG_MODE
+					if (Evt.Key.Code == T)
+						GameSetStatus(GAME_TEST);
+				#endif
+
 				break;
+			}
 
 			case GAME_ACCOUNT :
+			{
 				if (Evt.Key.Code == Esc)
 					GameSetStatus(GAME_LOGIN);
+
 				break;
+			}
 
 			case GAME_RUN :
 			{
@@ -232,8 +245,18 @@ void GameEvents()
 					TimerReset(&AppTimer);
 				}
 
+				
+
 				if (Evt.Key.Code == F1)
 					TextureScreenShot(WindowWidth, WindowHeight);
+
+				break;
+			}
+
+			case GAME_TEST :
+			{
+				if (Evt.Key.Code == Esc)
+					GameSetStatus(GAME_LOGIN);
 
 				break;
 			}
@@ -267,33 +290,43 @@ void GameRun()
 		switch (StatusController)
 		{
 			case GAME_INTRO :
+			{
 				DeviceBegin();
 					DeviceSetState(DEVICE_RENDERING_2D);
 
 					// Show intro
 					IntroShow();
 				DeviceEnd();
+
 				break;
+			}
 
 			case GAME_LOGIN :
+			{
 				DeviceBegin();
 					DeviceSetState(DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
 
 					// Render game login
 					LoginRender();
 				DeviceEnd();
+
 				break;
+			}
 
 			case GAME_ACCOUNT :
+			{
 				DeviceBegin();
 					DeviceSetState(DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
 
 					// Render game account
 					AccountRender();
 				DeviceEnd();
+
 				break;
+			}
 
 			case GAME_RUN :
+			{
 				DeviceBegin();
 					DeviceSetState(DEVICE_RENDERING_3D);
 
@@ -303,7 +336,22 @@ void GameRun()
 					// ...
 
 				DeviceEnd();
+
 				break;
+			}
+
+			case GAME_TEST :
+			{
+				DeviceBegin();
+					DeviceSetState(DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
+
+					// Render GUI Test
+					// GuiTestRender();
+
+				DeviceEnd();
+
+				break;
+			}
 		}
 
 		DeviceBegin();

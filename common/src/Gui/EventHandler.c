@@ -28,6 +28,7 @@
 ////////////////////////////////////////////////////////////
 #include <Gui/EventHandler.h>
 #include <Game/Login.h>
+#include <Game/Chat.h>
 #include <System/IOHelper.h>
 #include <System/Memory/General.h>
 
@@ -56,6 +57,10 @@ void GuiEventHandlerInitialize()
 	GuiEventHandlerAdd("AccConnect_ButtonReleased", (void*)&AccountConnect_ButtonReleased);
 	GuiEventHandlerAdd("AccExit_ButtonReleased", (void*)&AccountExit_ButtonReleased);
 	GuiEventHandlerAdd("ListPlayers_ButtonReleased", (void*)ListPlayers_ButtonReleased);
+
+	// Chat window
+	GuiEventHandlerAdd("ChatFormEnter_KeyReleased", (void*)&ChatFormEnter_KeyReleased);
+	GuiEventHandlerAdd("ChatInputSend_ButtonReleased", (void*)&ChatInputSend_ButtonReleased);
 }
 
 ////////////////////////////////////////////////////////////

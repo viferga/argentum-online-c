@@ -34,6 +34,7 @@
 #include <Gui/Button.h>
 #include <Gui/TextBox.h>
 #include <Gui/Label.h>
+#include <Gui/Console.h>
 #include <Gui/List.h>
 #include <Window/Event.h>
 
@@ -84,8 +85,8 @@ struct GuiWidget
 		struct GuiForm			Form;
 		struct GuiButton		Button;
 		struct GuiTextBox		TextBox;
-		//struct GuiConsole		Console;		// TODO: We have to finish all widgets
-		//struct GuiScroll		Scroll;
+		struct GuiConsole		Console;
+		//struct GuiScroll		Scroll;			// TODO: We have to finish all widgets
 		//struct GuiCheckBox	CheckBox;
 		//struct GuiImage		Image;
 		struct GuiList			List;

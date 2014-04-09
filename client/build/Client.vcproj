@@ -525,6 +525,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\src\Game\Chat.c"
+					>
+				</File>
+				<File
 					RelativePath="..\src\Game\Configuration.c"
 					>
 				</File>
@@ -546,6 +550,10 @@
 				</File>
 				<File
 					RelativePath="..\src\Game\Login.c"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Game\MainMenu.c"
 					>
 				</File>
 				<File
@@ -622,6 +630,10 @@
 				</File>
 				<File
 					RelativePath="..\..\common\src\Gui\Clipboard.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Gui\Console.c"
 					>
 				</File>
 				<File
@@ -978,6 +990,10 @@
 						>
 					</File>
 					<File
+						RelativePath="..\..\common\src\System\DataTypes\QueueFixed.h"
+						>
+					</File>
+					<File
 						RelativePath="..\..\common\src\System\DataTypes\Vector.h"
 						>
 					</File>
@@ -1047,6 +1063,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\src\Game\Chat.h"
+					>
+				</File>
+				<File
 					RelativePath="..\src\Game\Configuration.h"
 					>
 				</File>
@@ -1068,6 +1088,10 @@
 				</File>
 				<File
 					RelativePath="..\src\Game\Login.h"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Game\MainMenu.h"
 					>
 				</File>
 				<File
@@ -1100,6 +1124,10 @@
 				</File>
 				<File
 					RelativePath="..\..\common\src\Gui\Clipboard.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Gui\Console.h"
 					>
 				</File>
 				<File

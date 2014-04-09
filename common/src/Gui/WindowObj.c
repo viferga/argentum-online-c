@@ -171,7 +171,7 @@ void GuiWindowRender(struct GuiWindow * Window, bool Focused)
 
 			case GUI_WIDGET_CONSOLE :
 				// Render
-
+				GuiConsoleRender(Window->First, Iterator, &Color, &ColorBlack);
 				break;
 
 			case GUI_WIDGET_SCROLL :

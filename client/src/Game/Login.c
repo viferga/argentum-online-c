@@ -53,7 +53,6 @@ struct GuiWindow * LoginWindow, * AccountWindow;
 struct GuiWidget * UserTextBox, * PasswordTextBox, * AccountList;
 struct GuiWidget * LevelLabel, * GoldLabel, * DeadLabel, * ModelRenderImage;
 
-
 ////////////////////////////////////////////////////////////
 /// Initialize the login
 ////////////////////////////////////////////////////////////
