@@ -71,15 +71,27 @@ struct GuiWidget * GuiConsoleCreate(int32 X, int32 Y, uint32 Width, uint32 Heigh
 
 		// Set the attributtes
 		QueueFixedClear(Widget->Attributes.Console.Queue);
-		Widget->Attributes.Console.LineCount = Widget->Attributes.Console.LineStart = 0;
+		Widget->Attributes.Console.LineSize = Widget->Height / LineHeight;
+		Widget->Attributes.Console.LineCount = 0;
+
+		// Check for overflow
+		if (Widget->Length > GUI_CONSOLE_LINE_LENGTH)
+		{
+			Widget->Length = GUI_CONSOLE_LINE_LENGTH;
+			Widget->Width = GUI_CONSOLE_LINE_LENGTH * FontSize;
+		}
+
+		if (Widget->Attributes.Console.LineSize > GUI_CONSOLE_LINE_SIZE)
+		{
+			Widget->Attributes.Console.LineSize = GUI_CONSOLE_LINE_SIZE;
+			Widget->Height = GUI_CONSOLE_LINE_SIZE * LineHeight;
+		}
 
 		return Widget;
 	}
 
 	return NULL;
 }
-
-
 
 ////////////////////////////////////////////////////////////
 // Add a line of text
@@ -88,22 +100,20 @@ void GuiConsoleAddLine(struct GuiWidget * Widget, char * Line)
 {
 	struct GuiConsole * Console = &Widget->Attributes.Console;
 	
-	
+	// If full consume old lines
+	if (QueueFixedFull(Console->Queue, GUI_CONSOLE_LINE_SIZE))
+	{
+		QueueFixedPop(Console->Queue, GUI_CONSOLE_LINE_SIZE);
+	}
 
-
-/*
+	// Push into the circular buffer
+	QueueFixedPush(Console->Queue, Line, ConsoleLineType, GUI_CONSOLE_LINE_SIZE);
 	
-	char * Aux1, * Aux2;
-	uint8 Iterator = 0;
-	Aux1 = Console->Buffer[Iterator];
-	Console->Buffer[Iterator] = Line;
-	while (( Console->Buffer[Iterator] != NULLCHAR) && ((Iterator) < GUI_CONSOLE_LINE_SIZE )) 
-	{	
-		Iterator++;	
-		Aux2 = Console->Buffer[Iterator];
-		Console->Buffer[Iterator] = Aux1;
-		Aux1 = Aux2;
-	}*/
+	// Increment visuble line counter
+	if (Console->LineCount < Console->LineSize)
+	{
+		++Console->LineCount;
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -111,21 +121,48 @@ void GuiConsoleAddLine(struct GuiWidget * Widget, char * Line)
 ////////////////////////////////////////////////////////////
 void GuiConsoleRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct Color4ub * BackgroundColor, struct Color4ub * FontColor)
 {
-	/*
-	uint32 Rise;
-	uint8 Line;
 	struct GuiConsole * Console = &Widget->Attributes.Console;
-	TextureRenderGrhColorRepeat(GUI_CONSOLE_BACKGROUND,Form->X + Widget->X,
-									Form->Y + Widget->Y,Form->X + Widget->X + Widget->Width,
-									Form->Y + Widget->Y + Widget->Height,BackgroundColor);
+	uint32 Count;
+	void * Iterator;
 
-	Rise = Widget->FontSize + 1 ;
-	for (Line = 0; Line < Console->ShowedLines; Line++)
+	// Render the background repeating it
+	TextureRenderGrhColorRepeat(GUI_TEXTBOX_BACKGROUND,
+								Form->X + Widget->X, Form->Y + Widget->Y,
+								Form->X + Widget->X + Widget->Width, Form->Y + Widget->Y + Widget->Height,
+								BackgroundColor);
+
+	// Render the borders repeating it
+	TextureRenderGrhColorRepeat(GUI_TEXTBOX_VBORDER,
+								Form->X + Widget->X - IndexGetGrh(GUI_TEXTBOX_VBORDER)->PixelWidth, Form->Y + Widget->Y,
+								Form->X + Widget->X, Form->Y + Widget->Y + Widget->Height,
+								BackgroundColor);
+	TextureRenderGrhColorRepeat(GUI_TEXTBOX_VBORDER + 0x01,
+								Form->X + Widget->X + Widget->Width, Form->Y + Widget->Y,
+								Form->X + Widget->X + Widget->Width + IndexGetGrh(GUI_TEXTBOX_VBORDER + 0x01)->PixelWidth, Form->Y + Widget->Y + Widget->Height,
+								BackgroundColor);
+	TextureRenderGrhColorRepeat(GUI_TEXTBOX_HBORDER,
+								Form->X + Widget->X, Form->Y + Widget->Y - IndexGetGrh(GUI_TEXTBOX_HBORDER)->PixelHeight,
+								Form->X + Widget->X + Widget->Width, Form->Y + Widget->Y,
+								BackgroundColor);
+	TextureRenderGrhColorRepeat(GUI_TEXTBOX_HBORDER + 0x01,
+								Form->X + Widget->X, Form->Y + Widget->Y + Widget->Height,
+								Form->X + Widget->X + Widget->Width, Form->Y + Widget->Y + Widget->Height + IndexGetGrh(GUI_TEXTBOX_HBORDER + 0x01)->PixelHeight,
+								BackgroundColor);
+
+	// Render the edges
+	TextureRenderGrhColor(GUI_TEXTBOX_EDGE, Form->X + Widget->X - IndexGetGrh(GUI_TEXTBOX_EDGE)->PixelWidth, Form->Y + Widget->Y - IndexGetGrh(GUI_TEXTBOX_EDGE)->PixelHeight, BackgroundColor);
+	TextureRenderGrhColor(GUI_TEXTBOX_EDGE + 0x01, Form->X + Widget->X + Widget->Width, Form->Y + Widget->Y - IndexGetGrh(GUI_TEXTBOX_EDGE + 0x01)->PixelHeight, BackgroundColor);
+	TextureRenderGrhColor(GUI_TEXTBOX_EDGE + 0x02, Form->X + Widget->X - IndexGetGrh(GUI_TEXTBOX_EDGE + 0x02)->PixelWidth, Form->Y + Widget->Y + Widget->Height, BackgroundColor);
+	TextureRenderGrhColor(GUI_TEXTBOX_EDGE + 0x03, Form->X + Widget->X + Widget->Width, Form->Y + Widget->Y + Widget->Height, BackgroundColor);
+
+	// Render text
+	for (Count = 0, Iterator = QueueFixedGetHead(Console->Queue, ConsoleLineType);
+		 Count < Console->LineCount; // && Iterator != QueueFixedGetTail(Console->Queue, ConsoleLineType, GUI_CONSOLE_LINE_SIZE);
+		 ++Count, QueueFixedIteratorNext(Console->Queue, Iterator, ConsoleLineType, GUI_CONSOLE_LINE_SIZE))
 	{
 		FontRenderTextColor((float)(Widget->X + Form->X + 1),
-							(float)(Widget->Y + Form->Y + Widget->Height - Rise),
-							Console->Buffer[Line], FontColor);
-		Rise = Rise +  (Widget->FontSize + 1) ;
+							(float)(Widget->Y + Form->Y + 3) - (Count * (Widget->FontSize + 2)),
+							(char*)Iterator,
+							FontColor);
 	}
-*/
 }

@@ -46,8 +46,8 @@ typedef char ConsoleLineType[GUI_CONSOLE_LINE_LENGTH];
 struct GuiConsole
 {
 	QueueFixedDefine(ConsoleLineType, GUI_CONSOLE_LINE_SIZE)	Queue;		//< Array of lines (strings)
+	uint32														LineSize;	//< Max size of visible lines
 	uint32														LineCount;	//< Number of visible lines
-	uint32														LineStart;	//< First visible line
 };
 
 ////////////////////////////////////////////////////////////
