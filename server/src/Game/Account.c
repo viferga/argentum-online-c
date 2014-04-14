@@ -193,33 +193,29 @@ void AccountGetPlayersInfo(struct AccountData * Account, struct AccountPlayerInf
 ////////////////////////////////////////////////////////////
 uint32 AccountPlayerLogin(struct AccountData * Account, uint32 Index)
 {
-	// todo
-
+	// Check if player is logged
 	if (Account->PlayerLogged > ACCOUNT_PLAYER_NO_LOGGED)
 	{
 		return PLAYER_LOG_IN_ERROR_LOGGED;
 	}
-	//else if (Index > ACCOUNT_PLAYER_NO_LOGGED && Index < Account->Count)
-	//{
-	//	uint32 Result = PlayerLogin(&Account->Player[Index]);
+	else if (Index > ACCOUNT_PLAYER_NO_LOGGED && Index < Account->Count)
+	{
+		uint32 Result = PlayerLogin(Account->PlayersId[Index]);
 
-	//	if (Result == PLAYER_LOG_IN_ERROR_NONE)
-	//	{
+		if (Result == PLAYER_LOG_IN_ERROR_NONE)
+		{
 			// Set the current player
-	//		Account->PlayerLogged = Index;
+			Account->PlayerLogged = Index;
 
-			// Update all information of this player from db
-			//DBPlayerGetDataById(
+			return PLAYER_LOG_IN_ERROR_NONE;
+		}
+		else
+		{
+			Account->PlayerLogged = ACCOUNT_PLAYER_NO_LOGGED;
 
-	//		return PLAYER_LOG_IN_ERROR_NONE;
-	//	}
-	//	else
-	//	{
-	//		Account->PlayerLogged = ACCOUNT_PLAYER_NO_LOGGED;
-
-	//		return Result;
-	//	}
-	//}
+			return Result;
+		}
+	}
 	else
 	{
 		return PLAYER_LOG_IN_ERROR_INVALID;

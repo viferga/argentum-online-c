@@ -70,6 +70,7 @@ struct GuiWidget
 	int32		Width, Height;					///< Size
 
 	bool		Enabled;						///< If it's available or not
+	bool		Visible;						///< If it's visible or not
 
 	void (*KeyPressed)(struct KeyEvent*);
 	void (*KeyReleased)(struct KeyEvent*);

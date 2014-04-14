@@ -69,7 +69,32 @@ bool CharacterManagerInitialize(struct CharacterManagerType * Manager, uint32 Ty
 ////////////////////////////////////////////////////////////
 bool CharacterManagerLoad(struct CharacterManagerType * Manager)
 {
-	// Load from db
+	if (Type == GAME_CHARACTER_MANAGER_TYPE_PLAYER)
+	{
+		if (VectorEmpty(Manager->CharacterData))
+		{
+			// If empty load all players
+			return DBPlayerLoadList(Manager->CharacterData);
+		}
+		else
+		{
+			// If not, reload data
+			return DBPlayerReloadList(Manager->CharacterData);
+		}
+	}
+	else if (Type == GAME_CHARACTER_MANAGER_TYPE_NPC)
+	{
+		if (VectorEmpty(Manager->CharacterData))
+		{
+			// If empty load all npcs
+			return DBNpcLoadList(Manager->CharacterData);
+		}
+		else
+		{
+			// If not, reload data
+			return DBNpcReloadList(Manager->CharacterData);
+		}
+	}
 
 	return false;
 }
@@ -78,7 +103,17 @@ bool CharacterManagerLoad(struct CharacterManagerType * Manager)
 ////////////////////////////////////////////////////////////
 bool CharacterManagerStore(struct CharacterManagerType * Manager)
 {
-	// Store to db
+	if (!VectorEmpty(Manager->CharacterData))
+	{
+		if (Type == GAME_CHARACTER_MANAGER_TYPE_PLAYER)
+		{
+			return DBPlayerStoreList(Manager->CharacterData);
+		}
+		else if (Type == GAME_CHARACTER_MANAGER_TYPE_NPC)
+		{
+			return DBNpcStoreList(Manager->CharacterData);
+		}
+	}
 
 	return false;
 }
@@ -117,17 +152,16 @@ struct CharacterData * CharacterManagerCreate(struct CharacterManagerType * Mana
 ////////////////////////////////////////////////////////////
 /// Add a new character to the manager
 ////////////////////////////////////////////////////////////
-uint32 CharacterManagerAdd(struct CharacterManagerType * Manager, struct CharacterData * Character)
+struct CharacterData * CharacterManagerAdd(struct CharacterManagerType * Manager, struct CharacterData * Character)
 {
 	if (Character)
 	{
 		VectorPushBack(Manager->CharacterData, Character);
 		
-		// todo
-		// return ?;
+		return (struct CharacterData*)VectorBack(Manager->CharacterData);
 	}
 
-	return 0xFFFFFFFF;
+	return NULL;
 }
 
 ////////////////////////////////////////////////////////////
@@ -174,24 +208,4 @@ void CharacterManagerRemoveById(struct CharacterManagerType * Manager, uint32 Id
 void CharacterManagerRemove(struct CharacterManagerType * Manager, struct CharacterData * Character)
 {
 	CharacterManagerRemoveById(Manager, Character->Index);
-}
-
-////////////////////////////////////////////////////////////
-// Concrete Methods
-////////////////////////////////////////////////////////////
-
-////////////////////////////////////////////////////////////
-/// Find list of players form account id
-////////////////////////////////////////////////////////////
-void PlayerManagerGetByAccountId(struct CharacterManagerType * Manager, uint32 AccountId, uint32 * Ids, uint32 * Size)
-{
-	uint32 i;
-
-	for (i = 0; i < VectorSize(Manager->CharacterData); i++)
-	{
-		if (VectorAtT(Manager->CharacterData, i, struct CharacterData).Attributes.Player.AccountId == AccountId)
-		{
-			Ids[(*Size++)] = i; 
-		}
-	}
 }

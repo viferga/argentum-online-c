@@ -535,7 +535,15 @@
 					>
 				</File>
 				<File
+					RelativePath="..\src\Game\NpcManager.c"
+					>
+				</File>
+				<File
 					RelativePath="..\src\Game\Player.c"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Game\PlayerManager.c"
 					>
 				</File>
 				<File
@@ -853,11 +861,19 @@
 					>
 				</File>
 				<File
+					RelativePath="..\src\Game\NpcManager.h"
+					>
+				</File>
+				<File
 					RelativePath="..\src\Game\Player.h"
 					>
 				</File>
 				<File
 					RelativePath="..\..\common\src\Game\PlayerDef.h"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Game\PlayerManager.h"
 					>
 				</File>
 				<File

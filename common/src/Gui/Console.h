@@ -48,6 +48,7 @@ struct GuiConsole
 	QueueFixedDefine(ConsoleLineType, GUI_CONSOLE_LINE_SIZE)	Queue;		//< Array of lines (strings)
 	uint32														LineSize;	//< Max size of visible lines
 	uint32														LineCount;	//< Number of visible lines
+	uint32														LineStart;	//< Initial visible line
 };
 
 ////////////////////////////////////////////////////////////
@@ -56,17 +57,22 @@ struct GuiConsole
 #include <Gui/Widget.h>
 
 ////////////////////////////////////////////////////////////
-/// Create a textbox
+/// Create a console
 ////////////////////////////////////////////////////////////
 struct GuiWidget * GuiConsoleCreate(int32 X, int32 Y, uint32 Width, uint32 Height, uint32 FontSize);
 
 ////////////////////////////////////////////////////////////
-/// Add character
+/// Add a line of text
 ////////////////////////////////////////////////////////////
 void GuiConsoleAddLine(struct GuiWidget * Widget, char * Line);
 
 ////////////////////////////////////////////////////////////
-/// Render a textbox
+/// Scroll text of the console
+////////////////////////////////////////////////////////////
+void GuiConsoleScroll(struct GuiWidget * Widget, int32 Position);
+
+////////////////////////////////////////////////////////////
+/// Render a console widget
 ////////////////////////////////////////////////////////////
 void GuiConsoleRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct Color4ub * BackgroundColor, struct Color4ub * FontColor);
 

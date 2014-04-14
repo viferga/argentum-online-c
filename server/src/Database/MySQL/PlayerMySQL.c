@@ -32,30 +32,88 @@
 ////////////////////////////////////////////////////////////
 /// Load the player from database
 ////////////////////////////////////////////////////////////
-bool DBPlayerGetData(struct PlayerData * Player)
+bool DBPlayerGetData(struct PlayerData * Player, Id)
 {
 	// todo
 
-	// select * from Player where name = Player->Name
+	void * Result = Query("SELECT * FROM `%s` WHERE name='%s'", DB_PLAYER_TABLE_DEFAULT, Name);
 
-	return true;
+	if (Result)
+	{
+		void * Row = QueryGetRow(Result);
+
+		if (Row)
+		{
+			// Get player data
+			QueryGetField(Row, , , &Account->Active);
+
+			// Release query
+			QueryRelease(Result);
+
+			return true;
+		}
+		else
+		{
+			// Release query
+			QueryRelease(Result);
+
+			return false;
+		}
+
+	}
+
+	return false;
 }
 
 ////////////////////////////////////////////////////////////
 /// Disconnect the player (store it in database)
 ////////////////////////////////////////////////////////////
-bool DBPlayerStoreData(struct PlayerData * Player)
+bool DBPlayerStore(struct PlayerData * Player)
 {
 	// todo
 
 	return true;
 }
 
+////////////////////////////////////////////////////////////
+/// Set activate flag in database
+////////////////////////////////////////////////////////////
+void DBPlayerActive(struct PlayerData * Player)
+{
+	// Make the query to database
+    void * Result = Query("UPDATE `%s` SET active='%d' WHERE name='%s'", DB_PLAYER_TABLE_DEFAULT, Player->Active, Player->Name);
+
+	// Release query and return the result
+    if (Result)
+	{
+		QueryRelease(Result);
+
+		return true;
+	}
+	else
+	{
+		QueryRelease(Result);
+
+		return false;
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Check if a player exists in the database
+////////////////////////////////////////////////////////////
 bool DBPlayerExist(struct PlayerData * Player)
 {
-	// todo: checks if a player exist in the database
+	void * Result = Query("SELECT id FROM `%s` WHERE name='%s'", DB_PLAYER_TABLE_DEFAULT, Player->Name);
 
-	return true;
+	if (Result)
+	{
+		// Release the query
+		QueryRelease(Result);
+
+		return true;
+	}
+
+	return false;
 }
 
 bool DBPlayerCreate(struct PlayerData * Player)

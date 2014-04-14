@@ -150,7 +150,7 @@ bool DBAccountCheckLogged(struct AccountData * Account, bool * Logged)
 ////////////////////////////////////////////////////////////
 bool DBAccountGetPlayersInfo(struct AccountData * Account)
 {
-	void * Result = Query("SELECT * FROM `%s` WHERE account_id='%d'", PLAYER_TABLE_DEFAULT, Account->Id);
+	void * Result = Query("SELECT * FROM `%s` WHERE account_id='%d'", DB_PLAYER_TABLE_DEFAULT, Account->Id);
 
 	if (Result)
 	{
@@ -165,16 +165,18 @@ bool DBAccountGetPlayersInfo(struct AccountData * Account)
 			{
 				uint32 MinHP;
 
+				// Get player id
+				QueryGetField(Row, DB_PLAYER_FIELD_ID, QUERY_FIELD_TYPE_UINT32, &Account->PlayersId[i]);
+
+				// Get player info
 				QueryGetField(Row, DB_PLAYER_FIELD_NAME, QUERY_FIELD_TYPE_STR, Account->Players[i].Name);
 				QueryGetField(Row, DB_PLAYER_FIELD_LEVEL, QUERY_FIELD_TYPE_UINT32, &Account->Players[i].Level);
 				QueryGetField(Row, DB_PLAYER_FIELD_GOLD, QUERY_FIELD_TYPE_UINT32, &Account->Players[i].Gold);
-
 				QueryGetField(Row, DB_PLAYER_FIELD_MINHP, QUERY_FIELD_TYPE_UINT32, &MinHP);
-
-				Account->Players[i].Dead = (bool)(MinHP == 0);
-
 				QueryGetField(Row, DB_PLAYER_FIELD_HEAD, QUERY_FIELD_TYPE_UINT32, &Account->Players[i].Aparence.Head);
 				QueryGetField(Row, DB_PLAYER_FIELD_BODY, QUERY_FIELD_TYPE_UINT32, &Account->Players[i].Aparence.Body);
+			
+				Account->Players[i].Dead = (bool)(MinHP == 0);
 			}
 		}
 

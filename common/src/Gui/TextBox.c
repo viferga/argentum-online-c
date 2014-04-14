@@ -95,6 +95,18 @@ struct GuiWidget * GuiTextBoxCreateDefault()
 }
 
 ////////////////////////////////////////////////////////////
+// Clears the textbox (not erase it!!)
+////////////////////////////////////////////////////////////
+void GuiTextBoxClear(struct GuiWidget * Widget)
+{
+	struct GuiTextBox * TextBox = &Widget->Attributes.TextBox;
+
+	TextBox->SelectionPos	= GUI_TEXTBOX_NOT_SELECTED;
+	TextBox->CurrentPos		= 0;
+	TextBox->StartOffset	= 0;
+}
+
+////////////////////////////////////////////////////////////
 // Clears the selection (not erase it!!)
 ////////////////////////////////////////////////////////////
 void GuiTextBoxClearSelection(struct GuiWidget * Widget)

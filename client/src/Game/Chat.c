@@ -52,30 +52,25 @@ struct GuiWidget * ChatConsole;
 ////////////////////////////////////////////////////////////
 void ChatWriteRoutine()
 {
-	//if (ChatTextBoxInput->Visible)
-	//{
+	if (ChatTextBoxInput->Visible)
+	{
 		// Make textbox invisible
-		// ..
+		GuiWindowShowWidget(ChatWindow, ChatTextBoxInput, false);
 
-		// Focus form
-
-		//if (ChatTextBoxInput->Text[0] != NULLCHAR)
-		//{
+		if (ChatTextBoxInput->Text[0] != NULLCHAR)
+		{
 			// Send text
 			// ..
-		//}
-	//}
-	//else
-	//{
+		}
+	}
+	else
+	{
 		// Clear text
-		// ..
+		GuiTextBoxClear(ChatTextBoxInput);
 
-		// Show textbox
-		// ..
-
-		// Focus textbox
-		// ..
-	//}
+		// Make textbox visible
+		GuiWindowShowWidget(ChatWindow, ChatTextBoxInput, true);
+	}
 }
 
 ////////////////////////////////////////////////////////////

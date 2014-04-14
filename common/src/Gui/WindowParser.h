@@ -84,6 +84,8 @@
 #define GUI_PARAMETER_LENGTH			0x09
 #define GUI_PARAMETER_HIDE				0x0A
 #define GUI_PARAMETER_EVENT				0x0B
+#define GUI_PARAMETER_ENABLED			0x0C
+#define GUI_PARAMETER_VISIBLE			0x0D
 
 ////////////////////////////////////////////////////////////
 /// Initialize the template and window functions

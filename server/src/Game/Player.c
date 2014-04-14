@@ -51,35 +51,48 @@ void PlayerDestroy(struct PlayerData * Player)
 ////////////////////////////////////////////////////////////
 /// Connect the player
 ////////////////////////////////////////////////////////////
-uint32 PlayerLogin(struct PlayerData * Player)
+uint32 PlayerLogin(uint32 Id)
 {
-	// todo:
+	struct PlayerData * Player
 
-	// check if player exist
-	//		send error report
+	
 
-	// check if player is banned
-	//		send error report
+	// Get all player data from dataabse
+	if (!DBPlayerGetData(Player, Id))
+	{
+		return PLAYER_LOG_IN_ERROR_INVALID;
+	}
 
-	// check if is already logged in
-	//		send error report
+	if (Player->Ban)
+	{
+		return PLAYER_LOG_IN_ERROR_BAN;
+	}
 
-	// ask to the database about player information
-	//		create the user / assing fetch data
-	//	or (on error)
-	//		send error report
+	if (Player->Active)
+	{
+		return PLAYER_LOG_IN_ERROR_LOGGED;
+	}
 
-	return true;
+	Player->Active = true;
+
+	// Set active flag into database
+	DBPlayerActive(Player);
+
+	return PLAYER_LOG_IN_ERROR_NONE;
 }
 
 bool PlayerDisconnect(struct PlayerData * Player)
 {
-	// todo:
+	// Check if user can exit or not
+	// {
 
-	// closes the player (not the connection), go from game mode to account mode
+	// Close the player
+	Player->Active = false;
 
-	// update player into database
-	// DBPlayerStoreData
+	// Update player into database
+	DBPlayerStore(Player);
+
+	// }
 
 	return true;
 }

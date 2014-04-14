@@ -154,6 +154,8 @@ static uint32 GuiParserParamType(char * Param)
 	else if (strcmp(Param, "length") == 0)		return GUI_PARAMETER_LENGTH;
 	else if (strcmp(Param, "hide") == 0)		return GUI_PARAMETER_HIDE;
     else if (strcmp(Param, "event") == 0)		return GUI_PARAMETER_EVENT;
+    else if (strcmp(Param, "enabled") == 0)		return GUI_PARAMETER_ENABLED;
+    else if (strcmp(Param, "visible") == 0)		return GUI_PARAMETER_VISIBLE;
 
 	return GUI_PARAMETER_ERROR;
 }
@@ -376,6 +378,18 @@ static bool GuiParserValue(char * Value)
 		{
 			if (!GuiParserEvent(Value))
 				return false;
+			break;
+		}
+
+		case GUI_PARAMETER_ENABLED :
+		{
+			ParserWidget->Enabled = GetBool(Value);
+			break;
+		}
+
+		case GUI_PARAMETER_VISIBLE :
+		{
+			ParserWidget->Visible = GetBool(Value);
 			break;
 		}
 

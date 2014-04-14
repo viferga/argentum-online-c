@@ -35,7 +35,7 @@
 #include <System/Memory/General.h>
 
 ////////////////////////////////////////////////////////////
-// Create a console
+/// Create a console
 ////////////////////////////////////////////////////////////
 struct GuiWidget * GuiConsoleCreate(int32 X, int32 Y, uint32 Width, uint32 Height, uint32 FontSize)
 {
@@ -72,7 +72,7 @@ struct GuiWidget * GuiConsoleCreate(int32 X, int32 Y, uint32 Width, uint32 Heigh
 		// Set the attributtes
 		QueueFixedClear(Widget->Attributes.Console.Queue);
 		Widget->Attributes.Console.LineSize = Widget->Height / LineHeight;
-		Widget->Attributes.Console.LineCount = 0;
+		Widget->Attributes.Console.LineCount = Widget->Attributes.Console.LineStart = 0;
 
 		// Check for overflow
 		if (Widget->Length > GUI_CONSOLE_LINE_LENGTH)
@@ -94,7 +94,7 @@ struct GuiWidget * GuiConsoleCreate(int32 X, int32 Y, uint32 Width, uint32 Heigh
 }
 
 ////////////////////////////////////////////////////////////
-// Add a line of text
+/// Add a line of text
 ////////////////////////////////////////////////////////////
 void GuiConsoleAddLine(struct GuiWidget * Widget, char * Line)
 {
@@ -117,7 +117,36 @@ void GuiConsoleAddLine(struct GuiWidget * Widget, char * Line)
 }
 
 ////////////////////////////////////////////////////////////
-// Render a Console
+/// Scroll text of the console
+////////////////////////////////////////////////////////////
+void GuiConsoleScroll(struct GuiWidget * Widget, int32 Position)
+{
+	struct GuiConsole * Console = &Widget->Attributes.Console;
+
+	if (Position < 0)
+	{
+		// Position is a negative number
+		Console->LineStart += Position;
+
+		if (Console->LineStart < 0)
+		{
+			Console->LineStart = GUI_CONSOLE_LINE_SIZE + Position - 1;
+		}
+	}
+	else
+	{
+		// Position is a positive number
+		Console->LineStart += Position;
+
+		if (Console->LineStart > GUI_CONSOLE_LINE_SIZE)
+		{
+			Console->LineStart %= GUI_CONSOLE_LINE_SIZE;
+		}
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Render a console widget
 ////////////////////////////////////////////////////////////
 void GuiConsoleRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct Color4ub * BackgroundColor, struct Color4ub * FontColor)
 {

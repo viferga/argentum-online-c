@@ -358,11 +358,14 @@ void GuiUpdate(struct Event * EventData)
 												WindowItr->First->Y + WindowItr->First->Height,
 												EventData->MouseButton.X, EventData->MouseButton.Y) )
 							{
-								WindowList.Focused = WindowItr;
-								
-								// Play sound
-								SoundBufferPlay(GUI_FORM_SOUND_FOCUS, false, 0, 0, 0);
-								return;
+								if (WindowItr->First->Enabled)
+								{
+									WindowList.Focused = WindowItr;
+									
+									// Play sound
+									SoundBufferPlay(GUI_FORM_SOUND_FOCUS, false, 0, 0, 0);
+									return;
+								}
 							}
 						}
 					}
@@ -370,7 +373,7 @@ void GuiUpdate(struct Event * EventData)
 					return;
 
 				case MouseButtonReleased :
-					if (WidgetPressed)
+					if (WidgetPressed && WidgetPressed->Enabled)
 					{
 						// Do the widget event
 						if (WidgetPressed->Type == GUI_WIDGET_BUTTON)
@@ -411,7 +414,7 @@ void GuiUpdate(struct Event * EventData)
 
 						for (WindowList.Focused->FocusWidget = NULL; Iterator != NULL; Iterator = Iterator->Next)
 						{
-							if (Iterator->Type == GUI_WIDGET_TEXTBOX)
+							if (Iterator->Type == GUI_WIDGET_TEXTBOX && Iterator->Enabled)
 							{
 								WindowList.Focused->FocusWidget = Iterator;
 								break;

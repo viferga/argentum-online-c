@@ -53,6 +53,7 @@
 #include <Game/Language.h>
 #include <Game/Intro.h>
 #include <Game/Login.h>
+#include <Game/MainMenu.h>
 // #include <Game/GuiTest.h>
 #include <Game/Index.h>
 #include <Game/Display.h>
@@ -159,6 +160,9 @@ bool GameInitialize()
 
 	// Initialize the login
 	LoginInitialize();
+
+	// Initialize the main menu
+	MainMenuInitialize();
 
 	// Initialize scene
 	if (!(Scene = SceneManagerCreate()))
@@ -459,12 +463,16 @@ void GameSetStatus(uint32 StatusController)
 			break;
 
 		case GAME_RUN :
+			// Open main menu
+			MainMenuOpen();
+
 			// Terrain test
 
 			break;
 
 		case GAME_DESTROY :
 			LoginClose();
+			MainMenuClose();
 
 			break;
 	}

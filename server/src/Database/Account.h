@@ -35,6 +35,7 @@
 // Definitions
 ////////////////////////////////////////////////////////////
 #define	DB_ACCOUNT_TABLE_DEFAULT	"account"
+
 #define DB_ACCOUNT_FIELD_ID				0x00
 #define DB_ACCOUNT_FIELD_NAME			0x01
 #define DB_ACCOUNT_FIELD_PASSWORD		0x02
