@@ -1,0 +1,3 @@
+[submodule "security"]
+	path = security
+	url = https://parrastudios@bitbucket.org/parrastudios/distributed-server-side-mmog-security.git
