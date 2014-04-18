@@ -45,7 +45,6 @@ struct AccountData
 	bool						Active;								///< Check if account is activated
 	int32						PlayerLogged;						///< Current player logged in
 	uint32						Count;								///< Players count
-	struct AccountPlayerInfo	Players[ACCOUNT_PLAYER_MAX_SIZE];	///< Players associated to the user
 	uint32						PlayersId[ACCOUNT_PLAYER_MAX_SIZE];	///< Player ids associated to the manager
 };
 

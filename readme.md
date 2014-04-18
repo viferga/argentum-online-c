@@ -9,8 +9,8 @@ __A cross-platform mmorpg which keeps the original essence of Argentum Online as
 
 __LICENSE__
 
-Copyright (C) 2009 - 2013
-Vicente Ferrer - Parra Studios (<parra_real_93@hotmail.com>)
+Copyright (C) 2009 - 2014
+Vicente Ferrer - Parra Studios (<vic798@gmail.com>)
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU Affero General Public License as
