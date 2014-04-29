@@ -32,6 +32,34 @@
 #include <Game/CharacterManager.h>
 
 ////////////////////////////////////////////////////////////
+// Member Data
+////////////////////////////////////////////////////////////
+struct CharacterManagerType PlayerManager;
+
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define PlayerManagerInitialize(Type) CharacterManagerInitialize(&PlayerManager, Type)
+
+#define PlayerManagerLoad() CharacterManagerLoad(&PlayerManager)
+
+#define PlayerManagerStore() CharacterManagerStore(&PlayerManager)
+
+#define PlayerManagerDestroy() CharacterManagerDestroy(&PlayerManager)
+
+#define PlayerManagerAdd(Character) CharacterManagerAdd(&PlayerManager, Character)
+
+#define PlayerManagerGetById(Id) CharacterManagerGetById(&PlayerManager, Id)
+
+#define PlayerManagerRemoveById() CharacterManagerRemoveById(&PlayerManager, Id)
+
+#define PlayerManagerRemove(Character) CharacterManagerRemove(&PlayerManager, Character)
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
 /// Find list of players form account id
 ////////////////////////////////////////////////////////////
 void PlayerManagerGetByAccountId(uint32 AccountId, uint32 * Ids, uint32 * Size);

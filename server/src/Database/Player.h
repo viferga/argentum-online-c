@@ -36,6 +36,7 @@
 ////////////////////////////////////////////////////////////
 #define	DB_PLAYER_TABLE_DEFAULT			"player"
 
+// todo: update fields id
 #define DB_PLAYER_FIELD_ID				0x00
 #define DB_PLAYER_FIELD_NAME			0x01
 #define DB_PLAYER_FIELD_ACCOUNT_ID		0x02
@@ -76,12 +77,41 @@
 #define DB_PLAYER_FIELD_MAXTHI			0x1F
 #define DB_PLAYER_FIELD_MINTHI			0x20
 
+
+// new definitions
+#define DB_PLAYER_NAME_MAX_SIZE			0x20
+#define DB_PLAYER_DESC_MAX_SIZE			0x2D
+
 ////////////////////////////////////////////////////////////
 // Member Data
 ////////////////////////////////////////////////////////////
 struct DBPlayerData
 {
-	uint32 todo;
+	char	Name[DB_PLAYER_NAME_MAX_SIZE];
+	uint32	AccountId;
+	bool	Active;
+	char	Desc[DB_PLAYER_DESC_MAX_SIZE];
+
+	// todo
+/*
+  `id_character` INT NOT NULL,
+  `name` VARCHAR(32) NULL,
+  `id_account` INT NULL,
+  `active` TINYINT NULL,
+  `desc` VARCHAR(45) NULL,
+  `id_class` INT NULL,
+  `id_race` INT NULL,
+  `gender` TINYINT NULL,
+  `id_city` INT NULL,
+  `gold` INT NULL,
+  `max_stamina` INT NULL,
+  `min_stamina` INT NULL,
+  `max_hunger` INT NULL,
+  `min_hunger` INT NULL,
+  `max_thirst` INT NULL,
+  `min_thirst` INT NULL,
+*/
+
 };
 
 ////////////////////////////////////////////////////////////
@@ -103,6 +133,11 @@ bool DBPlayerStoreList(Vector DBPlayerList);
 /// Load the player from database
 ////////////////////////////////////////////////////////////
 bool DBPlayerLoadById(struct DBCharacterData * Character, uint32 Index);
+
+////////////////////////////////////////////////////////////
+/// Load the player from row of database
+////////////////////////////////////////////////////////////
+bool DBPlayerLoadByRow(void * Row, struct DBCharacterData * Character);
 
 ////////////////////////////////////////////////////////////
 /// Disconnect the player (store it in database)

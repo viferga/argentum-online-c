@@ -66,7 +66,6 @@ bool DBAccountGetDataByName(struct DBAccountData * Account, char * Name)
 			QueryGetField(Row, DB_ACCOUNT_FIELD_NAME, QUERY_FIELD_TYPE_STR, Account->Name);
 			QueryGetField(Row, DB_ACCOUNT_FIELD_PASSWORD, QUERY_FIELD_TYPE_STR, Account->Password);
 			QueryGetField(Row, DB_ACCOUNT_FIELD_EMAIL, QUERY_FIELD_TYPE_STR, Account->Email);
-			QueryGetField(Row, DB_ACCOUNT_FIELD_COUNT, QUERY_FIELD_TYPE_UINT32, &Account->Count);
 			QueryGetField(Row, DB_ACCOUNT_FIELD_IP, QUERY_FIELD_TYPE_STR, Account->Ip);
 			QueryGetField(Row, DB_ACCOUNT_FIELD_BAN, QUERY_FIELD_TYPE_BOOL, &Account->Banned);
 			QueryGetField(Row, DB_ACCOUNT_FIELD_ONLINE, QUERY_FIELD_TYPE_BOOL, &Account->Online);
@@ -153,8 +152,7 @@ bool DBAccountCheckLogged(struct DBAccountData * Account, bool * Logged)
 bool DBAccountGetPlayers(struct DBAccountData * Account, Vector DBPlayerList)
 {
 	// todo
-
-	void * Result = Query("SELECT * FROM `%s` WHERE account_id='%d'", DB_PLAYER_TABLE_DEFAULT, Account->Id);
+	//void * Result = Query("SELECT * FROM `%s` WHERE account_id='%d'", DB_PLAYER_TABLE_DEFAULT, Account->Id);
 
 	if (Result)
 	{
@@ -172,23 +170,6 @@ bool DBAccountGetPlayers(struct DBAccountData * Account, Vector DBPlayerList)
 
 				// Load player by row
 				DBPlayerLoadByRow(Row, (struct DBCharacterData*)VectorBack(DBPlayerList));
-
-				/*
-				uint32 MinHP;
-
-				// Get player id
-				QueryGetField(Row, DB_PLAYER_FIELD_ID, QUERY_FIELD_TYPE_UINT32, &Account->PlayersId[i]);
-
-				// Get player info
-				QueryGetField(Row, DB_PLAYER_FIELD_NAME, QUERY_FIELD_TYPE_STR, [i].Name);
-				QueryGetField(Row, DB_PLAYER_FIELD_LEVEL, QUERY_FIELD_TYPE_UINT32, &Account->Players[i].Level);
-				QueryGetField(Row, DB_PLAYER_FIELD_GOLD, QUERY_FIELD_TYPE_UINT32, &Account->Players[i].Gold);
-				QueryGetField(Row, DB_PLAYER_FIELD_MINHP, QUERY_FIELD_TYPE_UINT32, &MinHP);
-				QueryGetField(Row, DB_PLAYER_FIELD_HEAD, QUERY_FIELD_TYPE_UINT32, &Account->Players[i].Aparence.Head);
-				QueryGetField(Row, DB_PLAYER_FIELD_BODY, QUERY_FIELD_TYPE_UINT32, &Account->Players[i].Aparence.Body);
-			
-				Account->Players[i].Dead = (bool)(MinHP == 0);
-				*/
 			}
 		}
 

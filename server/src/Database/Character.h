@@ -42,12 +42,38 @@
 ////////////////////////////////////////////////////////////
 struct DBCharacterData
 {
-	uint32						Index;
+	uint32						Id;
 	uint32						Algin;
-	struct DBCharacterAparence
+
+	struct DBCharacterStatus
 	{
-		uint32 todo;
-	}							Aparence;
+		uint32	Level;
+		uint32	Experience;
+		uint32	Head;
+		uint32	Body;
+		uint32	MaxHp;
+		uint32	MinHp;
+		uint32	MaxMana;
+		uint32	MinMana;
+		uint32	MaxHit;
+		uint32	MinHit;
+		uint32	MaxCombatDefense;
+		uint32	MinCombatDefense;
+		uint32	MaxMagicDefense;
+		uint32	MinMagicDefense;
+		bool	Poisoned;
+		bool	Paralized;
+		bool	Magic; // todo: Remove, can be derived from (MaxMana == 0)
+	}							Status;
+
+	struct DBCharacterEquipedItems
+	{
+		uint32	Helmet;
+		uint32	Armor;
+		uint32	Weapon;
+		uint32	Shield;
+		uint32	Footwear;
+	}							EquipedItems;
 
 	union
 	{
