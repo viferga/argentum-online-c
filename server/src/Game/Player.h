@@ -49,6 +49,9 @@
 #define PLAYER_LOG_OUT_ERROR_NONE		0x00	///< Player Logout Errors
 #define PLAYER_LOG_OUT_ERROR_NOT_EXIT	0x01
 
+#define PlayerGetSize() CharacterGetSize(CHARACTER_TYPE_PLAYER)
+#define PlayerToDBCharacter(Character, DBCharacter) CharacterToDBCharacter(Character, DBCharacter, DB_PLAYER_OBJECT_TYPE)
+
 ////////////////////////////////////////////////////////////
 // Enumerations
 ////////////////////////////////////////////////////////////
@@ -245,6 +248,7 @@ struct PlayerData
 	uint32 AccountId;
 
 	bool Active;						//< Check if player is ingame
+	bool Ban;							//< Check if player is banned or not
 
 	char Name[PLAYER_NAME_MAX_SIZE];
 	char Desc[PLAYER_DESC_MAX_SIZE];

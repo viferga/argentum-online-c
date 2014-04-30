@@ -91,6 +91,7 @@ struct DBPlayerData
 	uint32	AccountId;
 	bool	Active;
 	char	Desc[DB_PLAYER_DESC_MAX_SIZE];
+	bool	Ban; // todo: ADD IT IN THE MYSQL TABLE
 
 	// todo
 /*
@@ -123,6 +124,11 @@ struct DBPlayerData
 /// Load all players from database
 ////////////////////////////////////////////////////////////
 bool DBPlayerLoadList(Vector DBPlayerList);
+
+////////////////////////////////////////////////////////////
+/// Reload all players from database
+////////////////////////////////////////////////////////////
+bool DBPlayerReloadList(Vector DBPlayerList);
 
 ////////////////////////////////////////////////////////////
 /// Store players to database

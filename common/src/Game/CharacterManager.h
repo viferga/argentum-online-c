@@ -81,7 +81,12 @@ struct CharacterData * CharacterManagerCreate(struct CharacterManagerType * Mana
 ////////////////////////////////////////////////////////////
 /// Add a new character to the manager
 ////////////////////////////////////////////////////////////
-uint32 CharacterManagerAdd(struct CharacterManagerType * Manager, struct CharacterData * Character);
+struct CharacterData * CharacterManagerAdd(struct CharacterManagerType * Manager, struct CharacterData * Character);
+
+////////////////////////////////////////////////////////////
+/// Add a list of characters to the manager
+////////////////////////////////////////////////////////////
+void CharacterManagerAddList(struct CharacterManagerType * Manager, Vector DBCharacterList, Vector References);
 
 ////////////////////////////////////////////////////////////
 /// Get a character by id

@@ -37,9 +37,9 @@ void PlayerManagerGetByAccountId(uint32 AccountId, uint32 * Ids, uint32 * Size)
 
 	*Size = 0;
 
-	for (i = 0; i < VectorSize(&PlayerManager.CharacterData); i++)
+	for (i = 0; i < VectorSize(PlayerManager.CharacterData); i++)
 	{
-		if (VectorAtT(&PlayerManager.CharacterData, i, struct CharacterData).Attributes.Player.AccountId == AccountId)
+		if (VectorAtT(PlayerManager.CharacterData, i, struct CharacterData).Attributes.Player.AccountId == AccountId)
 		{
 			Ids[(*Size++)] = i; 
 		}

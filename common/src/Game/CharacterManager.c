@@ -27,6 +27,8 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Game/CharacterManager.h>
+#include <Game/Character.h>
+#include <Database/Character.h>
 
 ////////////////////////////////////////////////////////////
 /// Gets concrete object type from manager
@@ -54,6 +56,12 @@ uint32 CharacterManagerTypeImpl(struct CharacterManagerType * Manager)
 ////////////////////////////////////////////////////////////
 bool CharacterManagerInitialize(struct CharacterManagerType * Manager, uint32 Type)
 {
+	// Set manager type
+	Manager->Type = Type;
+
+	// Initialize character data
+	Manager->CharacterData = VectorNew(CharacterGetSize(Manager->Type));
+
 	if (CharacterManagerLoad(Manager))
 	{
 		// ...
@@ -69,7 +77,7 @@ bool CharacterManagerInitialize(struct CharacterManagerType * Manager, uint32 Ty
 ////////////////////////////////////////////////////////////
 bool CharacterManagerLoad(struct CharacterManagerType * Manager)
 {
-	if (Type == GAME_CHARACTER_MANAGER_TYPE_PLAYER)
+	if (Manager->Type == GAME_CHARACTER_MANAGER_TYPE_PLAYER)
 	{
 		if (VectorEmpty(Manager->CharacterData))
 		{
@@ -82,7 +90,7 @@ bool CharacterManagerLoad(struct CharacterManagerType * Manager)
 			return DBPlayerReloadList(Manager->CharacterData);
 		}
 	}
-	else if (Type == GAME_CHARACTER_MANAGER_TYPE_NPC)
+	else if (Manager->Type == GAME_CHARACTER_MANAGER_TYPE_NPC)
 	{
 		if (VectorEmpty(Manager->CharacterData))
 		{
@@ -105,11 +113,11 @@ bool CharacterManagerStore(struct CharacterManagerType * Manager)
 {
 	if (!VectorEmpty(Manager->CharacterData))
 	{
-		if (Type == GAME_CHARACTER_MANAGER_TYPE_PLAYER)
+		if (Manager->Type == GAME_CHARACTER_MANAGER_TYPE_PLAYER)
 		{
 			return DBPlayerStoreList(Manager->CharacterData);
 		}
-		else if (Type == GAME_CHARACTER_MANAGER_TYPE_NPC)
+		else if (Manager->Type == GAME_CHARACTER_MANAGER_TYPE_NPC)
 		{
 			return DBNpcStoreList(Manager->CharacterData);
 		}
@@ -162,6 +170,14 @@ struct CharacterData * CharacterManagerAdd(struct CharacterManagerType * Manager
 	}
 
 	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Add a list of characters to the manager
+////////////////////////////////////////////////////////////
+void CharacterManagerAddList(struct CharacterManagerType * Manager, Vector DBCharacterList, Vector References)
+{
+	
 }
 
 ////////////////////////////////////////////////////////////

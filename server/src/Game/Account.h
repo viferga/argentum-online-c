@@ -29,6 +29,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <System/DataTypes/Vector.h>
 #include <Game/AccountDef.h>
 
 ////////////////////////////////////////////////////////////
@@ -43,9 +44,8 @@ struct AccountData
 	bool						Banned;								///< Account ban status
 	bool						Logged;								///< Check if account is logged in
 	bool						Active;								///< Check if account is activated
-	int32						PlayerLogged;						///< Current player logged in
-	uint32						Count;								///< Players count
-	uint32						PlayersId[ACCOUNT_PLAYER_MAX_SIZE];	///< Player ids associated to the manager
+	struct PlayerData *			PlayerLogged;						///< Current player logged in
+	Vector						PlayersReference;					///< Array of references to players in the manager
 };
 
 ////////////////////////////////////////////////////////////

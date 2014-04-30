@@ -41,6 +41,17 @@ bool DBPlayerLoadList(Vector DBPlayerList)
 }
 
 ////////////////////////////////////////////////////////////
+/// Reload all players from database
+////////////////////////////////////////////////////////////
+bool DBPlayerReloadList(Vector DBPlayerList)
+{
+
+	// todo
+
+	return false;
+}
+
+////////////////////////////////////////////////////////////
 /// Store players to database
 ////////////////////////////////////////////////////////////
 bool DBPlayerStoreList(Vector DBPlayerList)
@@ -55,7 +66,9 @@ bool DBPlayerStoreList(Vector DBPlayerList)
 ////////////////////////////////////////////////////////////
 bool DBPlayerLoadById(struct DBCharacterData * Character, uint32 Index)
 {
+	// todo
 
+	return false;
 }
 
 ////////////////////////////////////////////////////////////
@@ -63,14 +76,16 @@ bool DBPlayerLoadById(struct DBCharacterData * Character, uint32 Index)
 ////////////////////////////////////////////////////////////
 bool DBPlayerLoadByRow(void * Row, struct DBCharacterData * Character)
 {
+	// todo
 
+	return false;
 }
 
 /*
 ////////////////////////////////////////////////////////////
 /// Load the player from database
 ////////////////////////////////////////////////////////////
-bool DBPlayerGetData(struct DBPlayerData * Player, Id)
+bool DBPlayerGetData(struct DBCharacterData * Character, Id)
 {
 	// todo
 
@@ -107,7 +122,7 @@ bool DBPlayerGetData(struct DBPlayerData * Player, Id)
 ////////////////////////////////////////////////////////////
 /// Disconnect the player (store it in database)
 ////////////////////////////////////////////////////////////
-bool DBPlayerStore(struct PlayerData * Player)
+bool DBPlayerStore(struct DBCharacterData * Character)
 {
 	// todo
 
@@ -117,10 +132,12 @@ bool DBPlayerStore(struct PlayerData * Player)
 ////////////////////////////////////////////////////////////
 /// Set activate flag in database
 ////////////////////////////////////////////////////////////
-void DBPlayerActive(struct PlayerData * Player)
+void DBPlayerActive(struct DBCharacterData * Character)
 {
+	struct DBPlayerData * DBPlayer = &Character->Attributes.Player;
+
 	// Make the query to database
-    void * Result = Query("UPDATE `%s` SET active='%d' WHERE name='%s'", DB_PLAYER_TABLE_DEFAULT, Player->Active, Player->Name);
+    void * Result = Query("UPDATE `%s` SET active='%d' WHERE name='%s'", DB_PLAYER_TABLE_DEFAULT, DBPlayer->Active, DBPlayer->Name);
 
 	// Release query and return the result
     if (Result)
@@ -140,9 +157,11 @@ void DBPlayerActive(struct PlayerData * Player)
 ////////////////////////////////////////////////////////////
 /// Check if a player exists in the database
 ////////////////////////////////////////////////////////////
-bool DBPlayerExist(struct PlayerData * Player)
+bool DBPlayerExist(struct DBCharacterData * Character)
 {
-	void * Result = Query("SELECT id FROM `%s` WHERE name='%s'", DB_PLAYER_TABLE_DEFAULT, Player->Name);
+	struct DBPlayerData * DBPlayer = &Character->Attributes.Player;
+
+	void * Result = Query("SELECT id FROM `%s` WHERE name='%s'", DB_PLAYER_TABLE_DEFAULT, DBPlayer->Name);
 
 	if (Result)
 	{
@@ -155,14 +174,14 @@ bool DBPlayerExist(struct PlayerData * Player)
 	return false;
 }
 
-bool DBPlayerCreate(struct PlayerData * Player)
+bool DBPlayerCreate(struct DBCharacterData * Character)
 {
 	// todo: creates a new player and saves de values from input player (User)
 
 	return true;
 }
 
-bool DBPlayerDelete(struct PlayerData * Player)
+bool DBPlayerDelete(struct DBCharacterData * Character)
 {
 	// todo: removes a player from database
 

@@ -26,6 +26,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <Game/Account.h>
 #include <Database/Account.h>
 #include <System/Memory/General.h>
 #include <string.h> // strcmp
@@ -33,32 +34,25 @@
 ////////////////////////////////////////////////////////////
 ///	Initialize account player info data
 ////////////////////////////////////////////////////////////
-void AccountPlayerInfoInitialize(struct AccountPlayerInfo * PlayerInfo)
+/*void AccountPlayerInfoInitialize(struct AccountPlayerInfo * PlayerInfo)
 {
 	PlayerInfo->Name[0] = NULLCHAR;
 	PlayerInfo->Level = 0;
 	PlayerInfo->Gold = 0;
 	PlayerInfo->Dead = false;
 	PlayerInfo->Aparence.Head = PlayerInfo->Aparence.Body = PlayerInfo->Aparence.Footwear = 0;
-}
+}*/
 
 ////////////////////////////////////////////////////////////
 ///	Initialize account data
 ////////////////////////////////////////////////////////////
 void AccountInitialize(struct AccountData * Account)
 {
-	uint32 i;
-
 	Account->Name[0] = Account->Password[0] = Account->Email[0] = NULLCHAR;
 
 	Account->Banned = Account->Logged = Account->Active = false;
 
-	Account->Count = 0;
-
-	for (i = 0; i < ACCOUNT_PLAYER_MAX_SIZE; i++)
-	{
-		AccountPlayerInfoInitialize(&Account->Players[i]);
-	}
+	Account->PlayersReference = VectorNew(CharacterGetSize(CHARACTER_TYPE_PLAYER));
 
 	Account->PlayerLogged = ACCOUNT_PLAYER_NO_LOGGED;
 }
@@ -100,9 +94,14 @@ bool AccountCheckLogged(struct AccountData * Account)
 ////////////////////////////////////////////////////////////
 uint32 AccountLogin(struct AccountData * Account, char * Name, char * Password)
 {
+	struct DBAccountData DBAccount;
+
 	// Get account from database
-	if (DBAccountGetDataByName(Account, Name))
+	if (DBAccountGetDataByName(&DBAccount, Name))
 	{
+		// Convert account to database object
+		DBAccountToAccount(&DBAccount, Account);
+
 		// Check password
 		if (!AccountCheckPassword(Account, Password))
 		{
@@ -122,9 +121,15 @@ uint32 AccountLogin(struct AccountData * Account, char * Name, char * Password)
 		}
 
 		// Update basic player data
-		if (Account->Count > 0)
+		if (VectorSize(Account->PlayersReference) > 0)
 		{
-			DBAccountGetPlayersInfo(Account);
+			Vector DBPlayerList = VectorNew(sizeof(struct DBPlayerData));
+
+			// Get players from
+			DBAccountGetPlayers(&DBAccount, DBPlayerList);
+
+			// Insert into player manager and obtain the references
+			PlayerManagerAddList(DBPlayerList, Account->PlayersReference);
 		}
 
 		return ACCOUNT_LOG_IN_ERROR_NONE;
