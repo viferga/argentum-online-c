@@ -213,6 +213,7 @@ struct PlayerFlags
 	bool	Trading;
 	bool	Running;
 	bool	Jumping;
+	bool Paralized;
 };
 
 struct PlayerObject

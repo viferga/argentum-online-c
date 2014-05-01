@@ -75,5 +75,103 @@ uint32 CharacterGetSize(uint32 Type)
 ////////////////////////////////////////////////////////////
 void CharacterToDBCharacter(struct CharacterData * Character, struct DBCharacterData * DBCharacter, uint32 Type)
 {
-	
+	// todo
+
+	DBCharacter->Status.Head = Character->Aparence.Head;
+	DBCharacter->Status.MaxCombatDefense = 0; //todo
+	DBCharacter->Status.MinCombatDefense = 0; //todo
+	DBCharacter->Status.MaxHit = 0; // todo
+	DBCharacter->Status.MinHit = 0; //todo
+	DBCharacter->Status.MaxMagicDefense = 0; //todo
+	DBCharacter->Status.MinMagicDefense = 0; //todo
+
+	if (Type == CHARACTER_TYPE_PLAYER)
+	{
+		DBCharacter->Status.Level = Character->Attributes.Player.Stats.Level;
+		DBCharacter->Status.Experience = Character->Attributes.Player.Stats.Exp;
+
+		DBCharacter->Status.MaxHp = Character->Attributes.Player.Stats.Hp[PLAYER_STATS_MAX];
+		DBCharacter->Status.MinHp = Character->Attributes.Player.Stats.Hp[PLAYER_STATS_MIN];
+		DBCharacter->Status.MaxMana = Character->Attributes.Player.Stats.Mana[PLAYER_STATS_MAX];
+		DBCharacter->Status.MinMana = Character->Attributes.Player.Stats.Mana[PLAYER_STATS_MIN];
+
+		DBCharacter->Status.Paralized = Character->Attributes.Player.Flags.Paralized;
+		DBCharacter->Status.Poisoned = Character->Attributes.Player.Flags.Poisoned;
+		DBCharacter->Status.Magic = false; // to remove
+		
+		DBCharacter->EquipedItems.Armor = Character->Attributes.Player.Inventory.ArmorEqpIndex;
+		DBCharacter->EquipedItems.Footwear = Character->Attributes.Player.Inventory.FootwearEqpIndex;
+		DBCharacter->EquipedItems.Helmet = Character->Attributes.Player.Inventory.HelmetEqpIndex;
+		DBCharacter->EquipedItems.Shield = Character->Attributes.Player.Inventory.ShieldEqpIndex;
+		DBCharacter->EquipedItems.Weapon = Character->Attributes.Player.Inventory.WeaponEqpIndex;
+	}
+	else if (Type == CHARACTER_TYPE_NPC)
+	{
+		// todo
+
+		/*
+		DBCharacter->Attributes.Npc = Character->Attributes.Npc.Flags.Magic 
+		Character->Attributes.Npc.Flags.ParalysisResistant
+		Character->Attributes.Npc.Stats.Defense
+		Character->Attributes.Npc.Stats.Hit
+		Character->Attributes.Npc.Stats.Hp
+		Character->Attributes.Npc.Stats.Level
+		Character->Attributes.Npc.Stats.MagicDefense
+		Character->Attributes.Npc.Stats.Paralized
+		*/
+
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Convert database character to gamelogic character
+////////////////////////////////////////////////////////////
+void DBCharacterToCharacter(struct DBCharacterData * DBCharacter, struct CharacterData * Character, uint32 Type)
+{
+	// todo
+
+	Character->Aparence.Head = DBCharacter->Status.Head;
+	// x = DBCharacter->Status.MaxCombatDefense; //todo
+	// x = DBCharacter->Status.MinCombatDefense; //todo
+	// x = DBCharacter->Status.MaxHit; // todo
+	// x = DBCharacter->Status.MinHit; //todo
+	// x = DBCharacter->Status.MaxMagicDefense; //todo
+	// x = DBCharacter->Status.MinMagicDefense; //todo
+
+	if (Type == CHARACTER_TYPE_PLAYER)
+	{
+		Character->Attributes.Player.Stats.Level = DBCharacter->Status.Level;
+		Character->Attributes.Player.Stats.Exp = DBCharacter->Status.Experience;
+
+		Character->Attributes.Player.Stats.Hp[PLAYER_STATS_MAX] = DBCharacter->Status.MaxHp;
+		Character->Attributes.Player.Stats.Hp[PLAYER_STATS_MIN] = DBCharacter->Status.MinHp;
+		Character->Attributes.Player.Stats.Mana[PLAYER_STATS_MAX] = DBCharacter->Status.MaxMana;
+		Character->Attributes.Player.Stats.Mana[PLAYER_STATS_MIN] = DBCharacter->Status.MinMana;
+
+		Character->Attributes.Player.Flags.Paralized = DBCharacter->Status.Paralized;
+		Character->Attributes.Player.Flags.Poisoned = DBCharacter->Status.Poisoned;
+		// DBCharacter->Status.Magic; // to remove
+		
+		Character->Attributes.Player.Inventory.ArmorEqpIndex = DBCharacter->EquipedItems.Armor;
+		Character->Attributes.Player.Inventory.FootwearEqpIndex = DBCharacter->EquipedItems.Footwear;
+		Character->Attributes.Player.Inventory.HelmetEqpIndex = DBCharacter->EquipedItems.Helmet;
+		Character->Attributes.Player.Inventory.ShieldEqpIndex = DBCharacter->EquipedItems.Shield;
+		Character->Attributes.Player.Inventory.WeaponEqpIndex = DBCharacter->EquipedItems.Weapon;
+	}
+	else if (Type == CHARACTER_TYPE_NPC)
+	{
+		// todo
+
+		/*
+		Character->Attributes.Npc.Flags.Magic = DBCharacter->Attributes.Npc 
+		Character->Attributes.Npc.Flags.ParalysisResistant
+		Character->Attributes.Npc.Stats.Defense
+		Character->Attributes.Npc.Stats.Hit
+		Character->Attributes.Npc.Stats.Hp
+		Character->Attributes.Npc.Stats.Level
+		Character->Attributes.Npc.Stats.MagicDefense
+		Character->Attributes.Npc.Stats.Paralized
+		*/
+
+	}
 }

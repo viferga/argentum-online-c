@@ -123,7 +123,7 @@ uint32 AccountLogin(struct AccountData * Account, char * Name, char * Password)
 		}
 
 		// Update basic player data
-		if (VectorSize(Account->PlayersReference) > 0)
+		if (DBAccountGetPlayersSize(&DBAccount) > 0)
 		{
 			Vector DBPlayerList = VectorNew(sizeof(struct DBPlayerData));
 
@@ -194,8 +194,10 @@ void AccountGetPlayersInfo(struct AccountData * Account, struct AccountPlayerInf
 
 	for (i = 0; i < VectorSize(Account->PlayersReference); i++)
 	{
+		struct CharacterData * Player = (struct CharacterData*)VectorAt(Account->PlayersReference, i);
+
 		// Copy each information of player
-		AccountPlayerInfoCopy(&PlayerList[i], (struct CharacterData*)VectorAt(Account->PlayersReference, i));
+		AccountPlayerInfoCopyPlayer(&PlayerList[i], Player);
 	}
 }
 

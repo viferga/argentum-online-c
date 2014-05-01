@@ -77,16 +77,28 @@ struct AccountPlayerInfo
 ////////////////////////////////////////////////////////////
 // Macros
 ////////////////////////////////////////////////////////////
-#define AccountPlayerInfoCopy(dest, src)						\
-	do															\
-	{															\
-		strcpy((dest)->Name, (src)->Attributes.Player.Name);	\
-		(dest)->Level = (src)->Attributes.Player.Stats.Level;	\
-		(dest)->Gold = (src)->Attributes.Player.Stats.Gold;		\
-		(dest)->Dead = (src)->Attributes.Player.Flags.Dead;		\
-		(dest)->Aparence.Head = (src)->Aparence.Head;			\
-		(dest)->Aparence.Body = (src)->Aparence.Body;			\
-		(dest)->Aparence.Footwear = (src)->Aparence.Footwear;	\
+#define AccountPlayerInfoCopy(PlayerInfoDest, PlayerInfoSrc)						\
+	do																				\
+	{																				\
+		strcpy((PlayerInfoDest)->Name, (PlayerInfoSrc)->Name);						\
+		(PlayerInfoDest)->Level = (PlayerInfoSrc)->Level;							\
+		(PlayerInfoDest)->Gold = (PlayerInfoSrc)->Gold;								\
+		(PlayerInfoDest)->Dead = (PlayerInfoSrc)->Dead;								\
+		(PlayerInfoDest)->Aparence.Head = (PlayerInfoSrc)->Aparence.Head;			\
+		(PlayerInfoDest)->Aparence.Body = (PlayerInfoSrc)->Aparence.Body;			\
+		(PlayerInfoDest)->Aparence.Footwear = (PlayerInfoSrc)->Aparence.Footwear;	\
+	} while (0)
+
+#define AccountPlayerInfoCopyPlayer(PlayerInfo, Player)					\
+	do																	\
+	{																	\
+		strcpy((PlayerInfo)->Name, (Player)->Attributes.Player.Name);	\
+		(PlayerInfo)->Level = (Player)->Attributes.Player.Stats.Level;	\
+		(PlayerInfo)->Gold = (Player)->Attributes.Player.Stats.Gold;	\
+		(PlayerInfo)->Dead = (Player)->Attributes.Player.Flags.Dead;	\
+		(PlayerInfo)->Aparence.Head = (Player)->Aparence.Head;			\
+		(PlayerInfo)->Aparence.Body = (Player)->Aparence.Body;			\
+		(PlayerInfo)->Aparence.Footwear = (Player)->Aparence.Footwear;	\
 	} while (0)
 
 #endif // GAME_ACCOUNT_DEFINITIONS_H

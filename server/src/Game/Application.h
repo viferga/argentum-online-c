@@ -34,6 +34,7 @@
 #include <System/TimerManager.h>
 #include <Game/User.h>
 #include <Game/Console.h>
+#include <Game/PlayerManager.h>
 #include <Network/Protocol.h>
 
 ////////////////////////////////////////////////////////////

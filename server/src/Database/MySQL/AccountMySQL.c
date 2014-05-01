@@ -148,31 +148,61 @@ bool DBAccountCheckLogged(struct DBAccountData * Account, bool * Logged)
 }
 
 ////////////////////////////////////////////////////////////
+///	Count the number of players associated to account
+////////////////////////////////////////////////////////////
+uint32 DBAccountGetPlayersSize(struct DBAccountData * Account)
+{
+	void * Result = Query("SELECT COUNT(*) FROM `%s` WHERE account_id='%d'", DB_PLAYER_TABLE_DEFAULT, Account->Id);
+
+	if (Result)
+	{
+		void * Row = QueryGetRow(Result);
+
+		if (Row)
+		{
+			uint32 Count;
+
+			QueryGetField(Row, 0, QUERY_FIELD_TYPE_UINT32, &Count);
+
+			QueryRelease(Result);
+
+			return Count;
+		}
+	}
+
+	QueryRelease(Result);
+
+	return 0;
+}
+
+////////////////////////////////////////////////////////////
 ///	Query players basic info of an account
 ////////////////////////////////////////////////////////////
 bool DBAccountGetPlayers(struct DBAccountData * Account, Vector DBPlayerList)
 {
-	// todo
-	/*
 	void * Result = Query("SELECT * FROM `%s` WHERE account_id='%d'", DB_PLAYER_TABLE_DEFAULT, Account->Id);
 
 	if (Result)
 	{
-		uint32 i;
+		void * Row = QueryGetRow(Result);
 
-		// Obtain player data associated to the account
-		for (i = 0; i < Account->Count; i++)
+		while (Row != NULL)
 		{
-			void * Row = QueryGetRow(Result);
+			struct DBCharacterData * DBCharacter;
 
-			if (Row)
-			{
-				// Insert empty field into list
-				VectorPushBackEmpty(DBPlayerList);
+			// Insert empty field into list
+			VectorPushBackEmpty(DBPlayerList);
 
-				// Load player by row
-				DBPlayerLoadByRow(Row, (struct DBCharacterData*)VectorBack(DBPlayerList));
-			}
+			DBCharacter = (struct DBCharacterData*)VectorBack(DBPlayerList);
+
+			// Initialize database object
+			DBCharacterInitialize(DBCharacter);
+
+			// Load player by row
+			DBPlayerLoadByRow(Row, DBCharacter);
+
+			// Go to next row
+			Row = QueryGetRow(Result);
 		}
 
 		// Release query
@@ -187,9 +217,6 @@ bool DBAccountGetPlayers(struct DBAccountData * Account, Vector DBPlayerList)
 
 		return false;
 	}
-	*/
-
-	return false;
 }
 
 ////////////////////////////////////////////////////////////

@@ -1125,6 +1125,12 @@ void PacketSendLoginPlayerAck(struct UserData * User)
 
 	// Send player data
 	ProtocolSendData(User, NETWORK_TYPE_LOG_IN, NETWORK_CODE_LOG_IN_PLAYER);
+
+	// Send remaining packets
+	//PacketSendStatsPlayer(User);
+	//PacketSendInventoryPlayer(User);
+	//PacketSendSpellsPlayer(User);
+	//PacketSendEquippedPlayer(User);
 }
 
 

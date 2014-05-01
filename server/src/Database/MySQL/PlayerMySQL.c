@@ -76,7 +76,54 @@ bool DBPlayerLoadById(struct DBCharacterData * Character, uint32 Index)
 ////////////////////////////////////////////////////////////
 bool DBPlayerLoadByRow(void * Row, struct DBCharacterData * Character)
 {
-	// todo
+	if (Row)
+	{
+		QueryGetField(Row, DB_PLAYER_FIELD_ID, QUERY_FIELD_TYPE_UINT32, &Character->Id);
+		QueryGetField(Row, DB_PLAYER_FIELD_NAME, QUERY_FIELD_TYPE_STR, Character->Attributes.Player.Name);
+		QueryGetField(Row, DB_PLAYER_FIELD_ACCOUNT_ID, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.AccountId);
+		QueryGetField(Row, DB_PLAYER_FIELD_ACTIVE, QUERY_FIELD_TYPE_BOOL, &Character->Attributes.Player.Active);
+		QueryGetField(Row, DB_PLAYER_FIELD_BAN, QUERY_FIELD_TYPE_BOOL, &Character->Attributes.Player.Ban);
+
+		QueryGetField(Row, DB_PLAYER_FIELD_CLASS, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Class);
+		QueryGetField(Row, DB_PLAYER_FIELD_GENDER, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Gender);
+		QueryGetField(Row, DB_PLAYER_FIELD_CLASS, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Class);
+		QueryGetField(Row, DB_PLAYER_FIELD_RACE, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Race);
+
+		QueryGetField(Row, DB_PLAYER_FIELD_HOME, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Home);
+		QueryGetField(Row, DB_PLAYER_FIELD_ALIGN, QUERY_FIELD_TYPE_UINT32, &Character->Algin);
+
+		QueryGetField(Row, DB_PLAYER_FIELD_HEAD, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Head);
+		QueryGetField(Row, DB_PLAYER_FIELD_BODY, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Body);
+
+		QueryGetField(Row, DB_PLAYER_FIELD_STRENGTH, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Strength);
+		QueryGetField(Row, DB_PLAYER_FIELD_AGILITY, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Agility);
+		QueryGetField(Row, DB_PLAYER_FIELD_INTELIGENCE, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Inteligence);
+		QueryGetField(Row, DB_PLAYER_FIELD_CHARISMA, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Charisma);
+		QueryGetField(Row, DB_PLAYER_FIELD_CONSTITUTION, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Constitution);
+
+		QueryGetField(Row, DB_PLAYER_FIELD_LEVEL, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Level);
+		QueryGetField(Row, DB_PLAYER_FIELD_EXP, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Exp);
+		QueryGetField(Row, DB_PLAYER_FIELD_GOLD, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Gold);
+
+		QueryGetField(Row, DB_PLAYER_FIELD_WEAPON, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Weapon);
+		QueryGetField(Row, DB_PLAYER_FIELD_SHIELD, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Shield);
+		QueryGetField(Row, DB_PLAYER_FIELD_HELMET, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Helmet);
+		QueryGetField(Row, DB_PLAYER_FIELD_FOOTWEAR, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Footwear);
+
+		QueryGetField(Row, DB_PLAYER_FIELD_MAXHP, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Weapon);
+		QueryGetField(Row, DB_PLAYER_FIELD_MINHP, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Shield);
+		QueryGetField(Row, DB_PLAYER_FIELD_MAXSTA, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Helmet);
+		QueryGetField(Row, DB_PLAYER_FIELD_MINSTA, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Footwear);
+		QueryGetField(Row, DB_PLAYER_FIELD_MAXMAN, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Shield);
+		QueryGetField(Row, DB_PLAYER_FIELD_MINMAN, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Helmet);
+		QueryGetField(Row, DB_PLAYER_FIELD_MAXHUN, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Footwear);
+		QueryGetField(Row, DB_PLAYER_FIELD_MINHUM, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Footwear);
+		QueryGetField(Row, DB_PLAYER_FIELD_MAXTHI, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Footwear);
+		QueryGetField(Row, DB_PLAYER_FIELD_MINTHI, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Footwear);
+
+
+		return true;
+	}
 
 	return false;
 }
@@ -140,18 +187,12 @@ void DBPlayerActive(struct DBCharacterData * Character)
     void * Result = Query("UPDATE `%s` SET active='%d' WHERE name='%s'", DB_PLAYER_TABLE_DEFAULT, DBPlayer->Active, DBPlayer->Name);
 
 	// Release query and return the result
-    if (Result)
+    if (!Result)
 	{
-		QueryRelease(Result);
-
-		return true;
+		// Error
 	}
-	else
-	{
-		QueryRelease(Result);
 
-		return false;
-	}
+	QueryRelease(Result);
 }
 
 ////////////////////////////////////////////////////////////

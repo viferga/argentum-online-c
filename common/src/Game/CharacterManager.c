@@ -60,8 +60,9 @@ bool CharacterManagerInitialize(struct CharacterManagerType * Manager, uint32 Ty
 	Manager->Type = Type;
 
 	// Initialize character data
-	Manager->CharacterData = VectorNew(CharacterGetSize(Manager->Type));
+	Manager->CharacterData = VectorNew(CharacterGetSize(CharacterManagerTypeImpl(Manager)));
 
+	// Load all players (sure?)
 	if (CharacterManagerLoad(Manager))
 	{
 		// ...
@@ -177,7 +178,23 @@ struct CharacterData * CharacterManagerAdd(struct CharacterManagerType * Manager
 ////////////////////////////////////////////////////////////
 void CharacterManagerAddList(struct CharacterManagerType * Manager, Vector DBCharacterList, Vector References)
 {
-	
+	uint32 i;
+
+	for (i = 0; i < VectorSize(DBCharacterList); i++)
+	{
+		struct CharacterData * Character;
+		struct DBCharacterData * DBCharacter = (struct DBCharacterData*)VectorAt(DBCharacterList, i);
+
+		VectorPushBackEmpty(Manager->CharacterData);
+
+		Character = (struct CharacterData*)VectorBack(Manager->CharacterData);
+
+		CharacterInitialize(Character, CharacterManagerTypeImpl(Manager));
+
+		DBCharacterToCharacter(DBCharacter, Character, CharacterManagerTypeImpl(Manager));
+
+		VectorPushBack(References, Character);
+	}
 }
 
 ////////////////////////////////////////////////////////////

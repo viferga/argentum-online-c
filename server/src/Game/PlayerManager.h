@@ -39,7 +39,7 @@ struct CharacterManagerType PlayerManager;
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define PlayerManagerInitialize(Type) CharacterManagerInitialize(&PlayerManager, Type)
+#define PlayerManagerInitialize() CharacterManagerInitialize(&PlayerManager, GAME_CHARACTER_MANAGER_TYPE_PLAYER)
 
 #define PlayerManagerLoad() CharacterManagerLoad(&PlayerManager)
 

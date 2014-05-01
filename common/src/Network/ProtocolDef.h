@@ -306,14 +306,6 @@ struct PacketLoginPlayerAck		// Server -> Client
 	} Player;
 };
 
-/*
-		struct PacketLoginPlayerAck		LoginAck;
-		struct PacketStatsPlayer		Stats;
-		struct PacketInventoryPlayer	Inventory;
-		struct PacketSpellsPlayer		Spells;
-		struct PacketEquippedPlayer		Equipped;
-*/
-
 struct PacketWorldCheck			// Client -> Server
 {
 	uint32	Index;
