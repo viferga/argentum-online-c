@@ -27,6 +27,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Database/Account.h>
+#include <Game/Account.h>
 #include <Database/Player.h>
 #include <Database/Query.h>
 
@@ -152,7 +153,8 @@ bool DBAccountCheckLogged(struct DBAccountData * Account, bool * Logged)
 bool DBAccountGetPlayers(struct DBAccountData * Account, Vector DBPlayerList)
 {
 	// todo
-	//void * Result = Query("SELECT * FROM `%s` WHERE account_id='%d'", DB_PLAYER_TABLE_DEFAULT, Account->Id);
+	/*
+	void * Result = Query("SELECT * FROM `%s` WHERE account_id='%d'", DB_PLAYER_TABLE_DEFAULT, Account->Id);
 
 	if (Result)
 	{
@@ -185,4 +187,25 @@ bool DBAccountGetPlayers(struct DBAccountData * Account, Vector DBPlayerList)
 
 		return false;
 	}
+	*/
+
+	return false;
+}
+
+////////////////////////////////////////////////////////////
+///	Convert database account to gamelogic account
+////////////////////////////////////////////////////////////
+void DBAccountToAccount(struct DBAccountData * DBAccount, struct AccountData * Account)
+{
+	Account->Id			= DBAccount->Id;
+	Account->Banned		= DBAccount->Banned;
+	Account->Logged		= DBAccount->Online;
+	Account->Active		= DBAccount->Active;
+
+	strcpy(Account->Name, DBAccount->Name);
+	strcpy(Account->Password, DBAccount->Password);
+	strcpy(Account->Email, DBAccount->Email);
+
+	Account->PlayerLogged = ACCOUNT_PLAYER_NO_LOGGED;
+	Account->PlayersReference = VectorNew(sizeof(struct CharacterData*));
 }

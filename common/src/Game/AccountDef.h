@@ -80,10 +80,10 @@ struct AccountPlayerInfo
 #define AccountPlayerInfoCopy(dest, src)						\
 	do															\
 	{															\
-		strcpy((dest)->Name, (src)->Name);						\
-		(dest)->Level = (src)->Level;							\
-		(dest)->Gold = (src)->Gold;								\
-		(dest)->Dead = (src)->Dead;								\
+		strcpy((dest)->Name, (src)->Attributes.Player.Name);	\
+		(dest)->Level = (src)->Attributes.Player.Stats.Level;	\
+		(dest)->Gold = (src)->Attributes.Player.Stats.Gold;		\
+		(dest)->Dead = (src)->Attributes.Player.Flags.Dead;		\
 		(dest)->Aparence.Head = (src)->Aparence.Head;			\
 		(dest)->Aparence.Body = (src)->Aparence.Body;			\
 		(dest)->Aparence.Footwear = (src)->Aparence.Footwear;	\

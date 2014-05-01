@@ -48,7 +48,7 @@ struct UserData
 	Mutex					MutexData;				///< User mutex
 	struct ConnectionData	Connection;				///< User connection data
 	struct AccountData		Account;				///< Account associated to the user
-	struct CharacterData	Character;				///< Character associated to the user
+	struct CharacterData *	Character;				///< Character associated to the user
 
 	struct UserData *		Next;					///< Next user data
 	struct UserData *		Previous;				///< Previous user data

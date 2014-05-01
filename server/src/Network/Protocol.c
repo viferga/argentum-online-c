@@ -1116,10 +1116,12 @@ void PacketSendLoginAccountAck(struct UserData * User)
 ////////////////////////////////////////////////////////////
 void PacketSendLoginPlayerAck(struct UserData * User)
 {
-	// todo
-
 	// Obtain player data from account
-	// AccountGetPlayerData(&User->Account, &User->Connection.Outgoing.Packet.LoginPlayerAck.Player);
+	struct CharacterData * Character = AccountGetLoggedPlayerData(&User->Account);
+
+	// Copy data into packet
+	User->Connection.Outgoing.Packet.LoginPlayerAck.Player.Index = Character->Index;
+	User->Connection.Outgoing.Packet.LoginPlayerAck.Player.World = Character->World;
 
 	// Send player data
 	ProtocolSendData(User, NETWORK_TYPE_LOG_IN, NETWORK_CODE_LOG_IN_PLAYER);

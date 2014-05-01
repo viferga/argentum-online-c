@@ -69,3 +69,11 @@ uint32 CharacterGetSize(uint32 Type)
 
 	return 0;
 }
+
+////////////////////////////////////////////////////////////
+/// Convert gamelogic character to database character
+////////////////////////////////////////////////////////////
+void CharacterToDBCharacter(struct CharacterData * Character, struct DBCharacterData * DBCharacter, uint32 Type)
+{
+	
+}

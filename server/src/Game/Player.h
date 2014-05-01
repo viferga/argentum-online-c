@@ -235,6 +235,9 @@ struct PlayerInventory
 
 	uint32	HelmetEqpIndex;
 	uint16	HelmetEqpSlot;
+
+	uint32	FootwearEqpIndex;
+	uint16	FootwearEqpSlot;
 	
 	uint32	ShipEqpIndex;
 	uint16	ShipEqpSlot;

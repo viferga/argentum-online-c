@@ -91,6 +91,7 @@ struct CharacterData
 	uint32						Index;
 	uint32						Algin;
 	struct CharacterAparence	Aparence;
+	uint32						World;
 
 	union
 	{

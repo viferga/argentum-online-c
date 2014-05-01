@@ -225,35 +225,116 @@ struct PacketLoginPlayer		// Client -> Server
 	uint8 Index;				//	Index of the player to log in
 };
 
+struct PacketInventoryPlayer	// Server -> Client
+{
+
+	SYSTEM_MEMORY_PACK_ENABLE(1)
+
+	struct
+	{
+		uint32	Index;
+		uint16	Amount;
+	} Objects[PLAYER_INV_MAX_SLOTS] SYSTEM_MEMORY_PACK;
+
+	SYSTEM_MEMORY_PACK_DISABLE()
+
+	uint32 Count;
+};
+
+struct PacketEquippedPlayer		// Server -> Client
+{
+	uint32	WeaponEqpIndex;
+	uint16	WeaponEqpSlot;
+
+	uint32	ArmorEqpIndex;
+	uint16	ArmorEqpSlot;
+
+	uint32	ShieldEqpIndex;
+	uint16	ShieldEqpSlot;
+
+	uint32	HelmetEqpIndex;
+	uint16	HelmetEqpSlot;
+
+	uint32	FootwearEqpIndex;
+	uint16	FootwearEqpSlot;
+	
+	uint32	ShipEqpIndex;
+	uint16	ShipEqpSlot;
+};
+
+struct PacketSpellsPlayer		// Server -> Client
+{
+	struct
+	{
+		uint32 Index;
+		// ..
+	} Spells[PLAYER_SPELLS_MAX_SLOTS];
+
+	uint32 Count;
+};
+
+struct PacketStatsPlayer		// Server -> Client
+{
+	uint16	Hp[PLAYER_STATS_COUNT];
+	uint16	Mana[PLAYER_STATS_COUNT];
+	uint16	Stamina[PLAYER_STATS_COUNT];
+	uint16	Hunger[PLAYER_STATS_COUNT];
+	uint16	Thirst[PLAYER_STATS_COUNT];
+};
+
+struct PacketLevelPlayer	// Server -> Client
+{
+	uint32 Value;
+};
+
+struct PacketExpPlayer		// Server -> Client
+{
+	uint32 Value;
+};
+
+struct PacketGoldPlayer		// Server -> Client
+{
+	uint32 Value;
+};
+
 struct PacketLoginPlayerAck		// Server -> Client
 {
-	// struct PlayerData Player;
-	uint32 todo;
-	// ...
-	// todo: make an intermediate object with less info
+	struct
+	{
+		uint32	Index;
+		uint32	World;
+	} Player;
 };
+
+/*
+		struct PacketLoginPlayerAck		LoginAck;
+		struct PacketStatsPlayer		Stats;
+		struct PacketInventoryPlayer	Inventory;
+		struct PacketSpellsPlayer		Spells;
+		struct PacketEquippedPlayer		Equipped;
+*/
 
 struct PacketWorldCheck			// Client -> Server
 {
-	uint32	SceneIndex;
+	uint32	Index;
 	uint8	CheckSum[0x10];
 };
 
 struct PacketWorldPreload		// Server -> Client
 {
-	uint32 SceneIndex;
+	uint32 Index;
 	// ...
 };
 
 struct PacketWorldLoad			// Server -> Client
 {
-	uint32 SceneIndex;
+	uint32 Index;
 	// ...
 };
 
 struct PacketWorldDownload		// Server -> Client
 {
-	uint32 SceneIndex;
+	uint32 Index;
 	char RemoteServer[NETWORK_TYPE_WORLD_DOWNLOAD_LENGTH];
 };
 
@@ -377,6 +458,11 @@ union ServerToClientPacket
 
 	struct PacketLoginAccountAck	LoginAccountAck;
 	struct PacketLoginPlayerAck		LoginPlayerAck;
+
+	struct PacketStatsPlayer		Stats;
+	struct PacketInventoryPlayer	Inventory;
+	struct PacketSpellsPlayer		Spells;
+	struct PacketEquippedPlayer		Equipped;
 
 	struct PacketTalkDefault		TalkDefault;
 

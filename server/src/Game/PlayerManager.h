@@ -49,6 +49,8 @@ struct CharacterManagerType PlayerManager;
 
 #define PlayerManagerAdd(Character) CharacterManagerAdd(&PlayerManager, Character)
 
+#define PlayerManagerAddList(DBPlayerList, References) CharacterManagerAddList(&PlayerManager, DBPlayerList, References)
+
 #define PlayerManagerGetById(Id) CharacterManagerGetById(&PlayerManager, Id)
 
 #define PlayerManagerRemoveById() CharacterManagerRemoveById(&PlayerManager, Id)

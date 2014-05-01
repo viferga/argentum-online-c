@@ -95,4 +95,9 @@ bool DBAccountCheckLogged(struct DBAccountData * Account, bool * Logged);
 ////////////////////////////////////////////////////////////
 bool DBAccountGetPlayers(struct DBAccountData * Account, Vector DBPlayerList);
 
+////////////////////////////////////////////////////////////
+///	Convert database account to gamelogic account
+////////////////////////////////////////////////////////////
+void DBAccountToAccount(struct DBAccountData * DBAccount, struct AccountData * Account);
+
 #endif // DATABASE_ACCOUNT_H

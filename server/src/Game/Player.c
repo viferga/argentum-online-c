@@ -58,6 +58,7 @@ void PlayerDestroy(struct CharacterData * Character)
 uint32 PlayerLogin(struct CharacterData * Character)
 {
 	struct DBCharacterData DBCharacter;
+
 	struct PlayerData * Player = &Character->Attributes.Player;
 
 	if (Player->Ban)
@@ -76,6 +77,8 @@ uint32 PlayerLogin(struct CharacterData * Character)
 	PlayerToDBCharacter(Character, &DBCharacter);
 
 	DBPlayerActive(&DBCharacter);
+
+	// todo: Insert player into scene
 
 	return PLAYER_LOG_IN_ERROR_NONE;
 }
@@ -97,6 +100,8 @@ bool PlayerDisconnect(struct CharacterData * Character)
 
 	// Update player into database
 	DBPlayerStore(&DBCharacter);
+
+	// todo: Remove player from scene
 
 	// }
 

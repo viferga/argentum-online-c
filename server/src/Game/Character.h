@@ -51,4 +51,9 @@ void CharacterDestroy(struct CharacterData * Character);
 ////////////////////////////////////////////////////////////
 uint32 CharacterGetSize(uint32 Type);
 
+////////////////////////////////////////////////////////////
+/// Convert gamelogic character to database character
+////////////////////////////////////////////////////////////
+void CharacterToDBCharacter(struct CharacterData * Character, struct DBCharacterData * DBCharacter, uint32 Type);
+
 #endif // GAME_CHARACTER_H
