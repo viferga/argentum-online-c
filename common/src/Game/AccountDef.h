@@ -41,7 +41,7 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define ACCOUNT_PLAYER_NO_LOGGED		NULL
+#define ACCOUNT_PLAYER_NO_LOGGED		0xFFFFFFFF
 #define ACCOUNT_NAME_MAX_SIZE			0x40
 #define ACCOUNT_PASS_MAX_SIZE			0x40
 #define ACCOUNT_MAIL_MAX_SIZE			0xFF

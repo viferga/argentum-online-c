@@ -54,7 +54,7 @@ void AccountInitialize(struct AccountData * Account)
 
 	Account->Banned = Account->Logged = Account->Active = false;
 
-	Account->PlayersReference = VectorNew(sizeof(struct CharacterData*));
+	Account->PlayersReference = VectorNew(sizeof(uinteger));
 
 	Account->PlayerLogged = ACCOUNT_PLAYER_NO_LOGGED;
 }
@@ -192,9 +192,10 @@ void AccountGetPlayersInfo(struct AccountData * Account, struct AccountPlayerInf
 	// Update number of players
 	*Count = VectorSize(Account->PlayersReference);
 
-	for (i = 0; i < VectorSize(Account->PlayersReference); i++)
+	for (i = 0; i < *Count; i++)
 	{
-		struct CharacterData * Player = (struct CharacterData*)VectorAt(Account->PlayersReference, i);
+		uinteger Position = VectorAtT(Account->PlayersReference, i, uinteger);
+		struct CharacterData * Player = PlayerManagerGetByPosition(Position);
 
 		// Copy each information of player
 		AccountPlayerInfoCopyPlayer(&PlayerList[i], Player);
@@ -213,14 +214,14 @@ uint32 AccountPlayerLogin(struct AccountData * Account, uint32 Index)
 	}
 	else if (Account->PlayerLogged == ACCOUNT_PLAYER_NO_LOGGED && Index < VectorSize(Account->PlayersReference))
 	{
-		struct CharacterData * Player = (struct CharacterData*)VectorAt(Account->PlayersReference, Index);
+		struct CharacterData * Player = PlayerManagerGetByPosition(VectorAtT(Account->PlayersReference, Index, uinteger));
 
 		uint32 Result = PlayerLogin(Player);
 
 		if (Result == PLAYER_LOG_IN_ERROR_NONE)
 		{
 			// Set the current player
-			Account->PlayerLogged = Player;
+			Account->PlayerLogged = Index;
 
 			return PLAYER_LOG_IN_ERROR_NONE;
 		}
@@ -260,5 +261,5 @@ uint32 AccountPlayerLogout(struct AccountData * Account)
 ////////////////////////////////////////////////////////////
 struct CharacterData * AccountGetLoggedPlayerData(struct AccountData * Account)
 {
-	return Account->PlayerLogged;
+	return PlayerManagerGetByPosition(VectorAtT(Account->PlayersReference, Account->PlayerLogged, uinteger));
 }

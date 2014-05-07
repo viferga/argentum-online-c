@@ -1,6 +1,5 @@
 # Ignore directories and files
 development/
-web/old/
 client/include/*
 server/include/*
 !server/include/MinGW

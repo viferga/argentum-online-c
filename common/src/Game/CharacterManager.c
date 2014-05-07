@@ -182,20 +182,33 @@ void CharacterManagerAddList(struct CharacterManagerType * Manager, Vector DBCha
 
 	for (i = 0; i < VectorSize(DBCharacterList); i++)
 	{
-		struct CharacterData * Character;
 		struct DBCharacterData * DBCharacter = (struct DBCharacterData*)VectorAt(DBCharacterList, i);
+		uinteger Position = 0;
 
+		// Insert a new empty character
 		VectorPushBackEmpty(Manager->CharacterData);
 
-		Character = (struct CharacterData*)VectorBack(Manager->CharacterData);
+		// Initialize character
+		CharacterInitialize((struct CharacterData*)VectorBack(Manager->CharacterData), CharacterManagerTypeImpl(Manager));
 
-		CharacterInitialize(Character, CharacterManagerTypeImpl(Manager));
+		// Copy database character to game ones
+		DBCharacterToCharacter(DBCharacter, (struct CharacterData*)VectorBack(Manager->CharacterData), CharacterManagerTypeImpl(Manager));
 
-		DBCharacterToCharacter(DBCharacter, Character, CharacterManagerTypeImpl(Manager));
+		// Save reference to the character in the account list
+		Position = VectorSize(Manager->CharacterData) - 1;
 
-		VectorPushBack(References, Character);
+		VectorPushBack(References, &Position);
 	}
 }
+
+////////////////////////////////////////////////////////////
+/// Get a character by position
+////////////////////////////////////////////////////////////
+struct CharacterData * CharacterManagerGetByPosition(struct CharacterManagerType * Manager, uint32 Position)
+{
+	return (struct CharacterData *)VectorAt(Manager->CharacterData, Position);
+}
+
 
 ////////////////////////////////////////////////////////////
 /// Get a character by id

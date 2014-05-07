@@ -234,5 +234,5 @@ void DBAccountToAccount(struct DBAccountData * DBAccount, struct AccountData * A
 	strcpy(Account->Email, DBAccount->Email);
 
 	Account->PlayerLogged = ACCOUNT_PLAYER_NO_LOGGED;
-	Account->PlayersReference = VectorNew(sizeof(struct CharacterData*));
+	Account->PlayersReference = VectorNew(sizeof(uinteger));
 }

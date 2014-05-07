@@ -37,15 +37,15 @@
 ////////////////////////////////////////////////////////////
 struct AccountData 
 {
-	uint32						Id;									///< Account id
-	char						Name[ACCOUNT_NAME_MAX_SIZE];		///< Account name
-	char						Password[ACCOUNT_PASS_MAX_SIZE];	///< Account password
-	char						Email[ACCOUNT_MAIL_MAX_SIZE];		///< Account email
-	bool						Banned;								///< Account ban status
-	bool						Logged;								///< Check if account is logged in
-	bool						Active;								///< Check if account is activated
-	struct CharacterData *		PlayerLogged;						///< Current player logged in
-	Vector						PlayersReference;					///< Array of references to players in the manager
+	uint32		Id;									///< Account id
+	char		Name[ACCOUNT_NAME_MAX_SIZE];		///< Account name
+	char		Password[ACCOUNT_PASS_MAX_SIZE];	///< Account password
+	char		Email[ACCOUNT_MAIL_MAX_SIZE];		///< Account email
+	bool		Banned;								///< Account ban status
+	bool		Logged;								///< Check if account is logged in
+	bool		Active;								///< Check if account is activated
+	uinteger	PlayerLogged;						///< Current player logged in
+	Vector		PlayersReference;					///< Array of references to players in the manager
 };
 
 ////////////////////////////////////////////////////////////

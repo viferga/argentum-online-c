@@ -89,6 +89,11 @@ struct CharacterData * CharacterManagerAdd(struct CharacterManagerType * Manager
 void CharacterManagerAddList(struct CharacterManagerType * Manager, Vector DBCharacterList, Vector References);
 
 ////////////////////////////////////////////////////////////
+/// Get a character by position
+////////////////////////////////////////////////////////////
+struct CharacterData * CharacterManagerGetByPosition(struct CharacterManagerType * Manager, uint32 Position);
+
+////////////////////////////////////////////////////////////
 /// Get a character by id
 ////////////////////////////////////////////////////////////
 struct CharacterData * CharacterManagerGetById(struct CharacterManagerType * Manager, uint32 Id);

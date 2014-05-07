@@ -77,6 +77,8 @@ void CharacterToDBCharacter(struct CharacterData * Character, struct DBCharacter
 {
 	// todo
 
+	DBCharacter->Id = Character->Index;
+
 	DBCharacter->Status.Head = Character->Aparence.Head;
 	DBCharacter->Status.MaxCombatDefense = 0; //todo
 	DBCharacter->Status.MinCombatDefense = 0; //todo
@@ -87,6 +89,48 @@ void CharacterToDBCharacter(struct CharacterData * Character, struct DBCharacter
 
 	if (Type == CHARACTER_TYPE_PLAYER)
 	{
+		DBCharacter->Attributes.Player.Id = Character->Index;
+		strcpy(DBCharacter->Attributes.Player.Name, Character->Attributes.Player.Name);
+
+
+		/*
+	uint32	Id;
+	char	Name[DB_PLAYER_NAME_MAX_SIZE];
+	uint32	AccountId;
+	bool	Active;
+	char	Desc[DB_PLAYER_DESC_MAX_SIZE];
+	bool	Ban;
+	
+	// Old table (todo: improve design..)
+	uint32	Class;
+	uint32	Gender;
+	uint32	Race;
+	uint32	Home;
+	uint32	Head;
+	uint32	Body;
+
+	uint32	Strength;
+	uint32	Agility;
+	uint32	Inteligence;
+	uint32	Charisma;
+	uint32	Constitution;
+
+	uint32	Level;
+	uint32	Exp;
+	uint32	Gold;
+
+	uint32	Weapon;
+	uint32	Shield;
+	uint32	Helmet;
+	uint32	Footwear;
+
+	uint32	MaxHp,	MinHp;
+	uint32	MaxSta, MinSta;
+	uint32	MaxMan, MinMan;
+	uint32	MaxHun, MinHun;
+	uint32	MaxThi, MinThi;
+		*/
+
 		DBCharacter->Status.Level = Character->Attributes.Player.Stats.Level;
 		DBCharacter->Status.Experience = Character->Attributes.Player.Stats.Exp;
 
@@ -140,8 +184,12 @@ void DBCharacterToCharacter(struct DBCharacterData * DBCharacter, struct Charact
 
 	if (Type == CHARACTER_TYPE_PLAYER)
 	{
+		Character->Index = DBCharacter->Attributes.Player.Id;
+		strcpy(Character->Attributes.Player.Name, DBCharacter->Attributes.Player.Name);
+
 		Character->Attributes.Player.Stats.Level = DBCharacter->Status.Level;
 		Character->Attributes.Player.Stats.Exp = DBCharacter->Status.Experience;
+		Character->Attributes.Player.Stats.Gold = DBCharacter->Attributes.Player.Gold;
 
 		Character->Attributes.Player.Stats.Hp[PLAYER_STATS_MAX] = DBCharacter->Status.MaxHp;
 		Character->Attributes.Player.Stats.Hp[PLAYER_STATS_MIN] = DBCharacter->Status.MinHp;
@@ -150,6 +198,7 @@ void DBCharacterToCharacter(struct DBCharacterData * DBCharacter, struct Charact
 
 		Character->Attributes.Player.Flags.Paralized = DBCharacter->Status.Paralized;
 		Character->Attributes.Player.Flags.Poisoned = DBCharacter->Status.Poisoned;
+		Character->Attributes.Player.Flags.Dead = (DBCharacter->Status.MinHp == 0);
 		// DBCharacter->Status.Magic; // to remove
 		
 		Character->Attributes.Player.Inventory.ArmorEqpIndex = DBCharacter->EquipedItems.Armor;
