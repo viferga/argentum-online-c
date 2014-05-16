@@ -125,7 +125,7 @@ uint32 AccountLogin(struct AccountData * Account, char * Name, char * Password)
 		// Update basic player data
 		if (DBAccountGetPlayersSize(&DBAccount) > 0)
 		{
-			Vector DBPlayerList = VectorNew(sizeof(struct DBPlayerData));
+			Vector DBPlayerList = VectorNew(sizeof(struct DBCharacterData));
 
 			// Get players from
 			DBAccountGetPlayers(&DBAccount, DBPlayerList);

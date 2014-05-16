@@ -37,6 +37,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Game/PlayerDef.h>
+#include <Math/Geometry/Vector.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -261,7 +262,9 @@ struct PlayerData
 	struct PlayerStats			Stats;
 	struct PlayerFlags			Flags;
 	struct PlayerInventory		Inventory;
-	uint32						WorldPosition;
+
+	uint32						World;
+	struct Vector3f				Position;
 };
 
 ////////////////////////////////////////////////////////////

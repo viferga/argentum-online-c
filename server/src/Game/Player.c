@@ -57,8 +57,6 @@ void PlayerDestroy(struct CharacterData * Character)
 ////////////////////////////////////////////////////////////
 uint32 PlayerLogin(struct CharacterData * Character)
 {
-	struct DBCharacterData DBCharacter;
-
 	struct PlayerData * Player = &Character->Attributes.Player;
 
 	if (Player->Ban)
@@ -74,9 +72,15 @@ uint32 PlayerLogin(struct CharacterData * Character)
 	Player->Active = true;
 
 	// Set active flag into database
-	PlayerToDBCharacter(Character, &DBCharacter);
+	#if COMPILE_TYPE != DEBUG_MODE
+	{
+		struct DBCharacterData DBCharacter;
 
-	DBPlayerActive(&DBCharacter);
+		PlayerToDBCharacter(Character, &DBCharacter);
+
+		DBPlayerActive(&DBCharacter);
+	}
+	#endif
 
 	// todo: Insert player into scene
 

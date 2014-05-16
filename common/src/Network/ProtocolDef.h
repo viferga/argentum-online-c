@@ -112,7 +112,7 @@
 // Protocol packet data constraits
 ////////////////////////////////////////////////////////////
 #define NETWORK_TYPE_LOGIN_REQUEST_LENGTH	0x10	///< Size of MD5 code
-#define NETWORK_TYPE_WORLD_UPDATE_LENGTH	0x09	///< Max number of update entities per packet
+#define NETWORK_TYPE_WORLD_UPDATE_LENGTH	0x08	///< Max number of update entities per packet
 #define NETWORK_TYPE_WORLD_MODIFY_LENGTH	0x09	///< Max number of modify entities per packet
 #define NETWORK_TYPE_WORLD_DOWNLOAD_LENGTH	0x80	///< Size of the url of remote http download server
 
@@ -301,8 +301,8 @@ struct PacketLoginPlayerAck		// Server -> Client
 {
 	struct
 	{
-		uint32	Index;
-		uint32	World;
+		uint32			Index;
+		// ...
 	} Player;
 };
 
@@ -314,20 +314,20 @@ struct PacketWorldCheck			// Client -> Server
 
 struct PacketWorldPreload		// Server -> Client
 {
-	uint32 Index;
+	uint32			Index;
 	// ...
 };
 
 struct PacketWorldLoad			// Server -> Client
 {
-	uint32 Index;
+	uint32			Index;
 	// ...
 };
 
 struct PacketWorldDownload		// Server -> Client
 {
-	uint32 Index;
-	char RemoteServer[NETWORK_TYPE_WORLD_DOWNLOAD_LENGTH];
+	uint32			Index;
+	char			RemoteServer[NETWORK_TYPE_WORLD_DOWNLOAD_LENGTH];
 };
 
 struct PacketWorldUpdate		// Server -> Client
@@ -455,6 +455,11 @@ union ServerToClientPacket
 	struct PacketInventoryPlayer	Inventory;
 	struct PacketSpellsPlayer		Spells;
 	struct PacketEquippedPlayer		Equipped;
+
+	struct PacketWorldPreload		WorldPreload;
+	struct PacketWorldLoad			WorldLoad;
+	struct PacketWorldUpdate		WorldUpdate;
+	struct PacketWorldModify		WorldModify;
 
 	struct PacketTalkDefault		TalkDefault;
 

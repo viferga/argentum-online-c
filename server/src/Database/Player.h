@@ -30,6 +30,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <System/DataTypes/Vector.h>
+#include <Math/Geometry/Vector.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -79,6 +80,11 @@
 #define DB_PLAYER_FIELD_MINHUM			0x1F
 #define DB_PLAYER_FIELD_MAXTHI			0x20
 #define DB_PLAYER_FIELD_MINTHI			0x21
+
+#define DB_PLAYER_FIELD_WORLD			0x22
+#define DB_PLAYER_FIELD_POS_X			0x23
+#define DB_PLAYER_FIELD_POS_Y			0x24
+#define DB_PLAYER_FIELD_POS_Z			0x25
 
 // new definitions
 #define DB_PLAYER_NAME_MAX_SIZE			0x20
@@ -188,6 +194,9 @@ struct DBPlayerData
   `min_thirst` INT NULL,
 */
 
+
+	uint32 World;
+	struct Vector3f Position;
 };
 
 ////////////////////////////////////////////////////////////

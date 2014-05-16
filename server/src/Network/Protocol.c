@@ -1117,23 +1117,71 @@ void PacketSendLoginAccountAck(struct UserData * User)
 void PacketSendLoginPlayerAck(struct UserData * User)
 {
 	// Obtain player data from account
-	struct CharacterData * Character = AccountGetLoggedPlayerData(&User->Account);
+	struct CharacterData * Character = UserGetCharacter(User);
 
 	// Copy data into packet
 	User->Connection.Outgoing.Packet.LoginPlayerAck.Player.Index = Character->Index;
-	User->Connection.Outgoing.Packet.LoginPlayerAck.Player.World = Character->World;
+	// ...
 
 	// Send player data
 	ProtocolSendData(User, NETWORK_TYPE_LOG_IN, NETWORK_CODE_LOG_IN_PLAYER);
 
-	// Send remaining packets
+	// Send remaining gamelogic packets
 	//PacketSendStatsPlayer(User);
 	//PacketSendInventoryPlayer(User);
 	//PacketSendSpellsPlayer(User);
 	//PacketSendEquippedPlayer(User);
+
+	// Send world load packet
+	PacketSendPacketWorldLoad(User);
 }
 
+////////////////////////////////////////////////////////////
+/// Protocol packet world load sender
+////////////////////////////////////////////////////////////
+void PacketSendPacketWorldLoad(struct UserData * User)
+{
+	struct CharacterData * Character = UserGetCharacter(User);
 
+	User->Connection.Outgoing.Packet.WorldLoad.Index = Character->World;
+
+	ProtocolSendData(User, NETWORK_TYPE_WORLD, NETWORK_CODE_WORLD_LOAD);
+
+	// Send world update packet
+	PacketSendWorldUpdate(User);
+}
+
+////////////////////////////////////////////////////////////
+/// Protocol packet world update sender
+////////////////////////////////////////////////////////////
+void PacketSendWorldUpdate(struct UserData * User)
+{
+	/*
+	struct PacketWorldUpdate * WorldUpdate = &User->Connection.Outgoing.Packet.WorldUpdate;
+
+	List EntityList = WorldGetEntityList(User->Character->Entity);
+
+	struct EntityData * Iterator;
+
+	WorldUpdate->EntityCount = 0;
+
+	ListForEach(EntityList, Iterator, struct EntityData)
+	{
+		WorldUpdate->EntityList[WorldUpdate.EntityCount].Index = Iterator->Index;
+		Vector3fCopy(&WorldUpdate->EntityList[WorldUpdate.EntityCount].Position, &Iterator->Position);
+		Vector3fCopy(&WorldUpdate->EntityList[WorldUpdate.EntityCount].Rotation, &Iterator->Rotation);
+
+		++WorldUpdate->EntityCount;
+
+		if (WorldUpdate->EntityCount == NETWORK_TYPE_WORLD_UPDATE_LENGTH)
+		{
+			ProtocolSendData(User, NETWORK_TYPE_WORLD, NETWORK_CODE_WORLD_UPDATE);
+
+			WorldUpdate->EntityCount = 0;
+		}
+	}
+	*/
+}
 
 ////////////////////////////////////////////////////////////
 /// Protocol packet environment audio sender

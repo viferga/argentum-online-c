@@ -543,6 +543,11 @@ bool ProtocolHandleData()
 				{
 					return PacketHandleLoginAccountAck();
 				}
+
+				case NETWORK_CODE_LOG_IN_PLAYER :
+				{
+					return PacketHandleLoginPlayerAck();
+				}
 			}
 		}
 
@@ -609,9 +614,10 @@ bool PacketHandleLoginAccountAck()
 
 bool PacketHandleLoginPlayerAck()
 {
-	/*
+	// NetworkConnection.Incoming.Packet.LoginPlayerAck.Player.Index
+
 	AccountUnload();
-	*/
+	
 	return true;
 }
 

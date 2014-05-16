@@ -49,6 +49,9 @@ struct UserData * UserCreate()
 		// Set node list pointers
 		User->Next = User->Previous = NULL;
 
+		// Set character pointer
+		User->Character = NULL;
+
 		// Initialize mutex
 		MutexInitialize(&User->MutexData);
 
@@ -98,6 +101,19 @@ void UserParseData(void * User)
 
 	// Remove it
 	UsersRemove(UserPtr);
+}
+
+////////////////////////////////////////////////////////////
+/// Get character from user
+////////////////////////////////////////////////////////////
+struct CharacterData * UserGetCharacter(struct UserData * User)
+{
+	if (User->Character == NULL)
+	{
+		User->Character = AccountGetLoggedPlayerData(&User->Account);
+	}
+
+	return User->Character;
 }
 
 ////////////////////////////////////////////////////////////

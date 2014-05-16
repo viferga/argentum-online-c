@@ -38,6 +38,7 @@
 #define QUERY_FIELD_TYPE_INT32		0x01
 #define QUERY_FIELD_TYPE_UINT32		0x02
 #define QUERY_FIELD_TYPE_BOOL		0x03
+#define QUERY_FIELD_TYPE_FLOAT		0x04
 
 /////////////////////////////////////////////////////////////
 /// Makes a query to the database

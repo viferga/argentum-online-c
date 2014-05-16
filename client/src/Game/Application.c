@@ -383,7 +383,7 @@ void GameRun()
 		WindowProcessEvents();
 
 		#if COMPILE_TYPE == DEBUG_MODE
-			//SystemSleep(5);
+		//	SystemSleep(5);
 		#endif
 	} while (StatusController != GAME_DESTROY);
 }
