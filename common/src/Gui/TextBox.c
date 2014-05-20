@@ -229,25 +229,25 @@ void GuiTextBoxAddChar(struct GuiWidget * Widget, int8 Char)
 {
 	struct GuiTextBox * TextBox = &Widget->Attributes.TextBox;
 
-	if (Widget->Length == GUI_TEXTBOX_LENGTH)
-		return;
-
-	if (TextBox->CurrentPos != Widget->Length)
+	if (Widget->Length < GUI_TEXTBOX_LENGTH)
 	{
-		uint32 i;
-		for (i = (Widget->Length - 1); i > TextBox->CurrentPos; i--)
+		if (TextBox->CurrentPos != Widget->Length)
 		{
-			Widget->Text[i+1] = Widget->Text[i];
+			uint32 i;
+			for (i = (Widget->Length - 1); i > TextBox->CurrentPos; i--)
+			{
+				Widget->Text[i+1] = Widget->Text[i];
+			}
 		}
+
+		Widget->Text[TextBox->CurrentPos] = Char;
+		Widget->Length++;
+		Widget->Text[Widget->Length] = NULLCHAR;
+		TextBox->CurrentPos++;
+
+		if ( ((TextBox->CurrentPos * (Widget->FontSize - 1))) > (uint32)Widget->Width )
+			TextBox->StartOffset++;
 	}
-
-	Widget->Text[TextBox->CurrentPos] = Char;
-	Widget->Length++;
-	Widget->Text[Widget->Length] = NULLCHAR;
-	TextBox->CurrentPos++;
-
-	if ( ((TextBox->CurrentPos * (Widget->FontSize - 1))) > (uint32)Widget->Width )
-		TextBox->StartOffset++;
 }
 
 ////////////////////////////////////////////////////////////

@@ -185,7 +185,7 @@ static void GuiParserCreateWidget()
 
 		case GUI_WIDGET_CONSOLE :
 		{
-			// ParserWidget = GuiConsoleCreateDefault();
+			ParserWidget = GuiConsoleCreateDefault();
 			break;
 		}
 

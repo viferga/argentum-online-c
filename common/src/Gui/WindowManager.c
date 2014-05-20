@@ -37,8 +37,9 @@
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct GuiWindowList	WindowList;				///< Window list
-struct GuiWidget *		WidgetPressed = NULL;	///< Temp widget
+struct GuiWindowList	WindowList;					///< Window list
+struct GuiWidget *		WidgetPressed = NULL;		///< Temp widget
+bool					GuiKeyboardBlock = false;	///< Check if user is introducing input
 
 ////////////////////////////////////////////////////////////
 /// Initialize the windows
@@ -47,6 +48,14 @@ void GuiInitialize()
 {
 	GuiEventHandlerInitialize();
 	GuiParserInitialize(ConfigGet()->GuiTemplate);
+}
+
+////////////////////////////////////////////////////////////
+/// Check if keyboard is being used on GUI
+////////////////////////////////////////////////////////////
+bool GuiKeyboardAvailable()
+{
+	return !GuiKeyboardBlock;
 }
 
 ////////////////////////////////////////////////////////////
@@ -315,11 +324,13 @@ void GuiUpdate(struct Event * EventData)
 									case GUI_WIDGET_BUTTON :
 										SoundBufferPlay(GUI_BUTTON_SOUND_1, false, 0, 0, 0);
 										GuiButtonSetState(&Iterator->Attributes.Button, GUI_BUTTON_PRESSED);
+										GuiKeyboardBlock = false;
 										break;
 
                                     case GUI_WIDGET_TEXTBOX :
                                         GuiTextBoxSetCurrentPos(Iterator, (EventData->MouseButton.X - WindowList.Focused->First->X));
-                                        break;
+                                        GuiKeyboardBlock = true;
+										break;
 
 									case GUI_WIDGET_LIST :
 										GuiListSetItemSelected(Iterator,
@@ -331,9 +342,13 @@ void GuiUpdate(struct Event * EventData)
 												Iterator->ButtonReleased(&EventData->MouseButton);
 										}
 
+										GuiKeyboardBlock = true;
+
 										break;
 
-									default : break;
+									default :
+										GuiKeyboardBlock = false;
+										break;
 								}
 
 								if (Iterator->ButtonPressed)
@@ -382,6 +397,7 @@ void GuiUpdate(struct Event * EventData)
 						}
 						else if (WidgetPressed->Type == GUI_WIDGET_TEXTBOX)
 						{
+							GuiKeyboardBlock = true;
 							GuiTextBoxSetSelection(WidgetPressed, EventData->MouseButton.X - WindowList.Focused->First->X, true);
 						}
 
@@ -417,6 +433,7 @@ void GuiUpdate(struct Event * EventData)
 							if (Iterator->Type == GUI_WIDGET_TEXTBOX && Iterator->Enabled)
 							{
 								WindowList.Focused->FocusWidget = Iterator;
+								GuiKeyboardBlock = true;
 								break;
 							}
 						}
@@ -441,6 +458,7 @@ void GuiUpdate(struct Event * EventData)
 							if (Iterator->Type == GUI_WIDGET_TEXTBOX)
 							{
 								WindowList.Focused->FocusWidget = Iterator;
+								GuiKeyboardBlock = true;
 								break;
 							}
 						}
@@ -448,6 +466,8 @@ void GuiUpdate(struct Event * EventData)
 
 					if (WindowList.Focused->FocusWidget->Type == GUI_WIDGET_TEXTBOX)
 					{
+						GuiKeyboardBlock = true;
+
 						// Update the text
 						if (EventData->Text.Unicode >= 0x20 && EventData->Text.Unicode < 0x7F)
 						{

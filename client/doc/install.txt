@@ -1,0 +1,90 @@
+Dependencies
+	
+	- OpenAL :
+
+		Initially we have used version 1.1, but now project it's not more developed.
+		Now we have migrated to OpenAL Soft. Current version still works with OpenAL 1.1
+		but here is gonna be described how to implement OpenAL Soft ones:
+
+			http://kcat.strangesoft.net/openal.html
+
+		For later versions:
+
+			http://www.softpedia.es/programa-OpenAL-SDK-79380.html
+
+		Install SDK or make the library for your OS, or use the available binaries.
+
+		After compile it, just put files into compiler path (depending on each platform):
+
+			/lib/OpenAL32.lib
+
+			/include/AL
+			or
+			/include/OpenAL
+		
+		And the output libraries into your current path, e.g. Windows, system32:
+
+			/system32/OpenAL32.dll
+			or
+			/system32/OpenAL64.dll
+
+
+	- OpenGL :
+
+		Download headers and libraries as before.
+
+			/lib/OpenGL32.lib
+			or
+			/lib/OpenGL32.a
+
+			/include/GL
+			or
+			/include/OpenGL
+
+		And also include the extensions:
+
+			https://www.opengl.org/registry/
+
+			http://www.opengl.org/registry/oldspecs/wglext.h
+			https://www.opengl.org/registry/api/GL/glext.h
+			...
+
+
+	- FreeType :
+
+		Download project and compile it, or get directly the binaries:
+
+			http://www.freetype.org/download.html
+
+		Add includes:
+
+			/include/freetype
+			/include/ft2build.h
+
+		Add libraries:
+
+			/lib/freetype.lib
+
+		Add binaries
+
+			/system32/freetype6.dll
+
+	- SndFile :
+
+		Download and install as before:
+
+			http://www.mega-nerd.com/libsndfile/
+
+		Add includes:
+
+			/include/sndfile.h
+
+		Add libraries:
+			
+			/lib/libsndfile-1.lib
+
+		Add binaries:
+
+			/system32/libsndfile-1.dll
+
+					

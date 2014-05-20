@@ -94,6 +94,32 @@ struct GuiWidget * GuiConsoleCreate(int32 X, int32 Y, uint32 Width, uint32 Heigh
 }
 
 ////////////////////////////////////////////////////////////
+// Create a console by default
+////////////////////////////////////////////////////////////
+struct GuiWidget * GuiConsoleCreateDefault()
+{
+	// Create
+	struct GuiWidget * Widget = GuiWidgetCreateDefault(GUI_WIDGET_CONSOLE);
+
+	if (Widget)
+	{
+		// Set the rect
+		Widget->Width = 300;
+		Widget->Height = 120;
+
+		// Set the attributts
+		QueueFixedClear(Widget->Attributes.Console.Queue);
+		Widget->Attributes.Console.LineSize = 0;
+		Widget->Attributes.Console.LineCount = 0;
+		Widget->Attributes.Console.LineStart = 0;
+
+		return Widget;
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
 /// Add a line of text
 ////////////////////////////////////////////////////////////
 void GuiConsoleAddLine(struct GuiWidget * Widget, char * Line)

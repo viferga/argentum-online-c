@@ -219,7 +219,7 @@ void GameEvents()
 					GameSetStatus(GAME_DESTROY);
 
 				#if COMPILE_TYPE == DEBUG_MODE
-					if (Evt.Key.Code == T)
+					if (GuiKeyboardAvailable() && Evt.Key.Code == T)
 						GameSetStatus(GAME_TEST);
 				#endif
 
@@ -243,13 +243,11 @@ void GameEvents()
 					GameSetStatus(GAME_ACCOUNT);
 				}
 
-				if (ElapsedTime > 16.6f)
+				if (GuiKeyboardAvailable() && ElapsedTime > 16.6f)
 				{
 					SceneManagerUpdate(Scene, ElapsedTime * 0.0018f);
 					TimerReset(&AppTimer);
 				}
-
-				
 
 				if (Evt.Key.Code == F1)
 					TextureScreenShot(WindowWidth, WindowHeight);
