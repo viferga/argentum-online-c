@@ -107,6 +107,19 @@ void GuiTextBoxClear(struct GuiWidget * Widget)
 }
 
 ////////////////////////////////////////////////////////////
+// Erase the textbox
+////////////////////////////////////////////////////////////
+void GuiTextBoxErase(struct GuiWidget * Widget)
+{
+	// Clear text box
+	GuiTextBoxClear(Widget);
+
+	// Clear widget text
+	Widget->Text[0] = NULLCHAR;
+	Widget->Length = 0;
+}
+
+////////////////////////////////////////////////////////////
 // Clears the selection (not erase it!!)
 ////////////////////////////////////////////////////////////
 void GuiTextBoxClearSelection(struct GuiWidget * Widget)

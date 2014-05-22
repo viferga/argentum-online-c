@@ -60,7 +60,13 @@ void ChatWriteRoutine()
 		if (ChatTextBoxInput->Text[0] != NULLCHAR)
 		{
 			// Send text
-			// ..
+			// PacketSendChatPublic(ChatTextBoxInput->Text, ChatTextBoxInput->Length);
+
+			// Insert text into console
+			GuiConsoleAddLine(ChatConsole, ChatTextBoxInput->Text);
+
+			// Clear text
+			GuiTextBoxErase(ChatTextBoxInput);
 		}
 	}
 	else

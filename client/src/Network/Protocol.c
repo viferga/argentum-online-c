@@ -26,12 +26,13 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Network/Protocol.h>	//< Network includes
+#include <Network/Protocol.h>		//< Network includes
 
-#include <System/MD5.h>			//< System includes
+#include <System/Memory/General.h>	//< System includes
+#include <System/MD5.h>
 
-#include <Game/Login.h>			// todo: remove
-#include <Game/User.h>			//< Game includes
+#include <Game/Login.h>				// todo: remove
+#include <Game/User.h>				//< Game includes
 
 ////////////////////////////////////////////////////////////
 /// Packets handlers
@@ -239,6 +240,20 @@ uint32 ProtocolPacketGetSize()
 				case NETWORK_CODE_LOG_OUT_PLAYER :
 				{
 					return NETWORK_PACKET_DATA_EMPTY;
+				}
+			}
+
+			break;
+		}
+
+		case NETWORK_TYPE_TALK :
+		{
+			switch (NetworkConnection.Outgoing.Header.Code)
+			{
+				case NETWORK_CODE_TALK_PUBLIC :
+				{
+					// Header data size hack
+					return NetworkConnection.Outgoing.Header.DataSize;
 				}
 			}
 
@@ -734,4 +749,22 @@ void PacketSendLogoutPlayer()
 {
 	// Send packet
 	ProtocolSendData(NETWORK_TYPE_LOG_OUT, NETWORK_CODE_LOG_OUT_PLAYER);
+}
+
+////////////////////////////////////////////////////////////
+///  Protocol packet chat public sender
+////////////////////////////////////////////////////////////
+void PacketSendChatPublic(char * Text, uint32 Length)
+{
+	if (Length < NETWORK_PACKET_DATA_LENGTH)
+	{
+		// Packet header hack
+		NetworkConnection.Outgoing.Header.DataSize = Length;
+
+		// Copy data
+		MemoryCopy(&NetworkConnection.Outgoing.Packet.TalkDefault.Text[0], Text, Length);
+
+		// Send packet
+		ProtocolSendData(NETWORK_TYPE_TALK, NETWORK_CODE_TALK_PUBLIC);
+	}
 }

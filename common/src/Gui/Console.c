@@ -98,6 +98,10 @@ struct GuiWidget * GuiConsoleCreate(int32 X, int32 Y, uint32 Width, uint32 Heigh
 ////////////////////////////////////////////////////////////
 struct GuiWidget * GuiConsoleCreateDefault()
 {
+	// TODO: Remove this, temporal patch
+	return GuiConsoleCreate(0, 0, 425, 149, 8);
+
+	/*
 	// Create
 	struct GuiWidget * Widget = GuiWidgetCreateDefault(GUI_WIDGET_CONSOLE);
 
@@ -117,6 +121,7 @@ struct GuiWidget * GuiConsoleCreateDefault()
 	}
 
 	return NULL;
+	*/
 }
 
 ////////////////////////////////////////////////////////////
@@ -135,10 +140,14 @@ void GuiConsoleAddLine(struct GuiWidget * Widget, char * Line)
 	// Push into the circular buffer
 	QueueFixedPush(Console->Queue, Line, ConsoleLineType, GUI_CONSOLE_LINE_SIZE);
 	
-	// Increment visuble line counter
+	// Increment visible line counter
 	if (Console->LineCount < Console->LineSize)
 	{
 		++Console->LineCount;
+	}
+	else
+	{
+		++Console->LineStart;
 	}
 }
 
@@ -210,13 +219,18 @@ void GuiConsoleRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct
 	TextureRenderGrhColor(GUI_TEXTBOX_EDGE + 0x02, Form->X + Widget->X - IndexGetGrh(GUI_TEXTBOX_EDGE + 0x02)->PixelWidth, Form->Y + Widget->Y + Widget->Height, BackgroundColor);
 	TextureRenderGrhColor(GUI_TEXTBOX_EDGE + 0x03, Form->X + Widget->X + Widget->Width, Form->Y + Widget->Y + Widget->Height, BackgroundColor);
 
-	// Render text
+	// Find first line
 	for (Count = 0, Iterator = QueueFixedGetHead(Console->Queue, ConsoleLineType);
-		 Count < Console->LineCount; // && Iterator != QueueFixedGetTail(Console->Queue, ConsoleLineType, GUI_CONSOLE_LINE_SIZE);
+		 Count < Console->LineStart;
+		 ++Count, QueueFixedIteratorNext(Console->Queue, Iterator, ConsoleLineType, GUI_CONSOLE_LINE_SIZE));
+
+	// Render text
+	for (Count = 0;
+		 Count < Console->LineCount && Iterator != QueueFixedGetTail(Console->Queue, ConsoleLineType, GUI_CONSOLE_LINE_SIZE);
 		 ++Count, QueueFixedIteratorNext(Console->Queue, Iterator, ConsoleLineType, GUI_CONSOLE_LINE_SIZE))
 	{
 		FontRenderTextColor((float)(Widget->X + Form->X + 1),
-							(float)(Widget->Y + Form->Y + 3) - (Count * (Widget->FontSize + 2)),
+							(float)(Widget->Y + Form->Y + 3) + (Count * (Widget->FontSize + 2)),
 							(char*)Iterator,
 							FontColor);
 	}
