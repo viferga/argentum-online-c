@@ -60,10 +60,7 @@ void ChatWriteRoutine()
 		if (ChatTextBoxInput->Text[0] != NULLCHAR)
 		{
 			// Send text
-			// PacketSendChatPublic(ChatTextBoxInput->Text, ChatTextBoxInput->Length);
-
-			// Insert text into console
-			GuiConsoleAddLine(ChatConsole, ChatTextBoxInput->Text);
+			PacketSendChatPublic(ChatTextBoxInput->Text, ChatTextBoxInput->Length);
 
 			// Clear text
 			GuiTextBoxErase(ChatTextBoxInput);
@@ -136,9 +133,17 @@ void ChatClose()
 }
 
 ////////////////////////////////////////////////////////////
+/// Insert text into console
+////////////////////////////////////////////////////////////
+void ChatAddLine(char * Text)
+{
+	GuiConsoleAddLine(ChatConsole, Text);
+}
+
+////////////////////////////////////////////////////////////
 /// Renders the chat
 ////////////////////////////////////////////////////////////
 void ChatRender()
 {
-
+	// nothing here
 }

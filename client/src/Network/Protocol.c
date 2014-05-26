@@ -31,8 +31,9 @@
 #include <System/Memory/General.h>	//< System includes
 #include <System/MD5.h>
 
-#include <Game/Login.h>				// todo: remove
-#include <Game/User.h>				//< Game includes
+#include <Game/Login.h>				//< Game includes
+#include <Game/Chat.h>
+#include <Game/User.h>
 
 ////////////////////////////////////////////////////////////
 /// Packets handlers
@@ -42,6 +43,7 @@ bool PacketHandleLoginAccountAck();
 bool PacketHandleLoginPlayerAck();
 bool PacketHandleLogoutAccountAck();
 bool PacketHandleLogoutPlayerAck();
+bool PacketHandleTalkPublicAck();
 
 ////////////////////////////////////////////////////////////
 /// Create connection
@@ -343,6 +345,21 @@ bool ProtocolPacketCheckSize()
 			break;
 		}
 
+		case NETWORK_TYPE_TALK :
+		{
+			switch (NetworkConnection.Incoming.Header.Code)
+			{
+				case NETWORK_CODE_TALK_PUBLIC :
+				{
+					uint32 Length = strlen((char*)&NetworkConnection.Incoming.Packet.TalkDefault.Text[0]);
+
+					return (Size == (Length + 1));
+				}
+			}
+		
+			break;
+		}
+
 		case NETWORK_TYPE_ENVIRONMENT :
 		{
 			switch (NetworkConnection.Incoming.Header.Code)
@@ -564,6 +581,8 @@ bool ProtocolHandleData()
 					return PacketHandleLoginPlayerAck();
 				}
 			}
+
+			break;
 		}
 
 		// Logout packet
@@ -582,6 +601,23 @@ bool ProtocolHandleData()
 					return PacketHandleLogoutPlayerAck();
 				}
 			}
+
+			break;
+		}
+
+		// Talk packet
+
+		case NETWORK_TYPE_TALK :
+		{
+			switch (NetworkConnection.Incoming.Header.Code)
+			{
+				case NETWORK_CODE_TALK_PUBLIC :
+				{
+					return PacketHandleTalkPublicAck();
+				}
+			}
+
+			break;
 		}
 
 		default :
@@ -649,6 +685,14 @@ bool PacketHandleLogoutAccountAck()
 
 bool PacketHandleLogoutPlayerAck()
 {
+
+	return true;
+}
+
+bool PacketHandleTalkPublicAck()
+{
+	// Write menssage into console
+	ChatAddLine((char*)&NetworkConnection.Incoming.Packet.TalkDefault.Text[0]);
 
 	return true;
 }
@@ -758,11 +802,14 @@ void PacketSendChatPublic(char * Text, uint32 Length)
 {
 	if (Length < NETWORK_PACKET_DATA_LENGTH)
 	{
+		// Add null char
+		Text[Length] = NULLCHAR;
+
 		// Packet header hack
-		NetworkConnection.Outgoing.Header.DataSize = Length;
+		NetworkConnection.Outgoing.Header.DataSize = Length + 1;
 
 		// Copy data
-		MemoryCopy(&NetworkConnection.Outgoing.Packet.TalkDefault.Text[0], Text, Length);
+		MemoryCopy(&NetworkConnection.Outgoing.Packet.TalkDefault.Text[0], Text, NetworkConnection.Outgoing.Header.DataSize);
 
 		// Send packet
 		ProtocolSendData(NETWORK_TYPE_TALK, NETWORK_CODE_TALK_PUBLIC);
