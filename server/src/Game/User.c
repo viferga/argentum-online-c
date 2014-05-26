@@ -29,6 +29,10 @@
 #include <Game/User.h>
 #include <System/Memory/General.h>
 
+// todo: poor design, bottleneck
+//			remove thread by user management
+//			and use async i/o (kqueue, i/o completion ports)
+
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
@@ -324,5 +328,35 @@ void UsersWaitUntilRemoved(struct UserData * User)
 	while (UsersContain(User))
 	{
 		ThreadWait(&User->ThreadData);
+	}
+}
+
+
+////////////////////////////////////////////////////////////
+/// Broadcast a message to all users
+////////////////////////////////////////////////////////////
+void UsersBroadcastMessage(struct PacketHeader * Packet)
+{
+	if (Packet != NULL)
+	{
+		struct UserData * Iterator;
+
+		MutexLock(&UserList.MutexData);
+
+		Iterator = UserList.First;
+
+		while (Iterator != NULL)
+		{
+			Packet->Checksum = ~Packet->DataSize;
+
+			// Send data to user
+			SocketSend(&Iterator->Connection.Socket,
+					   (uint8*)Packet,
+					   Packet->DataSize + NETWORK_PACKET_HEADER_LENGTH);
+
+			Iterator = Iterator->Next;
+		}
+	
+		MutexUnlock(&UserList.MutexData);
 	}
 }

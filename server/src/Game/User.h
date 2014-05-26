@@ -112,4 +112,12 @@ bool UsersContain(struct UserData * User);
 ////////////////////////////////////////////////////////////
 void UsersWaitUntilRemoved(struct UserData * User);
 
+////////////////////////////////////////////////////////////
+/// Broadcast a message to all users
+///		@Packet: First byte to packet structure reinterpreted
+///	
+///	todo: this has to be implemented in protocol
+////////////////////////////////////////////////////////////
+void UsersBroadcastMessage(struct PacketHeader * Packet);
+
 #endif // GAME_USER_H

@@ -329,6 +329,21 @@ bool ProtocolPacketCheckSize(struct UserData * User)
 
 			break;
 		}
+
+		case NETWORK_TYPE_TALK :
+		{
+			switch (User->Connection.Incoming.Header.Code)
+			{
+				case NETWORK_CODE_TALK_PUBLIC :
+				{
+					uint32 Length = strlen((char*)&User->Connection.Incoming.Packet.TalkDefault.Text[0]);
+
+					return (Size == (Length + 1));
+				}
+			}
+
+			break;
+		}
 	}
 
 
@@ -1052,9 +1067,10 @@ bool PacketHandleMovementRide(struct UserData * User)
 ////////////////////////////////////////////////////////////
 bool PacketHandleTalkPublic(struct UserData * User)
 {
-	// todo
+	// Send text to all users
+	UsersBroadcastMessage(&User->Connection.Incoming.Header);
 
-	return false;
+	return true;
 }
 
 ////////////////////////////////////////////////////////////
