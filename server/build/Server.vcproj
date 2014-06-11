@@ -612,12 +612,8 @@
 				</Filter>
 			</Filter>
 			<Filter
-				Name="Scene"
+				Name="World"
 				>
-				<File
-					RelativePath="..\..\common\src\Scene\SceneFile.c"
-					>
-				</File>
 			</Filter>
 		</Filter>
 		<Filter
@@ -946,10 +942,14 @@
 				</Filter>
 			</Filter>
 			<Filter
-				Name="Scene"
+				Name="World"
 				>
 				<File
-					RelativePath="..\..\common\src\Scene\SceneFile.h"
+					RelativePath="..\..\common\src\World\Octree.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\Octree.h"
 					>
 				</File>
 			</Filter>

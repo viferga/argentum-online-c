@@ -382,3 +382,131 @@ void Vector3fLerpEx(struct Vector3f * Left, struct Vector3f * Right, float Facto
 	Dest->y = Left->y * Factor + Right->y * t;
 	Dest->z = Left->z * Factor + Right->z * t;
 }
+
+float Vector3fGetPhi(struct Vector3f * Vector)
+{
+	float x = Vector3fDot(Vector, Vector);
+
+	if (x < MATH_EPSILON)
+	{
+		return 0.0f;
+	}
+
+	x = Vector->z / (float)sqrt(x);
+
+	if (x < -1.0f)
+	{
+		x = -1.0f;
+	}
+	else if (x > 1.0f)
+	{
+		x = 1.0f;
+	}
+
+	return (float)acos(x);
+}
+
+float Vector3fGetTheta(struct Vector3f * Vector)
+{
+	float Theta;
+	float x = Vector->x * Vector->x + Vector->y * Vector->y;
+
+	if (x < MATH_EPSILON)
+	{
+		return 0.0f;
+	}
+
+	x = Vector->x / (float)sqrt(x);
+
+	if (x < -1.0f)
+	{
+		x = -1.0f;
+	}
+	else if (x > 1.0f)
+	{
+		x = 1.0f;
+	}
+
+	Theta = (float)acos(x);
+
+	if (Vector->y < 0.0f)
+		Theta = 2.0f * MATH_PI - Theta;
+
+	return Theta;
+}
+
+void Vector3fSetPhi(struct Vector3f * Vector, float Phi)
+{
+	float Length;
+	float Theta;
+
+	while (Phi >= 2.0f * MATH_PI)
+	{
+		Phi -= 2.0f * MATH_PI;
+	}
+
+	while (Phi < 0.0f)
+	{
+		Phi += 2.0f * MATH_PI;
+	}
+
+	Theta = Vector3fGetTheta(Vector);
+	Length = Vector3fLength(Vector);
+
+	Vector->x = (float)(Length * sin(Phi) * cos(Theta));
+	Vector->y = (float)(Length * sin(Phi) * sin(Theta));
+	Vector->z = (float)(Length * cos(Phi));
+}
+
+void Vector3fSetTheta(struct Vector3f * Vector, float Theta)
+{
+	float Length;
+	float Phi;
+
+	while (Theta >= 2.0f * MATH_PI)
+	{
+		Theta -= 2.0f * MATH_PI;
+	}
+
+	while (Theta < 0.0f)
+	{
+		Theta += 2.0f * MATH_PI;
+	}
+
+	Phi = Vector3fGetPhi(Vector);
+	Length = Vector3fLength(Vector);
+
+	Vector->x = (float)(Length * sin(Phi) * cos(Theta));
+	Vector->y = (float)(Length * sin(Phi) * sin(Theta));
+}
+
+void Vector3fRotateSpherical(struct Vector3f * Vector, float ThetaOffset, float PhiOffset)
+{
+	float Theta = Vector3fGetTheta(Vector) + ThetaOffset;
+	float Phi = Vector3fGetPhi(Vector) + PhiOffset;
+	float Length = Vector3fLength(Vector);
+
+	while (Theta >= 2.0f * MATH_PI)
+	{
+		Theta -= 2.0f * MATH_PI;
+	}
+
+	while (Theta < 0.0f)
+	{
+		Theta += 2.0f * MATH_PI;
+	}
+
+	while (Phi >= 2.0f * MATH_PI)
+	{
+		Phi -= 2.0f * MATH_PI;
+	}
+
+	while (Phi < 0.0f)
+	{
+		Phi += 2.0f * MATH_PI;
+	}
+
+	Vector->x = (float)(Length * sin(Phi) * cos(Theta));
+	Vector->y = (float)(Length * sin(Phi) * sin(Theta));
+	Vector->z = (float)(Length * cos(Phi));
+}

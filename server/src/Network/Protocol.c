@@ -205,7 +205,9 @@ uint32 ProtocolPacketGetSize(struct UserData * User)
 
 				case NETWORK_CODE_LOG_IN_PLAYER :
 				{
-					return sizeof(struct PacketLoginPlayerAck);
+					uint32 MotdLength = strlen((char*)&User->Connection.Outgoing.Packet.LoginPlayerAck.Motd[0]);
+
+					return (sizeof(struct PacketLoginPlayerAck) - 1 + MotdLength);
 				}
 			}
 
@@ -1128,28 +1130,88 @@ void PacketSendLoginAccountAck(struct UserData * User)
 }
 
 ////////////////////////////////////////////////////////////
-/// Protocol packet login player ack sender
+/// Protocol packet player stats sender
 ////////////////////////////////////////////////////////////
-void PacketSendLoginPlayerAck(struct UserData * User)
+void PacketSendStatsPlayer(struct UserData * User)
+{
+
+}
+
+////////////////////////////////////////////////////////////
+/// Protocol packet player inventory sender
+////////////////////////////////////////////////////////////
+void PacketSendInventoryPlayer(struct UserData * User)
+{
+
+}
+
+////////////////////////////////////////////////////////////
+/// Protocol packet player spells sender
+////////////////////////////////////////////////////////////
+void PacketSendSpellsPlayer(struct UserData * User)
+{
+
+}
+
+////////////////////////////////////////////////////////////
+/// Protocol packet player equipped items sender
+////////////////////////////////////////////////////////////
+void PacketSendEquippedPlayer(struct UserData * User)
+{
+
+}
+
+////////////////////////////////////////////////////////////
+/// Protocol packet login player ack sender implementation
+////////////////////////////////////////////////////////////
+void PacketSendLoginPlayerAckImpl(struct UserData * User)
 {
 	// Obtain player data from account
 	struct CharacterData * Character = UserGetCharacter(User);
 
 	// Copy data into packet
 	User->Connection.Outgoing.Packet.LoginPlayerAck.Player.Index = Character->Index;
-	// ...
+	strcpy((char*)&User->Connection.Outgoing.Packet.LoginPlayerAck.Motd[0],
+			"Welcome to " APPLICATION_NAME " v" APPLICATION_VERSION);
 
 	// Send player data
 	ProtocolSendData(User, NETWORK_TYPE_LOG_IN, NETWORK_CODE_LOG_IN_PLAYER);
+}
 
-	// Send remaining gamelogic packets
-	//PacketSendStatsPlayer(User);
-	//PacketSendInventoryPlayer(User);
-	//PacketSendSpellsPlayer(User);
-	//PacketSendEquippedPlayer(User);
+////////////////////////////////////////////////////////////
+/// Protocol packet login player ack sender
+////////////////////////////////////////////////////////////
+void PacketSendLoginPlayerAck(struct UserData * User)
+{
+	// Send player login related data
+	PacketSendLoginPlayerAckImpl(User);
+
+	// Send player stats
+	PacketSendStatsPlayer(User);
+
+	// Send inventory data
+	PacketSendInventoryPlayer(User);
+
+	// Send spells data
+	PacketSendSpellsPlayer(User);
+
+	// Send equipped items
+	PacketSendEquippedPlayer(User);
 
 	// Send world load packet
 	PacketSendPacketWorldLoad(User);
+}
+
+////////////////////////////////////////////////////////////
+/// Protocol packet world load sender implementation
+////////////////////////////////////////////////////////////
+void PacketSendPacketWorldLoadImpl(struct UserData * User)
+{
+	struct CharacterData * Character = UserGetCharacter(User);
+
+	User->Connection.Outgoing.Packet.WorldLoad.Index = Character->World;
+
+	ProtocolSendData(User, NETWORK_TYPE_WORLD, NETWORK_CODE_WORLD_LOAD);
 }
 
 ////////////////////////////////////////////////////////////
@@ -1157,11 +1219,8 @@ void PacketSendLoginPlayerAck(struct UserData * User)
 ////////////////////////////////////////////////////////////
 void PacketSendPacketWorldLoad(struct UserData * User)
 {
-	struct CharacterData * Character = UserGetCharacter(User);
-
-	User->Connection.Outgoing.Packet.WorldLoad.Index = Character->World;
-
-	ProtocolSendData(User, NETWORK_TYPE_WORLD, NETWORK_CODE_WORLD_LOAD);
+	// Send world load impl packet
+	PacketSendPacketWorldLoadImpl(User);
 
 	// Send world update packet
 	PacketSendWorldUpdate(User);

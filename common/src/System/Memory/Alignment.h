@@ -26,8 +26,14 @@
 #ifndef SYSTEM_MEMORY_ALIGNMENT_H
 #define SYSTEM_MEMORY_ALIGNMENT_H
 
+////////////////////////////////////////////////////////////
+// Headers
+////////////////////////////////////////////////////////////
 #include <Platform.h>
 
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
 #if COMPILER_TYPE == COMPILER_MSVC
 
 #	define SYSTEM_MEMORY_PACK_ENABLE(align)	__pragma(pack(push)) \
@@ -42,6 +48,8 @@
 #	define SYSTEM_MEMORY_PACK				__attribute__((packed))
 
 #endif
+
+#define SYSTEM_MEMORY_ALIGN_SIZE(Size, Align) do { Size = (Size + (Align - 1)) & ~(Align - 1); } while (0)
 
 // todo: add implementations for more compilers
 

@@ -745,6 +745,10 @@
 				Name="Graphics"
 				>
 				<File
+					RelativePath="..\..\common\src\Graphics\Cache.c"
+					>
+				</File>
+				<File
 					RelativePath="..\..\common\src\Graphics\Color.c"
 					>
 				</File>
@@ -832,6 +836,26 @@
 						>
 					</File>
 				</Filter>
+			</Filter>
+			<Filter
+				Name="World"
+				>
+				<File
+					RelativePath="..\..\common\src\World\Terrain.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\TerrainCollision.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\TerrainOcclusion.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\TerrainRender.c"
+					>
+				</File>
 			</Filter>
 		</Filter>
 		<Filter
@@ -1295,6 +1319,10 @@
 				Name="Graphics"
 				>
 				<File
+					RelativePath="..\..\common\src\Graphics\Cache.h"
+					>
+				</File>
+				<File
 					RelativePath="..\..\common\src\Graphics\Color.h"
 					>
 				</File>
@@ -1388,6 +1416,26 @@
 				</File>
 				<File
 					RelativePath="..\..\common\src\Graphics\View.h"
+					>
+				</File>
+			</Filter>
+			<Filter
+				Name="World"
+				>
+				<File
+					RelativePath="..\..\common\src\World\Terrain.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\TerrainCollision.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\TerrainOcclusion.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\TerrainRender.h"
 					>
 				</File>
 			</Filter>

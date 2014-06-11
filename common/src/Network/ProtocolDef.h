@@ -222,7 +222,7 @@ struct PacketLoginAccountAck	// Server -> Client
 
 struct PacketLoginPlayer		// Client -> Server
 {
-	uint8 Index;				//	Index of the player to log in
+	uint8 Index;				//	Index of the player to log in [0 to ACC_MAX_PLY]
 };
 
 struct PacketInventoryPlayer	// Server -> Client
@@ -292,7 +292,7 @@ struct PacketExpPlayer		// Server -> Client
 	uint32 Value;
 };
 
-struct PacketGoldPlayer		// Server -> Client
+struct PacketGoldPlayer			// Server -> Client
 {
 	uint32 Value;
 };
@@ -304,6 +304,8 @@ struct PacketLoginPlayerAck		// Server -> Client
 		uint32			Index;
 		// ...
 	} Player;
+
+	uint8 Motd[1];				//	MOTD string [0 < PACKET_DATA_LENGTH - (sizeof(struct PacketLoginPlayer) - 1)]
 };
 
 struct PacketWorldCheck			// Client -> Server

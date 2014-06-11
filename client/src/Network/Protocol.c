@@ -320,7 +320,9 @@ bool ProtocolPacketCheckSize()
 
 				case NETWORK_CODE_LOG_IN_PLAYER :
 				{
-					return (Size == sizeof(struct PacketLoginPlayerAck));
+					uint32 MotdLength = strlen((char*)&NetworkConnection.Incoming.Packet.LoginPlayerAck.Motd[0]);
+
+					return (Size == (sizeof(struct PacketLoginPlayerAck) - 1 + MotdLength));
 				}
 			}
 
@@ -665,10 +667,14 @@ bool PacketHandleLoginAccountAck()
 
 bool PacketHandleLoginPlayerAck()
 {
-	// NetworkConnection.Incoming.Packet.LoginPlayerAck.Player.Index
-
+	// Unload account
 	AccountUnload();
+
+	// NetworkConnection.Incoming.Packet.LoginPlayerAck.Player.Index
 	
+	// Write MOTD into console
+	ChatAddLine((char*)&NetworkConnection.Incoming.Packet.LoginPlayerAck.Motd[0]);
+
 	return true;
 }
 

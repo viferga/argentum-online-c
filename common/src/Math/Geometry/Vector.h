@@ -156,4 +156,16 @@ void Vector3fLerp(struct Vector3f * Dest, struct Vector3f * Src, float Factor);
 
 void Vector3fLerpEx(struct Vector3f * Left, struct Vector3f * Right, float Factor, struct Vector3f * Dest);
 
+float Vector3fGetPhi(struct Vector3f * Vector);
+
+float Vector3fGetTheta(struct Vector3f * Vector);
+
+void Vector3fSetPhi(struct Vector3f * Vector, float Phi);
+
+void Vector3fSetTheta(struct Vector3f * Vector, float Theta);
+
+void Vector3fRotateSpherical(struct Vector3f * Vector, float ThetaOffset, float PhiOffset);
+
+void Vector3fRotateAxis(struct Vector3f * Axis, struct Vector3f * Target, float Radians);
+
 #endif // MATH_GEOMETRY_VECTOR_H
