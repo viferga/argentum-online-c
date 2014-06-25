@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef GRAPHICS_TEXTUREMANAGER_H
-#define GRAPHICS_TEXTUREMANAGER_H
+#ifndef GRAPHICS_TEXTURE_MANAGER_H
+#define GRAPHICS_TEXTURE_MANAGER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -73,4 +73,4 @@ void TextureRender(int32 Id, int32 X, int32 Y, struct Rect * RectData, struct Co
 ////////////////////////////////////////////////////////////
 void TextureManagerDestroy();
 
-#endif // GRAPHICS_TEXTUREMANAGER_H
+#endif // GRAPHICS_TEXTURE_MANAGER_H

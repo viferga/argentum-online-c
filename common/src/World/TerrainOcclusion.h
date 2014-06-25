@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef	WORLD_TERRAINOCCLUSION_H
-#define WORLD_TERRAINOCCLUSION_H
+#ifndef	WORLD_TERRAIN_OCCLUSION_H
+#define WORLD_TERRAIN_OCCLUSION_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -59,7 +59,7 @@ void TerrainOcclusionBuildTrigTables(struct TerrainOcclusionType * Occlusion);
 void TerrainOcclusionPerpProject(struct TerrainOcclusionType * Occlusion, struct Vector2i * Point,
 								 uinteger Sector, struct Vector2i * Result);
 
-void TerrainOcclusionFindHorizon(struct TerrainType * Terrain, struct Vector2i * Point, struct Vector2i * Direction,
+void TerrainOcclusionFindHorizon(struct TerrainType * Terrain, struct Vector3i * Point, struct Vector2i * Direction,
 								 float * Distance, float * Elevation, struct Vector3i * Coordinates);
 
 void TerrainOcclusionFindSectorHorizon(struct TerrainType * Terrain, struct Vector2i * Point,
@@ -79,4 +79,4 @@ void TerrainOcclusionMergePatchRegions(struct TerrainType * Terrain, integer ** 
 void TerrainOcclusionGenerateQuadtree(struct TerrainType * Terrain, uinteger Level,
 									  struct Vector2f);
 
-#endif // WORLD_TERRAINOCCLUSION_H
+#endif // WORLD_TERRAIN_OCCLUSION_H

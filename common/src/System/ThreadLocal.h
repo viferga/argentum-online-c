@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef SYSTEM_THREADLOCAL_H
-#define SYSTEM_THREADLOCAL_H
+#ifndef SYSTEM_THREAD_LOCAL_H
+#define SYSTEM_THREAD_LOCAL_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -69,4 +69,4 @@ void * ThreadLocalGetValue(ThreadLocal * Local);
 ////////////////////////////////////////////////////////////
 void ThreadLocalSetValue(ThreadLocal * Local, void * Value);
 
-#endif // SYSTEM_THREADLOCAL_H
+#endif // SYSTEM_THREAD_LOCAL_H

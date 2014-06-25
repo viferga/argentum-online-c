@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef GUI_WINDOWPARSER_H
-#define GUI_WINDOWPARSER_H
+#ifndef GUI_WINDOW_PARSER_H
+#define GUI_WINDOW_PARSER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -107,4 +107,4 @@ bool GuiParserLoadTemplate(uint32 Index);
 ////////////////////////////////////////////////////////////
 bool GuiParserLoadWindows();
 
-#endif // GUI_WINDOWPARSER_H
+#endif // GUI_WINDOW_PARSER_H

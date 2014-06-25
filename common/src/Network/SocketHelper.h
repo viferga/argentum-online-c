@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef NETWORK_SOCKETHELPER_H
-#define NETWORK_SOCKETHELPER_H
+#ifndef NETWORK_SOCKET_HELPER_H
+#define NETWORK_SOCKET_HELPER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -119,4 +119,4 @@ void SocketHelperSetBlocking(SocketType Socket, bool Block);
 ////////////////////////////////////////////////////////////
 enum SocketStatus SocketHelperGetErrorStatus();
 
-#endif // NETWORK_SOCKETHELPER_H
+#endif // NETWORK_SOCKET_HELPER_H

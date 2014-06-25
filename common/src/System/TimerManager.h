@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef SYSTEM_TIMERMANAGER_H
-#define SYSTEM_TIMERMANAGER_H
+#ifndef SYSTEM_TIMER_MANAGER_H
+#define SYSTEM_TIMER_MANAGER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -61,4 +61,4 @@ void TimerManagerSet(uint32 Id, float Interval);
 ////////////////////////////////////////////////////////////
 void TimerManagerRemove(uint32 Id);
 
-#endif // SYSTEM_TIMERMANAGER_H
+#endif // SYSTEM_TIMER_MANAGER_H

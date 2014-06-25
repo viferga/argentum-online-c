@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef SYSTEM_IOHELPER_H
-#define SYSTEM_IOHELPER_H
+#ifndef SYSTEM_IO_HELPER_H
+#define SYSTEM_IO_HELPER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -103,4 +103,4 @@ void IOHelperReadField(char * Destination, char * Source, char Separator, uint32
 
 #endif
 
-#endif // SYSTEM_IOHELPER_H
+#endif // SYSTEM_IO_HELPER_H

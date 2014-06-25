@@ -32,8 +32,8 @@
 ///	isn't supported.
 ////////////////////////////////////////////////////////////
 
-#ifndef SYSTEM_CPUINFO_H
-#define SYSTEM_CPUINFO_H
+#ifndef SYSTEM_CPU_INFO_H
+#define SYSTEM_CPU_INFO_H
 
 // TODO: Improve this with the other one
 
@@ -103,4 +103,4 @@ int8 * __cdecl CPUGetID();
 ////////////////////////////////////////////////////////////
 uint32 __cdecl CPUGetUsage();
 
-#endif // SYSTEM_CPUINFO_H
+#endif // SYSTEM_CPU_INFO_H

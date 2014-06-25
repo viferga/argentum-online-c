@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef AUDIO_SOUNDMANAGER_H
-#define AUDIO_SOUNDMANAGER_H
+#ifndef AUDIO_SOUND_MANAGER_H
+#define AUDIO_SOUND_MANAGER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -78,4 +78,4 @@ void SoundBufferVolume(float Volume);
 ////////////////////////////////////////////////////////////
 void SoundBufferMoveListener(float x, float y, float z);
 
-#endif // AUDIO_SOUNDMANAGER_H
+#endif // AUDIO_SOUND_MANAGER_H

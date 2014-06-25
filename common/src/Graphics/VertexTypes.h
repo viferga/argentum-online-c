@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef GRAPHICS_VERTEXTYPES_H
-#define GRAPHICS_VERTEXTYPES_H
+#ifndef GRAPHICS_VERTEX_TYPES_H
+#define GRAPHICS_VERTEX_TYPES_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -66,4 +66,4 @@ struct VertexBuffer * VertexCreateBuffer(uint32 Size, bool Dynamic);
 
 struct VertexBuffer * VertexCreateBufferA(uint32 Size, bool Dynamic);
 
-#endif // GRAPHICS_VERTEXTYPES_H
+#endif // GRAPHICS_VERTEX_TYPES_H

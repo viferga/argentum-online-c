@@ -614,6 +614,18 @@
 			<Filter
 				Name="World"
 				>
+				<File
+					RelativePath="..\..\common\src\World\Entity.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\EntityManager.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\Octree.c"
+					>
+				</File>
 			</Filter>
 		</Filter>
 		<Filter
@@ -945,7 +957,11 @@
 				Name="World"
 				>
 				<File
-					RelativePath="..\..\common\src\World\Octree.c"
+					RelativePath="..\..\common\src\World\Entity.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\EntityManager.h"
 					>
 				</File>
 				<File

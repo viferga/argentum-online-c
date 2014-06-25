@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef GUI_WINDOWMANAGER_H
-#define GUI_WINDOWMANAGER_H
+#ifndef GUI_WINDOW_MANAGER_H
+#define GUI_WINDOW_MANAGER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -98,4 +98,4 @@ void GuiUpdate(struct Event * EventData);
 ////////////////////////////////////////////////////////////
 void GuiDestroy();
 
-#endif // GUI_WINDOWMANAGER_H
+#endif // GUI_WINDOW_MANAGER_H

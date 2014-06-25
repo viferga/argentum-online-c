@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef GRAPHICS_INDEXBUFFER_H
-#define GRAPHICS_INDEXBUFFER_H
+#ifndef GRAPHICS_INDEX_BUFFER_H
+#define GRAPHICS_INDEX_BUFFER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -71,4 +71,4 @@ uint32 IndexBufferSizeI(struct IndexBuffer * Buffer);
 
 bool IndexBufferIsAvailable(struct IndexBuffer * Buffer, uint32 Count);
 
-#endif // GRAPHICS_INDEXBUFFER_H
+#endif // GRAPHICS_INDEX_BUFFER_H

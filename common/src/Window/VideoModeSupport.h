@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef WINDOW_VIDEOMODESUPPORT_H
-#define WINDOW_VIDEOMODESUPPORT_H
+#ifndef WINDOW_VIDEOMODE_SUPPORT_H
+#define WINDOW_VIDEOMODE_SUPPORT_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -95,4 +95,4 @@ struct VideoModeStruct VideoModeListDefault;
 
 #endif
 
-#endif // WINDOW_VIDEOMODESUPPORT_H
+#endif // WINDOW_VIDEOMODE_SUPPORT_H

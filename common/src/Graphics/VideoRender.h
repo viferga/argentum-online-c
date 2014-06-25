@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef GRAPHICS_VIDEORENDER_H
-#define GRAPHICS_VIDEORENDER_H
+#ifndef GRAPHICS_VIDEO_RENDER_H
+#define GRAPHICS_VIDEO_RENDER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -109,4 +109,4 @@ void VideoDelete(struct Video * VideoData);
 ////////////////////////////////////////////////////////////
 void VideoDestroy();
 
-#endif // GRAPHICS_VIDEORENDER_H
+#endif // GRAPHICS_VIDEO_RENDER_H

@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef GRAPHICS_TEXTURERENDER_H
-#define GRAPHICS_TEXTURERENDER_H
+#ifndef GRAPHICS_TEXTURE_RENDER_H
+#define GRAPHICS_TEXTURE_RENDER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -68,4 +68,4 @@ void TextureRenderGrhColorRepeat(int32 GrhID, int32 Left, int32 Top, int32 Right
 ////////////////////////////////////////////////////////////
 void TextureRenderGrhPtr(struct GrhData * Grh, int32 X, int32 Y);
 
-#endif // GRAPHICS_TEXTURERENDER_H
+#endif // GRAPHICS_TEXTURE_RENDER_H

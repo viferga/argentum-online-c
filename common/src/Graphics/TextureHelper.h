@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef GRAPHICS_TEXTUREHELPER_H
-#define GRAPHICS_TEXTUREHELPER_H
+#ifndef GRAPHICS_TEXTURE_HELPER_H
+#define GRAPHICS_TEXTURE_HELPER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -46,4 +46,4 @@
 #	include <Graphics/TextureHelper.c>
 #endif
 
-#endif // GRAPHICS_TEXTUREHELPER_H
+#endif // GRAPHICS_TEXTURE_HELPER_H

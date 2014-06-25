@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef SYSTEM_DATATYPES_BINARYTREE_H
-#define SYSTEM_DATATYPES_BINARYTREE_H
+#ifndef SYSTEM_DATATYPES_BINARY_TREE_H
+#define SYSTEM_DATATYPES_BINARY_TREE_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -81,4 +81,4 @@ bool BinaryTreeIsMember(struct BinaryTree * Tree, struct BinaryTreeNode * Node);
 void * BinaryTreeCloset(struct BinaryTree * Tree, uint32 Size, BinaryTreeSearch SearchFunc, CompareCallback CompareFunc);
 void * BinaryTreeBigger(struct BinaryTree * Tree, uint32 Size, BinaryTreeSearch SearchFunc, CompareCallback CompareFunc);
 
-#endif // SYSTEM_DATATYPES_BINARYTREE_H
+#endif // SYSTEM_DATATYPES_BINARY_TREE_H
