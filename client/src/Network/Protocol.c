@@ -39,11 +39,24 @@
 /// Packets handlers
 ////////////////////////////////////////////////////////////
 bool PacketHandleLoginRequestAck();
+
 bool PacketHandleLoginAccountAck();
+
 bool PacketHandleLoginPlayerAck();
+
 bool PacketHandleLogoutAccountAck();
+
 bool PacketHandleLogoutPlayerAck();
+
 bool PacketHandleTalkPublicAck();
+
+bool PacketHandleWorldLoad();
+
+bool PacketHandleWorldCreate();
+
+bool PacketHandleWorldUpdate();
+
+bool PacketHandleWorldDestroy();
 
 ////////////////////////////////////////////////////////////
 /// Create connection
@@ -607,6 +620,57 @@ bool ProtocolHandleData()
 			break;
 		}
 
+		// World packet
+
+		case NETWORK_TYPE_WORLD :
+		{
+			switch (NetworkConnection.Incoming.Header.Code)
+			{
+				// todo: improve packet flow
+				
+				// setup:
+				// client	<--->	server
+				//
+				//			<---	check
+				// check_ack --->
+				//			<---	download	: on error
+				// down_ack	 --->
+				//			<---	preload		: on valid
+				// pre_ack	 --->
+				//			<---	load
+				// load_ack	 --->
+				//
+				// run:
+				//			<---	create		: world (entity) initializer
+				//			<---	update		: (entity) update position, rotation
+				//			<---	modify		: (entity) update properties
+				//			<---	destroy		: (entity) destructor
+				//					
+
+				case NETWORK_CODE_WORLD_LOAD :
+				{
+					return PacketHandleWorldLoad();
+				}
+
+				case NETWORK_CODE_WORLD_CREATE :
+				{
+					return PacketHandleWorldCreate();
+				}
+
+				case NETWORK_CODE_WORLD_UPDATE :
+				{
+					return PacketHandleWorldUpdate();
+				}
+
+				case NETWORK_CODE_WORLD_DESTROY :
+				{
+					return PacketHandleWorldDestroy();
+				}
+			}
+
+			break;
+		}
+
 		// Talk packet
 
 		case NETWORK_TYPE_TALK :
@@ -692,6 +756,36 @@ bool PacketHandleLogoutAccountAck()
 bool PacketHandleLogoutPlayerAck()
 {
 
+	return true;
+}
+
+bool PacketHandleWorldLoad()
+{
+	// SceneManagerLoad(Index);
+
+	return true;
+}
+
+bool PacketHandleWorldCreate()
+{
+
+	// foreach entity in list
+	//		SceneManagerCreate(Entity);
+
+	return true;
+}
+
+bool PacketHandleWorldUpdate()
+{
+	// foreach entity in list
+	//		SeceneManagerUpdate(Entity);
+	return true;
+}
+
+bool PacketHandleWorldDestroy()
+{
+	// foreach entity in list
+	//		SceneManagerDestroy(Entity);
 	return true;
 }
 

@@ -623,7 +623,55 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\common\src\World\Model.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\ModelCollision.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\ModelManager.c"
+					>
+				</File>
+				<File
 					RelativePath="..\..\common\src\World\Octree.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\Patch.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\Scene.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\SceneLoader.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\SceneManager.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\Terrain.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\TerrainCollision.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\TerrainLoader.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\TerrainManager.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\Trigger.c"
 					>
 				</File>
 			</Filter>
@@ -965,7 +1013,55 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\common\src\World\Model.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\ModelCollision.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\ModelManager.h"
+					>
+				</File>
+				<File
 					RelativePath="..\..\common\src\World\Octree.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\Patch.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\Scene.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\SceneLoader.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\SceneManager.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\Terrain.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\TerrainCollision.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\TerrainLoader.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\TerrainManager.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\Trigger.h"
 					>
 				</File>
 			</Filter>

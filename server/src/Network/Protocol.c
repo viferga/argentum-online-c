@@ -912,6 +912,15 @@ bool PacketHandleWorldCheck(struct UserData * User)
 }
 
 ////////////////////////////////////////////////////////////
+/// Protocol packet world load ack
+////////////////////////////////////////////////////////////
+bool PacketHandleWorldLoad(struct UserData * User)
+{
+	// Send world create packet
+	PacketSendWorldCreate(User);
+}
+
+////////////////////////////////////////////////////////////
 /// Protocol packet movement walk handler
 ////////////////////////////////////////////////////////////
 bool PacketHandleMovementWalk(struct UserData * User)
@@ -925,7 +934,7 @@ bool PacketHandleMovementWalk(struct UserData * User)
 	// this switch should be inside of gamelogic method (UserMove)
 	// it's not that exactly one, just an example
 
-	// note: this is the network layer, we only handle packed related functionalities
+	// note: this is the network layer, we only handle packet related functionalities
 
 /*	switch (Result)
 	{
@@ -1203,27 +1212,15 @@ void PacketSendLoginPlayerAck(struct UserData * User)
 }
 
 ////////////////////////////////////////////////////////////
-/// Protocol packet world load sender implementation
+/// Protocol packet world load sender
 ////////////////////////////////////////////////////////////
-void PacketSendPacketWorldLoadImpl(struct UserData * User)
+void PacketSendPacketWorldLoad(struct UserData * User)
 {
 	struct CharacterData * Character = UserGetCharacter(User);
 
 	User->Connection.Outgoing.Packet.WorldLoad.Index = Character->World;
 
 	ProtocolSendData(User, NETWORK_TYPE_WORLD, NETWORK_CODE_WORLD_LOAD);
-}
-
-////////////////////////////////////////////////////////////
-/// Protocol packet world load sender
-////////////////////////////////////////////////////////////
-void PacketSendPacketWorldLoad(struct UserData * User)
-{
-	// Send world load impl packet
-	PacketSendPacketWorldLoadImpl(User);
-
-	// Send world update packet
-	PacketSendWorldUpdate(User);
 }
 
 ////////////////////////////////////////////////////////////

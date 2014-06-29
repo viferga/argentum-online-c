@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef WORLD_OCTREERENDER_H
-#define WORLD_OCTREERENDER_H
+#ifndef WORLD_OCTREE_RENDER_H
+#define WORLD_OCTREE_RENDER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -44,4 +44,4 @@ void OctreeRender(struct OctreeType * Octree, struct CameraType * Camera, bool D
 ////////////////////////////////////////////////////////////
 void OctreeRenderDebug(struct Vector3f * Center, float Radius);
 
-#endif // WORLD_OCTREERENDER_H
+#endif // WORLD_OCTREE_RENDER_H

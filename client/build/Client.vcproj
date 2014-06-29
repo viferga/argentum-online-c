@@ -785,6 +785,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\common\src\World\EntityRender.c"
+					>
+				</File>
+				<File
 					RelativePath="..\..\common\src\World\Light.c"
 					>
 				</File>
@@ -1376,6 +1380,10 @@
 				</File>
 				<File
 					RelativePath="..\..\common\src\World\EntityManager.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\EntityRender.h"
 					>
 				</File>
 				<File
