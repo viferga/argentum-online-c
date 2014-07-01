@@ -29,16 +29,16 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <System/DataTypes/Vector.h>
 #include <World/Entity.h>
 
 ////////////////////////////////////////////////////////////
 // Data structure
 ////////////////////////////////////////////////////////////
-struct EntityList
+struct EntityManagerType
 {
-	struct EntityNode * First;
-	struct EntityNode * Last;
-	uint32				Size;
+	Vector EntityList;
+	// ...
 };
 
 ////////////////////////////////////////////////////////////
@@ -46,43 +46,43 @@ struct EntityList
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
-/// Creates an entity list
+/// Creates an entity manager
 ////////////////////////////////////////////////////////////
-struct EntityList * EntityManagerCreate();
+struct EntityManagerType * EntityManagerCreate();
 
 ////////////////////////////////////////////////////////////
-/// Reset an entity list
+/// Reset an entity manager
 ////////////////////////////////////////////////////////////
-void EntityManagerReset(struct EntityList * List);
+void EntityManagerReset(struct EntityManagerType * EntityManager);
 
 ////////////////////////////////////////////////////////////
-/// Release all nodes of entity list
+/// Release all nodes of entity manager
 ////////////////////////////////////////////////////////////
-void EntityManagerRelease(struct EntityList * List, bool Remove);
+void EntityManagerRelease(struct EntityManagerType * EntityManager, bool Remove);
 
 ////////////////////////////////////////////////////////////
-/// Clears an entity list
+/// Clears an entity manager
 ////////////////////////////////////////////////////////////
-void EntityManagerClear(struct EntityList * List);
+void EntityManagerClear(struct EntityManagerType * EntityManager);
 
 ////////////////////////////////////////////////////////////
-/// Destroy an entity list
+/// Destroy an entity manager
 ////////////////////////////////////////////////////////////
-void EntityManagerDestroy(struct EntityList * List);
+void EntityManagerDestroy(struct EntityManagerType * EntityManager);
 
 ////////////////////////////////////////////////////////////
-/// Insert an entity into a list
+/// Insert an entity into a manager
 ////////////////////////////////////////////////////////////
-void EntityManagerInsert(struct EntityList * List, struct EntityType * Entity);
+void EntityManagerInsert(struct EntityManagerType * EntityManager, struct EntityType * Entity);
 
 ////////////////////////////////////////////////////////////
-/// Remove an entity from a list
+/// Remove an entity from a manager
 ////////////////////////////////////////////////////////////
-void EntityManagerRemove(struct EntityList * List, struct EntityType * Entity);
+void EntityManagerRemove(struct EntityManagerType * EntityManager, struct EntityType * Entity);
 
 ////////////////////////////////////////////////////////////
-/// Check if an entity exists in a list
+/// Check if an entity exists in a manager
 ////////////////////////////////////////////////////////////
-bool EntityManagerExists(struct EntityList * List, struct EntityType * Entity);
+bool EntityManagerExists(struct EntityManagerType * EntityManager, struct EntityType * Entity);
 
 #endif // WORLD_ENTITY_MANAGER_H

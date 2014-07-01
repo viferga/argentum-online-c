@@ -35,7 +35,7 @@ void OctreeRender(struct OctreeType * Octree, struct CameraType * Camera, bool D
 {
 	if (FrustumCheckCube(&Camera->Frustum, &Octree->Box->Center, (float)BoundingBoxAxisDistance(Octree->Box, VECTOR_COORD_X)))
 	{
-		if (Octree->Type != OCT_NODE_TYPE_LEAF && Octree->Type != OCT_NODE_TYPE_NULL)
+		if (Octree->Type != OCTREE_NODE_TYPE_LEAF && Octree->Type != OCTREE_NODE_TYPE_NULL)
 		{
 			uint32 i;
 

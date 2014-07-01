@@ -27,10 +27,11 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <World/Octree.h>
+#include <System/Memory/General.h>
 
 struct OctreeType * OctreeCreate()
 {
-	struct OctreeType * Octree = (struct OctreeType*)Allocate(sizeof(struct OctreeType));
+	struct OctreeType * Octree = (struct OctreeType*)MemoryAllocate(sizeof(struct OctreeType));
 
 	if (Octree)
 	{
@@ -58,7 +59,7 @@ struct OctreeType * OctreeInitialize(struct OctreeType * Octree, struct OctreeTy
 	Octree->Depth = Depth;
 	Octree->Type = Type;
 
-	if (Type == OCT_NODE_TYPE_LEAF || Type == OCT_NODE_TYPE_ROOT)
+	if (Type == OCTREE_NODE_TYPE_LEAF || Type == OCTREE_NODE_TYPE_ROOT)
 	{
 		if (!Octree->List)
 		{
@@ -86,7 +87,7 @@ struct OctreeType * OctreeReset(struct OctreeType * Octree)
 		Octree->Child[i] = NULL;
 	}
 
-	Octree->Type = OCT_NODE_TYPE_NULL;
+	Octree->Type = OCTREE_NODE_TYPE_NULL;
 	Octree->Depth = 0;
 	Octree->Parent = NULL;
 	BoundingBoxSetNull(Octree->Box);
@@ -123,7 +124,7 @@ void OctreeDestroy(struct OctreeType * Octree)
 
 void OctreeUpdate(struct OctreeType * Octree, float ElapsedTime)
 {
-	if (Octree->Type != OCT_NODE_TYPE_LEAF && Octree->Type != OCT_NODE_TYPE_NULL)
+	if (Octree->Type != OCTREE_NODE_TYPE_LEAF && Octree->Type != OCTREE_NODE_TYPE_NULL)
 	{
 		uint32 i;
 
@@ -153,9 +154,9 @@ void OctreeUpdate(struct OctreeType * Octree, float ElapsedTime)
 bool OctreeHasChildren(struct OctreeType * Octree)
 {
 	return (bool)(Octree &&
-				 (Octree->Type != OCT_NODE_TYPE_NULL) &&
-				 (Octree->Type == OCT_NODE_TYPE_NODE ||
-				 (Octree->Type == OCT_NODE_TYPE_ROOT && Octree->Child[0] != NULL)));
+				 (Octree->Type != OCTREE_NODE_TYPE_NULL) &&
+				 (Octree->Type == OCTREE_NODE_TYPE_NODE ||
+				 (Octree->Type == OCTREE_NODE_TYPE_ROOT && Octree->Child[0] != NULL)));
 }
 
 void OctreeSpawnEntity(struct OctreeType * Octree)
@@ -228,20 +229,20 @@ void OctreeCreateChildren(struct OctreeType * Octree)
 		for (i = 0; i < 8; i++)
 		{
 			Vector3fSet(&ChildCenter,
-						(i & OCT_X_BIT) ? Octree->Box->Center.x - HalfRadius : Octree->Box->Center.x + HalfRadius,
-						(i & OCT_Y_BIT) ? Octree->Box->Center.y - HalfRadius : Octree->Box->Center.y + HalfRadius,
-						(i & OCT_Z_BIT) ? Octree->Box->Center.z - HalfRadius : Octree->Box->Center.z + HalfRadius);
+						(i & OCTREE_X_BIT) ? Octree->Box->Center.x - HalfRadius : Octree->Box->Center.x + HalfRadius,
+						(i & OCTREE_Y_BIT) ? Octree->Box->Center.y - HalfRadius : Octree->Box->Center.y + HalfRadius,
+						(i & OCTREE_Z_BIT) ? Octree->Box->Center.z - HalfRadius : Octree->Box->Center.z + HalfRadius);
 
 			BoundingBoxSetRadius(&ChildBox, &ChildCenter, HalfRadius);
 
 			Octree->Child[i] = OctreeInitialize(OctreeCreate(), Octree,
 												&ChildBox, (Octree->Depth + 1),
-												OCT_NODE_TYPE_LEAF);
+												OCTREE_NODE_TYPE_LEAF);
 		}
 
-		if (Octree->Type != OCT_NODE_TYPE_ROOT)
+		if (Octree->Type != OCTREE_NODE_TYPE_ROOT)
 		{
-			Octree->Type = OCT_NODE_TYPE_NODE;
+			Octree->Type = OCTREE_NODE_TYPE_NODE;
 		}
 
 		// Spawn entity list to child nodes
@@ -268,9 +269,9 @@ void OctreeDestroyChildren(struct OctreeType * Octree)
 			OctreeDestroy(Octree->Child[i]);
 		}
 
-		if (Octree->Type != OCT_NODE_TYPE_ROOT)
+		if (Octree->Type != OCTREE_NODE_TYPE_ROOT)
 		{
-			Octree->Type = OCT_NODE_TYPE_LEAF;
+			Octree->Type = OCTREE_NODE_TYPE_LEAF;
 		}
 	}
 }
@@ -278,8 +279,8 @@ void OctreeDestroyChildren(struct OctreeType * Octree)
 void OctreeAddEntity(struct OctreeType * Octree, struct EntityType * Entity)
 {
 	if (!OctreeHasChildren(Octree) &&
-		 Octree->Depth < OCT_MAX_DEPTH &&
-		 Octree->List->Size > OCT_MAX_ENTITY_SIZE)
+		 Octree->Depth < OCTREE_MAX_DEPTH &&
+		 Octree->List->Size > OCTREE_MAX_ENTITY_SIZE)
 	{
 		OctreeCreateChildren(Octree);
 	}
@@ -308,11 +309,11 @@ void OctreeAddEntity(struct OctreeType * Octree, struct EntityType * Entity)
 void OctreeRemoveEntity(struct OctreeType * Octree, struct EntityType * Entity)
 {
 	// todo: debug
-	if (Octree->Type == OCT_NODE_TYPE_LEAF)
+	if (Octree->Type == OCTREE_NODE_TYPE_LEAF)
 	{
 		EntityManagerRemove(&Octree->List, Entity);
 
-		if (Octree->List.Size <= OCT_MIN_ENTITY_SIZE)
+		if (Octree->List.Size <= OCTREE_MIN_ENTITY_SIZE)
 		{
 			OctreeCollectEntity(Octree, &Octree->Parent->List);
 
@@ -342,7 +343,7 @@ void OctreeGetPotentialCollisions(struct OctreeType * Octree, struct EntityList 
 	{
 		if (BoundingBoxCollisionCube(Entity->Box, &Octree->Center, Octree->Radius))
 		{
-			if (Octree->Type == OCT_NODE_TYPE_NODE)
+			if (Octree->Type == OCTREE_NODE_TYPE_NODE)
 			{
 				uint32 i;
 

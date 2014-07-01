@@ -30,6 +30,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <World/EntityManager.h>
+#include <System/DataTypes/List.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -61,12 +62,12 @@
 ////////////////////////////////////////////////////////////
 struct OctreeType
 {
-	struct OctreeType *  Parent;
-	struct OctreeType *  Child[8];
-	struct EntityList *  List;
-	struct BoundingBox * Box;
-	uinteger			 Depth;
-	uinteger			 Type;
+	struct OctreeType *		Parent;
+	struct OctreeType *		Child[8];
+	List					EntityRefList;
+	struct BoundingBox *	Box;
+	uinteger				Depth;
+	uinteger				Type;
 };
 
 ////////////////////////////////////////////////////////////
@@ -112,7 +113,7 @@ void OctreeSpawnEntity(struct OctreeType * Octree);
 ////////////////////////////////////////////////////////////
 /// Collect all entities of an octree
 ////////////////////////////////////////////////////////////
-void OctreeCollectEntity(struct OctreeType * Octree, struct EntityList * List);
+void OctreeCollectEntity(struct OctreeType * Octree, List EntityRefList);
 
 ////////////////////////////////////////////////////////////
 /// Create new children in an octree

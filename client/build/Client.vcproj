@@ -797,6 +797,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\common\src\World\LightRender.c"
+					>
+				</File>
+				<File
 					RelativePath="..\..\common\src\World\Model.c"
 					>
 				</File>
@@ -1392,6 +1396,10 @@
 				</File>
 				<File
 					RelativePath="..\..\common\src\World\LightManager.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\LightRender.h"
 					>
 				</File>
 				<File

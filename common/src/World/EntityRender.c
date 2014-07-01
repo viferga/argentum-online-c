@@ -26,8 +26,8 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Graphics/Device.h>
 #include <World/EntityRender.h>
+#include <Graphics/Device.h>
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -79,13 +79,13 @@ void EntityRender(struct EntityType * Entity)
 	{
 		case ENTITY_TERRAIN :
 		{
-			TerrainRender(Entity->Attr.Terrain);
+			TerrainRender(Entity);
 			break;
 		}
 
 		case ENTITY_TRIGGER :
 		{
-			//TriggerRender(Entity->Attr.Trigger, &Entity->Position);
+			TriggerRender(Entity);
 			break;
 		}
 
@@ -139,26 +139,26 @@ void EntityRender(struct EntityType * Entity)
 			glPopAttrib();
 			*/
 
-			//ModelRender(Entity);
+			ModelRender(Entity);
 
 			break;
 		}
 
 		case ENTITY_LIGHT :
 		{
-			//LightRender(Entity->Attr.Light, &Entity->Position);
+			LightRender(Entity);
 			break;
 		}
 
 		case ENTITY_PARTICLE :
 		{
-			//ParticleRender(Entity->Attr.Particle, &Entity->Position);
+			ParticleRender(Entity);
 			break;
 		}
 
 		case ENTITY_POINT :
 		{
-			PointRender(Entity->Attr.Point);
+			PointRender(Entity);
 			break;
 		}
 	}
