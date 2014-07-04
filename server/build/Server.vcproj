@@ -551,6 +551,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\common\src\Game\Tick.c"
+					>
+				</File>
+				<File
 					RelativePath="..\src\Game\User.c"
 					>
 				</File>
@@ -934,6 +938,10 @@
 				</File>
 				<File
 					RelativePath="..\..\common\src\Game\RealTime.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Game\Tick.h"
 					>
 				</File>
 				<File
