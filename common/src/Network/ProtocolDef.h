@@ -332,28 +332,53 @@ struct PacketWorldDownload		// Server -> Client
 	char			RemoteServer[NETWORK_TYPE_WORLD_DOWNLOAD_LENGTH];
 };
 
+struct PacketWorldCreate		// Server -> Client
+{
+	uint8 EntityCount;
+
+	// In case of structure modification, check size constrait
+	struct
+	{
+		uint32 Index;
+		struct Vector3f		Position;
+		struct Vector3f		Rotation;
+		// ...
+	} EntityList[NETWORK_TYPE_WORLD_CREATE_LENGTH];
+};
+
 struct PacketWorldUpdate		// Server -> Client
-{								//	In case of modify, check size constrait
+{
+	uint8 EntityCount;
+
+	// In case of structure modification, check size constrait
 	struct
 	{
 		uint32				Index;
 		struct Vector3f		Position;
 		struct Vector3f		Rotation;
 	} EntityList[NETWORK_TYPE_WORLD_UPDATE_LENGTH];
+};
 
-	uint32 EntityCount;
+struct PacketWorldDestroy		// Server -> Client
+{
+	uint8 EntityCount;
+
+	// In case of structure modification, check size constrait
+	struct
+	{
+		uint32 Index;
+	} EntityList[NETWORK_TYPE_WORLD_DESTROY_LENGTH];
 };
 
 struct PacketWorldModify		// Server -> Client
 {
+	uint8 EntityCount;
+
 	struct
 	{
 		uint32				Index;
-		// ...
-		// todo
+		// ..
 	} EntityPropertyList[NETWORK_TYPE_WORLD_MODIFY_LENGTH];
-
-	uint32 EntityCount;
 };
 
 struct PacketMovementWalk		// Client <-> Server

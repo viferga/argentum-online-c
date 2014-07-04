@@ -1192,8 +1192,8 @@ void PacketSendLoginPlayerAckImpl(struct UserData * User)
 ////////////////////////////////////////////////////////////
 void PacketSendLoginPlayerAck(struct UserData * User)
 {
-	// Send player login related data
-	PacketSendLoginPlayerAckImpl(User);
+	// Send world load packet
+	PacketSendPacketWorldLoad(User);
 
 	// Send player stats
 	PacketSendStatsPlayer(User);
@@ -1207,8 +1207,8 @@ void PacketSendLoginPlayerAck(struct UserData * User)
 	// Send equipped items
 	PacketSendEquippedPlayer(User);
 
-	// Send world load packet
-	PacketSendPacketWorldLoad(User);
+	// Send player login related data
+	PacketSendLoginPlayerAckImpl(User);
 }
 
 ////////////////////////////////////////////////////////////
@@ -1224,35 +1224,122 @@ void PacketSendPacketWorldLoad(struct UserData * User)
 }
 
 ////////////////////////////////////////////////////////////
+/// Protocol packet world create sender
+////////////////////////////////////////////////////////////
+void PacketSendWorldCreate(struct UserData * User)
+{
+	// Send create entity list
+	struct PacketWorldCreate * WorldUpdate = &User->Connection.Outgoing.Packet.WorldCreate;
+
+	// Get create list of the entity
+	List EntityList = SceneManagerGetCreateEntityList(User->Character->Entity);
+
+	struct EntityData * Iterator;
+
+	// Initialize packet list counter
+	WorldCreate->EntityCount = 0;
+
+	// Iterate in create world entity list
+	ListForEach(EntityList, Iterator, struct EntityData)
+	{
+		// Copy entity index
+		WorldCreate->EntityList[WorldCreate.EntityCount].Index = Iterator->Index;
+
+		// ..
+
+		// Increment packet list counter
+		++WorldCreate->EntityCount;
+
+		// Send a portion of the entity list
+		if (WorldCreate->EntityCount == NETWORK_TYPE_WORLD_CREATE_LENGTH)
+		{
+			// Send list
+			ProtocolSendData(User, NETWORK_TYPE_WORLD, NETWORK_CODE_WORLD_CREATE);
+
+			// Restart list counter
+			WorldCreate->EntityCount = 0;
+		}
+	}
+}
+
+////////////////////////////////////////////////////////////
 /// Protocol packet world update sender
 ////////////////////////////////////////////////////////////
 void PacketSendWorldUpdate(struct UserData * User)
 {
-	/*
+	// Send update entity list
 	struct PacketWorldUpdate * WorldUpdate = &User->Connection.Outgoing.Packet.WorldUpdate;
 
-	List EntityList = WorldGetEntityList(User->Character->Entity);
+	// Get upate list of the entity
+	List EntityList = SceneManagerGetUpdateEntityList(User->Character->Entity);
 
 	struct EntityData * Iterator;
 
+	// Initialize packet list counter
 	WorldUpdate->EntityCount = 0;
 
+	// Iterate in update world entity list
 	ListForEach(EntityList, Iterator, struct EntityData)
 	{
+		// Copy entity index
 		WorldUpdate->EntityList[WorldUpdate.EntityCount].Index = Iterator->Index;
+
+		// Copy entity position
 		Vector3fCopy(&WorldUpdate->EntityList[WorldUpdate.EntityCount].Position, &Iterator->Position);
+
+		// Copy entity rotation
 		Vector3fCopy(&WorldUpdate->EntityList[WorldUpdate.EntityCount].Rotation, &Iterator->Rotation);
 
+		// Increment packet list counter
 		++WorldUpdate->EntityCount;
 
+		// Send a portion of the entity list
 		if (WorldUpdate->EntityCount == NETWORK_TYPE_WORLD_UPDATE_LENGTH)
 		{
+			// Send list
 			ProtocolSendData(User, NETWORK_TYPE_WORLD, NETWORK_CODE_WORLD_UPDATE);
 
+			// Restart list counter
 			WorldUpdate->EntityCount = 0;
 		}
 	}
-	*/
+}
+
+////////////////////////////////////////////////////////////
+/// Protocol packet world destroy sender
+////////////////////////////////////////////////////////////
+void PacketSendWorldDestroy(struct UserData * User)
+{
+	// Send destroy entity list
+	struct PacketWorldDestroy * WorldUpdate = &User->Connection.Outgoing.Packet.WorldDestroy;
+
+	// Get destroy list of the entity
+	List EntityList = SceneManagerGetDestroyEntityList(User->Character->Entity);
+
+	struct EntityData * Iterator;
+
+	// Initialize packet list counter
+	WorldDestroy->EntityCount = 0;
+
+	// Iterate in destroy world entity list
+	ListForEach(EntityList, Iterator, struct EntityData)
+	{
+		// Copy entity index
+		WorldDestroy->EntityList[WorldDestroy.EntityCount].Index = Iterator->Index;
+
+		// Increment packet list counter
+		++WorldDestroy->EntityCount;
+
+		// Send a portion of the entity list
+		if (WorldDestroy->EntityCount == NETWORK_TYPE_WORLD_DESTROY_LENGTH)
+		{
+			// Send list
+			ProtocolSendData(User, NETWORK_TYPE_WORLD, NETWORK_CODE_WORLD_DESTROY);
+
+			// Restart list counter
+			WorldDestroy->EntityCount = 0;
+		}
+	}
 }
 
 ////////////////////////////////////////////////////////////
