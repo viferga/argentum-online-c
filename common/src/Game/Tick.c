@@ -23,6 +23,203 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
+////////////////////////////////////////////////////////////
+// Headers
+////////////////////////////////////////////////////////////
+#include <Game/Tick.h>
+
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
+struct TickManagerType DefaultTickManager;
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Returns the default tick manager
+////////////////////////////////////////////////////////////
+struct TickManagerType * TickManagerDefault()
+{
+	return &DefaultTickManager;
+}
+
+////////////////////////////////////////////////////////////
+/// Updater callback implementation
+////////////////////////////////////////////////////////////
+void TickManagerUpdaterImpl()
+{
+	// note: this breaks abstraction (this level should be
+	//			moved to timer manager or another superclass
+	//			like event)
+	//
+	//			TickManagerDefault() should be replaced by
+	//			TickManager passed by arguments as a void pointer
+
+	struct TickTaskType * TickTaskIt;
+
+	ListForEach(TickManagerDefault()->Tasks, TickTaskIt, struct TickTaskType);
+	{
+		if (TickTaskIt->Interval == TICK_TASK_SLEEP)
+		{
+			// Nothing
+		}
+		else if (TickTaskIt->Interval == TICK_TASK_REALTIME)
+		{
+			// Call to updater function
+			TickTaskEventCall(TickTaskIt->Updater);
+		}
+		else
+		{
+			if (++TickTaskIt->Current == TickTaskIt->Interval)
+			{
+				// Call to updater function
+				TickTaskEventCall(TickTaskIt->Updater);
+
+				// Restart counter
+				TickTaskIt->Current = 0;
+			}
+		}
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Register callbacks of a task
+////////////////////////////////////////////////////////////
+void TickTaskRegister(struct TickTaskType * TickTask, TickTaskEvent Init, TickTaskEvent Update, TickTaskEvent Destroy)
+{
+	// Register callbacks
+	TickTask->Initializer = Init;
+	TickTask->Updater = Update;
+	TickTask->Destroyer = Destroy;
+}
+
+////////////////////////////////////////////////////////////
+/// Initialize a tick task
+////////////////////////////////////////////////////////////
+void TickTaskInitialize(struct TickTaskType * TickTask, uint32 Priority, uint32 Interval)
+{
+	// Set priority and interval
+	TickTask->Priority = Priority;
+	TickTask->Interval = Interval;
+	TickTask->Current = 0;
+	
+	// Call to initializer
+	TickTaskEventCall(TickTask->Initializer);
+}
+
+////////////////////////////////////////////////////////////
+/// Get tick task context
+////////////////////////////////////////////////////////////
+TickFuncContext * TickTaskGetContext(struct TickTaskType * TickTask, uint32 EventType)
+{
+	if (EventType == TICK_TASK_INITIALIZER)
+	{
+		return &TickTask->Initializer.Context;
+	}
+	else if (EventType == TICK_TASK_UPDATER)
+	{
+		return &TickTask->Updater.Context;
+	}
+	else if (EventType == TICK_TASK_DESTROYER)
+	{
+		return &TickTask->Destroyer.Context;
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Initialize a tick manager
+////////////////////////////////////////////////////////////
+void TickManagerInitialize(struct TickManagerType * TickManager, float Interval)
+{
+	// Initialize task list
+	ListNew(TickManager->Tasks);
+
+	// Initialize attributes
+	TickManager->Pause = true;
+	TickManager->Interval = Interval;
+	TickManager->TimerId = TICK_TIMER_INVALID;
+
+	// Initialize by default (breaks abstraction)
+	TickManager->TasksUpdaterImpl = &TickManagerDefault;
+}
+
+////////////////////////////////////////////////////////////
+/// Add task to a tick manager
+////////////////////////////////////////////////////////////
+void TickManagerAddTask(struct TickManagerType * TickManager, TickTaskEvent Init, TickTaskEvent Update, TickTaskEvent Destroy, uint32 Priority, uint32 Interval)
+{
+	// Create the task
+	struct TickTaskType TickTask;
+
+	// Register callbacks
+	TickTaskRegister(&TickTask, Init, Update, Destroy);
+
+	// Initialize task
+	TickTaskInitialize(&TickTask, Priority, Interval);
+
+	// Append task to the list
+	ListPushBack(TickManager->Tasks, (void*)TickTask);
+}
+
+////////////////////////////////////////////////////////////
+/// Clear all tasks of a tick manager
+////////////////////////////////////////////////////////////
+void TickManagerClearTask(struct TickManagerType * TickManager)
+{
+	// Clear task list
+	ListClear(TickManager->Tasks);
+}
+
+////////////////////////////////////////////////////////////
+/// Start a tick manager
+////////////////////////////////////////////////////////////
+void TickManagerStart(struct TickManagerType * TickManager)
+{
+	// Tick manager is not registered on timer manager
+	if (TickManager->TimerId == TICK_TIMER_INVALID)
+	{
+		// Add tick timer to the manager
+		TimerManagerAdd(TickManager->Interval, &TickManager->TasksUpdaterImpl, true);
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Stop a tick manager
+////////////////////////////////////////////////////////////
+void TickManagerStop(struct TickManagerType * TickManager)
+{
+
+}
+
+////////////////////////////////////////////////////////////
+/// Restart a tick manager
+////////////////////////////////////////////////////////////
+void TickManagerRestart(struct TickManagerType * TickManager)
+{
+
+}
+
+////////////////////////////////////////////////////////////
+/// Update all tasks synchronously of a tick manager
+////////////////////////////////////////////////////////////
+void TickManagerUpdate(struct TickManagerType * TickManager)
+{
+
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy a tick manager
+////////////////////////////////////////////////////////////
+void TickManagerDestroy(struct TickManagerType * TickManager)
+{
+	// Destroy task list
+	ListDestroy(TickManager->Tasks);
+}
+
 /*
 
 // implementation:

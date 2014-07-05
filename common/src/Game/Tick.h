@@ -29,6 +29,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <System/DataTypes/List.h>
 #include <System/TimerManager.h>
 
 ////////////////////////////////////////////////////////////
@@ -67,6 +68,8 @@ typedef struct
 	TickFunc			Function;			//< Function to be executed
 } TickTaskEvent;
 
+#define TickTaskEventCall(Event) do { Event.Context.RetValue = Event.Function(Event.Context.Data); } while (0)
+
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
@@ -82,14 +85,26 @@ struct TickTaskType
 
 struct TickManagerType
 {
+	uint32				TimerId;			//< Id associated to the timer manager
+	float				Interval;			//< Interval in milliseconds thread will be launched 
 	List				Tasks;				//< List of tasks to be executed synchronously
-	uint32				Interval;			//< Interval in milliseconds thread will be launched 
 	bool				Pause;				//< Stop all tasks of tick manager
+	CallbackType		TasksUpdaterImpl;	//< Callback holder for updaters
 };
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Returns the default tick manager
+////////////////////////////////////////////////////////////
+struct TickManagerType * TickManagerDefault();
+
+////////////////////////////////////////////////////////////
+/// Register callbacks of a task
+////////////////////////////////////////////////////////////
+void TickTaskRegister(struct TickTaskType * TickTask, TickTaskEvent Init, TickTaskEvent Update, TickTaskEvent Destroy);
 
 ////////////////////////////////////////////////////////////
 /// Initialize a tick task
@@ -99,22 +114,17 @@ void TickTaskInitialize(struct TickTaskType * TickTask, uint32 Priority, uint32 
 ////////////////////////////////////////////////////////////
 /// Get tick task context
 ////////////////////////////////////////////////////////////
-TickFuncContext TickTaskGetContext(struct TickTaskType * TickTask, uint32 CallbackType);
-
-////////////////////////////////////////////////////////////
-/// Get tick task data
-////////////////////////////////////////////////////////////
-TickFuncRet TickTaskGetData(struct TickTaskType * TickTask);
+TickFuncContext * TickTaskGetContext(struct TickTaskType * TickTask, uint32 EventType);
 
 ////////////////////////////////////////////////////////////
 /// Initialize a tick manager
 ////////////////////////////////////////////////////////////
-void TickManagerInitialize(struct TickManagerType * TickManager);
+void TickManagerInitialize(struct TickManagerType * TickManager, float Interval);
 
 ////////////////////////////////////////////////////////////
 /// Add task to a tick manager
 ////////////////////////////////////////////////////////////
-void TickManagerAddTask(struct TickManagerType * TickManager, struct TickTaskType * Task);
+void TickManagerAddTask(struct TickManagerType * TickManager, TickTaskEvent Init, TickTaskEvent Update, TickTaskEvent Destroy, uint32 Priority, uint32 Interval);
 
 ////////////////////////////////////////////////////////////
 /// Clear all tasks of a tick manager
