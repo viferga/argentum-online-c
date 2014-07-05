@@ -53,35 +53,8 @@ void TickManagerUpdaterImpl()
 	// note: this breaks abstraction (this level should be
 	//			moved to timer manager or another superclass
 	//			like event)
-	//
-	//			TickManagerDefault() should be replaced by
-	//			TickManager passed by arguments as a void pointer
 
-	struct TickTaskType * TickTaskIt;
-
-	ListForEach(TickManagerDefault()->Tasks, TickTaskIt, struct TickTaskType);
-	{
-		if (TickTaskIt->Interval == TICK_TASK_SLEEP)
-		{
-			// Nothing
-		}
-		else if (TickTaskIt->Interval == TICK_TASK_REALTIME)
-		{
-			// Call to updater function
-			TickTaskEventCall(TickTaskIt->Updater);
-		}
-		else
-		{
-			if (++TickTaskIt->Current == TickTaskIt->Interval)
-			{
-				// Call to updater function
-				TickTaskEventCall(TickTaskIt->Updater);
-
-				// Restart counter
-				TickTaskIt->Current = 0;
-			}
-		}
-	}
+	TickManagerUpdate(TickManagerDefault());
 }
 
 ////////////////////////////////////////////////////////////
@@ -136,7 +109,7 @@ TickFuncContext * TickTaskGetContext(struct TickTaskType * TickTask, uint32 Even
 void TickManagerInitialize(struct TickManagerType * TickManager, float Interval)
 {
 	// Initialize task list
-	ListNew(TickManager->Tasks);
+	TickManager->Tasks = ListNew(sizeof(struct TickTaskType));
 
 	// Initialize attributes
 	TickManager->Pause = true;
@@ -144,7 +117,7 @@ void TickManagerInitialize(struct TickManagerType * TickManager, float Interval)
 	TickManager->TimerId = TICK_TIMER_INVALID;
 
 	// Initialize by default (breaks abstraction)
-	TickManager->TasksUpdaterImpl = &TickManagerDefault;
+	TickManager->TasksUpdaterImpl = (CallbackType)&TickManagerUpdaterImpl;
 }
 
 ////////////////////////////////////////////////////////////
@@ -162,7 +135,7 @@ void TickManagerAddTask(struct TickManagerType * TickManager, TickTaskEvent Init
 	TickTaskInitialize(&TickTask, Priority, Interval);
 
 	// Append task to the list
-	ListPushBack(TickManager->Tasks, (void*)TickTask);
+	ListPushBack(TickManager->Tasks, (void*)&TickTask);
 }
 
 ////////////////////////////////////////////////////////////
@@ -183,7 +156,7 @@ void TickManagerStart(struct TickManagerType * TickManager)
 	if (TickManager->TimerId == TICK_TIMER_INVALID)
 	{
 		// Add tick timer to the manager
-		TimerManagerAdd(TickManager->Interval, &TickManager->TasksUpdaterImpl, true);
+		TimerManagerAdd(TickManager->Interval, TickManager->TasksUpdaterImpl, true);
 	}
 }
 
@@ -208,7 +181,31 @@ void TickManagerRestart(struct TickManagerType * TickManager)
 ////////////////////////////////////////////////////////////
 void TickManagerUpdate(struct TickManagerType * TickManager)
 {
+	struct TickTaskType * TickTaskIt;
 
+	ListForEach(TickManager->Tasks, TickTaskIt, struct TickTaskType)
+	{
+		if (TickTaskIt->Interval == TICK_TASK_SLEEP)
+		{
+			// Nothing
+		}
+		else if (TickTaskIt->Interval == TICK_TASK_REALTIME)
+		{
+			// Call to updater function
+			TickTaskEventCall(TickTaskIt->Updater);
+		}
+		else
+		{
+			if (++TickTaskIt->Current == TickTaskIt->Interval)
+			{
+				// Call to updater function
+				TickTaskEventCall(TickTaskIt->Updater);
+
+				// Restart counter
+				TickTaskIt->Current = 0;
+			}
+		}
+	}
 }
 
 ////////////////////////////////////////////////////////////

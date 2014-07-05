@@ -37,6 +37,8 @@
 ////////////////////////////////////////////////////////////
 #define TICK_TIME_STAMP				0x05
 
+#define TICK_TIMER_INVALID			0xFFFFFFFF
+
 #define TICK_TASK_PRIORITY_LOW		0x00
 #define TICK_TASK_PRIORITY_MEDIUM	0x01
 #define TICK_TASK_PRIORITY_HIGH		0x02
