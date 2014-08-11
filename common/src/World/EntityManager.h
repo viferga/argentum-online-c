@@ -73,7 +73,12 @@ void EntityManagerDestroy(struct EntityManagerType * EntityManager);
 ////////////////////////////////////////////////////////////
 /// Insert an entity into a manager
 ////////////////////////////////////////////////////////////
-void EntityManagerInsert(struct EntityManagerType * EntityManager, struct EntityType * Entity);
+uinteger EntityManagerInsert(struct EntityManagerType * EntityManager, struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Get an entity from a manager
+////////////////////////////////////////////////////////////
+struct EntityType * EntityManagerGet(struct EntityManagerType * EntityManager, uinteger Id);
 
 ////////////////////////////////////////////////////////////
 /// Remove an entity from a manager

@@ -37,11 +37,11 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define CAMERA_DEFAULT_SPRING	16.0f
-#define CAMERA_DEFAULT_DAMPING	8.0f
-#define CAMERA_DEFAULT_FOVX		80.0f
-#define CAMERA_DEFAULT_ZFAR		2500.0f
-#define CAMERA_DEFAULT_ZNEAR	1.0f
+#define CAMERA_DEFAULT_SPRING		16.0f
+#define CAMERA_DEFAULT_DAMPING		8.0f
+#define CAMERA_DEFAULT_FOVX			80.0f
+#define CAMERA_DEFAULT_ZFAR			2500.0f
+#define CAMERA_DEFAULT_ZNEAR		1.0f
 
 ////////////////////////////////////////////////////////////
 // Member data

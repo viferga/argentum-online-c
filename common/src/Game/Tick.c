@@ -143,6 +143,17 @@ void TickManagerAddTask(struct TickManagerType * TickManager, TickTaskEvent Init
 ////////////////////////////////////////////////////////////
 void TickManagerClearTask(struct TickManagerType * TickManager)
 {
+	struct TickTaskType * TickTaskIt;
+
+	// Remove from timer manager
+	TickManagerStop(TickManager);
+
+	// Call to each task destructor
+	ListForEach(TickManager->Tasks, TickTaskIt, struct TickTaskType)
+	{
+		TickTaskEventCall(TickTaskIt->Destroyer);
+	}
+
 	// Clear task list
 	ListClear(TickManager->Tasks);
 }
@@ -156,7 +167,15 @@ void TickManagerStart(struct TickManagerType * TickManager)
 	if (TickManager->TimerId == TICK_TIMER_INVALID)
 	{
 		// Add tick timer to the manager
-		TimerManagerAdd(TickManager->Interval, TickManager->TasksUpdaterImpl, true);
+		TickManager->TimerId = TimerManagerAdd(TickManager->Interval, TickManager->TasksUpdaterImpl, true);
+
+		// Running
+		TickManager->Pause = false;
+	}
+	else
+	{
+		// If it is registered, restart
+		TickManagerRestart(TickManager);
 	}
 }
 
@@ -165,7 +184,17 @@ void TickManagerStart(struct TickManagerType * TickManager)
 ////////////////////////////////////////////////////////////
 void TickManagerStop(struct TickManagerType * TickManager)
 {
+	if (!TickManager->Pause)
+	{
+		// Remove from manager
+		TimerManagerRemove(TickManager->TimerId);
 
+		// Set id to invalid
+		TickManager->TimerId = TICK_TIMER_INVALID;
+
+		// Stop
+		TickManager->Pause = true;
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -173,7 +202,17 @@ void TickManagerStop(struct TickManagerType * TickManager)
 ////////////////////////////////////////////////////////////
 void TickManagerRestart(struct TickManagerType * TickManager)
 {
+	if (TickManager->TimerId != TICK_TIMER_INVALID && TickManager->Pause)
+	{
+		// Remove from manager
+		TimerManagerRemove(TickManager->TimerId);
 
+		// Add tick timer to the manager
+		TickManager->TimerId = TimerManagerAdd(TickManager->Interval, TickManager->TasksUpdaterImpl, true);
+
+		// Running
+		TickManager->Pause = false;
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -213,76 +252,9 @@ void TickManagerUpdate(struct TickManagerType * TickManager)
 ////////////////////////////////////////////////////////////
 void TickManagerDestroy(struct TickManagerType * TickManager)
 {
+	// Clear tick manager
+	TickManagerClearTask(TickManager);
+
 	// Destroy task list
 	ListDestroy(TickManager->Tasks);
 }
-
-/*
-
-// implementation:
-
-struct SceneActionEventType
-{
-	uint32	Index;
-	uint8	Movement;
-};
-
-struct SceneActionQueueType
-{
-	List	Events;
-};
-
-void SceneManagerEventAttach(struct SceneActionQueueType * ActionQueue, uint32 Index, uint8 Movement)
-{
-	struct SceneActionEventType Action = { Index, Movement };
-
-	ListAppend(ActionQueue->Events, &Action);
-}
-
-TickFuncRet SceneActionEventHandler(TickData Data)
-{
-	struct SceneActionQueueType * ActionQueue = (struct SceneActionQueueType *)Data;
-
-	struct SceneActionEventType * ActionIt;
-
-	struct EntityType * EntityIt;
-
-	List UpdateEntityList;
-
-	// For each queued action
-	ListForEach(ActionQueue->Events, ActionIt, struct SceneActionEventType)
-	{
-		List WitnessList;
-
-		struct EntityType * WitnessIt;
-
-		// Find entity in the octree
-		struct EntityType * Entity = EntityManagerGet(ActionIt->Index);
-
-		// Update entity in the scene with specified action
-		SceneManagerEntityMove(Entity, Movement, WitnessList);
-
-		// Append entity to each witness
-		ListForEach(WitnessList, WitnessIt, struct EntityType)
-		{
-			// Append to witness the updated entity
-			EntityManagerAppendUpdate(WitnessIt, Entity);
-		}
-	}
-
-	// Get entities need to be updated
-	EntityManagerGetUpdateList(UpdateEntityList);
-
-	// For each entity needs update
-	ListForEach(UpdateEntityList, EntityIt, struct EntityType)
-	{
-		// Get user attached to entity (player)
-		// EntityIt->Attr...
-
-		// Send world update packet
-		// PacketSendWorldUpdate(User);
-	}
-	
-}
-
-*/

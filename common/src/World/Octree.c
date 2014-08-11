@@ -29,6 +29,13 @@
 #include <World/Octree.h>
 #include <System/Memory/General.h>
 
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Create an octree structure
+////////////////////////////////////////////////////////////
 struct OctreeType * OctreeCreate()
 {
 	struct OctreeType * Octree = (struct OctreeType*)MemoryAllocate(sizeof(struct OctreeType));
@@ -50,6 +57,10 @@ struct OctreeType * OctreeCreate()
 
 	return NULL;
 }
+
+////////////////////////////////////////////////////////////
+/// Initialize an octree specifieng it's properties
+////////////////////////////////////////////////////////////
 struct OctreeType * OctreeInitialize(struct OctreeType * Octree, struct OctreeType * Parent,
 									 struct BoundingBox * Box, uint32 Depth, uint32 Type)
 {
@@ -78,6 +89,9 @@ struct OctreeType * OctreeInitialize(struct OctreeType * Octree, struct OctreeTy
 	return Octree;
 }
 
+////////////////////////////////////////////////////////////
+/// Reset the octree
+////////////////////////////////////////////////////////////
 struct OctreeType * OctreeReset(struct OctreeType * Octree)
 {
 	uint32 i;
@@ -100,6 +114,9 @@ struct OctreeType * OctreeReset(struct OctreeType * Octree)
 	return Octree;
 }
 
+////////////////////////////////////////////////////////////
+/// Destroy octree structure
+////////////////////////////////////////////////////////////
 void OctreeDestroy(struct OctreeType * Octree)
 {
 	if (OctreeHasChildren(Octree))
@@ -122,6 +139,9 @@ void OctreeDestroy(struct OctreeType * Octree)
 	Deallocate(Octree);
 }
 
+////////////////////////////////////////////////////////////
+/// Update entities contained in the octree
+////////////////////////////////////////////////////////////
 void OctreeUpdate(struct OctreeType * Octree, float ElapsedTime)
 {
 	if (Octree->Type != OCTREE_NODE_TYPE_LEAF && Octree->Type != OCTREE_NODE_TYPE_NULL)
@@ -151,6 +171,9 @@ void OctreeUpdate(struct OctreeType * Octree, float ElapsedTime)
 	}
 }
 
+////////////////////////////////////////////////////////////
+/// Check if octree node has children nodes
+////////////////////////////////////////////////////////////
 bool OctreeHasChildren(struct OctreeType * Octree)
 {
 	return (bool)(Octree &&
@@ -159,6 +182,9 @@ bool OctreeHasChildren(struct OctreeType * Octree)
 				 (Octree->Type == OCTREE_NODE_TYPE_ROOT && Octree->Child[0] != NULL)));
 }
 
+////////////////////////////////////////////////////////////
+/// Moves all entities into its children
+////////////////////////////////////////////////////////////
 void OctreeSpawnEntity(struct OctreeType * Octree)
 {
 	if (OctreeHasChildren(Octree) && Octree->List && Octree->List->Size > 0)
@@ -186,6 +212,9 @@ void OctreeSpawnEntity(struct OctreeType * Octree)
 	}
 }
 
+////////////////////////////////////////////////////////////
+/// Collect all entities of an octree
+////////////////////////////////////////////////////////////
 void OctreeCollectEntity(struct OctreeType * Octree, struct EntityList * List)
 {
 	if (Octree && List)
@@ -217,6 +246,9 @@ void OctreeCollectEntity(struct OctreeType * Octree, struct EntityList * List)
 	}
 }
 
+////////////////////////////////////////////////////////////
+/// Create new children in an octree
+////////////////////////////////////////////////////////////
 void OctreeCreateChildren(struct OctreeType * Octree)
 {
 	if (!OctreeHasChildren(Octree))
@@ -250,6 +282,9 @@ void OctreeCreateChildren(struct OctreeType * Octree)
 	}
 }
 
+////////////////////////////////////////////////////////////
+/// Destroy recursively all children of an octree
+////////////////////////////////////////////////////////////
 void OctreeDestroyChildren(struct OctreeType * Octree)
 {
 	if (OctreeHasChildren(Octree))
@@ -276,6 +311,9 @@ void OctreeDestroyChildren(struct OctreeType * Octree)
 	}
 }
 
+////////////////////////////////////////////////////////////
+/// Add entity into an octree
+////////////////////////////////////////////////////////////
 void OctreeAddEntity(struct OctreeType * Octree, struct EntityType * Entity)
 {
 	if (!OctreeHasChildren(Octree) &&
@@ -306,6 +344,9 @@ void OctreeAddEntity(struct OctreeType * Octree, struct EntityType * Entity)
 	}
 }
 
+////////////////////////////////////////////////////////////
+/// Remove entity from an octree
+////////////////////////////////////////////////////////////
 void OctreeRemoveEntity(struct OctreeType * Octree, struct EntityType * Entity)
 {
 	// todo: debug
@@ -335,10 +376,12 @@ void OctreeRemoveEntity(struct OctreeType * Octree, struct EntityType * Entity)
 	}
 }
 
-void OctreeGetPotentialCollisions(struct OctreeType * Octree, struct EntityList * List, struct EntityType * Entity)
+////////////////////////////////////////////////////////////
+/// Get potential collisions related to entity in octree
+////////////////////////////////////////////////////////////
+void OctreeGetPotentialCollisions(struct OctreeType * Octree, List EntityRefList, struct EntityType * Entity)
 {
 	// todo: debug
-
 	if (Octree && List && Entity)
 	{
 		if (BoundingBoxCollisionCube(Entity->Box, &Octree->Center, Octree->Radius))

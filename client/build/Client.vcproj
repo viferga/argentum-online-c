@@ -1391,6 +1391,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\common\src\World\General.h"
+					>
+				</File>
+				<File
 					RelativePath="..\..\common\src\World\Light.h"
 					>
 				</File>

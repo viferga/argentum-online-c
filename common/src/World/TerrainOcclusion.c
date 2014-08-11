@@ -43,17 +43,17 @@ struct TerrainOcclusionNode
 
 struct TerrainOcclusionType
 {
-	integer							Sectors;
-	integer							SubSectors;
+	uinteger						Sectors;
+	uinteger						SubSectors;
 	float *							SectorTrigTable;
 	float *							SubSectorTrigTable;
-	integer							MaxPoints;
+	uinteger						MaxPoints;
 	integer *						Points;
 	integer	*						HorizonPoints;
 	uinteger						NodeCount;
 	struct TerrainOcclusionNode *	NodeList;
-	integer							AveragePointsRequired;
-	integer							MaxPointsRequired;
+	uinteger						AveragePointsRequired;
+	uinteger						MaxPointsRequired;
 };
 
 struct TerrainOcclusionResourceStreamType
@@ -110,7 +110,6 @@ void TerrainOcclusionPerpProject(struct TerrainOcclusionType * Occlusion, struct
 	Result->y = Point->y;
 }
 
-/*
 void TerrainOcclusionFindHorizon(struct TerrainType * Terrain, struct Vector3i * Point, struct Vector2i * Direction,
 								 float * Distance, float * Elevation, struct Vector3i * Coordinates)
 {
@@ -224,38 +223,48 @@ void TerrainOcclusionFindHorizon(struct TerrainType * Terrain, struct Vector3i *
 	}
 }
 
-void TerrainOcclusionFindSectorHorizon(struct TerrainType * Terrain, struct Vector2i * Point,
+void TerrainOcclusionFindSectorHorizon(struct TerrainOcclusionType * Occlusion, struct Vector3i * Point,
 									   uinteger Sector, float * Distance, float * Elevation,
 									   struct Vector2i * MinHorizonPoint)
 {
+	uinteger i;
+
+
 	// <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-	int j, dx, dy;
+	int dx, dy;
 	float s, c, dist, elevation;
 	int hp[3];
 
 	// For each sub-sector
-	for (j = 0; j < l->subSectors; j++) {
+	for (i = 0; i < Occlusion->SubSectors; i++) {
 
 		// Find the horizon point
-		s = l->subSectorTrig[2*(i*l->subSectors + j) + 0];
-		c = l->subSectorTrig[2*(i*l->subSectors + j) + 1];
+		s = l->subSectorTrig[2*(Sector * l->subSectors + i) + 0];
+		c = l->subSectorTrig[2*(Sector * l->subSectors + i) + 1];
 		dx = (int)floor(c*l->hmSize + 0.5f);
 		dy = (int)floor(s*l->hmSize + 0.5f);
-		lscvis_findHorizon(l, p, dx, dy, &dist, &elevation, hp);
+
+		TerrainOcclusionFindHorizon(l, Point, dx, dy, &dist, &elevation, hp);
 
 		// Save the minimum elevation horizon point at
 		//   the greatest distance in the return variables
-		if (!j) {
-			*e = elevation;
-			*d = dist;
+		if (!i)
+		{
+			*Elevation = elevation;
+			*Distance = dist;
 			hmin[0] = hp[0];
 			hmin[1] = hp[1];
 		}
-		else {
-			if (elevation < *e)
-				*e = elevation;
-			if (dist > *d) {
-				*d = dist;
+		else
+		{
+			if (elevation < *Elevation)
+			{
+				*Elevation = elevation;
+			}
+
+			if (dist > *d)
+			{
+				*Distance = dist;
 				hmin[0] = hp[0];
 				hmin[1] = hp[1];
 			}
@@ -263,7 +272,7 @@ void TerrainOcclusionFindSectorHorizon(struct TerrainType * Terrain, struct Vect
 	}
 
 	// Calculate z for the returned distance and elevation
-	hmin[2] = (int)floor((*d)*(*e) + p[2]);
+	hmin[2] = (int)floor((*Distance) * (*Elevation) + Point->z);
 }
 
 
@@ -298,4 +307,4 @@ void TerrainOcclusionCalcHorizonPoints(struct TerrainType * Terrain, struct Vect
 			hp += 2;
 		}
 	}
-}*/
+}

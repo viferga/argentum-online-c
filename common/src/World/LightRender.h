@@ -32,19 +32,15 @@
 #include <World/Light.h>
 
 ////////////////////////////////////////////////////////////
-// Data structure
+// Member Data
 ////////////////////////////////////////////////////////////
 struct LightRenderType
 {
-	struct LightType Light;
-
-	uinteger DisplayList;
-
-	uinteger FrontShadowFBOId;
-	uinteger FrontShadowTextureId;
-
-	uinteger BackShadowFBOId;
-	uinteger BackShadowTextureId;
+	uinteger			DisplayList;
+	uinteger			FrontShadowFBOId;
+	uinteger			FrontShadowTextureId;
+	uinteger			BackShadowFBOId;
+	uinteger			BackShadowTextureId;
 };
 
 ////////////////////////////////////////////////////////////

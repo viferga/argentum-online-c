@@ -34,6 +34,7 @@
 ////////////////////////////////////////////////////////////
 // Project definitions
 ////////////////////////////////////////////////////////////
+#define APPLICATION_CLIENT
 #define APPLICATION_NAME			"Argentum Online C Client"
 #define APPLICATION_VERSION			"0.1.0"
 #define APPLICATION_COMPANY			"Parra Studios"

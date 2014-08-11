@@ -81,7 +81,6 @@ void OctreeRender(struct OctreeType * Octree, struct CameraType * Camera, bool D
 				glColor3f(1.0f, 1.0f, 1.0f);
 			}
 
-
 			OctreeRenderDebug(&Octree->Box->Center, (float)Distance * 0.5f);
 		}
 	}

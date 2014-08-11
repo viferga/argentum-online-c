@@ -29,8 +29,8 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <World/EntityManager.h>
 #include <System/DataTypes/List.h>
+#include <World/EntityManager.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -134,5 +134,10 @@ void OctreeAddEntity(struct OctreeType * Octree, struct EntityType * Entity);
 /// Remove entity from an octree
 ////////////////////////////////////////////////////////////
 void OctreeRemoveEntity(struct OctreeType * Octree, struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Get potential collisions related to entity in octree
+////////////////////////////////////////////////////////////
+void OctreeGetPotentialCollisions(struct OctreeType * Octree, List EntityRefList, struct EntityType * Entity);
 
 #endif // WORLD_OCTREE_H

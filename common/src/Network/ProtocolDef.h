@@ -112,7 +112,9 @@
 // Protocol packet data constraits
 ////////////////////////////////////////////////////////////
 #define NETWORK_TYPE_LOGIN_REQUEST_LENGTH	0x10	///< Size of MD5 code
+#define NETWORK_TYPE_WORLD_CREATE_LENGTH	0x08	///< Max number of create entities per packet
 #define NETWORK_TYPE_WORLD_UPDATE_LENGTH	0x08	///< Max number of update entities per packet
+#define NETWORK_TYPE_WORLD_DESTROY_LENGTH	0x08	///< Max number of destroy entities per packet
 #define NETWORK_TYPE_WORLD_MODIFY_LENGTH	0x09	///< Max number of modify entities per packet
 #define NETWORK_TYPE_WORLD_DOWNLOAD_LENGTH	0x80	///< Size of the url of remote http download server
 
