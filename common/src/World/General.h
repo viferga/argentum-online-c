@@ -29,30 +29,12 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Config.h>
-
-////////////////////////////////////////////////////////////
-// Definitions
-////////////////////////////////////////////////////////////
-#define WORLD_BUILD_NONE			0x01 << 0x00
-#define WORLD_BUILD_COLLISION		0x01 << 0x01
-#define WORLD_BUILD_RENDER			0x01 << 0x02
-#define WORLD_BUILD_OCCLUSION		0x01 << 0x03
-
-#ifdef APPLICATION_CLIENT
-#	define WORLD_BUILD_TYPE		WORLD_BUILD_COLLISION | WORLD_BUILD_RENDER | WORLD_BUILD_OCCLUSION
-#elif defined(APPLICATION_SERVER)
-#	define WORLD_BUILD_TYPE		WORLD_BUILD_COLLISION
-#elif defined(APPLICATION_SCENE_EDITOR)
-#	define WORLD_BUILD_TYPE		WORLD_BUILD_COLLISION | WORLD_BUILD_RENDER | WORLD_BUILD_OCCLUSION
-#else
-#	define WORLD_BUILD_TYPE		WORLD_BUILD_NONE
-#endif
+#include <World/Build.h>
 
 ////////////////////////////////////////////////////////////
 // World Headers
 ////////////////////////////////////////////////////////////
-#if !(WORLD_BUILD_TYPE & WORLD_BUILD_NONE)
+#if WORLD_BUILD()
 
 #	include <World/Entity.h>
 #	include <World/EntityManager.h>
@@ -73,13 +55,18 @@
 
 #	include <World/Point.h>
 
-#	if (WORLD_BUILD_TYPE & WORLD_BUILD_COLLISION)
+/*
+todo: move Alias{Collision, Render, Occlusion} to parent file
+
+#	if WORLD_BUILD_CHECK(WORLD_BUILD_COLLISION)
 
 #		include <World/ModelCollision.h>
 #		include <World/Octree.h>
 #		include <World/TerrainCollision.h>
 
-#	elif (WORLD_BUILD_TYPE & WORLD_BUILD_RENDER)
+#	endif
+
+#	if WORLD_BUILD_CHECK(WORLD_BUILD_RENDER)
 
 #		include <World/EntityRender.h>
 #		include <World/LightRender.h>
@@ -87,11 +74,14 @@
 #		include <World/OctreeRender.h>
 #		include <World/TerrainRender.h>
 
-#	elif (WORLD_BUILD_TYPE & WORLD_BUILD_OCCLUSION)
+#	endif
+
+#	if WORLD_BUILD_CHECK(WORLD_BUILD_OCCLUSION)
 
 #		include <World/TerrainOcclusion.h>
 
 #	endif
+*/
 
 #	include <World/Scene.h>
 #	include <World/SceneLoader.h>

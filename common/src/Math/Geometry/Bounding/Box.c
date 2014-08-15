@@ -314,6 +314,21 @@ bool BoundingBoxCollisionLine(struct BoundingBox * Box, struct Vector3f * p0, st
 	return true;
 }
 
+
+////////////////////////////////////////////////////////////
+/// Check if a bounding box is colliding with a ray
+////////////////////////////////////////////////////////////
+bool BoundingBoxCollisionRay(struct BoundingBox * Box, struct RayType * Ray)
+{
+	struct Vector3f RayDelta;
+
+	Vector3fMultiplyEx(&RayDelta, &Ray->Direction, Ray->Length);
+
+	// todo
+
+	return false;
+}
+
 ////////////////////////////////////////////////////////////
 /// Distance squared to a point from the box (arvos algorithm)
 ////////////////////////////////////////////////////////////

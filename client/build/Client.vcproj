@@ -592,6 +592,10 @@
 						>
 					</File>
 					<File
+						RelativePath="..\..\common\src\Math\Geometry\Ray.c"
+						>
+					</File>
+					<File
 						RelativePath="..\..\common\src\Math\Geometry\Rect.c"
 						>
 					</File>
@@ -1234,6 +1238,10 @@
 						>
 					</File>
 					<File
+						RelativePath="..\..\common\src\Math\Geometry\Ray.h"
+						>
+					</File>
+					<File
 						RelativePath="..\..\common\src\Math\Geometry\Rect.h"
 						>
 					</File>
@@ -1374,6 +1382,10 @@
 			<Filter
 				Name="World"
 				>
+				<File
+					RelativePath="..\..\common\src\World\Build.h"
+					>
+				</File>
 				<File
 					RelativePath="..\..\common\src\World\Camera.h"
 					>

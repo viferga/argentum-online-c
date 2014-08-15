@@ -28,21 +28,21 @@
 ////////////////////////////////////////////////////////////
 #include <World/Terrain.h>
 
-////////////////////////////////////////////////////////////
-// Member data
-////////////////////////////////////////////////////////////
-struct TerrainType
-{
-	uinteger					HeightMapSize;			//< Height map size (2^n)
-	uinteger					PatchSize;				//< Patch size (2^p)
-	uinteger					HeightMapTile;			//< Tiles in xy height map
-	uinteger					PatchTile;				//< Patches per heightmap side
-	uinteger					Levels;					//< Number of levels in a patch
-	struct Vector3f				Scale;					//< Scale vector
-	float						ErrorMetric;			//< Patch screen error
-	uint8 *						HeightMap;				//< Height map data
-	uint8 *						Data;					//< Data memory chunk
-	struct TerrainPatchType		Patches;				//< Patches of terrain
-	integer *					Quadtree;				//< Implicit quadtree
-};
 
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Create a terrain
+////////////////////////////////////////////////////////////
+struct TerrainType * TerrainCreate()
+{
+	struct TerrainType * Terrain = (struct TerrainType *)Allocate(SIZEOF_TERRAIN());
+	
+	// Initialize terrain
+	// ...
+	
+	return Terrain;
+}

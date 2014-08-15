@@ -29,9 +29,9 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Types.h>
 #include <Math/Geometry/Vector.h>
 #include <Math/Geometry/Plane.h>
+#include <Math/Geometry/Ray.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -125,6 +125,11 @@ uint32 BoundingBoxCollisionFrustum(struct BoundingBox * Box, struct FrustumType 
 /// Check if a bounding box is colliding with a line
 ////////////////////////////////////////////////////////////
 bool BoundingBoxCollisionLine(struct BoundingBox * Box, struct Vector3f * p0, struct Vector3f * p1, float * s0, float * s1);
+
+////////////////////////////////////////////////////////////
+/// Check if a bounding box is colliding with a ray
+////////////////////////////////////////////////////////////
+bool BoundingBoxCollisionRay(struct BoundingBox * Box, struct RayType * Ray);
 
 ////////////////////////////////////////////////////////////
 /// Distance squared to a point from the box (arvos algorithm)
