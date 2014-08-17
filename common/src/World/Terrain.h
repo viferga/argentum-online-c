@@ -30,7 +30,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <World/Build.h>
-
+#include <Math/Geometry/Vector.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -40,44 +40,64 @@
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct TerrainPatchType;
+#if WORLD_BUILD_IS(WORLD_BUILD_TYPE_BASE)
 
-struct TerrainType
-{
-	uinteger					HeightMapSize;			//< Height map size (2^n)
-	uinteger					PatchSize;				//< Patch size (2^p)
-	uinteger					HeightMapTile;			//< Tiles in xy height map
-	uinteger					PatchTile;				//< Patches per heightmap side
-	uinteger					Levels;					//< Number of levels in a patch
-	struct Vector3f				Scale;					//< Scale vector
-	float						ErrorMetric;			//< Patch screen error
-	uint8 *						HeightMap;				//< Height map data
-	uint8 *						Data;					//< Data memory chunk
-	struct TerrainPatchType		Patches;				//< Patches of terrain
-	integer *					Quadtree;				//< Implicit quadtree
-};
+	struct TerrainPatchType
+	{
+		// ...
+	};
+
+	struct TerrainType
+	{
+		uinteger					HeightMapSize;			//< Height map size (2^n)
+		uinteger					PatchSize;				//< Patch size (2^p)
+		uinteger					HeightMapTile;			//< Tiles in xy height map
+		uinteger					PatchTile;				//< Patches per heightmap side
+		uinteger					Levels;					//< Number of levels in a patch
+		struct Vector3f				Scale;					//< Scale vector
+		float						ErrorMetric;			//< Patch screen error
+		uint8 *						HeightMap;				//< Height map data
+		uint8 *						Data;					//< Data memory chunk
+		struct TerrainPatchType		Patches;				//< Patches of terrain
+		integer *					Quadtree;				//< Implicit quadtree
+	};
+
+#endif
 
 ////////////////////////////////////////////////////////////
 // Terrain includes
 ////////////////////////////////////////////////////////////
-#if WORLD_BUILD_CHECK(WORLD_BUILD_COLLISION)
+#if WORLD_BUILD_IS(WORLD_BUILD_TYPE_COLLISION)
 #	include <World/TerrainCollision.h>
 #endif
 
-#if WORLD_BUILD_CHECK(WORLD_BUILD_RENDER)
+#if WORLD_BUILD_IS(WORLD_BUILD_TYPE_PHYSICS)
+//#	include <World/TerrainPhysics.h>
+	struct TerrainPhysicsType
+	{
+		bool TODO;
+	};
+#endif
+
+#if WORLD_BUILD_IS(WORLD_BUILD_TYPE_RENDER)
 #	include <World/TerrainRender.h>
 #endif
 
-#if WORLD_BUILD_CHECK(WORLD_BUILD_OCCLUSION)
+#if WORLD_BUILD_IS(WORLD_BUILD_TYPE_OCCLUSION)
 #	include <World/TerrainOcclusion.h>
 #endif
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct TerrainControlType
+struct TerrainInterfaceType
 {
 	struct TerrainType			Terrain;
+};
+
+struct TerrainControlType
+{
+	struct TerrainInterfaceType	Base;
 	struct TerrainCollisionType Collision;
 	struct TerrainPhysicsType	Physics;
 };
@@ -89,35 +109,57 @@ struct TerrainRepresentationType
 	struct TerrainOcclusionType Occlusion;
 };
 
-#if WORLD_BUILD_CONTROL()
-#	define SIZEOF_TERRAIN() (sizeof(struct TerrainControlType))
-#else if WORLD_BUILD_REPRESENTATION()
-#	define SIZEOF_TERRAIN() (sizeof(struct TerrainRepresentationType))
-#endif
-
 ////////////////////////////////////////////////////////////
 // Macros
 ////////////////////////////////////////////////////////////
-#if WORLD_BUILD_CONTROL()
-#	define TerrainBase(Terrain)		(struct TerrainControlType *)(Terrain)
-#else if WORLD_BUILD_REPRESENTATION()
-#	define TerrainBase(Terrain)		(struct TerrainRepresentationType *)(Terrain)
+#if WORLD_BUILD_CHECK(WORLD_BUILD_INTERFACE())
+#	define SIZEOF_TERRAIN		(sizeof(struct TerrainInterfaceType))
+#	define OFFSET_OF_TERRAIN	(OffsetOf(struct TerrainInterfaceType, Terrain))
+#	define TerrainBase(Terrain)	(struct TerrainInterfaceType *)(((int8*)Terrain) - OFFSET_OF_TERRAIN)
+#elif WORLD_BUILD_CHECK(WORLD_BUILD_CONTROL())
+#	define SIZEOF_TERRAIN		(sizeof(struct TerrainControlType))
+#	define OFFSET_OF_BASE		(OffsetOf(struct TerrainControlType, Base))
+#	define OFFSET_OF_TERRAIN	(OFFSET_OF_BASE + OffsetOf(struct TerrainInterfaceType, Terrain))
+#	define OFFSET_OF_COLLISION	(OffsetOf(struct TerrainControlType, Collision))
+#	define OFFSET_OF_PHYSICS	(OffsetOf(struct TerrainControlType, Physics))
+#	define TerrainBase(Terrain)	(struct TerrainControlType *)(((int8*)Terrain) - OFFSET_OF_TERRAIN)
+#elif WORLD_BUILD_CHECK(WORLD_BUILD_REPRESENTATION())
+#	define SIZEOF_TERRAIN		(sizeof(struct TerrainRepresentationType))
+#	define OFFSET_OF_CONTROL	(OffsetOf(struct TerrainRepresentationType, Control))
+#	define OFFSET_OF_RENDER		(OffsetOf(struct TerrainRepresentationType, Render))
+#	define OFFSET_OF_OCCLUSION	(OffsetOf(struct TerrainRepresentationType, Occlusion))
+#	define OFFSET_OF_BASE		(OFFSET_OF_CONTROL + OffsetOf(struct TerrainControlType, Base))
+#	define OFFSET_OF_COLLISION	(OFFSET_OF_CONTROL + OffsetOf(struct TerrainControlType, Collision))
+#	define OFFSET_OF_PHYSICS	(OFFSET_OF_CONTROL + OffsetOf(struct TerrainControlType, Collision))
+#	define OFFSET_OF_TERRAIN	(OFFSET_OF_CONTROL + OFFSET_OF_BASE + OffsetOf(struct TerrainInterfaceType, Terrain))
+#	define TerrainBase(Terrain)	(struct TerrainRepresentationType *)(((int8*)Terrain) - OFFSET_OF_TERRAIN)
 #else
-#	define TerrainBase(Terrain)		(Terrain)
+#	define TerrainBase(Terrain)	(Terrain)
 #endif
 
-// @todo: improve it with sizeoffset
+#if WORLD_BUILD_CHECK(WORLD_BUILD_INTERFACE()) || \
+	WORLD_BUILD_CHECK(WORLD_BUILD_CONTROL()) || \
+	WORLD_BUILD_CHECK(WORLD_BUILD_REPRESENTATION())
+//	Nothing here by now (there is only one attribute in TerrainBaseType
+//	so, no need to access Terrain -> Terrain)
+#endif
 
-#define TerrainCollision(Terrain)	(struct TerrainCollisionType *)(((uint8 *)Terrain) + sizeof(struct TerrainType))
+#if WORLD_BUILD_CHECK(WORLD_BUILD_CONTROL()) || \
+	WORLD_BUILD_CHECK(WORLD_BUILD_REPRESENTATION())
+#	define TerrainCollision(Terrain)	(struct TerrainCollisionType *)(((int8*)Terrain) - \
+										OFFSET_OF_TERRAIN + OffsetOf(struct TerrainControlType, Collision))
 
-#define TerrainPhysics(Terrain)		(struct TerrainPhysicsType *)(((uint8 *)Terrain) + \
-									sizeof(struct TerrainType) + sizeof(struct TerrainCollision))
+#	define TerrainPhysics(Terrain)		(struct TerrainPhysicsType *)(((int8*)Terrain) - \
+										OFFSET_OF_TERRAIN + OffsetOf(struct TerrainControlType, Physics))
+#endif
 
-#define TerrainRender(Terrain)		(struct TerrainRenderType *)(((uint8 *)Terrain) + \
-									sizeof(struct TerrainControlType))
+#if WORLD_BUILD_CHECK(WORLD_BUILD_REPRESENTATION())
+#	define TerrainRender(Terrain)		(struct TerrainRenderType *)(((int8*)Terrain) - \
+										OFFSET_OF_TERRAIN + OffsetOf(struct TerrainRepresentationType, Render))
 
-#define TerrainOcclusion(Terrain)	(struct TerrainRenderType *)(((uint8 *)Terrain) + \
-									sizeof(struct TerrainControlType) + sizeof(struct TerrainRenderType))
+#	define TerrainOcclusion(Terrain)	(struct TerrainOcclusionType *)(((int8*)Terrain) - \
+										OFFSET_OF_TERRAIN + OffsetOf(struct TerrainRepresentationType, Occlusion))
+#endif
 
 ////////////////////////////////////////////////////////////
 // Methods

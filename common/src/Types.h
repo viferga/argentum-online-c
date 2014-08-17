@@ -165,10 +165,10 @@ cassert(sizeof(float64) == 8);
 // Generic pointer macros
 ////////////////////////////////////////////////////////////
 #ifndef NULL
-#	ifdef __cplusplus
-#		define NULL (0)
-#	else
+#	ifndef __cplusplus
 #		define NULL	((void *)0)
+#	else
+#		define NULL (0)
 #	endif
 #endif
 
@@ -182,23 +182,33 @@ cassert(sizeof(float64) == 8);
 ////////////////////////////////////////////////////////////
 // Generic offset evaluator macro
 ////////////////////////////////////////////////////////////
-#ifndef sizeoffset
-#	if COMPILER_TYPE == COMPILER_GNUC
-#		define sizeoffset(type, member) __builtin_offsetof(type, member)
+#ifndef OffsetOf
+#	if (COMPILER_TYPE == COMPILER_GNUC && COMPILER_VERSION >= 400)
+#		define OffsetOf(Type, Member) __builtin_offsetof(Type, Member)
 #	else
 #		if ARCH_TYPE == ARCHITECTURE_64
-#			define sizeoffset(type, member) ((uint32)((ptrdiff_t)&(((type*)0)->member)))
+#			define OffsetOf(Type, Member) ((int64)(&(((Type*)0)->Member))
 #		else
-#			define sizeoffset(type, member) ((uint32)(&((type*)0)->member))
+#			define OffsetOf(Type, Member) ((int32)(&((Type*)0)->Member))
 #		endif
+#	endif
+#endif
+
+#ifndef ContainerOf
+#	if (COMPILER_TYPE == COMPILER_GNUC)
+#		define ContainerOf(Ptr, Type, Member) ({ \
+		const typeof(((Type*)0)->Member) * _Ptr = (Ptr); \
+		(Type*)((int8*)_Ptr - OffsetOf(Type, Member)); })
+#	else
+#		define ContainerOf(Ptr, Type, Member) do { /* ... */ } while (0)
 #	endif
 #endif
 
 ////////////////////////////////////////////////////////////
 // Generic function parameter evaluator macro (avoid warning)
 ////////////////////////////////////////////////////////////
-#ifndef unused_param
-#	define unused_param(arg) do { (void)arg; } while (0)
+#ifndef UnusedParam
+#	define UnusedParam(arg) do { (void)arg; } while (0)
 #endif
 
 #endif // TYPES_H

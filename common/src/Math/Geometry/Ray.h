@@ -43,21 +43,21 @@ struct RayType
 {
 	struct Vector3f		Origin;
 	struct Vector3f		Direction;
-	float				Length
+	float				Length;
 };
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
-void RayInitialize(struct RayType * Ray, struct Vector3f * Origin, struct Vector3f * Direction);
+struct RayType * RayInitialize(struct RayType * Ray, struct Vector3f * Origin, struct Vector3f * Direction);
 
-void RaySet(struct Vector3f * PositionA, struct Vector3f * PositionB);
+struct RayType * RaySet(struct RayType * Ray, struct Vector3f * PositionA, struct Vector3f * PositionB);
 
 struct Vector3f * RaySetOrigin(struct RayType * Ray, struct Vector3f * Origin);
 
 struct Vector3f * RaySetDirection(struct RayType * Ray, struct Vector3f * Direction);
 
-struct Vector3f * RaySetLength(struct RayType * Ray, float Length);
+float RaySetLength(struct RayType * Ray, float Length);
 
 #endif // MATH_GEOMETRY_RAY_H

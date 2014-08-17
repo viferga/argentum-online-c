@@ -61,8 +61,7 @@
 
 #include <Gui/WindowManager.h>		///< GUI includes
 
-#include <Scene/SceneManager.h>		///< Scene includes
-#include <Scene/Entity.h>
+#include <World/SceneManager.h>		///< World includes
 
 struct SceneType * Scene;
 struct Timer AppTimer;

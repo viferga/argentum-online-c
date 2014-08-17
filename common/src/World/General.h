@@ -56,7 +56,7 @@
 #	include <World/Point.h>
 
 /*
-todo: move Alias{Collision, Render, Occlusion} to parent file
+todo: move NameAlias{Collision, Render, Occlusion} to child file
 
 #	if WORLD_BUILD_CHECK(WORLD_BUILD_COLLISION)
 
@@ -72,13 +72,13 @@ todo: move Alias{Collision, Render, Occlusion} to parent file
 #		include <World/LightRender.h>
 #		include <World/ModelRender.h>
 #		include <World/OctreeRender.h>
-#		include <World/TerrainRender.h>
+//#		include <World/TerrainRender.h>
 
 #	endif
 
 #	if WORLD_BUILD_CHECK(WORLD_BUILD_OCCLUSION)
 
-#		include <World/TerrainOcclusion.h>
+//#		include <World/TerrainOcclusion.h>
 
 #	endif
 */

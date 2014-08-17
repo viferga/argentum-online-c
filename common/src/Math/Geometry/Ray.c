@@ -32,16 +32,18 @@
 // Methods
 ////////////////////////////////////////////////////////////
 
-void RayInitialize(struct RayType * Ray, struct Vector3f * Origin, struct Vector3f * Direction)
+struct RayType * RayInitialize(struct RayType * Ray, struct Vector3f * Origin, struct Vector3f * Direction)
 {
 	RaySetOrigin(Ray, Origin);
 
 	RaySetDirection(Ray, Direction);
 
 	RaySetLength(Ray, RAY_DEFAULT_LENGTH);
+
+	return Ray;
 }
 
-void RaySet(struct Vector3f * PositionA, struct Vector3f * PositionB)
+struct RayType * RaySet(struct RayType * Ray, struct Vector3f * PositionA, struct Vector3f * PositionB)
 {
 	struct Vector3f Direction;
 
@@ -52,13 +54,15 @@ void RaySet(struct Vector3f * PositionA, struct Vector3f * PositionB)
 	RaySetDirection(Ray, &Direction);
 
 	RaySetLength(Ray, Vector3fLength(&Direction));
+
+	return Ray;
 }
 
 struct Vector3f * RaySetOrigin(struct RayType * Ray, struct Vector3f * Origin)
 {
 	Vector3fCopy(&Ray->Origin, Origin);
 
-	return Ray;
+	return &Ray->Origin;
 }
 
 struct Vector3f * RaySetDirection(struct RayType * Ray, struct Vector3f * Direction)
@@ -67,15 +71,15 @@ struct Vector3f * RaySetDirection(struct RayType * Ray, struct Vector3f * Direct
 
 	Vector3fNormalize(&Ray->Direction);
 
-	return Ray;
+	return &Ray->Direction;
 }
 
-struct Vector3f * RaySetLength(struct RayType * Ray, float Length)
+float RaySetLength(struct RayType * Ray, float Length)
 {
 	if (Length > 0.0f)
 	{
 		Ray->Length = Length;
 	}
 
-	return Ray;
+	return Length;
 }

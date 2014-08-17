@@ -187,16 +187,16 @@
 /// Identify supported assembly language
 ////////////////////////////////////////////////////////////
 
-// todo
+// @todo
 #define ASM_SYNTAX_TYPE ASM_SYNTAX_UNKNOWN
 
 #if (ARCH_TYPE == ARCH_IA32) || (ARCH_TYPE == ARCH_AMD64)
-#	if (COMPILER_TYPE == COMPILER_GNU)
+#	if (COMPILER_TYPE == COMPILER_GNUC)
 		// GCC assembler
 #	elif (COMPILER_TYPE == COMPILER_SUNPRO)
 		// GCC-compatible assembler
 #	endif
-//#elif (COMPILER_TYPE == COMPILER_GNU) && (COMPILER_VERSION >= compiler_version_build(4, 0, 1))
+#elif (COMPILER_TYPE == COMPILER_GNUC) && (COMPILER_VERSION >= 401)
 	// GCC 4.0.1 intrinsic
 #endif
 
