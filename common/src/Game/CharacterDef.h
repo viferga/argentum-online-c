@@ -92,9 +92,9 @@ enum CharacterMovement
 													(Movement & MoveLeftRight) || \
 													(Movement & MoveInvalid) ))
 
-#define CharacterMovementCheck(Status, Movement)	((bool)(Status & Movement))
+#define CharacterMovementCheck(Status, Movement)	((bool)(Status & Movement) || (Status == MoveNot))
 
-#define CharacterMovementChanged(Previous, Next)	((bool)(Previous ^ Next))
+#define CharacterMovementIs(Status, Movement)		((bool)((Status ^ Movement) == 0))
 
 struct CharacterData
 {

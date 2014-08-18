@@ -38,7 +38,7 @@
 uint32 CharacterMove(uint32 Previous, uint32 Key, bool Pressed)
 {
 	// Status Not
-	if (CharacterMovementCheck(Previous, MoveNot))
+	if (CharacterMovementIs(Previous, MoveNot))
 	{
 		if (Pressed)
 		{
@@ -64,7 +64,7 @@ uint32 CharacterMove(uint32 Previous, uint32 Key, bool Pressed)
 	}
 
 	// Status Up
-	if (CharacterMovementCheck(Previous, MoveUp))
+	if (CharacterMovementIs(Previous, MoveUp))
 	{
 		if (Pressed)
 		{
@@ -89,7 +89,7 @@ uint32 CharacterMove(uint32 Previous, uint32 Key, bool Pressed)
 	}
 
 	// Status Right
-	if (CharacterMovementCheck(Previous, MoveRight))
+	if (CharacterMovementIs(Previous, MoveRight))
 	{
 		if (Pressed)
 		{
@@ -114,7 +114,7 @@ uint32 CharacterMove(uint32 Previous, uint32 Key, bool Pressed)
 	}
 
 	// Status Down
-	if (CharacterMovementCheck(Previous, MoveDown))
+	if (CharacterMovementIs(Previous, MoveDown))
 	{
 		if (Pressed)
 		{
@@ -139,7 +139,7 @@ uint32 CharacterMove(uint32 Previous, uint32 Key, bool Pressed)
 	}
 
 	// Status Left
-	if (CharacterMovementCheck(Previous, MoveLeft))
+	if (CharacterMovementIs(Previous, MoveLeft))
 	{
 		if (Pressed)
 		{
@@ -164,7 +164,7 @@ uint32 CharacterMove(uint32 Previous, uint32 Key, bool Pressed)
 	}
 
 	// Status Up Left
-	if (CharacterMovementCheck(Previous, MoveUpLeft))
+	if (CharacterMovementIs(Previous, MoveUpLeft))
 	{
 		if (!Pressed)
 		{
@@ -182,7 +182,7 @@ uint32 CharacterMove(uint32 Previous, uint32 Key, bool Pressed)
 	}
 
 	// Status Up Right
-	if (CharacterMovementCheck(Previous, MoveUpRight))
+	if (CharacterMovementIs(Previous, MoveUpRight))
 	{
 		if (!Pressed)
 		{
@@ -200,7 +200,7 @@ uint32 CharacterMove(uint32 Previous, uint32 Key, bool Pressed)
 	}
 
 	// Status Down Right
-	if (CharacterMovementCheck(Previous, MoveDownRight))
+	if (CharacterMovementIs(Previous, MoveDownRight))
 	{
 		if (!Pressed)
 		{
@@ -218,7 +218,7 @@ uint32 CharacterMove(uint32 Previous, uint32 Key, bool Pressed)
 	}
 
 	// Status Down Left
-	if (CharacterMovementCheck(Previous, MoveDownLeft))
+	if (CharacterMovementIs(Previous, MoveDownLeft))
 	{
 		if (!Pressed)
 		{
@@ -237,3 +237,44 @@ uint32 CharacterMove(uint32 Previous, uint32 Key, bool Pressed)
 
 	return MoveInvalid;
 }
+
+////////////////////////////////////////////////////////////
+/// Obtain entity spatial properties from movement type
+////////////////////////////////////////////////////////////
+void CharacterMoveApply(uint32 Status, struct Vector3f * Velocity,
+						struct Vector3f * Orientation, struct Vector3f * Rotation)
+{
+	float Forward, Heading, Pitch;
+
+	Forward = Heading = Pitch = 0.0f;
+
+	if (!CharacterMovementIs(Status, MoveNot))
+	{
+		if (CharacterMovementCheck(Status, MoveUp))
+		{
+			Forward = MOVEMENT_FORWARD_SPEED;
+			Pitch = -MOVEMENT_ROLLING_SPEED;
+		}
+
+		if (CharacterMovementCheck(Status, MoveRight))
+		{
+			Heading = -MOVEMENT_HEADING_SPEED;
+		}
+
+		if (CharacterMovementCheck(Status, MoveDown))
+		{
+			Forward = -MOVEMENT_FORWARD_SPEED;
+			Pitch = MOVEMENT_ROLLING_SPEED;
+		}
+
+		if (CharacterMovementCheck(Status, MoveLeft))
+		{
+			Heading = MOVEMENT_HEADING_SPEED;
+		}
+	}
+
+	Vector3fSet(Velocity, 0.0f, 0.0f, Forward);
+	Vector3fSet(Orientation, Heading, 0.0f, 0.0f);
+	Vector3fSet(Rotation, 0.0f, Pitch, 0.0f);
+}
+

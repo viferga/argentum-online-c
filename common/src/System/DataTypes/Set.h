@@ -36,8 +36,8 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define SET_MAX_LOAD_FACTOR 0.40
-#define SET_MID_LOAD_FACTOR 0.75
+#define SET_MAX_LOAD_FACTOR 0.75
+#define SET_MID_LOAD_FACTOR 0.40
 #define SET_MIN_LOAD_FACTOR 0.0
 #define SET_MIN_BUCKETS_SIZE 128
 

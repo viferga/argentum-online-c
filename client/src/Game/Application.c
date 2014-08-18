@@ -266,6 +266,9 @@ void GameEvents()
         // Compute the user interface
         GuiUpdate(&Evt);
 
+		// Clear events
+		WindowClearEvent();
+
 		#if COMPILE_TYPE == DEBUG_MODE
 		//	SystemSleep(5);
 		#endif

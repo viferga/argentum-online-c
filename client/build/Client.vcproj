@@ -365,6 +365,10 @@
 				Name="Window"
 				>
 				<File
+					RelativePath="..\..\common\src\Window\Keyboard.c"
+					>
+				</File>
+				<File
 					RelativePath="..\..\common\src\Window\Settings.c"
 					>
 				</File>
@@ -542,6 +546,10 @@
 				</File>
 				<File
 					RelativePath="..\src\Game\Index.c"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Game\Input.c"
 					>
 				</File>
 				<File
@@ -939,6 +947,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\common\src\Window\Keyboard.h"
+					>
+				</File>
+				<File
 					RelativePath="..\..\common\src\Window\Settings.h"
 					>
 				</File>
@@ -1136,6 +1148,10 @@
 				</File>
 				<File
 					RelativePath="..\src\Game\Index.h"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Game\Input.h"
 					>
 				</File>
 				<File

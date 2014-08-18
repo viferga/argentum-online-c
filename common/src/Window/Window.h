@@ -33,6 +33,7 @@
 #include <Window/VideoModeSupport.h>
 #include <Window/Settings.h>
 #include <Window/Event.h>
+#include <Window/Keyboard.h>
 
 ////////////////////////////////////////////////////////////
 /// Define a low-level window handle type, specific to
@@ -174,9 +175,9 @@ void WindowProcessEvents();
 void WindowGetEvent(struct Event * Copy);
 
 ////////////////////////////////////////////////////////////
-/// Get the pressed status of a key
+/// Clear the event struct from the window
 ////////////////////////////////////////////////////////////
-bool WindowIsKeyPressed(uint32 Code);
+void WindowClearEvent();
 
 ////////////////////////////////////////////////////////////
 // Member data

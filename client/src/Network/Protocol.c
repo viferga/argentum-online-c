@@ -261,6 +261,19 @@ uint32 ProtocolPacketGetSize()
 			break;
 		}
 
+		case NETWORK_TYPE_MOVEMENT :
+		{
+			switch (NetworkConnection.Outgoing.Header.Code)
+			{
+				case NETWORK_CODE_TALK_PUBLIC :
+				{
+					return sizeof(struct PacketMovementWalk);
+				}
+			}
+
+			break;
+		}
+
 		case NETWORK_TYPE_TALK :
 		{
 			switch (NetworkConnection.Outgoing.Header.Code)
@@ -354,6 +367,19 @@ bool ProtocolPacketCheckSize()
 				case NETWORK_CODE_LOG_OUT_PLAYER :
 				{
 					return (Size == NETWORK_PACKET_DATA_EMPTY);
+				}
+			}
+
+			break;
+		}
+
+		case NETWORK_TYPE_MOVEMENT :
+		{
+			switch (NetworkConnection.Incoming.Header.Code)
+			{
+				case NETWORK_CODE_TALK_PUBLIC :
+				{
+					return sizeof(struct PacketMovementWalkAck);
 				}
 			}
 
@@ -914,4 +940,16 @@ void PacketSendChatPublic(char * Text, uint32 Length)
 		// Send packet
 		ProtocolSendData(NETWORK_TYPE_TALK, NETWORK_CODE_TALK_PUBLIC);
 	}
+}
+
+////////////////////////////////////////////////////////////
+/// Protocol packet movement sender
+////////////////////////////////////////////////////////////
+void PacketSendMovementWalk(uint8 Key, bool Pressed)
+{
+	NetworkConnection.Outgoing.Packet.MovementWalk.Key = Key;
+	NetworkConnection.Outgoing.Packet.MovementWalk.Pressed = Pressed;
+
+	// Send packet
+	ProtocolSendData(NETWORK_TYPE_MOVEMENT, NETWORK_CODE_MOVEMENT_WALK);
 }

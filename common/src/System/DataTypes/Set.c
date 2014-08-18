@@ -39,6 +39,35 @@
 //  OPERATOR_EQUAL needs to be implemented by CompareFunc.
 ////////////////////////////////////////////////////////////
 
+struct SetNodeType * SetFindNode(struct SetType * Set, void * Value, uint32 Hash)
+{
+    struct SetNodeType * Node;
+
+    if(Set->CompareFunc)
+    {
+        for(Node = Set->Buckets[Hash % Set->BucketsSize]; Node != NULL; Node = Node->Next)
+        {
+            if(Node->Hash == Hash && (Set->CompareFunc(Node->Value, Value) & OPERATOR_EQUAL))
+            {
+                return Node;
+            }
+        }
+    }
+    else
+    {
+        for(Node = Set->Buckets[Hash % Set->BucketsSize]; Node != NULL; Node = Node->Next)
+        {
+            if(Node->Hash == Hash)
+            {
+                return Node;
+            }
+        }
+    }
+
+
+    return NULL;
+}
+
 bool SetCreate(struct SetType * Set, SetHashCallback HashFunc, CompareCallback CompareFunc)
 {
     if(Set && HashFunc)
@@ -75,16 +104,14 @@ void SetDestroy(struct SetType * Set)
 
 bool SetInsert(struct SetType * Set, void * Value)
 {
-    struct SetNodeType * Node;
     uint32 Hash = Set->HashFunc(Value);
     uint32 Bucket = Hash % Set->BucketsSize;
 
-    for(Node = Set->Buckets[Bucket]; Node != NULL; Node = Node->Next)
+    struct SetNodeType * Node = SetFindNode(Set, Value, Hash);
+
+    if(Node != NULL)
     {
-        if(Set->CompareFunc ? Set->CompareFunc(Node->Value, Value) & OPERATOR_EQUAL : Node->Hash == Hash)
-        {
-            return false;
-        }
+        return false;
     }
 
     Node = (struct SetNodeType *)MemoryAllocate(sizeof(struct SetNodeType));
@@ -130,19 +157,12 @@ void SetClear(struct SetType * Set)
 
 bool SetHasValue(struct SetType * Set, void * Value)
 {
-    struct SetNodeType * Node;
     uint32 Hash = Set->HashFunc(Value);
     uint32 Bucket = Hash % Set->BucketsSize;
 
-    for(Node = Set->Buckets[Bucket]; Node != NULL; Node = Node->Next)
-    {
-        if(Set->CompareFunc ? Set->CompareFunc(Node->Value, Value) & OPERATOR_EQUAL : Node->Hash == Hash)
-        {
-            return true;
-        }
-    }
+    struct SetNodeType * Node = SetFindNode(Set, Value, Hash);
 
-    return false;
+    return Node != NULL;
 }
 
 void SetRehash(struct SetType * Set)
@@ -160,13 +180,14 @@ void SetRehash(struct SetType * Set)
 
         if(NewBucketsSize != Set->BucketsSize)
         {
-            size_t BucketsMemSize = sizeof(struct SetNode *) * SET_MIN_BUCKETS_SIZE;
+            size_t NewBucketsMemSize = sizeof(struct SetNode *) * NewBucketsSize;
             struct SetNodeType * Node;
             struct SetNodeType * NextNode;
             uint32 Bucket;
+            uint32 NewBucket;
 
-            struct SetNodeType ** NewBuckets = (struct SetNodeType **)MemoryAllocate(BucketsMemSize);
-            MemorySet(NewBuckets, 0, BucketsMemSize);
+            struct SetNodeType ** NewBuckets = (struct SetNodeType **)MemoryAllocate(NewBucketsMemSize);
+            MemorySet(NewBuckets, 0, NewBucketsMemSize);
 
             for(Bucket = 0; Bucket < Set->BucketsSize; ++Bucket)
             {
@@ -174,10 +195,9 @@ void SetRehash(struct SetType * Set)
 
                 while(Node != NULL)
                 {
-                    uint32 NewBucket = Node->Hash % NewBucketsSize;
-
                     NextNode = Node->Next;
 
+                    NewBucket = Node->Hash % NewBucketsSize;
                     Node->Next = NewBuckets[NewBucket];
                     NewBuckets[NewBucket] = Node;
 

@@ -29,15 +29,21 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <Math/Geometry/Vector.h>
 #include <Game/Character.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
+#define MOVEMENT_KEY_NONE		0x00
 #define MOVEMENT_KEY_UP			0x01 << 0x00
 #define MOVEMENT_KEY_DOWN		0x01 << 0x01
 #define MOVEMENT_KEY_LEFT		0x01 << 0x02
 #define MOVEMENT_KEY_RIGHT		0x01 << 0x03
+
+#define MOVEMENT_FORWARD_SPEED	120.0f
+#define MOVEMENT_HEADING_SPEED	120.0f
+#define MOVEMENT_ROLLING_SPEED	280.0f
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -47,5 +53,11 @@
 /// Get next movement from input and previous movement
 ////////////////////////////////////////////////////////////
 uint32 CharacterMove(uint32 Previous, uint32 Key, bool Pressed);
+
+////////////////////////////////////////////////////////////
+/// Obtain entity spatial properties from movement type
+////////////////////////////////////////////////////////////
+void CharacterMoveApply(uint32 Status, struct Vector3f * Velocity,
+						struct Vector3f * Orientation, struct Vector3f * Rotation);
 
 #endif // GAME_MOVEMENT_H

@@ -80,6 +80,7 @@
 
 #include <Game/Account.h>				///< Game includes
 #include <Game/Character.h>
+#include <Game/Movement.h>
 
 ////////////////////////////////////////////////////////////
 // Protocol connection definitions
@@ -383,7 +384,13 @@ struct PacketWorldModify		// Server -> Client
 	} EntityPropertyList[NETWORK_TYPE_WORLD_MODIFY_LENGTH];
 };
 
-struct PacketMovementWalk		// Client <-> Server
+struct PacketMovementWalk		// Client -> Server
+{
+	uint8	Key;
+	bool	Pressed;
+};
+
+struct PacketMovementWalkAck	// Client <- Server
 {
 	uint8 Movement;
 };
@@ -446,9 +453,9 @@ union ClientToServerPacket
 	struct PacketLoginAccount		LoginAccount;
 	struct PacketLoginPlayer		LoginPlayer;
 
-	struct PacketMovementWalk		MovementWalk;
-
 	struct PacketWorldCheck			WorldCheck;
+
+	struct PacketMovementWalk		MovementWalk;
 
 	struct PacketTalkDefault		TalkDefault;
 	struct PacketTalkPlayer			TalkPlayer;
@@ -489,6 +496,8 @@ union ServerToClientPacket
 	struct PacketWorldLoad			WorldLoad;
 	struct PacketWorldUpdate		WorldUpdate;
 	struct PacketWorldModify		WorldModify;
+
+	struct PacketMovementWalkAck	MovementWalkAck;
 
 	struct PacketTalkDefault		TalkDefault;
 

@@ -27,10 +27,10 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Window/Window.h>
-#include <Graphics/Device.h>
+#include <System/Memory/General.h>
 #include <System/Mutex.h>
 #include <System/Error.h>
-#include <System/Memory/General.h>
+#include <Graphics/Device.h>
 
 // Old versions of MinGW lack the definition of XBUTTON1 and XBUTTON2
 #ifndef XBUTTON1
@@ -78,7 +78,6 @@ HDC          WindowContext			= NULL;		///< HDC associated to the window
 struct Event WindowEvent			= {{0}};	///< Window input
 Mutex        WindowEventMutex;					///< Event input mutex
 bool		 EventUpdated			= false;	///< Check if the event was updated
-bool		 KeyArray[KeyCodeCount] = {{0}};	///< Array to check pressed keys
 
 ////////////////////////////////////////////////////////////
 // Internal methods
@@ -92,7 +91,6 @@ void					CreateContext(struct VideoMode * Mode, struct WindowSettings * Params);
 void					Cleanup();																///< Free all the graphical resources attached to the window
 enum KeyCode			GetShiftState(bool KeyDown);											///< Check the state of the shift keys on a key event, and return the corresponding KeyCode
 enum KeyCode			VirtualKeyCode(WPARAM VirtualKey, LPARAM Flags);						///< Convert a Win32 virtual key code to a KeyCode
-void					SetKeyPressed(uint32 Code, bool Pressed);								///< Set the pressed status of a key
 
 ////////////////////////////////////////////////////////////
 /// Create (or recreate) the window
@@ -598,7 +596,7 @@ void ProcessEvent(UINT Message, WPARAM WParam, LPARAM LParam)
                 }
 
 				// Set the key status
-				SetKeyPressed(WindowEvent.Key.Code, true);
+				KeyboardSetKeyPressed(WindowEvent.Key.Code);
 
 				EventUpdated = true;
 				MutexUnlock(&WindowEventMutex);
@@ -629,7 +627,7 @@ void ProcessEvent(UINT Message, WPARAM WParam, LPARAM LParam)
             }
 
 			// Release the key status
-			SetKeyPressed(WindowEvent.Key.Code, false);
+			KeyboardSetKeyReleased(WindowEvent.Key.Code);
 
 			EventUpdated = true;
 			MutexUnlock(&WindowEventMutex);
@@ -989,25 +987,28 @@ static LRESULT CALLBACK GlobalOnEvent(HWND Handle, UINT Message, WPARAM WParam, 
 }
 
 ////////////////////////////////////////////////////////////
-/// Set the pressed status of a key
-////////////////////////////////////////////////////////////
-void SetKeyPressed(uint32 Code, bool Pressed)
-{
-	KeyArray[Code] = Pressed;
-}
-
-////////////////////////////////////////////////////////////
 /// Get the event struct from the window
 ////////////////////////////////////////////////////////////
 void WindowGetEvent(struct Event * Copy)
 {
-	// NOTE: We only can get the event one time if it was updated
-	//		 In the case that we would need to update from different threads, remove it
 	if (EventUpdated)
 	{
 		MutexLock(&WindowEventMutex);
 
 		MemoryCopy(Copy, &WindowEvent, sizeof(struct Event));
+
+		MutexUnlock(&WindowEventMutex);
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Clear the event struct from the window
+////////////////////////////////////////////////////////////
+void WindowClearEvent()
+{
+	if (EventUpdated)
+	{
+		MutexLock(&WindowEventMutex);
 
 		MemorySet(&WindowEvent, 0, sizeof(struct Event));
 
@@ -1015,12 +1016,6 @@ void WindowGetEvent(struct Event * Copy)
 
 		EventUpdated = false;
 	}
-}
 
-////////////////////////////////////////////////////////////
-/// Get the pressed status of a key
-////////////////////////////////////////////////////////////
-bool WindowIsKeyPressed(uint32 Code)
-{
-	return KeyArray[Code];
+	KeyboardClearEvents();
 }
