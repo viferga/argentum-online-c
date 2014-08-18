@@ -473,6 +473,10 @@
 						RelativePath="..\..\common\src\System\DataTypes\List.c"
 						>
 					</File>
+					<File
+						RelativePath="..\..\common\src\System\DataTypes\Set.c"
+						>
+					</File>
 				</Filter>
 				<Filter
 					Name="Memory"
@@ -836,6 +840,10 @@
 						>
 					</File>
 					<File
+						RelativePath="..\..\common\src\System\DataTypes\Set.h"
+						>
+					</File>
+					<File
 						RelativePath="..\..\common\src\System\DataTypes\Vector.h"
 						>
 					</File>
@@ -1013,11 +1021,19 @@
 				Name="World"
 				>
 				<File
+					RelativePath="..\..\common\src\World\Build.h"
+					>
+				</File>
+				<File
 					RelativePath="..\..\common\src\World\Entity.h"
 					>
 				</File>
 				<File
 					RelativePath="..\..\common\src\World\EntityManager.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\General.h"
 					>
 				</File>
 				<File

@@ -475,6 +475,10 @@
 						RelativePath="..\..\common\src\System\DataTypes\List.c"
 						>
 					</File>
+					<File
+						RelativePath="..\..\common\src\System\DataTypes\Set.c"
+						>
+					</File>
 				</Filter>
 				<Filter
 					Name="Memory"
@@ -554,6 +558,10 @@
 				</File>
 				<File
 					RelativePath="..\src\Game\MainMenu.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Game\Movement.c"
 					>
 				</File>
 				<File
@@ -1042,6 +1050,10 @@
 						>
 					</File>
 					<File
+						RelativePath="..\..\common\src\System\DataTypes\Set.h"
+						>
+					</File>
+					<File
 						RelativePath="..\..\common\src\System\DataTypes\Vector.h"
 						>
 					</File>
@@ -1140,6 +1152,10 @@
 				</File>
 				<File
 					RelativePath="..\src\Game\MainMenu.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Game\Movement.h"
 					>
 				</File>
 				<File

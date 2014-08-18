@@ -39,11 +39,34 @@
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct TerrainOcclusionNode;
+struct TerrainOcclusionNode
+{
+	struct Vector2i					Start;
+	struct Vector2i					Position;
+	float							Gradient;
+	struct TerrainOcclusionNode *	Next;
+};
 
-struct TerrainOcclusionType;
+struct TerrainOcclusionType
+{
+	uinteger						Sectors;
+	uinteger						SubSectors;
+	float *							SectorTrigTable;
+	float *							SubSectorTrigTable;
+	uinteger						MaxPoints;
+	integer *						Points;
+	integer	*						HorizonPoints;
+	uinteger						NodeCount;
+	struct TerrainOcclusionNode *	NodeList;
+	uinteger						AveragePointsRequired;
+	uinteger						MaxPointsRequired;
+};
 
-struct TerrainOcclusionResourceStreamType;
+struct TerrainOcclusionResourceStreamType
+{
+	bool (*Load)(struct TerrainOcclusionType * Occlusion, uinteger Id);
+	bool (*Store)(struct TerrainOcclusionType * Occlusion, uinteger Id);
+};
 
 ////////////////////////////////////////////////////////////
 // Terrain include
@@ -62,9 +85,9 @@ void TerrainOcclusionPerpProject(struct TerrainOcclusionType * Occlusion, struct
 void TerrainOcclusionFindHorizon(struct TerrainType * Terrain, struct Vector3i * Point, struct Vector2i * Direction,
 								 float * Distance, float * Elevation, struct Vector3i * Coordinates);
 
-void TerrainOcclusionFindSectorHorizon(struct TerrainType * Terrain, struct Vector2i * Point,
+void TerrainOcclusionFindSectorHorizon(struct TerrainType * Terrain, struct Vector3i * Point,
 									   uinteger Sector, float * Distance, float * Elevation,
-									   struct Vector2i * MinHorizonPoint);
+									   struct Vector3i * MinHorizonPoint);
 
 void TerrainOcclusionCalcHorizonPoints(struct TerrainType * Terrain, struct Vector2i * Point, uinteger Sector);
 

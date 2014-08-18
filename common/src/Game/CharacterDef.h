@@ -83,8 +83,18 @@ enum CharacterMovement
 	
 	// Invalid controls
 	MoveUpDown		= MoveUp | MoveDown,
-	MoveLeftRight	= MoveRight | MoveLeft
+	MoveLeftRight	= MoveRight | MoveLeft,
+	MoveInvalid		= MoveUpDown | MoveLeftRight
 };
+
+#define CharacterMovementValid(Movement)			((bool)!( \
+													(Movement & MoveUpDown) || \
+													(Movement & MoveLeftRight) || \
+													(Movement & MoveInvalid) ))
+
+#define CharacterMovementCheck(Status, Movement)	((bool)(Status & Movement))
+
+#define CharacterMovementChanged(Previous, Next)	((bool)(Previous ^ Next))
 
 struct CharacterData
 {
@@ -92,6 +102,7 @@ struct CharacterData
 	uint32						Algin;
 	struct CharacterAparence	Aparence;
 	uint32						World;
+	uint32						Movement;
 
 	union
 	{

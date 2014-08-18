@@ -31,36 +31,8 @@
 #include <World/TerrainLoader.h>
 
 ////////////////////////////////////////////////////////////
-// Member data
+// Methods
 ////////////////////////////////////////////////////////////
-struct TerrainOcclusionNode
-{
-	struct Vector2i					Start;
-	struct Vector2i					Position;
-	float							Gradient;
-	struct TerrainOcclusionNode *	Next;
-};
-
-struct TerrainOcclusionType
-{
-	uinteger						Sectors;
-	uinteger						SubSectors;
-	float *							SectorTrigTable;
-	float *							SubSectorTrigTable;
-	uinteger						MaxPoints;
-	integer *						Points;
-	integer	*						HorizonPoints;
-	uinteger						NodeCount;
-	struct TerrainOcclusionNode *	NodeList;
-	uinteger						AveragePointsRequired;
-	uinteger						MaxPointsRequired;
-};
-
-struct TerrainOcclusionResourceStreamType
-{
-	bool (*Load)(struct TerrainOcclusionType * Occlusion, uinteger Id);
-	bool (*Store)(struct TerrainOcclusionType * Occlusion, uinteger Id);
-};
 
 void TerrainOcclusionBuildTrigTables(struct TerrainOcclusionType * Occlusion)
 {
@@ -113,198 +85,198 @@ void TerrainOcclusionPerpProject(struct TerrainOcclusionType * Occlusion, struct
 void TerrainOcclusionFindHorizon(struct TerrainType * Terrain, struct Vector3i * Point, struct Vector2i * Direction,
 								 float * Distance, float * Elevation, struct Vector3i * Coordinates)
 {
-	//<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-	integer c, M, D, xinc=1, yinc=1;
-	integer maxx, maxy, minx, miny;
-	integer x0, x, y0, y, z0, z;
+	struct Vector2i Increment, Max, Min;
+	struct Vector3i Vector, Vector0;
+	integer C, M, D;
 	integer X, Y;
-	float dist, elevation;
+	float Dist, Elev;
 
-	x = x0 = Point->x;
-	y = y0 = Point->y;
-	z = z0 = Point->z;
+	Vector2iSet(&Increment, 1, 1);
 
-	maxx = x0 + Terrain->HeightMapTile * Terrain->HeightMapSize;
-	maxy = y0 + Terrain->HeightMapTile * Terrain->HeightMapSize;
-	minx = x0 - Terrain->HeightMapTile * Terrain->HeightMapSize;
-	miny = y0 - Terrain->HeightMapTile * Terrain->HeightMapSize;
+	Vector.x = Vector0.x = Point->x;
+	Vector.y = Vector0.y = Point->y;
+	Vector.z = Vector0.z = Point->z;
 
-	*e = INT_MIN;
+	Max.x = Vector0.x + Terrain->HeightMapTile * Terrain->HeightMapSize;
+	Max.y = Vector0.y + Terrain->HeightMapTile * Terrain->HeightMapSize;
+	Min.x = Vector0.x - Terrain->HeightMapTile * Terrain->HeightMapSize;
+	Min.y = Vector0.y - Terrain->HeightMapTile * Terrain->HeightMapSize;
 
-	if (dx < 0)
+	*Elevation = INT_MIN;
+
+	if (Direction->x < 0)
 	{
-		xinc = -1;
-		dx = -dx;
+		Increment.x = -1;
+		Direction->x = -Direction->x;
 	}
 
-	if (dy < 0)
+	if (Direction->y < 0)
 	{
-		yinc = -1;
-		dy = -dy;
+		Increment.y = -1;
+		Direction->y = -Direction->y;
 	}
 
-	if (dy < dx)
+	if (Direction->y < Direction->x)
 	{
-		c = 2 * dx;
-		D = M = 2 * dy;
-		x += xinc;
+		C = 2 * Direction->x;
+		D = M = 2 * Direction->y;
+		Vector.x += Increment.x;
 
-		if (D > dx)
+		if (D > Direction->x)
 		{
-			y += yinc;
-			D -= c;
+			Vector.y += Increment.y;
+			D -= C;
 		}
 
-		while (x <= maxx && x >= minx)
+		while (Vector.x <= Max.x && Vector.x >= Min.x)
 		{
-			X = x & (Terrain->HeightMapSize - 1);
-			Y = y & (Terrain->HeightMapSize - 1);
-			z = Terrain->HeightMap[X + Y*(Terrain->HeightMapSize + 1)];
-			dist = sqrt(SQR(x - x0) + SQR(y - y0));
-			elevation = (z - z0) / dist;
+			X = Vector.x & (Terrain->HeightMapSize - 1);
+			Y = Vector.y & (Terrain->HeightMapSize - 1);
+			Vector.z = Terrain->HeightMap[X + Y*(Terrain->HeightMapSize + 1)];
+			Dist = (float)sqrt(sqr(Vector.x - Vector0.x) + sqr(Vector.y - Vector0.y));
+			Elev = (Vector.z - Vector0.z) / Dist;
 
-			if (elevation > *e)
+			if (Elev > *Elevation)
 			{
-				*d = dist;
-				*e = elevation;
-				Coordinates->x = x;
-				Coordinates->y = y;
-				Coordinates->z = z;
+				*Distance = Dist;
+				*Elevation = Elev;
+				Coordinates->x = Vector.x;
+				Coordinates->y = Vector.y;
+				Coordinates->z = Vector.z;
 			}
 
-			x += xinc;
+			Vector.x += Increment.x;
 			D += M;
 			
-			if (D > dx)
+			if (D > Direction->x)
 			{
-				y += yinc;
-				D -= c;
+				Vector.y += Increment.y;
+				D -= C;
 			}
 		}
 	}
 	else
 	{
-		c = 2 * dy;
-		D = M = 2 * dx;
-		y += yinc;
+		C = 2 * Direction->y;
+		D = M = 2 * Direction->x;
+		Vector.y += Increment.y;
 		
-		if (D > dy)
+		if (D > Direction->y)
 		{
-			x += xinc;
-			D -= c;
+			Vector.x += Increment.x;
+			D -= C;
 		}
 
-		while (y <= maxy && y >= miny)
+		while (Vector.y <= Max.y && Vector.y >= Min.y)
 		{
-			X = x & (Terrain->HeightMapSize - 1);
-			Y = y & (Terrain->HeightMapSize - 1);
-			z = Terrain->HeightMap[X + Y*(Terrain->HeightMapSize + 1)];
-			dist = sqrt(SQR(x - x0) + SQR(y - y0));
-			elevation = (z - z0) / dist;
+			X = Vector.x & (Terrain->HeightMapSize - 1);
+			Y = Vector.y & (Terrain->HeightMapSize - 1);
+			Vector.z = Terrain->HeightMap[X + Y * (Terrain->HeightMapSize + 1)];
+			Dist = (float)sqrt(sqr(Vector.x - Vector0.x) + sqr(Vector.y - Vector0.y));
+			Elev = (Vector.z - Vector0.z) / Dist;
 			
-			if (elevation > *e)
+			if (Elev > *Elevation)
 			{
-				*d = dist;
-				*e = elevation;
-				Coordinates->x = x;
-				Coordinates->y = y;
-				Coordinates->z = z;
+				*Distance = Dist;
+				*Elevation = Elev;
+				Coordinates->x = Vector.x;
+				Coordinates->y = Vector.y;
+				Coordinates->z = Vector.z;
 			}
 
-			y += yinc;
+			Vector.y += Increment.y;
 			D += M;
 
-			if (D > dy)
+			if (D > Direction->y)
 			{
-				x += xinc;
-				D -= c;
+				Vector.x += Increment.x;
+				D -= C;
 			}
 		}
 	}
 }
 
-void TerrainOcclusionFindSectorHorizon(struct TerrainOcclusionType * Occlusion, struct Vector3i * Point,
+void TerrainOcclusionFindSectorHorizon(struct TerrainType * Terrain, struct Vector3i * Point,
 									   uinteger Sector, float * Distance, float * Elevation,
-									   struct Vector2i * MinHorizonPoint)
+									   struct Vector3i * MinHorizonPoint)
 {
+	struct TerrainOcclusionType * Occlusion = TerrainOcclusion(Terrain);
 	uinteger i;
-
-
-	// <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-	int dx, dy;
-	float s, c, dist, elevation;
-	int hp[3];
+	struct Vector2i Direction;
+	float S, C, Dist, Elev;
+	struct Vector3i Coordinates;
 
 	// For each sub-sector
-	for (i = 0; i < Occlusion->SubSectors; i++) {
+	for (i = 0; i < Occlusion->SubSectors; i++)
+	{
 
 		// Find the horizon point
-		s = l->subSectorTrig[2*(Sector * l->subSectors + i) + 0];
-		c = l->subSectorTrig[2*(Sector * l->subSectors + i) + 1];
-		dx = (int)floor(c*l->hmSize + 0.5f);
-		dy = (int)floor(s*l->hmSize + 0.5f);
+		S = Occlusion->SubSectorTrigTable[2 * (Sector * Occlusion->SubSectors + i) + 0];
+		C = Occlusion->SubSectorTrigTable[2 * (Sector * Occlusion->SubSectors + i) + 1];
 
-		TerrainOcclusionFindHorizon(l, Point, dx, dy, &dist, &elevation, hp);
+		Vector2iSet(&Direction, (int32)floor(C * Terrain->HeightMapSize + 0.5f),
+								(int32)floor(S * Terrain->HeightMapSize + 0.5f));
 
-		// Save the minimum elevation horizon point at
-		//   the greatest distance in the return variables
+		TerrainOcclusionFindHorizon(Terrain, Point, &Direction, &Dist, &Elev, &Coordinates);
+
+		// Save the minimum elevation horizon point at the greatest distance in the return variables
 		if (!i)
 		{
-			*Elevation = elevation;
-			*Distance = dist;
-			hmin[0] = hp[0];
-			hmin[1] = hp[1];
+			*Elevation = Elev;
+			*Distance = Dist;
+			MinHorizonPoint->x = Coordinates.x;
+			MinHorizonPoint->y = Coordinates.y;
 		}
 		else
 		{
-			if (elevation < *Elevation)
+			if (Elev < *Elevation)
 			{
-				*Elevation = elevation;
+				*Elevation = Elev;
 			}
 
-			if (dist > *d)
+			if (Dist > *Distance)
 			{
-				*Distance = dist;
-				hmin[0] = hp[0];
-				hmin[1] = hp[1];
+				*Distance = Dist;
+				MinHorizonPoint->x = Coordinates.x;
+				MinHorizonPoint->y = Coordinates.y;
 			}
 		}
 	}
 
 	// Calculate z for the returned distance and elevation
-	hmin[2] = (int)floor((*Distance) * (*Elevation) + Point->z);
+	MinHorizonPoint->z = (int32)floor((*Distance) * (*Elevation) + Point->z);
 }
-
-
 
 void TerrainOcclusionCalcHorizonPoints(struct TerrainType * Terrain, struct Vector2i * Point, uinteger Sector)
 {
+	struct TerrainOcclusionType * Occlusion = TerrainOcclusion(Terrain);
+	integer X, Y, * HorizonPoints;
+	struct Vector3i TempPoint, HeightMin;
+	float Distance, Elevation;
 
-	// <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-	int X, Y, p[3], hmin[3], *hp;
-	float distance, elevation;
+	HorizonPoints = Occlusion->HorizonPoints;
 
-	hp = l->horizonPoints;
+	// Foreach point in the patch
+	for (TempPoint.y = Point->y; TempPoint.y <= (int32)(Point->y + Terrain->PatchSize); Point->y++)
+	{
+		Y = TempPoint.y & (Terrain->HeightMapSize - 1);
 
-	// For each point in the patch
-	for (p[1] = p0[1]; p[1] <= (p0[1]+l->patchSize); p[1]++) {
-		Y = p[1] & (l->hmSize - 1);
+		for (TempPoint.x = Point->x; TempPoint.x <= (int32)(Point->x + Terrain->PatchSize); Point->x++)
+		{
+			X = TempPoint.x & (Terrain->HeightMapSize - 1);
 
-		for (p[0] = p0[0]; p[0] <= (p0[0]+l->patchSize); p[0]++) {
-			X = p[0] & (l->hmSize - 1);
-
-			p[2] = l->hm[X + Y*(l->hmSize + 1)];
+			TempPoint.z = Terrain->HeightMap[X + Y * (Terrain->HeightMapSize + 1)];
 
 			// Find the minimum elevation horizon point for the sector
-			lscvis_findSectorHorizon(l, p, i, &distance, &elevation, hmin);
+			TerrainOcclusionFindSectorHorizon(Terrain, &TempPoint, Sector, &Distance, &Elevation, &HeightMin);
 
 			// Save the projected heightmap point
-			lscvis_perpProject(l, p, i, hp);
-			hp += 2;
+			TerrainOcclusionPerpProject(Occlusion, &TempPoint, Sector, HorizonPoints);
+			HorizonPoints += 2;
 
 			// Save the projected minimum horizon point
-			lscvis_perpProject(l, hmin, i, hp);
-			hp += 2;
+			TerrainOcclusionPerpProject(Occlusion, &HeightMin, Sector, HorizonPoints);
+			HorizonPoints += 2;
 		}
 	}
 }

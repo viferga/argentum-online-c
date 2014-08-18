@@ -1,0 +1,239 @@
+/////////////////////////////////////////////////////////////////////////////
+//  Argentum Online C by Parra Studios
+//
+//  A cross-platform mmorpg which keeps the original essence of
+//  Argentum Online created by Pablo Ignacio Marquez (Gulfas Morgolock),
+//  as combats, magics, guilds, although it has new implementations such as
+//  3D graphics engine, new gameplay, and a better performance, among others.
+//
+//  Copyright (C) 2009-2014 Vicente Ferrer Garcia (Parra) - vic798@gmail.com
+//
+//  This program is free software: you can redistribute it and/or modify
+//  it under the terms of the GNU Affero General Public License as
+//  published by the Free Software Foundation, either version 3 of the
+//  License, or (at your option) any later version.
+//
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//  GNU Affero General Public License for more details.
+//
+//  You should have received a copy of the GNU Affero General Public License
+//  along with this program.  If not, see <http://www.gnu.org/licenses/> or
+//  <http://www.affero.org/oagpl.html>.
+/////////////////////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+// Headers
+////////////////////////////////////////////////////////////
+#include <Game/Movement.h>
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Get next movement from input and previous movement
+////////////////////////////////////////////////////////////
+uint32 CharacterMove(uint32 Previous, uint32 Key, bool Pressed)
+{
+	// Status Not
+	if (CharacterMovementCheck(Previous, MoveNot))
+	{
+		if (Pressed)
+		{
+			if (Key == MOVEMENT_KEY_LEFT)
+			{
+				return MoveLeft;
+			}
+			else if (Key == MOVEMENT_KEY_DOWN)
+			{
+				return MoveDown;
+			}
+			else if (Key == MOVEMENT_KEY_RIGHT)
+			{
+				return MoveRight;
+			}
+			else if (Key == MOVEMENT_KEY_UP)
+			{
+				return MoveUp;
+			}
+		}
+
+		return MoveInvalid;
+	}
+
+	// Status Up
+	if (CharacterMovementCheck(Previous, MoveUp))
+	{
+		if (Pressed)
+		{
+			if (Key == MOVEMENT_KEY_LEFT)
+			{
+				return MoveUpLeft;
+			}
+			else if (Key == MOVEMENT_KEY_RIGHT)
+			{
+				return MoveUpRight;
+			}
+		}
+		else
+		{
+			if (Key == MOVEMENT_KEY_UP)
+			{
+				return MoveNot;
+			}
+		}
+
+		return MoveInvalid;
+	}
+
+	// Status Right
+	if (CharacterMovementCheck(Previous, MoveRight))
+	{
+		if (Pressed)
+		{
+			if (Key == MOVEMENT_KEY_UP)
+			{
+				return MoveUpRight;
+			}
+			else if (Key == MOVEMENT_KEY_DOWN)
+			{
+				return MoveDownRight;
+			}
+		}
+		else
+		{
+			if (Key == MOVEMENT_KEY_RIGHT)
+			{
+				return MoveNot;
+			}
+		}
+
+		return MoveInvalid;
+	}
+
+	// Status Down
+	if (CharacterMovementCheck(Previous, MoveDown))
+	{
+		if (Pressed)
+		{
+			if (Key == MOVEMENT_KEY_RIGHT)
+			{
+				return MoveDownRight;
+			}
+			else if (Key == MOVEMENT_KEY_LEFT)
+			{
+				return MoveDownLeft;
+			}
+		}
+		else
+		{
+			if (Key == MOVEMENT_KEY_DOWN)
+			{
+				return MoveNot;
+			}
+		}
+
+		return MoveInvalid;
+	}
+
+	// Status Left
+	if (CharacterMovementCheck(Previous, MoveLeft))
+	{
+		if (Pressed)
+		{
+			if (Key == MOVEMENT_KEY_UP)
+			{
+				return MoveUpLeft;
+			}
+			else if (Key == MOVEMENT_KEY_DOWN)
+			{
+				return MoveDownLeft;
+			}
+		}
+		else
+		{
+			if (Key == MOVEMENT_KEY_LEFT)
+			{
+				return MoveNot;
+			}
+		}
+
+		return MoveInvalid;
+	}
+
+	// Status Up Left
+	if (CharacterMovementCheck(Previous, MoveUpLeft))
+	{
+		if (!Pressed)
+		{
+			if (Key == MOVEMENT_KEY_LEFT)
+			{
+				return MoveUp;
+			}
+			else if (Key == MOVEMENT_KEY_UP)
+			{
+				return MoveLeft;
+			}
+		}
+
+		return MoveInvalid;
+	}
+
+	// Status Up Right
+	if (CharacterMovementCheck(Previous, MoveUpRight))
+	{
+		if (!Pressed)
+		{
+			if (Key == MOVEMENT_KEY_RIGHT)
+			{
+				return MoveUp;
+			}
+			else if (Key == MOVEMENT_KEY_UP)
+			{
+				return MoveRight;
+			}
+		}
+
+		return MoveInvalid;
+	}
+
+	// Status Down Right
+	if (CharacterMovementCheck(Previous, MoveDownRight))
+	{
+		if (!Pressed)
+		{
+			if (Key == MOVEMENT_KEY_RIGHT)
+			{
+				return MoveDown;
+			}
+			else if (Key == MOVEMENT_KEY_DOWN)
+			{
+				return MoveRight;
+			}
+		}
+
+		return MoveInvalid;
+	}
+
+	// Status Down Left
+	if (CharacterMovementCheck(Previous, MoveDownLeft))
+	{
+		if (!Pressed)
+		{
+			if (Key == MOVEMENT_KEY_LEFT)
+			{
+				return MoveDown;
+			}
+			else if (Key == MOVEMENT_KEY_DOWN)
+			{
+				return MoveLeft;
+			}
+		}
+
+		return MoveInvalid;
+	}
+
+	return MoveInvalid;
+}

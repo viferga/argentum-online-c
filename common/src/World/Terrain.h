@@ -45,6 +45,7 @@
 	struct TerrainPatchType
 	{
 		// ...
+		void * TODO;
 	};
 
 	struct TerrainType
@@ -75,7 +76,7 @@
 //#	include <World/TerrainPhysics.h>
 	struct TerrainPhysicsType
 	{
-		bool TODO;
+		void * TODO;
 	};
 #endif
 
