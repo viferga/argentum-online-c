@@ -187,7 +187,7 @@ bool OctreeHasChildren(struct OctreeType * Octree)
 ////////////////////////////////////////////////////////////
 void OctreeSpawnEntity(struct OctreeType * Octree)
 {
-	if (OctreeHasChildren(Octree) && Octree->EntityRefList)
+	if (OctreeHasChildren(Octree))
 	{
 		ListIterator Iterator;
 

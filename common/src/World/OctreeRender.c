@@ -33,55 +33,60 @@
 ////////////////////////////////////////////////////////////
 void OctreeRender(struct OctreeType * Octree, struct CameraType * Camera, bool Debug)
 {
-	if (FrustumCheckCube(&Camera->Frustum, &Octree->Box->Center, (float)BoundingBoxAxisDistance(Octree->Box, VECTOR_COORD_X)))
+	if (Octree && Camera)
 	{
-		if (Octree->Type != OCTREE_NODE_TYPE_LEAF && Octree->Type != OCTREE_NODE_TYPE_NULL)
+		if (!OctreeHasChildren(Octree))
 		{
-			uint32 i;
+			ListIterator Iterator;
 
-			for (i = 0; i < 8; i++)
+			ListForEach(Octree->EntityRefList, Iterator)
 			{
-				if (Octree->Child[i])
+				uint32 Result = FrustumCheckBoundingBox(&Camera->Frustum,
+										ListItData(Iterator, struct EntityType *)->Box,
+										FRUSTUM_OVERLAP_RIGHT | FRUSTUM_OVERLAP_LEFT
+										FRUSTUM_OVERLAP_NEAR | FRUSTUM_OVERLAP_FAR);
+
+				if (Result == FRUSTUM_INSIDE || Result == FRUSTUM_OVERLAP)
 				{
-					OctreeRender(Octree->Child[i], Camera, Debug);
+					EntityRender(ListItData(Iterator, struct EntityType *));
 				}
 			}
 		}
-
-		// Render entities
-		if (Octree->List)
+		else
 		{
-			struct EntityNode * Iterator = Octree->List->First;
-
-			while (Iterator != NULL)
-			{
-				if (FrustumCheckBoundingBox(&Camera->Frustum, Iterator->Data->Box, FRUSTUM_INSIDE))
-				{
-					EntityRender(Iterator->Data);
-				}
-				Iterator = Iterator->Next;
-			}
-		}
-		
-
-		if (Debug)
-		{
-			double Distance;
+			double Distance = 0.0f;
 
 			BoundingBoxLongestAxis(Octree->Box, &Distance);
 
-			if (Octree->List->Size > 0)
+			if (FrustumCheckCube(&Camera->Frustum, &Octree->Box->Center, (float)Distance))
 			{
-				// Render with red color
-				glColor3f(1.0f, 0.0f, 0.0f);
-			}
-			else
-			{
-				// Render with white color
-				glColor3f(1.0f, 1.0f, 1.0f);
+				uint32 i;
+
+				for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
+				{
+					if (Octree->Child[i])
+					{
+						OctreeRender(Octree->Child[i], Camera, Debug);
+					}
+				}
+
+				if (Debug)
+				{
+					if (Octree->EntityRefList && !ListEmpty(Octree->EntityRefList))
+					{
+						// Render with red color
+						glColor3f(1.0f, 0.0f, 0.0f);
+					}
+					else
+					{
+						// Render with white color
+						glColor3f(1.0f, 1.0f, 1.0f);
+					}
+
+					OctreeRenderDebug(&Octree->Box->Center, (float)Distance * 0.5f);
+				}
 			}
 
-			OctreeRenderDebug(&Octree->Box->Center, (float)Distance * 0.5f);
 		}
 	}
 }
