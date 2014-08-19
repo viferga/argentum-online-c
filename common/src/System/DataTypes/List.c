@@ -307,6 +307,8 @@ void ListErase(List l, uinteger Position)
 }
 
 // Removes an object of the list with an iterator
+// Remember to manage erasing manually when iterate
+// In ListForEach, the next iteration will not be performed
 void ListEraseIt(List ListData, ListIterator Iterator)
 {
     ListNode Node = ListItNodeInfo(Iterator);

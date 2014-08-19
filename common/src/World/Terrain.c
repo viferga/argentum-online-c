@@ -38,7 +38,7 @@
 ////////////////////////////////////////////////////////////
 struct TerrainType * TerrainCreate()
 {
-	struct TerrainType * Terrain = (struct TerrainType *)Allocate(SIZEOF_TERRAIN);
+	struct TerrainType * Terrain = (struct TerrainType *)MemoryAllocate(SIZEOF_TERRAIN);
 	
 	// Initialize terrain
 	// ...

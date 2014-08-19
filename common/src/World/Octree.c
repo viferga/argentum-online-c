@@ -207,7 +207,7 @@ void OctreeSpawnEntity(struct OctreeType * Octree)
 			}
 		}
 
-		ListClear(Octree->EntityRefList);
+		ListDestroy(Octree->EntityRefList);
 	}
 }
 
@@ -239,6 +239,36 @@ void OctreeCollectEntity(struct OctreeType * Octree, List EntityRefList)
 				}
 
 				ListClear(Octree->EntityRefList);
+			}
+		}
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Count all entities of an octree
+////////////////////////////////////////////////////////////
+uint32 OctreeCountEntity(struct OctreeType * Octree, uint32 Count)
+{
+	if (Octree)
+	{
+		if (OctreeHasChildren(Octree))
+		{
+			uint32 i;
+
+			for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
+			{
+				return Count + OctreeCountEntity(Octree->Child[i], Count);
+			}
+		}
+		else
+		{
+			if (Octree->EntityRefList)
+			{
+				return ListSize(Octree->EntityRefList);
+			}
+			else
+			{
+				return 0;
 			}
 		}
 	}
@@ -379,12 +409,14 @@ void OctreeRemoveEntity(struct OctreeType * Octree, struct EntityType * Entity)
 				{
 					ListEraseIt(Octree->EntityRefList, Iterator);
 
-					if (ListSize(Octree->EntityRefList) < OCTREE_MIN_ENTITY_SIZE &&
-						Octree->Type != OCTREE_NODE_TYPE_ROOT)
+					if (Octree->Type != OCTREE_NODE_TYPE_ROOT)
 					{
-						OctreeCollectEntity(Octree, Octree->Parent->EntityRefList);
+						uint32 EntitySize = OctreeCountEntity(Octree->Parent, 0);
 
-						OctreeDestroy(Octree);
+						if (EntitySize < OCTREE_MIN_ENTITY_SIZE)
+						{
+							OctreeDestroyChildren(Octree->Parent);
+						}
 					}
 
 					return;

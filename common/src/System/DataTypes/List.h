@@ -116,6 +116,6 @@ bool ListItDone(ListIterator li);
 
 #define ListForEach(l, Iterator) \
 	if (!ListEmpty(l)) \
-		for (Iterator = ListBegin(l); Iterator != NULL && ListItHasNext(Iterator); Iterator = ListItNext(Iterator))
+		for (Iterator = ListBegin(l); !ListItDone(Iterator); Iterator = ListItNext(Iterator))
 
 #endif // SYSTEM_DATATYPES_LIST_H

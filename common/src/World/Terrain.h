@@ -91,24 +91,39 @@
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct TerrainInterfaceType
-{
-	struct TerrainType			Terrain;
-};
+#if WORLD_BUILD_CHECK(WORLD_BUILD_INTERFACE()) || \
+	WORLD_BUILD_CHECK(WORLD_BUILD_CONTROL()) || \
+	WORLD_BUILD_CHECK(WORLD_BUILD_REPRESENTATION())
 
-struct TerrainControlType
-{
-	struct TerrainInterfaceType	Base;
-	struct TerrainCollisionType Collision;
-	struct TerrainPhysicsType	Physics;
-};
+	struct TerrainInterfaceType
+	{
+		struct TerrainType			Terrain;
+	};
 
-struct TerrainRepresentationType
-{
-	struct TerrainControlType	Control;
-	struct TerrainRenderType	Render;
-	struct TerrainOcclusionType Occlusion;
-};
+#endif
+
+#if WORLD_BUILD_CHECK(WORLD_BUILD_CONTROL()) || \
+	WORLD_BUILD_CHECK(WORLD_BUILD_REPRESENTATION())
+
+	struct TerrainControlType
+	{
+		struct TerrainInterfaceType	Base;
+		struct TerrainCollisionType Collision;
+		struct TerrainPhysicsType	Physics;
+	};
+
+#endif
+
+#if WORLD_BUILD_CHECK(WORLD_BUILD_REPRESENTATION())
+
+	struct TerrainRepresentationType
+	{
+		struct TerrainControlType	Control;
+		struct TerrainRenderType	Render;
+		struct TerrainOcclusionType Occlusion;
+	};
+
+#endif
 
 ////////////////////////////////////////////////////////////
 // Macros

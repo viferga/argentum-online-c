@@ -29,6 +29,7 @@
 #include <System/DataTypes/List.h>
 #include <System/DataTypes/Set.h>
 #include <Game/Tick.h>
+#include <World/EntityManager.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -41,6 +42,7 @@ struct SceneActionEventType
 {
 	uint32	Index;				//< Index of the entity
 	uint8	Movement;			//< Movement user want to do
+	bool	Pressed;			//< If it is a pressed or released event
 };
 
 struct SceneActionQueueType
@@ -48,49 +50,61 @@ struct SceneActionQueueType
 	List	Events;				//< List of SceneActionEvents
 };
 
-void SceneManagerEventAttach(struct SceneActionQueueType * ActionQueue, uint32 Index, uint8 Movement)
-{
-	struct SceneActionEventType Action = { Index, Movement };
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
 
-	ListAppend(ActionQueue->Events, &Action);
+void SceneManagerEventAttach(struct SceneActionQueueType * ActionQueue, uint32 Index, uint8 Movement, bool Pressed)
+{
+	struct SceneActionEventType Action = { Index, Movement, Pressed };
+
+	ListPushBack(ActionQueue->Events, (void*)&Action);
 }
 
 TickFuncRet SceneActionEventHandler(TickData Data)
 {
 	struct SceneActionQueueType * ActionQueue = (struct SceneActionQueueType *)Data;
 
-	struct SceneActionEventType * ActionIt;
+	ListIterator ActionIterator;
 
-	struct EntityType * EntityIt;
+	ListIterator EntityIterator;
 
-	List UpdateEntityList;
+	List UpdateEntityList = ListNew(sizeof(struct EntityType *));
+
+	List WitnessList = ListNew(sizeof(struct EntityType *));
 
 	// For each queued action
-	ListForEach(ActionQueue->Events, ActionIt, struct SceneActionEventType)
+	ListForEach(ActionQueue->Events, ActionIterator)
 	{
-		List WitnessList;
-
-		struct EntityType * WitnessIt;
+		ListIterator WitnessIterator;
 
 		// Find entity in the octree
-		struct EntityType * Entity = EntityManagerGet(ActionIt->Index);
+		struct EntityType * Entity = EntityManagerGet(ListItData(ActionIterator, struct SceneActionEventType).Index);
 
 		// Update entity in the scene with specified action
-		SceneManagerEntityMove(Entity, Movement, WitnessList);
+		SceneManagerEntityMove(	Entity,
+								ListItData(ActionIterator, struct SceneActionEventType).Movement,
+								WitnessList);
 
 		// Append entity to each witness
-		ListForEach(WitnessList, WitnessIt, struct EntityType)
+		ListForEach(WitnessList, WitnessIterator)
 		{
 			// Append to witness the updated entity
-			EntityManagerAppendUpdate(WitnessIt, Entity);
+			EntityManagerAppendUpdate(WitnessIterator, Entity);
 		}
+
+		// Clear list
+		ListClear(WitnessList);
 	}
+	
+	// Destroy witness list
+	ListDestroy(WitnessList);
 
 	// Get entities need to be updated
 	EntityManagerGetUpdateList(UpdateEntityList);
 
 	// For each entity needs update
-	ListForEach(UpdateEntityList, EntityIt, struct EntityType)
+	ListForEach(UpdateEntityList, EntityIterator)
 	{
 		// Get user attached to entity (player)
 		// EntityIt->Attr...
@@ -99,4 +113,8 @@ TickFuncRet SceneActionEventHandler(TickData Data)
 		// PacketSendWorldUpdate(User);
 	}
 	
+	// Destroy lists
+	ListDestroy(UpdateEntityList);
+
+	return NULL;
 }
