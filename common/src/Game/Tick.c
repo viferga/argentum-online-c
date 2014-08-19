@@ -143,15 +143,15 @@ void TickManagerAddTask(struct TickManagerType * TickManager, TickTaskEvent Init
 ////////////////////////////////////////////////////////////
 void TickManagerClearTask(struct TickManagerType * TickManager)
 {
-	struct TickTaskType * TickTaskIt;
+	ListIterator Iterator;
 
 	// Remove from timer manager
 	TickManagerStop(TickManager);
 
 	// Call to each task destructor
-	ListForEach(TickManager->Tasks, TickTaskIt, struct TickTaskType)
+	ListForEach(TickManager->Tasks, Iterator)
 	{
-		TickTaskEventCall(TickTaskIt->Destroyer);
+		TickTaskEventCall(ListItData(Iterator, struct TickTaskType).Destroyer);
 	}
 
 	// Clear task list
@@ -220,10 +220,12 @@ void TickManagerRestart(struct TickManagerType * TickManager)
 ////////////////////////////////////////////////////////////
 void TickManagerUpdate(struct TickManagerType * TickManager)
 {
-	struct TickTaskType * TickTaskIt;
+	ListIterator Iterator;
 
-	ListForEach(TickManager->Tasks, TickTaskIt, struct TickTaskType)
+	ListForEach(TickManager->Tasks, Iterator)
 	{
+		struct TickTaskType * TickTaskIt = &ListItData(Iterator, struct TickTaskType);
+
 		if (TickTaskIt->Interval == TICK_TASK_SLEEP)
 		{
 			// Nothing
