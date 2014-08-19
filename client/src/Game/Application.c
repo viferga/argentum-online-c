@@ -54,10 +54,10 @@
 #include <Game/Intro.h>
 #include <Game/Login.h>
 #include <Game/MainMenu.h>
-// #include <Game/GuiTest.h>
 #include <Game/Index.h>
 #include <Game/Display.h>
 #include <Game/User.h>
+#include <Game/Input.h>
 
 #include <Gui/WindowManager.h>		///< GUI includes
 
@@ -244,7 +244,10 @@ void GameEvents()
 
 				if (GuiKeyboardAvailable() && ElapsedTime > 16.6f)
 				{
-					SceneManagerUpdate(Scene, ElapsedTime * 0.0018f);
+					// SceneManagerUpdate(Scene, ElapsedTime * 0.0018f);
+
+					InputUpdateMovement();
+
 					TimerReset(&AppTimer);
 				}
 

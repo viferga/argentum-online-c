@@ -52,9 +52,9 @@ void ListClear(List l);
 uinteger ListSize(List l);
 bool ListEmpty(List l);
 
-void* ListFront(List l);
-void* ListBack(List l);
-void* ListAt(List l, uinteger Position);
+void * ListFront(List l);
+void * ListBack(List l);
+void * ListAt(List l, uinteger Position);
 void ListSet(List l, uinteger Position, void * Element);
 
 void ListPushFront(List l, void * Element);
@@ -69,6 +69,7 @@ void ListPopBack(List l);
 
 void ListInsert(List l, uinteger Position, void * Element);
 void ListErase(List l, uinteger Position);
+void ListEraseIt(List ListData, ListIterator Iterator);
 //macro: void ListInsertV(List l, uinteger Position, Type variable);
 //macro: void ListInsertC(List l, uinteger Position, const Type constant, typename Type);
 
@@ -112,5 +113,9 @@ bool ListItDone(ListIterator li);
 
 #define ListItData(li, Type) \
     (*((Type*) li))
+
+#define ListForEach(l, Iterator) \
+	if (!ListEmpty(l)) \
+		for (Iterator = ListBegin(l); Iterator != NULL && ListItHasNext(Iterator); Iterator = ListItNext(Iterator))
 
 #endif // SYSTEM_DATATYPES_LIST_H

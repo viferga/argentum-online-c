@@ -42,7 +42,6 @@ void InputUpdateMovement()
 {
 	uint32	Key = MOVEMENT_KEY_NONE;
 	bool	Pressed;
-	uint32	NextMovement;
 
 	// Pressed
 	if (KeyboardOnKeyPressed(W) || KeyboardOnKeyPressed(Up))
@@ -96,29 +95,10 @@ void InputUpdateMovement()
 
 	if (Key != MOVEMENT_KEY_NONE)
 	{
-		NextMovement = CharacterMove(UserGetData()->Character->Movement, Key, Pressed);
-
-		if (NextMovement != MoveInvalid)
+		if (UserMove(UserGetData(), Key, Pressed))
 		{
-			// Apply movement
-			if (NextMovement != UserGetData()->Character->Movement)
-			{
-				// todo:
-
-				//SceneManagerMove(Self)
-				//{
-					// CharacterMoveApply(NextMovement, , , );
-
-					// Update forward with speed
-
-					// Clip position to terrain
-
-					// Apply movement to user entity
-				//}
-
-				// Send to the server
-				PacketSendMovementWalk(Key, Pressed);
-			}
+			// Send to the server
+			PacketSendMovementWalk(Key, Pressed);
 		}
 	}
 }

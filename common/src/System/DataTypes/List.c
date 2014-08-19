@@ -306,6 +306,19 @@ void ListErase(List l, uinteger Position)
     }
 }
 
+// Removes an object of the list with an iterator
+void ListEraseIt(List ListData, ListIterator Iterator)
+{
+    ListNode Node = ListItNodeInfo(Iterator);
+	
+	Node->Prev->Next = Node->Next;
+	Node->Next->Prev = Node->Prev;
+	
+	ListNodeFree(ListData, Node);
+	
+	--ListData->Size;
+}
+
 // Returns an interator to the beginning of the list
 ListIterator ListBegin(List l)
 {

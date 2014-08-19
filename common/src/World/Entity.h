@@ -30,6 +30,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Math/Geometry/Bounding/Box.h>
+#include <Math/Geometry/Bounding/Sphere.h>
 #include <Math/Geometry/Matrix.h>
 #include <Math/Geometry/Vector.h>
 #include <Math/Geometry/Quaternion.h>
@@ -56,7 +57,10 @@
 ////////////////////////////////////////////////////////////
 struct EntityType
 {
+	uint32						Index;
+
 	struct BoundingBox *		Box;
+	struct BoundingSphere *		ViewArea;
 
 	struct Quaternion			Orientation;
 	struct Quaternion			Rotation;

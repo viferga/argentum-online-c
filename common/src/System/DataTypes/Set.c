@@ -171,7 +171,7 @@ void SetRehash(struct SetType * Set)
 
     if(LoadFactor > SET_MAX_LOAD_FACTOR || LoadFactor < SET_MIN_LOAD_FACTOR)
     {
-        uint32 NewBucketsSize = Set->Size / SET_MID_LOAD_FACTOR;
+        uint32 NewBucketsSize = (uint32)(Set->Size / SET_MID_LOAD_FACTOR);
 
         if(NewBucketsSize < SET_MIN_BUCKETS_SIZE)
         {

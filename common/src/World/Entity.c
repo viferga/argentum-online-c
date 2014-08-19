@@ -45,6 +45,8 @@ struct EntityType * EntityCreate(uint32 Type)
 
 	Entity->Box = BoundingBoxCreate();
 
+	Entity->ViewArea = BoundingSphereCreate();
+
 	Matrix4fIdentity(&Entity->WorldMatrix);
 	
 	QuaternionIdentity(&Entity->Orientation);
@@ -119,6 +121,8 @@ struct EntityType * EntityCreate(uint32 Type)
 void EntityDestroy(struct EntityType * Entity)
 {
 	BoundingBoxDestroy(Entity->Box);
+
+	BoundingSphereDestroy(Entity->ViewArea);
 
 	switch (Entity->Type)
 	{

@@ -332,6 +332,45 @@ bool ProtocolPacketCheckSize(struct UserData * User)
 			break;
 		}
 
+		case NETWORK_TYPE_MOVEMENT :
+		{
+			switch (User->Connection.Incoming.Header.Code)
+			{
+				case NETWORK_CODE_MOVEMENT_WALK :
+				{
+					return (Size == sizeof(struct PacketMovementWalk));
+				}
+
+				case NETWORK_CODE_MOVEMENT_RUN :
+				{
+					return false;
+				}
+
+				case NETWORK_CODE_MOVEMENT_JUMP :
+				{
+					return false;
+				}
+
+				case NETWORK_CODE_MOVEMENT_FLY :
+				{
+					return false;
+				}
+
+				case NETWORK_CODE_MOVEMENT_RIDE :
+				{
+					return false;
+				}
+
+				default :
+				{
+					ProtocolSendError(User, NETWORK_CODE_ERR_CODE_INVALID);
+					return false;
+				}
+			}
+
+			break;
+		}
+
 		case NETWORK_TYPE_TALK :
 		{
 			switch (User->Connection.Incoming.Header.Code)
@@ -925,91 +964,9 @@ bool PacketHandleWorldLoad(struct UserData * User)
 ////////////////////////////////////////////////////////////
 bool PacketHandleMovementWalk(struct UserData * User)
 {
-	// todo
-	//uint32 Result = UserMove(User, User->Connection.Incoming.Packet.MovementWalk.Movement);
-
-	// ....
-
-
-	// this switch should be inside of gamelogic method (UserMove)
-	// it's not that exactly one, just an example
-
-	// note: this is the network layer, we only handle packet related functionalities
-
-/*	switch (Result)
-	{
-		case MoveNot :
-		{
-			//he released a button, stop character
-			break;
-		}
-
-		case MoveUp :
-		{
-			//if he can move then upgrade position, return true
-			//else ProtocolSendError(User, NETWORK_CODE_ERR_WALK_INVALID);
-			break;
-		}
-
-		case MoveDown :
-		{
-			//if he can move then upgrade position, return true
-			//else ProtocolSendError(User, NETWORK_CODE_ERR_WALK_INVALID);
-			break;
-		}
-
-		case MoveLeft :
-		{
-			//if he can move then upgrade position,return true;
-			//else ProtocolSendError(User, NETWORK_CODE_ERR_WALK_INVALID);
-			break;
-		}
-
-		case MoveRight :
-		{
-			//if he can move then upgrade position,return true;
-			//else ProtocolSendError(User, NETWORK_CODE_ERR_WALK_INVALID);
-			break;
-		}
-
-		case MoveDownLeft :
-		{
-			//if he can move then upgrade position,return true;
-			//else ProtocolSendError(User, NETWORK_CODE_ERR_WALK_INVALID);
-			break;
-		}
-
-		case MoveDownRight :
-		{
-			//if he can move then upgrade position,return true;
-			//else ProtocolSendError(User, NETWORK_CODE_ERR_WALK_INVALID);
-			break;
-		}
-
-		case MoveUpLeft :
-		{
-			//if he can move then upgrade position,return true;
-			//else ProtocolSendError(User, NETWORK_CODE_ERR_WALK_INVALID);
-			break;
-		}
-
-		case MoveUpRight :
-		{
-			//if he can move then upgrade position, return true;
-			//else ProtocolSendError(User, NETWORK_CODE_ERR_WALK_INVALID);
-			break;
-		}
-
-		// Invalid controls
-		default :
-		{
-			ProtocolSendError(User, NETWORK_CODE_ERR_WALK_INVALID);
-			return false;
-		};
-	}
-*/
-
-	return true;
+	return UserCharacterMove(	User,
+								User->Connection.Incoming.Packet.MovementWalk.Key,
+								User->Connection.Incoming.Packet.MovementWalk.Pressed);
 }
 
 ////////////////////////////////////////////////////////////

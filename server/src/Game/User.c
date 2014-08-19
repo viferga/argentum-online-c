@@ -360,3 +360,35 @@ void UsersBroadcastMessage(struct PacketHeader * Packet)
 		MutexUnlock(&UserList.MutexData);
 	}
 }
+
+////////////////////////////////////////////////////////////
+/// Move the character of user
+////////////////////////////////////////////////////////////
+bool UserCharacterMove(struct UserData * User, uint8 Key, bool Pressed)
+{
+	uint32 NextMovement = CharacterMove(User->Character->Movement, Key, Pressed);
+
+	if (NextMovement != MoveInvalid)
+	{
+		// Apply movement
+		if (NextMovement != User->Character->Movement)
+		{
+			// todo:
+
+			//SceneManagerMove(Self)
+			//{
+				// CharacterMoveApply(NextMovement, , , );
+
+				// Update forward with elapsed time
+
+				// Clip position to terrain
+
+				// Apply movement to user entity
+			//}
+
+			return true;
+		}
+	}
+
+	return false;
+}

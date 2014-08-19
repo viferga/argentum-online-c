@@ -28,6 +28,7 @@
 ////////////////////////////////////////////////////////////
 #include <Game/User.h>
 #include <Game/Login.h>
+#include <Game/Movement.h>
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -81,4 +82,36 @@ void UserAccountOpen()
 
 	// Show accounts
 	AccountOpen();
+}
+
+////////////////////////////////////////////////////////////
+/// Move the character of user
+////////////////////////////////////////////////////////////
+bool UserCharacterMove(struct User * UserData, uint8 Key, bool Pressed)
+{
+	uint32 NextMovement = CharacterMove(UserData->Character->Movement, Key, Pressed);
+
+	if (NextMovement != MoveInvalid)
+	{
+		// Apply movement
+		if (NextMovement != UserData->Character->Movement)
+		{
+			// todo:
+
+			//SceneManagerMove(Self)
+			//{
+				// CharacterMoveApply(NextMovement, , , );
+
+				// Update forward with elapsed time
+
+				// Clip position to terrain
+
+				// Apply movement to user entity
+			//}
+
+			return true;
+		}
+	}
+
+	return false;
 }

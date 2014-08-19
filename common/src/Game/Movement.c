@@ -35,7 +35,7 @@
 ////////////////////////////////////////////////////////////
 /// Get next movement from input and previous movement
 ////////////////////////////////////////////////////////////
-uint32 CharacterMove(uint32 Previous, uint32 Key, bool Pressed)
+uint32 CharacterMove(uint32 Previous, uint8 Key, bool Pressed)
 {
 	// Status Not
 	if (CharacterMovementIs(Previous, MoveNot))

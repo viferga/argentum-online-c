@@ -52,6 +52,7 @@
 #define OCTREE_BOTTOM_LEFT_BACK			0x05
 #define OCTREE_BOTTOM_RIGHT_BACK		0x06
 #define OCTREE_BOTTOM_RIGHT_FRONT		0x07
+#define OCTREE_CHILD_COUNT				0x08
 
 #define OCTREE_X_BIT					0x01 << 0x00
 #define OCTREE_Y_BIT					0x01 << 0x01
@@ -63,7 +64,7 @@
 struct OctreeType
 {
 	struct OctreeType *		Parent;
-	struct OctreeType *		Child[8];
+	struct OctreeType *		Child[OCTREE_CHILD_COUNT];
 	List					EntityRefList;
 	struct BoundingBox *	Box;
 	uinteger				Depth;
@@ -80,15 +81,15 @@ struct OctreeType
 struct OctreeType * OctreeCreate();
 
 ////////////////////////////////////////////////////////////
+/// Reset the octree
+////////////////////////////////////////////////////////////
+struct OctreeType * OctreeReset(struct OctreeType * Octree);
+
+////////////////////////////////////////////////////////////
 /// Initialize an octree specifieng it's properties
 ////////////////////////////////////////////////////////////
 struct OctreeType * OctreeInitialize(struct OctreeType * Octree, struct OctreeType * Parent,
 									 struct BoundingBox * Box, uint32 Depth, uint32 Type);
-
-////////////////////////////////////////////////////////////
-/// Reset the octree
-////////////////////////////////////////////////////////////
-struct OctreeType * OctreeReset(struct OctreeType * Octree);
 
 ////////////////////////////////////////////////////////////
 /// Destroy octree structure
