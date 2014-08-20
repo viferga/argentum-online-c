@@ -36,8 +36,7 @@
 ////////////////////////////////////////////////////////////
 #if WORLD_BUILD()
 
-#	include <World/Entity.h>
-#	include <World/EntityManager.h>
+#	include <World/Point.h>
 
 #	include <World/Light.h>
 #	include <World/LightManager.h>
@@ -53,40 +52,15 @@
 #	include <World/TerrainLoader.h>
 #	include <World/TerrainManager.h>
 
-#	include <World/Point.h>
+#	include <World/Entity.h>
+#	include <World/EntityManager.h>
 
-/*
-todo: move NameAlias{Collision, Render, Occlusion} to child file
-
-#	if WORLD_BUILD_CHECK(WORLD_BUILD_COLLISION)
-
-#		include <World/ModelCollision.h>
-#		include <World/Octree.h>
-#		include <World/TerrainCollision.h>
-
-#	endif
-
-#	if WORLD_BUILD_CHECK(WORLD_BUILD_RENDER)
-
-#		include <World/EntityRender.h>
-#		include <World/LightRender.h>
-#		include <World/ModelRender.h>
-#		include <World/OctreeRender.h>
-//#		include <World/TerrainRender.h>
-
-#	endif
-
-#	if WORLD_BUILD_CHECK(WORLD_BUILD_OCCLUSION)
-
-//#		include <World/TerrainOcclusion.h>
-
-#	endif
-*/
+#	include <World/Octree.h>
 
 #	include <World/Scene.h>
 #	include <World/SceneLoader.h>
 #	include <World/SceneManager.h>
 
-#endif // WORLD_BUILD_NONE
+#endif // WORLD_BUILD
 
 #endif // WORLD_GENERAL_H

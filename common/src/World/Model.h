@@ -36,7 +36,7 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-
+#if 0
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -161,5 +161,7 @@ void ModelDestroy(struct ModelType * Model);
 bool ModelLoad(struct ModelType * Model, char * MeshPath, char * AnimationPath);
 
 void ModelUpdate(struct ModelType * Model, float ElapsedTime);
+
+#endif
 
 #endif // WORLD_MODEL_H

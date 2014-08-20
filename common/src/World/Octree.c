@@ -272,6 +272,8 @@ uint32 OctreeCountEntity(struct OctreeType * Octree, uint32 Count)
 			}
 		}
 	}
+
+	return 0;
 }
 
 ////////////////////////////////////////////////////////////

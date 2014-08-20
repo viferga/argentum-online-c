@@ -27,6 +27,8 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <World/OctreeRender.h>
+#include <World/EntityRender.h>
+#include <Graphics/Device.h>
 
 ////////////////////////////////////////////////////////////
 /// Render octree from a specified camera point of view
@@ -43,7 +45,7 @@ void OctreeRender(struct OctreeType * Octree, struct CameraType * Camera, bool D
 			{
 				uint32 Result = FrustumCheckBoundingBox(&Camera->Frustum,
 										ListItData(Iterator, struct EntityType *)->Box,
-										FRUSTUM_OVERLAP_RIGHT | FRUSTUM_OVERLAP_LEFT
+										FRUSTUM_OVERLAP_RIGHT | FRUSTUM_OVERLAP_LEFT |
 										FRUSTUM_OVERLAP_NEAR | FRUSTUM_OVERLAP_FAR);
 
 				if (Result == FRUSTUM_INSIDE || Result == FRUSTUM_OVERLAP)

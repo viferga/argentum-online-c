@@ -28,6 +28,9 @@
 ////////////////////////////////////////////////////////////
 #include <Network/Protocol.h>
 #include <System/Memory/General.h>
+#include <System/DataTypes/List.h>
+
+#include <World/EntityManager.h>
 
 // todo: HandleOutgoingData
 //			a function executed by a timer of timer manager
@@ -1186,21 +1189,23 @@ void PacketSendPacketWorldLoad(struct UserData * User)
 void PacketSendWorldCreate(struct UserData * User)
 {
 	// Send create entity list
-	struct PacketWorldCreate * WorldUpdate = &User->Connection.Outgoing.Packet.WorldCreate;
+	struct PacketWorldCreate * WorldCreate = &User->Connection.Outgoing.Packet.WorldCreate;
 
 	// Get create list of the entity
-	List EntityList = SceneManagerGetCreateEntityList(User->Character->Entity);
+	List EntityList = SceneManagerGetCreateEntityList(EntityBaseCharacter(User->Character));
 
-	struct EntityData * Iterator;
+	ListIterator Iterator;
 
 	// Initialize packet list counter
 	WorldCreate->EntityCount = 0;
 
 	// Iterate in create world entity list
-	ListForEach(EntityList, Iterator, struct EntityData)
+	ListForEach(EntityList, Iterator)
 	{
+		struct EntityType * Entity = ListItData(Iterator, struct EntityType *);
+
 		// Copy entity index
-		WorldCreate->EntityList[WorldCreate.EntityCount].Index = Iterator->Index;
+		WorldCreate->EntityList[WorldCreate->EntityCount].Index = Entity->Index;
 
 		// ..
 
@@ -1217,6 +1222,9 @@ void PacketSendWorldCreate(struct UserData * User)
 			WorldCreate->EntityCount = 0;
 		}
 	}
+
+	// Clear entity list
+	ListDestroy(EntityList);
 }
 
 ////////////////////////////////////////////////////////////
@@ -1228,24 +1236,26 @@ void PacketSendWorldUpdate(struct UserData * User)
 	struct PacketWorldUpdate * WorldUpdate = &User->Connection.Outgoing.Packet.WorldUpdate;
 
 	// Get upate list of the entity
-	List EntityList = SceneManagerGetUpdateEntityList(User->Character->Entity);
+	List EntityList = SceneManagerGetUpdateEntityList(EntityBaseCharacter(User->Character));
 
-	struct EntityData * Iterator;
+	ListIterator Iterator;
 
 	// Initialize packet list counter
 	WorldUpdate->EntityCount = 0;
 
 	// Iterate in update world entity list
-	ListForEach(EntityList, Iterator, struct EntityData)
+	ListForEach(EntityList, Iterator)
 	{
+		struct EntityType * Entity = ListItData(Iterator, struct EntityType *);
+
 		// Copy entity index
-		WorldUpdate->EntityList[WorldUpdate.EntityCount].Index = Iterator->Index;
+		WorldUpdate->EntityList[WorldUpdate->EntityCount].Index = Entity->Index;
 
 		// Copy entity position
-		Vector3fCopy(&WorldUpdate->EntityList[WorldUpdate.EntityCount].Position, &Iterator->Position);
+		Vector3fCopy(&WorldUpdate->EntityList[WorldUpdate->EntityCount].Position, &Entity->Position);
 
 		// Copy entity rotation
-		Vector3fCopy(&WorldUpdate->EntityList[WorldUpdate.EntityCount].Rotation, &Iterator->Rotation);
+		QuaternionCopy(&WorldUpdate->EntityList[WorldUpdate->EntityCount].Rotation, &Entity->Rotation);
 
 		// Increment packet list counter
 		++WorldUpdate->EntityCount;
@@ -1262,16 +1272,25 @@ void PacketSendWorldUpdate(struct UserData * User)
 	}
 }
 
+
+////////////////////////////////////////////////////////////
+/// Protocol packet world modify sender
+////////////////////////////////////////////////////////////
+void PacketSendWorldModify(struct UserData * User)
+{
+
+}
+
 ////////////////////////////////////////////////////////////
 /// Protocol packet world destroy sender
 ////////////////////////////////////////////////////////////
 void PacketSendWorldDestroy(struct UserData * User)
 {
 	// Send destroy entity list
-	struct PacketWorldDestroy * WorldUpdate = &User->Connection.Outgoing.Packet.WorldDestroy;
+	struct PacketWorldDestroy * WorldDestroy = &User->Connection.Outgoing.Packet.WorldDestroy;
 
 	// Get destroy list of the entity
-	List EntityList = SceneManagerGetDestroyEntityList(User->Character->Entity);
+	List EntityList = SceneManagerGetDestroyEntityList(EntityBaseCharacter(User->Character));
 
 	struct EntityData * Iterator;
 
@@ -1279,10 +1298,12 @@ void PacketSendWorldDestroy(struct UserData * User)
 	WorldDestroy->EntityCount = 0;
 
 	// Iterate in destroy world entity list
-	ListForEach(EntityList, Iterator, struct EntityData)
+	ListForEach(EntityList, Iterator)
 	{
+		struct EntityType * Entity = ListItData(Iterator, struct EntityType *);
+
 		// Copy entity index
-		WorldDestroy->EntityList[WorldDestroy.EntityCount].Index = Iterator->Index;
+		WorldDestroy->EntityList[WorldDestroy->EntityCount].Index = Entity->Index;
 
 		// Increment packet list counter
 		++WorldDestroy->EntityCount;

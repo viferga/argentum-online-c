@@ -29,23 +29,5 @@
 #include <World/TerrainRender.h>
 
 ////////////////////////////////////////////////////////////
-// Member data
+// Methods
 ////////////////////////////////////////////////////////////
-struct TerrainRenderType
-{
-	integer						BaseTexture;			//< Base texture object
-	integer						SplatTexture[3];		//< Splat texture objects
-	uinteger					TextureSize;			//< Texture tile size in pixels
-	uinteger					TextureTile;			//< Number of texture tiles per height map side
-	uinteger					BaseTextureTile;		//< Number of base texture tiles per height map side
-
-	uint16 *					PatchIndex;				//< Patch indexes (max PatchSize = 128)
-	struct CacheType			PatchVertexCache;		//< Cache for patch vertex arrays
-	uinteger					PatchVertexCacheSize;	//< Requested cache size
-	struct CacheObjectType **	PatchVertexPtr;			//< Pointers to the patch vertex arrays
-	float *						PatchErrorArray;		//< Patch error arrays
-	uinteger					PatchErrorArraySize;	//< Size of patch error array
-	struct CacheType			PatchIndexCache;		//< Cache for patch index arrays
-	uinteger					PAtchIndexCacheSize;	//< Requested cache index size
-	struct CacheObjectType **	PatchIndexPtr;			//< Pointers to the patch index arrays
-};

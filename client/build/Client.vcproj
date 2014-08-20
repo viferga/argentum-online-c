@@ -861,6 +861,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\common\src\World\PointRender.c"
+					>
+				</File>
+				<File
 					RelativePath="..\..\common\src\World\Scene.c"
 					>
 				</File>
@@ -890,6 +894,10 @@
 				</File>
 				<File
 					RelativePath="..\..\common\src\World\TerrainOcclusion.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\TerrainPhysics.c"
 					>
 				</File>
 				<File
@@ -1491,6 +1499,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\common\src\World\PointRender.h"
+					>
+				</File>
+				<File
 					RelativePath="..\..\common\src\World\Scene.h"
 					>
 				</File>
@@ -1520,6 +1532,10 @@
 				</File>
 				<File
 					RelativePath="..\..\common\src\World\TerrainOcclusion.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\TerrainPhysics.h"
 					>
 				</File>
 				<File

@@ -679,6 +679,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\common\src\World\TerrainPhysics.c"
+					>
+				</File>
+				<File
 					RelativePath="..\..\common\src\World\Trigger.c"
 					>
 				</File>
@@ -1082,6 +1086,10 @@
 				</File>
 				<File
 					RelativePath="..\..\common\src\World\TerrainManager.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\TerrainPhysics.h"
 					>
 				</File>
 				<File

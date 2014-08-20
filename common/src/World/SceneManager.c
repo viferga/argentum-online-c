@@ -34,31 +34,114 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
+#define SCENE_ACTION_QUERY			0x00
+#define SCENE_ACTION_ACK			0x01
 
 ////////////////////////////////////////////////////////////
-// Member Data
+// Member data
 ////////////////////////////////////////////////////////////
+struct SceneActionQuery
+{
+	uint8							Movement;	//< Movement user want to do
+	bool							Pressed;	//< If it is a pressed or released event
+};
+
+struct SceneActionAck
+{
+	uint8							Movement;	//< Movement user want to do
+	struct Vector3f					Position;	//< Final entity position
+	struct Vector3f					Rotation;	//< Final entity rotation
+};
+
 struct SceneActionEventType
 {
-	uint32	Index;				//< Index of the entity
-	uint8	Movement;			//< Movement user want to do
-	bool	Pressed;			//< If it is a pressed or released event
+	uint32							Index;		//< Index of the entity
+	
+	union
+	{
+		struct SceneActionQuery		Query;		//< Query to apply in the world
+		struct SceneActionAck		Ack;		//< Result of query in the world
+	} Entry;
 };
 
 struct SceneActionQueueType
 {
-	List	Events;				//< List of SceneActionEvents
+	struct EntityManagerType *		EntityManager;	//< Entity manager
+	List							Events;			//< List of scene action events
+	uint32							Type;			//< Type of action queue
+	uint32							Tick;			//< Current tick in which events are performed
+	uint32							Size;			//< Size of the action
 };
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
-void SceneManagerEventAttach(struct SceneActionQueueType * ActionQueue, uint32 Index, uint8 Movement, bool Pressed)
+struct SceneActionQueueType * SceneManagerActionQueueCreate(uint32 Type)
 {
-	struct SceneActionEventType Action = { Index, Movement, Pressed };
+	struct SceneActionQueueType * ActionQueue = NULL;
+	uint32 ActionSize = 0;
+	uint32 QueueSize;
 
-	ListPushBack(ActionQueue->Events, (void*)&Action);
+	if (Type == SCENE_ACTION_QUERY)
+	{
+		ActionSize = sizeof(struct SceneActionQuery);
+	}
+	else if (ActionQueue->Type == SCENE_ACTION_ACK)
+	{
+		ActionSize = sizeof(struct SceneActionAck);
+	}
+
+	QueueSize = OffsetOf(struct SceneActionEventType, Entry) + ActionSize;
+
+	ActionQueue = (struct SceneActionQueueType *)MemoryAllocate(QueueSize);
+
+	if (ActionQueue)
+	{
+		ActionQueue->Tick = 0;
+		ActionQueue->Size = ActionSize;
+		ActionQueue->Type = Type;
+		ActionQueue->Events = ListNew(QueueSize);
+
+		return ActionQueue;
+	}
+
+	return NULL;
+}
+
+void SceneManagerEventAttach(struct SceneActionQueueType * ActionQueue, uint32 Index, void * Action)
+{
+	if (ActionQueue && Action)
+	{
+		struct SceneActionEventType Event = { Index, { 0 } };
+
+		// Copy action
+		MemoryCopy(&Event.Entry, Action, ActionQueue->Size);
+
+		// Push into list
+		ListPushBack(ActionQueue->Events, (void*)&Event);
+	}
+}
+
+void SceneManagerEventQueryAttach(struct SceneActionQueueType * ActionQueue,
+								  uint32 Index, uint8 Movement, bool Pressed)
+{
+	struct SceneActionQuery Query = { Movement, Pressed };
+	
+	SceneManagerEventAttach(ActionQueue, Index, (void *)&Query);
+}
+
+void SceneManagerEventAckAttach(struct SceneActionQueueType * ActionQueue,
+								uint32 Index, uint8 Movement,
+								struct Vector3f * Position, struct Vector3f * Rotation)
+{
+	struct SceneActionAck Ack = { Movement, { 0 }, { 0 } };
+	
+	Vector3fCopy(&Ack.Position, Position);
+
+	Vector3fCopy(&Ack.Rotation, Rotation);
+
+	SceneManagerEventAttach(ActionQueue, Index, (void *)&Ack);
 }
 
 TickFuncRet SceneActionEventHandler(TickData Data)
@@ -79,18 +162,21 @@ TickFuncRet SceneActionEventHandler(TickData Data)
 		ListIterator WitnessIterator;
 
 		// Find entity in the octree
-		struct EntityType * Entity = EntityManagerGet(ListItData(ActionIterator, struct SceneActionEventType).Index);
+		struct EntityType * Entity = EntityManagerGet(	ActionQueue->EntityManager,
+														ListItData(ActionIterator, struct SceneActionEventType).Index);
 
 		// Update entity in the scene with specified action
-		SceneManagerEntityMove(	Entity,
-								ListItData(ActionIterator, struct SceneActionEventType).Movement,
+		SceneManagerEntityMove(	ActionQueue->EntityManager,
+								Entity,
+								ListItData(ActionIterator, struct SceneActionEventType).Entry.Query.Movement,
+								ListItData(ActionIterator, struct SceneActionEventType).Entry.Query.Pressed,
 								WitnessList);
 
 		// Append entity to each witness
 		ListForEach(WitnessList, WitnessIterator)
 		{
 			// Append to witness the updated entity
-			EntityManagerAppendUpdate(WitnessIterator, Entity);
+			EntityManagerAppendUpdate(ActionQueue->EntityManager, WitnessIterator, Entity);
 		}
 
 		// Clear list
@@ -101,7 +187,7 @@ TickFuncRet SceneActionEventHandler(TickData Data)
 	ListDestroy(WitnessList);
 
 	// Get entities need to be updated
-	EntityManagerGetUpdateList(UpdateEntityList);
+	EntityManagerGetUpdateList(ActionQueue->EntityManager, UpdateEntityList);
 
 	// For each entity needs update
 	ListForEach(UpdateEntityList, EntityIterator)

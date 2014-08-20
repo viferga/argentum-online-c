@@ -35,6 +35,7 @@
 #include <Math/Geometry/Vector.h>
 #include <Math/Geometry/Quaternion.h>
 
+#include <World/Build.h>
 #include <World/Terrain.h>
 #include <World/Trigger.h>
 #include <World/Model.h>
@@ -59,19 +60,23 @@ struct EntityType
 {
 	uint32						Index;
 
-	struct BoundingBox *		Box;
-	struct BoundingSphere *		ViewArea;
-
+	// 
 	struct Quaternion			Orientation;
 	struct Quaternion			Rotation;
 	struct Vector3f				Scale;
+
+	// Collision
+	struct BoundingBox *		Box;
+	struct BoundingSphere *		ViewArea;
     
+	// Representation
 	struct Matrix4f				WorldMatrix;
 
 	struct Vector3f				Right;
     struct Vector3f				Up;
     struct Vector3f				Forward;
     
+	// Physics
     struct Vector3f				Position;
     struct Vector3f				Velocity;
 	struct Vector3f				Acceleration;
@@ -95,6 +100,13 @@ struct EntityType
 
 	uint32 Type;
 };
+
+////////////////////////////////////////////////////////////
+// Entity includes
+////////////////////////////////////////////////////////////
+#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
+#	include <World/EntityRender.h>
+#endif
 
 ////////////////////////////////////////////////////////////
 // Methods
