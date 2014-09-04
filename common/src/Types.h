@@ -205,6 +205,23 @@ cassert(sizeof(float64) == 8);
 #endif
 
 ////////////////////////////////////////////////////////////
+// Generic bit evaluator macro
+////////////////////////////////////////////////////////////
+#define BitSetCount32Static(Value)		\
+	(((((Value - ((Value >> 1) & 0x55555555)) & 0x33333333) + \
+	(((Value - ((Value >> 1) & 0x55555555)) >> 2) & 0x33333333) + \
+	(((Value - ((Value >> 1) & 0x55555555)) & 0x33333333) + \
+	(((Value - ((Value >> 1) & 0x55555555)) >> 2) & 0x33333333) >> 4)) & \
+	0x0F0F0F0F) * 0x01010101) >> 24
+
+#define BitSetCount32(Value, Result)	\
+	do { \
+		Result = Value - ((Value >> 1) & 0x55555555); \
+		Result = (Result & 0x33333333) + ((Result >> 2) & 0x33333333); \
+		Result = (((Result + (Result >> 4)) & 0x0F0F0F0F) * 0x01010101) >> 24; \
+	} while (0)
+
+////////////////////////////////////////////////////////////
 // Generic function parameter evaluator macro (avoid warning)
 ////////////////////////////////////////////////////////////
 #ifndef UnusedParam
