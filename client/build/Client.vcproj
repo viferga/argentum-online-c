@@ -476,6 +476,10 @@
 						>
 					</File>
 					<File
+						RelativePath="..\..\common\src\System\DataTypes\HashMap.c"
+						>
+					</File>
+					<File
 						RelativePath="..\..\common\src\System\DataTypes\List.c"
 						>
 					</File>
@@ -797,6 +801,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\common\src\World\Component.c"
+					>
+				</File>
+				<File
 					RelativePath="..\..\common\src\World\Entity.c"
 					>
 				</File>
@@ -806,6 +814,10 @@
 				</File>
 				<File
 					RelativePath="..\..\common\src\World\EntityRender.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\EntityTransform.c"
 					>
 				</File>
 				<File
@@ -902,6 +914,10 @@
 				</File>
 				<File
 					RelativePath="..\..\common\src\World\TerrainRender.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\Trigger.c"
 					>
 				</File>
 			</Filter>
@@ -1055,6 +1071,10 @@
 					</File>
 					<File
 						RelativePath="..\..\common\src\System\DataTypes\Bitset.h"
+						>
+					</File>
+					<File
+						RelativePath="..\..\common\src\System\DataTypes\HashMap.h"
 						>
 					</File>
 					<File
@@ -1431,6 +1451,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\common\src\World\Component.h"
+					>
+				</File>
+				<File
 					RelativePath="..\..\common\src\World\Entity.h"
 					>
 				</File>
@@ -1440,6 +1464,10 @@
 				</File>
 				<File
 					RelativePath="..\..\common\src\World\EntityRender.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\EntityTransform.h"
 					>
 				</File>
 				<File
@@ -1540,6 +1568,10 @@
 				</File>
 				<File
 					RelativePath="..\..\common\src\World\TerrainRender.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\Trigger.h"
 					>
 				</File>
 			</Filter>

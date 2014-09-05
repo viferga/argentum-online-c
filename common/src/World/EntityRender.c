@@ -32,39 +32,6 @@
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
-#if 0
-////////////////////////////////////////////////////////////
-/// Set world matrix of the entity
-////////////////////////////////////////////////////////////
-void EntitySetWorldMatrix(struct EntityType * Entity, struct Matrix4f * WorldMatrix)
-{
-	Matrix4fCopy(&Entity->WorldMatrix, WorldMatrix);
-
-	QuaternionFromMatrix(&Entity->Orientation, WorldMatrix);
-
-	Vector3fSet(&Entity->Position, WorldMatrix->m[3][0], WorldMatrix->m[3][1], WorldMatrix->m[3][2]);
-
-    EntityExtractAxes(Entity);
-}
-
-
-////////////////////////////////////////////////////////////
-/// Update entity world matrix
-////////////////////////////////////////////////////////////
-void EntityUpdateWorldMatrix(struct EntityType * Entity)
-{
-    struct Quaternion Quat;
-
-	QuaternionMultQuaternion(&Entity->Rotation, &Entity->Orientation, &Quat);
-	
-	QuaternionNormalize(&Quat);
-
-	QuaternionToMatrix(&Quat, &Entity->WorldMatrix);
-
-    Entity->WorldMatrix.m[3][0] = Entity->Position.x;
-    Entity->WorldMatrix.m[3][1] = Entity->Position.y;
-    Entity->WorldMatrix.m[3][2] = Entity->Position.z;
-}
 
 ////////////////////////////////////////////////////////////
 /// Render an entity

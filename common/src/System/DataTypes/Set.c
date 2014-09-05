@@ -235,7 +235,7 @@ bool SetIteratorNext(struct SetIterator * Iterator)
     {
         while(Iterator->Bucket + 1 < Iterator->Set->BucketsSize && Iterator->Node == NULL)
         {
-            Iterator->Bucket += 1;
+            ++Iterator->Bucket;
             Iterator->Node = Iterator->Set->Buckets[Iterator->Bucket];
         }
     }

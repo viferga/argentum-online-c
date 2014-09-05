@@ -29,6 +29,8 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <System/DataTypes/Set.h>
+
 #include <Math/Geometry/Bounding/Box.h>
 #include <Math/Geometry/Bounding/Sphere.h>
 #include <Math/Geometry/Matrix.h>
@@ -36,6 +38,8 @@
 #include <Math/Geometry/Quaternion.h>
 
 #include <World/Build.h>
+#include <World/Component.h>
+
 #include <World/Terrain.h>
 #include <World/Trigger.h>
 #include <World/Model.h>
@@ -56,39 +60,12 @@
 ////////////////////////////////////////////////////////////
 // Data structure
 ////////////////////////////////////////////////////////////
-struct EntityType
+struct EntityImplType
 {
-	uint32						Index;
+	uint32						Type;				//< Derived entity type
+	Set							Components;			//< Derived entity components
 
-	// 
-	struct Quaternion			Orientation;
-	struct Quaternion			Rotation;
-	struct Vector3f				Scale;
-
-	// Collision
-	struct BoundingBox *		Box;
-	struct BoundingSphere *		ViewArea;
-    
-	// Representation
-	struct Matrix4f				WorldMatrix;
-
-	struct Vector3f				Right;
-    struct Vector3f				Up;
-    struct Vector3f				Forward;
-    
-	// Physics
-    struct Vector3f				Position;
-    struct Vector3f				Velocity;
-	struct Vector3f				Acceleration;
-	struct Vector3f				Force;
-	float						Mass;
-
-    struct Vector3f				EulerOrient;
-    struct Vector3f				EulerRotate;
-    
-    bool						ConstrainedToWorldYAxis;
-
-	union
+	union EntityAttributesType
 	{
 		struct TerrainType *	Terrain;
 		struct TriggerType *	Trigger;
@@ -96,9 +73,14 @@ struct EntityType
 		struct LightType *		Light;
 		struct ParticleGroup *	Particle;
 		struct PointType *		Point;
-	} Attr;
+	} Attributes;									//< Derived entity data
+};
 
-	uint32 Type;
+struct EntityType
+{
+	uint32						Index;				//< Entity index
+	Set							Components;			//< Base components
+	struct EntityImplType		Impl;				//< Entity implementation
 };
 
 ////////////////////////////////////////////////////////////
@@ -107,6 +89,8 @@ struct EntityType
 #if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
 #	include <World/EntityRender.h>
 #endif
+
+#include <World/EntityTransform.h>
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -121,58 +105,5 @@ struct EntityType * EntityCreate(uint32 Type);
 /// Destroy an entity
 ////////////////////////////////////////////////////////////
 void EntityDestroy(struct EntityType * Entity);
-
-////////////////////////////////////////////////////////////
-/// Set velocity of the entity
-////////////////////////////////////////////////////////////
-void EntitySetVelocity(struct EntityType * Entity, float x, float y, float z);
-
-////////////////////////////////////////////////////////////
-/// Set position of the entity
-////////////////////////////////////////////////////////////
-void EntitySetPosition(struct EntityType * Entity, float x, float y, float z);
-
-////////////////////////////////////////////////////////////
-/// Changes the direction the entity is facing. This directly
-/// affects the orientation of the entity's right, up, and forward vectors.
-/// This is usually called in response to the user's input if the entity
-/// is able to be moved by the user.
-////////////////////////////////////////////////////////////
-void EntityOrient(struct EntityType * Entity, float Heading, float Pitch, float Roll);
-
-////////////////////////////////////////////////////////////
-/// EntityRotate does not change the direction the entity is facing. This method
-/// allows the entity to deallocately spin around without affecting its orientation
-/// and its right, up, and forward vectors. For example, if this entity is
-/// a planet, then EntityRotate is used to spin the planet on its y axis. If this
-/// entity is an asteroid, then EntityRotate() is used to tumble the asteroid as
-/// it moves in space.
-////////////////////////////////////////////////////////////
-void EntityRotate(struct EntityType * Entity, float Heading, float Pitch, float Roll);
-
-////////////////////////////////////////////////////////////
-/// Set scale vector of entity
-////////////////////////////////////////////////////////////
-void EntityScale(struct EntityType * Entity, float x, float y, float z);
-
-////////////////////////////////////////////////////////////
-/// Compute right, up and forward vectors
-////////////////////////////////////////////////////////////
-void EntityExtractAxes(struct EntityType * Entity);
-
-////////////////////////////////////////////////////////////
-/// Update entity position
-////////////////////////////////////////////////////////////
-void EntityUpdatePosition(struct EntityType * Entity, struct Vector3f * EulerRotateElapsed, struct Vector3f * Heading, float ElapsedTime);
-
-////////////////////////////////////////////////////////////
-/// Update entity rotation
-////////////////////////////////////////////////////////////
-void EntityUpdateRotation(struct EntityType * Entity, struct Vector3f * EulerRotateElapsed, struct Vector3f * Heading);
-
-////////////////////////////////////////////////////////////
-/// Update an entity
-////////////////////////////////////////////////////////////
-void EntityUpdate(struct EntityType * Entity, float ElapsedTime);
 
 #endif // WORLD_ENTITY_H

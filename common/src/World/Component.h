@@ -179,6 +179,9 @@ struct ComponentPhysicsType
 {
 	//< Simulate physics of an entity
 	void (*Generate)(struct EntityType * Entity, float ElapsedTime);
+
+	//< Change velocity
+	void (*Velocity)(struct EntityType * Entity, float x, float y, float z);
 };
 
 struct ComponentRenderType
@@ -229,12 +232,32 @@ struct ComponentImplType
 	union ComponentAttributesType		Attributes;	//< Implementation components
 };
 
+static struct ComponentTagType
+{
+	char								Name[0x60];	//< Tag descriptor
+} ComponentTags[COMPONENT_TYPE_SIZE] = {
+	{ "Base" },
+	{ "Transform" },
+	{ "Collision" },
+	{ "Animation" },
+	{ "Physics" },
+	{ "Render" },
+	{ "Occlusion" },
+	{ "Sound" }
+};
+
+struct ComponentDataType
+{
+	uint32								Type;		//< Component data type
+	void *								Ptr;		//< Component data structure implementation
+};
+
 struct ComponentType
 {
 	struct EntityType *					Entity;		//< Entity which component is attached
-	uint32								Type;		//< Component data type
-	void *								Data;		//< Component data structure implementation
+	struct ComponentDataType			Data;		//< Component data
 	struct ComponentImplType			Impl;		//< Component implementation
+	char *								Tag;		//< Component type tag
 };
 
 ////////////////////////////////////////////////////////////
@@ -260,7 +283,7 @@ struct ComponentType
 ////////////////////////////////////////////////////////////
 /// Create a component
 ////////////////////////////////////////////////////////////
-struct ComponentType * ComponentCreate(uint32 Type, struct EntityData * Entity, void * Data);
+struct ComponentType * ComponentCreate(struct EntityData * Entity, struct ComponentImplType * Impl, struct ComponentDataType * Data);
 
 ////////////////////////////////////////////////////////////
 /// Destroy a component
