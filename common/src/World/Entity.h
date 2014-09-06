@@ -29,7 +29,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <System/DataTypes/Set.h>
+#include <System/DataTypes/HashMap.h>
 
 #include <Math/Geometry/Bounding/Box.h>
 #include <Math/Geometry/Bounding/Sphere.h>
@@ -63,7 +63,7 @@
 struct EntityImplType
 {
 	uint32						Type;				//< Derived entity type
-	Set							Components;			//< Derived entity components
+	struct HashMapType *		Components;			//< Derived entity components
 
 	union EntityAttributesType
 	{
@@ -79,7 +79,7 @@ struct EntityImplType
 struct EntityType
 {
 	uint32						Index;				//< Entity index
-	Set							Components;			//< Base components
+	struct HashMapType *		Components;			//< Base components
 	struct EntityImplType		Impl;				//< Entity implementation
 };
 

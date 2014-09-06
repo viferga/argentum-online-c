@@ -29,7 +29,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Types.h>
+#include <System/DataTypes/Operator.h>
 #include <System/Memory/General.h>
 
 ////////////////////////////////////////////////////////////
@@ -38,7 +38,7 @@
 #define HASH_MAP_MAX_LOAD_FACTOR	0.75
 #define HASH_MAP_MID_LOAD_FACTOR	0.40
 #define HASH_MAP_MIN_LOAD_FACTOR	0.0
-#define HASH_MAP_MIN_BUCKETS_SIZE	4
+#define HASH_MAP_MIN_BUCKETS_SIZE	16
 
 typedef uint32 (*MapHashCallback)(void *);
 
