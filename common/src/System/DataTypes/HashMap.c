@@ -180,7 +180,7 @@ bool HashMapInsert(struct HashMapType * HashMap, void * Key, void * Data)
 
 	if (Node)
 	{
-		Node->Pair.Data	= Key;
+		Node->Pair.Key	= Key;
 		Node->Pair.Data	= Data;
 		Node->Hash		= Hash;
 		Node->Next		= HashMap->Buckets[Bucket];
@@ -258,7 +258,6 @@ bool HashMapRemove(struct HashMapType * HashMap, void * Key)
 void * HashMapGet(struct HashMapType * HashMap, void * Key)
 {
 	uint32 Hash = HashMap->HashFunc(Key);
-	uint32 Bucket = Hash % HashMap->BucketsSize;
 
 	struct HashMapNodeType * Node = HashMapFindNode(HashMap, Key, Hash);
 
