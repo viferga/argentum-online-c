@@ -32,7 +32,7 @@
 #include <Types.h>
 #include <System/Mutex.h>
 
-#if PLATFORM_TYPE == PLATFORM_WINDOWS
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 #	include <windows.h>
 #elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_MACOS || PLATFORM_TYPE == PLATFORM_BSD
 #	include <pthread.h>
@@ -41,7 +41,7 @@
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-#if PLATFORM_TYPE == PLATFORM_WINDOWS
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 #	if (_WIN32_WINNT < 0x0600)
 		typedef struct {
 			Mutex	MutexData;

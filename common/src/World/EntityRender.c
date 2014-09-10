@@ -38,98 +38,16 @@
 ////////////////////////////////////////////////////////////
 void EntityRender(struct EntityType * Entity)
 {
-	// Load entity world matrix
+	struct ComponentType * TransformComponent = EntityComponentTransform(Entity);
+	struct ComponentType * RenderComponent = EntityComponentRender(Entity);
+
 	glPushMatrix();
-	glLoadMatrixf(&Entity->WorldMatrix.m[0][0]);
 
-	switch (Entity->Type)
-	{
-		case ENTITY_TERRAIN :
-		{
-			TerrainRender(Entity);
-			break;
-		}
+	// Load entity transform world matrix
+	glLoadMatrixf(&ComponentDataTransform(TransformComponent)->WorldMatrix.m[0][0]);
 
-		case ENTITY_TRIGGER :
-		{
-			TriggerRender(Entity);
-			break;
-		}
-
-		case ENTITY_MODEL :
-		{
-			/*
-			//struct Matrix4f OffsetScale, OffsetTransform, OffsetOrient;
-
-			//Matrix4fScaleVector(&OffsetScale, &Entity->Scale);
-			//Matrix4fRotateVector(&OffsetRotation, &Entity->OffsetRotation);
-
-			glPushAttrib(GL_CURRENT_BIT);
-			glPushClientAttrib(GL_CLIENT_VERTEX_ARRAY_BIT);
-
-			glEnableClientState(GL_VERTEX_ARRAY);
-			glEnableClientState(GL_NORMAL_ARRAY);
-			glEnableClientState(GL_TEXTURE_COORD_ARRAY);
-			glDisableClientState(GL_COLOR_ARRAY);
-
-			glPushMatrix();
-
-			//glMultMatrixf(&OffsetScale.m[0][0]);
-			//glMultMatrixf(&OffsetRotation.m[0][0]);
-
-				glMatrixMode(GL_TEXTURE);
-					DeviceExt()->glActiveTextureARB(GL_TEXTURE0_ARB);
-						glPushMatrix();
-							//Matrix4fTransformVector(&OffsetTransform, &Entity->Position);
-							//Matrix4fRotateAngle(&OffsetOrient, Entity->Orientation.z, MATRIX_AXIS_Z);
-
-							//glMultMatrixf(&OffsetTransform.m[0][0]);
-							//glMultMatrixf(&OffsetRotation.m[0][0]);
-							//glMultMatrixf(&OffsetOrient.m[0][0]);
-
-							DeviceExt()->glActiveTextureARB(GL_TEXTURE1_ARB);
-
-							glPushMatrix();
-								//glMultMatrixf(&OffsetTransform.m[0][0]);
-								//glMultMatrixf(&OffsetRotation.m[0][0]);
-								//glMultMatrixf(&OffsetOrient.m[0][0]);
-
-								ModelRender(Entity->Attr.Model);
-
-							glPopMatrix();
-					glPopMatrix();
-				glMatrixMode(GL_MODELVIEW);
-
-			glPopMatrix();
-
-			glPopClientAttrib();
-			glPopAttrib();
-			*/
-
-			ModelRender(Entity);
-
-			break;
-		}
-
-		case ENTITY_LIGHT :
-		{
-			LightRender(Entity);
-			break;
-		}
-
-		case ENTITY_PARTICLE :
-		{
-			ParticleRender(Entity);
-			break;
-		}
-
-		case ENTITY_POINT :
-		{
-			PointRender(Entity);
-			break;
-		}
-	}
+	// Render entity
+	ComponentTypeRender(RenderComponent)->Draw(Entity);
 
 	glPopMatrix();
 }
-#endif

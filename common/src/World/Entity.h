@@ -29,6 +29,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <System/DataTypes/BitSet.h>
 #include <System/DataTypes/HashMap.h>
 
 #include <Math/Geometry/Bounding/Box.h>
@@ -63,7 +64,6 @@
 struct EntityImplType
 {
 	uint32						Type;				//< Derived entity type
-	struct HashMapType *		Components;			//< Derived entity components
 
 	union EntityAttributesType
 	{
@@ -76,21 +76,30 @@ struct EntityImplType
 	} Attributes;									//< Derived entity data
 };
 
+/*
+#define TERRAIN_COMPONENT_DATA		COMPONENT_DATA_TRANSFORM |
+									COMPONENT_DATA_COLLISION | COMPONENT_DATA_COLLISION_BOX |
+									COMPONENT_DATA_RENDER |
+									COMPONENT_DATA_OCCLUSION |
+									COMPONENT_DATA_SOUND
+
+struct TerrainType
+{
+	struct ComponentTransformData	Transform;
+	struct ComponentCollisionData	Collision;
+	struct ComponentRenderData		Render;
+	struct ComponentOcclusionData	Occlusion;
+	struct ComponentSoundData		Sound;
+};
+*/
+
 struct EntityType
 {
 	uint32						Index;				//< Entity index
+	struct BitSetType			Type;				//< Holds component data type info set
 	struct HashMapType *		Components;			//< Base components
 	struct EntityImplType		Impl;				//< Entity implementation
 };
-
-////////////////////////////////////////////////////////////
-// Entity includes
-////////////////////////////////////////////////////////////
-#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
-#	include <World/EntityRender.h>
-#endif
-
-#include <World/EntityTransform.h>
 
 ////////////////////////////////////////////////////////////
 // Methods

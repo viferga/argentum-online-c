@@ -29,12 +29,35 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <World/Entity.h>
+#include <World/Component.h>
+
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+static struct ComponentTransformType ComponentTransformAttr = {
+	.Update					= &EntityTransformUpdate,
+	.Move					= &EntityTransformPosition,
+	.Scale					= &EntityTransformScale,
+	.Orient					= &EntityTransformOrient,
+	.Rotate					= &EntityTransformRotate,
+	.Matrix					= &EntityTransfromWorldMatrix
+};
+
+static struct ComponentImplType ComponentTransformImpl = {
+	.Base = {	.Create		= &EntityTransformCreate,
+				.Destroy	= &EntityTransformDestroy },
+	.Type					= COMPONENT_TYPE_TRANSFORM,
+	.Attributes.Transform	= &ComponentTransformAttr
+};
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
 /// Set velocity of the entity
 ////////////////////////////////////////////////////////////
-void EntityPhysicsVelocity(struct EntityType * Entity, float x, float y, float z);
+//void EntityPhysicsVelocity(struct EntityType * Entity, float x, float y, float z);
 
 ////////////////////////////////////////////////////////////
 /// Create a transform component
@@ -84,4 +107,4 @@ void EntityTransfromWorldMatrix(struct EntityType * Entity, struct Matrix4f * Wo
 ////////////////////////////////////////////////////////////
 void EntityTransformUpdate(struct EntityType * Entity, float ElapsedTime);
 
-#endif // WORLD_ENTITY_H
+#endif // WORLD_ENTITY_TRANSFORM_H

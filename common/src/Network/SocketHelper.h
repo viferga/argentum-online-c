@@ -31,10 +31,11 @@
 ////////////////////////////////////////////////////////////
 #include <Types.h>
 
-
-#if PLATFORM_TYPE == PLATFORM_WINDOWS
-#	define _WINSOCKAPI_
-#	include <winsock2.h>
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
+#	ifndef _WINSOCKAPI_
+#		include <winsock2.h>
+#		define _WINSOCKAPI_
+#	endif
 
 	////////////////////////////////////////////////////////////
 	// Define some socket types

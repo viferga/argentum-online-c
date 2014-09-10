@@ -78,7 +78,7 @@ void IOHelperReadField(char * Destination, char * Source, char Separator, uint32
 ////////////////////////////////////////////////////////////
 // Function defines
 ////////////////////////////////////////////////////////////
-#if PLATFORM_TYPE == PLATFORM_WINDOWS && COMPILER_TYPE == COMPILER_MSVC
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT && COMPILER_TYPE == COMPILER_MSVC
 
     ////////////////////////////////////////////////////////////
     // String print helper method

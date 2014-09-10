@@ -40,12 +40,13 @@
 #define COMPONENT_DATA_COLLISION		0x02
 #define COMPONENT_DATA_COLLISION_BOX	0x03
 #define COMPONENT_DATA_COLLISION_SPHERE	0x04
-#define COMPONENT_DATA_PHYSICS			0x05
-#define COMPONENT_DATA_RENDER			0x06
-#define COMPONENT_DATA_OCCLUSION		0x07
-#define COMPONENT_DATA_SOUND			0x08
+#define COMPONENT_DATA_ANIMATION		0x05
+#define COMPONENT_DATA_PHYSICS			0x06
+#define COMPONENT_DATA_RENDER			0x07
+#define COMPONENT_DATA_OCCLUSION		0x08
+#define COMPONENT_DATA_SOUND			0x09
 
-#define COMPONENT_DATA_SIZE				0x09
+#define COMPONENT_DATA_SIZE				0x0A
 
 #define COMPONENT_TYPE_BASE				0x00
 #define COMPONENT_TYPE_TRANSFORM		0x01
@@ -58,12 +59,42 @@
 
 #define COMPONENT_TYPE_SIZE				0x08
 
+static struct ComponentTagType						//< Map between component type and its tag
+{
+	char								Name[0x60];	//< Tag descriptor
+} ComponentTags[COMPONENT_TYPE_SIZE] = {
+	{ "Base" },										//< COMPONENT_TYPE_BASE
+	{ "Transform" },								//< COMPONENT_TYPE_TRANSFORM
+	{ "Collision" },								//< COMPONENT_TYPE_COLLISION
+	{ "Animation" },								//< COMPONENT_TYPE_ANIMATION
+	{ "Physics" },									//< COMPONENT_TYPE_PHYSICS
+	{ "Render" },									//< COMPONENT_TYPE_RENDER
+	{ "Occlusion" },								//< COMPONENT_DATA_OCCLUSION
+	{ "Sound" }										//< COMPONENT_DATA_SOUND
+};
+
+static struct ComponentDataTypeInfo					//< Map between component data type id and its type id
+{
+	uint32								Type;		//< Type associated to data component
+} ComponentDataInfoType[COMPONENT_DATA_SIZE] = {
+	{ COMPONENT_TYPE_BASE },						//< COMPONENT_DATA_BASE
+	{ COMPONENT_TYPE_TRANSFORM },					//< COMPONENT_DATA_TRANSFORM
+	{ COMPONENT_TYPE_COLLISION },					//< COMPONENT_DATA_COLLISION
+	{ COMPONENT_TYPE_COLLISION },					//< COMPONENT_DATA_COLLISION_BOX
+	{ COMPONENT_TYPE_COLLISION },					//< COMPONENT_DATA_COLLISION_SPHERE
+	{ COMPONENT_TYPE_ANIMATION },					//< COMPONENT_DATA_ANIMATION
+	{ COMPONENT_TYPE_PHYSICS },						//< COMPONENT_DATA_PHYSICS
+	{ COMPONENT_TYPE_RENDER },						//< COMPONENT_DATA_RENDER
+	{ COMPONENT_TYPE_OCCLUSION },					//< COMPONENT_DATA_OCCLUSION
+	{ COMPONENT_TYPE_SOUND }						//< COMPONENT_DATA_SOUND
+};
+
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
 struct ComponentBaseData
 {
-	uint8						Impl[1];
+	uint8						Impl[1];			//< Base data if need that can be derived
 };
 
 struct ComponentTransformData
@@ -165,8 +196,8 @@ struct ComponentCollisionType
 	//< Update collision data of an entity
 	void (*Update)(struct EntityType * Entity, float ElapsedTime);
 
-	//< Callback if there was a collision
-	void (*Callback)(struct EntityType * Entity);
+	//< Check if collides with another entity
+	bool (*Collide)(struct EntityType * Entity);
 };
 
 struct ComponentAnimationType
@@ -216,47 +247,29 @@ struct ComponentSoundType
 
 union ComponentAttributesType
 {
-	struct ComponentTransformType *		Transform;
-	struct ComponentCollisionType *		Collision;
-	struct ComponentAnimationType *		Animation;
-	struct ComponentPhysicsType *		Physics;
-	struct ComponentRenderType *		Render;
-	struct ComponentOcclusionType *		Occlusion;
-	struct ComponentSoundType *			Sound;
+	struct ComponentBaseType *			Base;		//< Pointer to parent component type (in case of base type only)
+	struct ComponentTransformType *		Transform;	//< Transform component type
+	struct ComponentCollisionType *		Collision;	//< Collision component type
+	struct ComponentAnimationType *		Animation;	//< Animation component type
+	struct ComponentPhysicsType *		Physics;	//< Physics component type
+	struct ComponentRenderType *		Render;		//< Render component type
+	struct ComponentOcclusionType *		Occlusion;	//< Occlusion component type
+	struct ComponentSoundType *			Sound;		//< Sound component type
 };
 
 struct ComponentImplType
 {
-	struct ComponentBaseType			Base;		//< Base component type		
-	uint32								Type;		//< Type of implementation component
+	struct ComponentBaseType			Base;		//< Base component type
+	uint32								Type;		//< Component type id
 	union ComponentAttributesType		Attributes;	//< Implementation components
-};
-
-static struct ComponentTagType
-{
-	char								Name[0x60];	//< Tag descriptor
-} ComponentTags[COMPONENT_TYPE_SIZE] = {
-	{ "Base" },
-	{ "Transform" },
-	{ "Collision" },
-	{ "Animation" },
-	{ "Physics" },
-	{ "Render" },
-	{ "Occlusion" },
-	{ "Sound" }
-};
-
-struct ComponentDataType
-{
-	uint32								Type;		//< Component data type
-	void *								Ptr;		//< Component data structure implementation
 };
 
 struct ComponentType
 {
 	struct EntityType *					Entity;		//< Entity which component is attached
-	struct ComponentDataType			Data;		//< Component data
-	struct ComponentImplType			Impl;		//< Component implementation
+	void *								Data;		//< Component data
+	uint32								DataType;	//< Component data type
+	struct ComponentImplType *			Impl;		//< Component implementation
 	char *								Tag;		//< Component type tag
 };
 
@@ -265,29 +278,61 @@ struct ComponentType
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
-/// Initialize a base component
+/// Obtains the base component from component implementation
 ////////////////////////////////////////////////////////////
-#define ComponentInitializeBase(Component, Create, Destroy) \
-	 do { \
-		Component->Impl.Base.Create = Create; \
-		Component->Impl.Base.Destroy = Destroy; \
-	 } while (0)
+#define ComponentTypeImplBase(ComponentImpl) \
+	((struct ComponentBaseType *)((int64)(&ComponentImpl) - OffsetOf(struct ComponentImplType, Attributes)))
 
-#define ComponentTypeBase(Component) \
-	((Type *)((&Component->Impl.Attributes) - OffsetOf(struct ComponentImplType, Attributes)))
+////////////////////////////////////////////////////////////
+/// Obtains the implementation component
+////////////////////////////////////////////////////////////
+#define ComponentTypeImpl(Component, Type) ((Type *)(&Component->Impl->Attributes))
 
-#define ComponentTypeImpl(Component, Type) ((Type *)(&Component->Impl.Attributes))
+////////////////////////////////////////////////////////////
+/// Obtains the base component data
+////////////////////////////////////////////////////////////
+#define ComponentDataImplBase(Component, DataType) ((DataType *)(Component->Data))
 
-#define ComponentDataImpl(Component, BaseType, DataType) ((DataType *)(&((BaseType *)Component->Data)->Impl[0]))
+////////////////////////////////////////////////////////////
+/// Obtains the derived component data (contiguous allocation)
+////////////////////////////////////////////////////////////
+#define ComponentDataImpl(Component, BaseDataType, DerivedDataType) \
+	((DerivedDataType *)(&((BaseDataType *)Component->Data)->Impl[0]))
+
+////////////////////////////////////////////////////////////
+/// Declare easy access for component type implementations
+////////////////////////////////////////////////////////////
+#define ComponentTypeImplDecl(Component, Name) ComponentTypeImpl(Component, struct Component ## Name ## Type)
+
+#	define ComponentTypeBase(Component)			ComponentTypeImplDecl(Component, Base)
+#	define ComponentTypeTransform(Component)	ComponentTypeImplDecl(Component, Transform)
+#	define ComponentTypeCollision(Component)	ComponentTypeImplDecl(Component, Collision)
+#	define ComponentTypeAnimation(Component)	ComponentTypeImplDecl(Component, Animation)
+#	define ComponentTypePhysics(Component)		ComponentTypeImplDecl(Component, Physics)
+#	define ComponentTypeRender(Component)		ComponentTypeImplDecl(Component, Render)
+#	define ComponentTypeOcclusion(Component)	ComponentTypeImplDecl(Component, Occlusion)
+
+#undef ComponentTypeImplDecl
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
 /// Create a component
 ////////////////////////////////////////////////////////////
-struct ComponentType * ComponentCreate(struct EntityData * Entity, struct ComponentImplType * Impl, struct ComponentDataType * Data);
+struct ComponentType * ComponentCreate(struct EntityData * Entity, void * Data);
 
 ////////////////////////////////////////////////////////////
 /// Destroy a component
 ////////////////////////////////////////////////////////////
 void ComponentDestroy(struct ComponentType * Component);
+
+////////////////////////////////////////////////////////////
+// Component includes
+////////////////////////////////////////////////////////////
+#include <World/EntityTransform.h>
+#include <World/EntityCollision.h>
+#include <World/EntityRender.h>
 
 #endif // WORLD_COMPONENT_H

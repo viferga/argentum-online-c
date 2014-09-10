@@ -39,7 +39,7 @@
 /// Define a low-level window handle type, specific to
 /// each platform
 ////////////////////////////////////////////////////////////
-#if PLATFORM_TYPE == PLATFORM_WINDOWS
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 
     // Windows defines a void* handle (HWND)
     typedef void * WindowHandle;

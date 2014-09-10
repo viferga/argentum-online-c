@@ -39,7 +39,7 @@
 #include <ctype.h>
 #include <stdlib.h>
 
-#if PLATFORM_TYPE != PLATFORM_WINDOWS
+#if PLATFORM_TYPE != PLATFORM_WINDOWS_NT
 	#include <unistd.h>
 #endif
 

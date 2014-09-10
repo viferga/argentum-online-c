@@ -30,34 +30,59 @@
 #include <World/Component.h>
 
 ////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+static struct ComponentTypesImpl
+{
+	struct ComponentImplType *			Impl;		//< Component type implementation
+} ComponentTypes[COMPONENT_TYPE_SIZE] = {
+	{ &ComponentBaseImpl },							//< Base component type
+	{ &ComponentTransformImpl },					//< Transform component type
+	{ &ComponentCollisionImpl },					//< Generic collision component type
+	{ &ComponentCollisionBoxImpl },					//< Bounding box component type
+	{ &ComponentCollisionSphereImpl },				//< Bounding sphere component type
+	{ &ComponentAnimationImpl },					//< Animation component type
+	{ &ComponentPhysicsImpl },						//< Physics component type
+	{ &ComponentRenderImpl },						//< Render component type
+	{ &ComponentOcclusionImpl },					//< Occlusion component type
+	{ &ComponentSoundImpl }							//< Sound component type
+};
+
+////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
 /// Create a component
 ////////////////////////////////////////////////////////////
-struct ComponentType * ComponentCreate(uint32 Type, struct EntityData * Entity, void * Data)
+struct ComponentType * ComponentCreate(struct EntityData * Entity, void * Data, uint32 DataType)
 {
 	struct ComponentType * Component = (struct ComponentType *)MemoryAllocate(sizeof(struct ComponentType));
 
 	if (Component)
 	{
-		Component->Type = Type;
-		Component->Type = Entity;
+		Component->Entity = Entity;
 		Component->Data = Data;
+		Component->DataType = DataType;
 
-		ComponentInitializeBase(Component, NULL, NULL);
+		Component->Impl = &ComponentTypes[ComponentDataInfoType[DataType].Type].Impl;
 
-		if (Type != COMPONENT_TYPE_BASE)
+		if (Component->Impl && Component->Impl->Type == ComponentDataInfoType[DataType].Type)
 		{
-			Component->Interface.Attributes = (union ComponentImplType *)MemoryAllocate(sizeof(union ComponentImplType));
+			Component->Tag = &ComponentTags[Component->Impl->Type].Name[0];
+
+			// Attach to entity 
+			if (Entity)
+			{
+				EntityAttachComponent(Entity, Component);
+			}
+
+			return Component;
 		}
 		else
 		{
-			Component->Interface.Attributes = NULL;
+			MemoryDeallocate(Component);
 		}
-
-		return Component;
 	}
 
 	return NULL;
@@ -70,9 +95,10 @@ void ComponentDestroy(struct ComponentType * Component)
 {
 	if (Component)
 	{
-		if (Component->Interface.Attributes)
+		// Detach from entity
+		if (Component->Entity)
 		{
-			MemoryDeallocate(Component->Interface.Attributes);
+			EntityDetachComponent(Component->Entity, Component);
 		}
 
 		MemoryDeallocate(Component);

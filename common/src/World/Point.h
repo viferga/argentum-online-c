@@ -30,7 +30,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <World/Build.h>
-#include <Graphics/Color.h>
+//#include <Graphics/Color.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -43,8 +43,9 @@
 ////////////////////////////////////////////////////////////
 struct PointType
 {
-	float			Size;
-	struct Color4ub Color;
+	struct ComponentTransformData *	Transform;
+	struct ComponentCollisionData *	Collision;
+	struct ComponentRenderData *	Render;
 };
 
 ////////////////////////////////////////////////////////////
@@ -66,7 +67,7 @@ struct PointType * PointCreate();
 ////////////////////////////////////////////////////////////
 /// Initialize point properties
 ////////////////////////////////////////////////////////////
-struct PointType * PointInitialize(struct PointType * Point, float Size, struct Color4ub * Color);
+//struct PointType * PointInitialize(struct PointType * Point, float Size, struct Color4ub * Color);
 
 ////////////////////////////////////////////////////////////
 /// Destroy a point

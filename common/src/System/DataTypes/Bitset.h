@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef SYSTEM_DATATYPES_BITESET_H
-#define SYSTEM_DATATYPES_BITESET_H
+#ifndef SYSTEM_DATATYPES_BIT_SET_H
+#define SYSTEM_DATATYPES_BIT_SET_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -67,4 +67,4 @@ void BitSetOr(struct BitSetType * Result, struct BitSetType * Left, struct BitSe
 
 void BitSetXor(struct BitSetType * Result, struct BitSetType * Left, struct BitSetType * Right);
 
-#endif // SYSTEM_DATATYPES_BITESET_H
+#endif // SYSTEM_DATATYPES_BIT_SET_H

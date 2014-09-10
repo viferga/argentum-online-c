@@ -36,7 +36,7 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#if PLATFORM_TYPE == PLATFORM_WINDOWS
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 #	include <windows.h>
 	typedef HMODULE DeviceLibraryHandle;
 #elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
@@ -62,7 +62,7 @@ struct StatesStack		StatesManager;
 struct MatrixStack *	MatrixRenderStack = NULL;
 struct VideoMode *		VideoModePtr = NULL;
 
-#if PLATFORM_TYPE == PLATFORM_WINDOWS
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 
 ////////////////////////////////////////////////////////////
 // Internal Data
@@ -545,7 +545,7 @@ void DeviceLoadExtensions()
 	DeviceInfoImpl.Support.MakeCurrentRead	= DeviceCheckExtension("WGL_ARB_make_current_read");
 
 	// Load library
-#	if PLATFORM_TYPE == PLATFORM_WINDOWS
+#	if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 		LibHandle = LoadLibraryA("opengl32.dll");
 #	elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
 		LibHandle = dlopen("libGL.so.1", RTLD_LAZY | RTLD_GLOBAL);
@@ -607,7 +607,7 @@ void DeviceLoadExtensions()
 
 
 	// Destroy library
-#	if PLATFORM_TYPE == PLATFORM_WINDOWS
+#	if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 		FreeLibrary(LibHandle);
 #	elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
 		dlclose(LibHandle);
@@ -646,7 +646,7 @@ static void * DeviceGetExtension(char * Extension)
 {
 	void * Pointer = NULL;
 
-#	if PLATFORM_TYPE == PLATFORM_WINDOWS
+#	if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 		Pointer = wglGetProcAddress(Extension);
 		if (!Pointer)
 			Pointer = GetProcAddress(LibHandle, Extension);

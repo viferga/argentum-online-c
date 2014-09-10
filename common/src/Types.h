@@ -38,9 +38,9 @@
 #define DOUBLE_PRECISION	0x01
 
 #ifndef PRECISION_TYPE
-#	if ARCH_TYPE == ARCHITECTURE_64
+#	if ARCH_FAMILY == ARCHITECTURE_64
 #		define PRECISION_TYPE DOUBLE_PRECISION
-#	elif ARCH_TYPE == ARCHITECTURE_32
+#	elif ARCH_FAMILY == ARCHITECTURE_32
 #		define PRECISION_TYPE SINGLE_PRECISION
 #	endif
 #endif
@@ -113,10 +113,10 @@ cassert(sizeof(int32) == 4 && sizeof(uint32) == 4);
 cassert(sizeof(int64) == 8 && sizeof(uint64) == 8);
 
 // Generic integer types
-#if ARCH_TYPE == ARCHITECTURE_32
+#if ARCH_FAMILY == ARCHITECTURE_32
 	typedef int32	integer;
 	typedef uint32	uinteger;
-#elif ARCH_TYPE == ARCHITECTURE_64
+#elif ARCH_FAMILY == ARCHITECTURE_64
 	typedef int64	integer;
 	typedef uint64	uinteger;
 #else
@@ -186,7 +186,7 @@ cassert(sizeof(float64) == 8);
 #	if (COMPILER_TYPE == COMPILER_GNUC && COMPILER_VERSION >= 400)
 #		define OffsetOf(Type, Member) __builtin_offsetof(Type, Member)
 #	else
-#		if ARCH_TYPE == ARCHITECTURE_64
+#		if ARCH_FAMILY == ARCHITECTURE_64
 #			define OffsetOf(Type, Member) ((int64)(&(((Type*)0)->Member))
 #		else
 #			define OffsetOf(Type, Member) ((int32)(&((Type*)0)->Member))

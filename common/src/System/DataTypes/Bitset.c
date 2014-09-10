@@ -26,7 +26,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <System/DataTypes/Bitset.h>
+#include <System/DataTypes/BitSet.h>
 #include <System/Memory/General.h>
 
 struct BitSetType * BitSetCreate(uint32 BitsCount)

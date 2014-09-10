@@ -29,7 +29,7 @@
 #include <System/Error.h>
 #include <System/IOHelper.h>
 
-#if PLATFORM_TYPE == PLATFORM_WINDOWS
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 #	include <windows.h>
 #endif
 
@@ -49,7 +49,7 @@ void MessageError(char * Title, char * Message, ...)
 	va_start(ArgList, Message);
 
 	// sprintf arguments on string
-	#if PLATFORM_TYPE == PLATFORM_WINDOWS && COMPILER_TYPE == COMPILER_MSVC
+	#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT && COMPILER_TYPE == COMPILER_MSVC
 		vsprintf_s(String, 0xFF, Message, ArgList);
 	#else
 		vsprintf(String, Message, ArgList);
@@ -60,7 +60,7 @@ void MessageError(char * Title, char * Message, ...)
 
 #if COMPILE_TYPE != DEBUG_MODE
 	// Show Message
-	#if PLATFORM_TYPE == PLATFORM_WINDOWS
+	#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 
 		MessageBox(NULL, String, Title, (MB_ICONWARNING | MB_OK));
 

@@ -35,7 +35,7 @@
 ////////////////////////////////////////////////////////////
 // Default SO includes and declarations
 ////////////////////////////////////////////////////////////
-#if PLATFORM_TYPE == PLATFORM_WINDOWS
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 	#include <windows.h>
 	#include <vfw.h>				///< Header file for video for windows
 

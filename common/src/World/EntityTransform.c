@@ -26,26 +26,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <World/Entity.h>
-
-////////////////////////////////////////////////////////////
-// Definitions
-////////////////////////////////////////////////////////////
-static struct ComponentTransformType ComponentTransformAttr = {
-	.Update = &EntityTransformUpdate,
-	.Move = &EntityTransformPosition,
-	.Scale = &EntityTransformScale,
-	.Orient = &EntityTransformOrient,
-	.Rotate = &EntityTransformRotate,
-	.Matrix = &EntityTransfromWorldMatrix
-};
-
-static struct ComponentImplType ComponentTransformImpl = {
-	.Base.Create = &EntityTransformCreate,
-	.Base.Destroy = &EntityTransformDestroy,
-	.Type = COMPONENT_TYPE_TRANSFORM,
-	.Attributes.Transform = &ComponentTransformAttr
-};
+#include <World/EntityTransform.h>
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -74,10 +55,10 @@ void EntityUpdateWorldMatrix(struct EntityType * Entity);
 ////////////////////////////////////////////////////////////
 /// Set velocity of the entity
 ////////////////////////////////////////////////////////////
-void EntityPhysicsVelocity(struct EntityType * Entity, float x, float y, float z)
-{
-	Vector3fSet(&Entity->Velocity, x, y, z);
-}
+//void EntityPhysicsVelocity(struct EntityType * Entity, float x, float y, float z)
+//{
+//	Vector3fSet(&Entity->Velocity, x, y, z);
+//}
 
 ////////////////////////////////////////////////////////////
 /// Create a transform component

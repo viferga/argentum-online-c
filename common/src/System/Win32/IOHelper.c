@@ -29,7 +29,7 @@
 #include <System/IOHelper.h>
 #include <System/Memory/General.h>
 
-#if PLATFORM_TYPE == PLATFORM_WINDOWS && COMPILER_TYPE == COMPILER_MSVC
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT && COMPILER_TYPE == COMPILER_MSVC
 
 #include <System/Win32/vsscanf.win.c>
 

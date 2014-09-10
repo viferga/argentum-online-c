@@ -859,7 +859,7 @@ void PacketSendRequest()
 {
 	// Get MD5 File
 	#if COMPILE_TYPE == RELEASE_MODE
-        #if PLATFORM_TYPE == PLATFORM_WINDOWS
+        #if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
             MD5File("Client.exe", NetworkConnection.Outgoing.Packet.Request.MD5);
         #else
             MD5File("Client", NetworkConnection.Outgoing.Packet.Request.MD5);

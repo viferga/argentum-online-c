@@ -52,7 +52,7 @@ struct VideoModeStruct VideoModeListDefault;
 /// \param Modes : Array to fill with available video modes
 ///
 ////////////////////////////////////////////////////////////
-#if PLATFORM_TYPE == PLATFORM_WINDOWS || defined(SYSTEM_MACOS)
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 
 	#include <windows.h>
 
@@ -73,7 +73,7 @@ struct VideoModeStruct VideoModeListDefault;
 /// \return Current desktop video mode
 ///
 ////////////////////////////////////////////////////////////
-#if PLATFORM_TYPE == PLATFORM_WINDOWS || defined(SYSTEM_MACOS)
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 
     void VideoModeGetDesktopMode(struct VideoMode * Mode);
 

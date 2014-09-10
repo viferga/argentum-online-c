@@ -472,7 +472,7 @@
 						>
 					</File>
 					<File
-						RelativePath="..\..\common\src\System\DataTypes\Bitset.c"
+						RelativePath="..\..\common\src\System\DataTypes\BitSet.c"
 						>
 					</File>
 					<File
@@ -809,6 +809,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\common\src\World\EntityCollision.c"
+					>
+				</File>
+				<File
 					RelativePath="..\..\common\src\World\EntityManager.c"
 					>
 				</File>
@@ -1070,7 +1074,7 @@
 						>
 					</File>
 					<File
-						RelativePath="..\..\common\src\System\DataTypes\Bitset.h"
+						RelativePath="..\..\common\src\System\DataTypes\BitSet.h"
 						>
 					</File>
 					<File
@@ -1456,6 +1460,10 @@
 				</File>
 				<File
 					RelativePath="..\..\common\src\World\Entity.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\EntityCollision.h"
 					>
 				</File>
 				<File

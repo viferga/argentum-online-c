@@ -95,7 +95,7 @@
 // Include device system dependencies
 ////////////////////////////////////////////////////////////
 #if DEVICE_SYSTEM_TYPE == DEVICE_SYSTEM_OPENGL		//< OpenGL Includes
-#	if PLATFORM_TYPE == PLATFORM_WINDOWS
+#	if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 #		include <windows.h>
 #		include <GL/gl.h>
 #       include <GL/glu.h>
@@ -141,7 +141,7 @@
 //		https://github.com/rlane/nacl-gl-sample/blob/master/nacl-gl-sample.c
 #	endif
 #elif DEVICE_SYSTEM_TYPE == DEVICE_SYSTEM_DIRECTX	//< DirectX Includes
-#	if PLATFORM_TYPE == PLATFORM_WINDOWS
+#	if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 #		if RENDER_SYSTEM_TYPE == RENDER_SYSTEM_DX9
 #			include <d3d9.h>
 #			include <d3dx9.h>
@@ -214,7 +214,7 @@
         typedef uint32 GLhandleARB;
 #   endif
 
-#	if PLATFORM_TYPE == PLATFORM_WINDOWS
+#	if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 		// EXT_compiled_vertex_array
 		typedef void (APIENTRY * GLLOCKARRAYSEXTPROC) (GLint first, GLsizei count);
 		typedef void (APIENTRY * GLUNLOCKARRAYSEXTPROC) ();
@@ -403,7 +403,7 @@
 ////////////////////////////////////////////////////////////
 // Define context type
 ////////////////////////////////////////////////////////////
-#if PLATFORM_TYPE == PLATFORM_WINDOWS
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 	typedef HDC ContextType;
 #elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
 
@@ -474,7 +474,7 @@ struct DeviceInfoType
 struct DeviceExtType
 {
 #	if DEVICE_SYSTEM_TYPE == DEVICE_SYSTEM_OPENGL
-#		if PLATFORM_TYPE == PLATFORM_WINDOWS
+#		if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 			// Compiled vertex array function pointers
 			GLLOCKARRAYSEXTPROC					glLockArraysEXT;
 			GLUNLOCKARRAYSEXTPROC				glUnlockArraysEXT;
