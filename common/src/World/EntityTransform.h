@@ -32,25 +32,6 @@
 #include <World/Component.h>
 
 ////////////////////////////////////////////////////////////
-// Definitions
-////////////////////////////////////////////////////////////
-static struct ComponentTransformType ComponentTransformAttr = {
-	.Update					= &EntityTransformUpdate,
-	.Move					= &EntityTransformPosition,
-	.Scale					= &EntityTransformScale,
-	.Orient					= &EntityTransformOrient,
-	.Rotate					= &EntityTransformRotate,
-	.Matrix					= &EntityTransfromWorldMatrix
-};
-
-static struct ComponentImplType ComponentTransformImpl = {
-	.Base = {	.Create		= &EntityTransformCreate,
-				.Destroy	= &EntityTransformDestroy },
-	.Type					= COMPONENT_TYPE_TRANSFORM,
-	.Attributes.Transform	= &ComponentTransformAttr
-};
-
-////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
@@ -106,5 +87,23 @@ void EntityTransfromWorldMatrix(struct EntityType * Entity, struct Matrix4f * Wo
 /// Update an entity
 ////////////////////////////////////////////////////////////
 void EntityTransformUpdate(struct EntityType * Entity, float ElapsedTime);
+
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+static struct ComponentTransformType ComponentTransformAttr = {
+	TypeInit(Update, &EntityTransformUpdate),
+	TypeInit(Move, &EntityTransformPosition),
+	TypeInit(Scale, &EntityTransformScale),
+	TypeInit(Orient, &EntityTransformOrient),
+	TypeInit(Rotate, &EntityTransformRotate),
+	TypeInit(Matrix, &EntityTransfromWorldMatrix)
+};
+
+static struct ComponentImplType ComponentTransformImpl = {
+	ExprInit(Base, TypeInit(Create, &EntityTransformCreate), TypeInit(Destroy, &EntityTransformDestroy)),
+	TypeInit(Type, COMPONENT_TYPE_TRANSFORM),
+	UnionInit(Attributes, Transform, &ComponentTransformAttr)
+};
 
 #endif // WORLD_ENTITY_TRANSFORM_H

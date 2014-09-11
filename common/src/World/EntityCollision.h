@@ -32,52 +32,49 @@
 #include <World/Component.h>
 
 ////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
+
+// ...
+
+////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
 
 //< Generic collision type definition
 static struct ComponentCollisionType ComponentCollisionAttr = {
-	.Update					= NULL,
-	.Collide				= NULL
+	TypeInit(Update, NULL),
+	TypeInit(Collide, NULL)
 };
 
 static struct ComponentImplType ComponentCollisionImpl = {
-	.Base = {	.Create		= NULL,
-				.Destroy	= NULL },
-	.Type					= COMPONENT_TYPE_COLLISION,
-	.Attributes.Collision	= &ComponentCollisionAttr
+	ExprInit(Base, TypeInit(Create, NULL), TypeInit(Destroy, NULL)),
+	TypeInit(Type, COMPONENT_TYPE_COLLISION),
+	UnionInit(Attributes, Collision, &ComponentCollisionAttr)
 };
 
 //< Bounding box collision type definition
 static struct ComponentCollisionType ComponentCollisionBoxAttr = {
-	.Update					= &EntityCollisionBoxUpdate,
-	.Collide				= &EntityCollisionBoxCollide
+	TypeInit(Update, &EntityCollisionBoxUpdate),
+	TypeInit(Collide, &EntityCollisionBoxCollide)
 };
 
 static struct ComponentImplType ComponentCollisionBoxImpl = {
-	.Base = {	.Create		= &EntityCollisionBoxCreate,
-				.Destroy	= &EntityCollisionBoxDestroy },
-	.Type					= COMPONENT_TYPE_COLLISION,
-	.Attributes.Collision	= &ComponentCollisionBoxAttr
+	ExprInit(Base, TypeInit(Create, &EntityCollisionBoxCreate), TypeInit(Destroy, &EntityCollisionBoxDestroy)),
+	TypeInit(Type, COMPONENT_TYPE_COLLISION),
+	UnionInit(Attributes, Collision, &ComponentCollisionBoxAttr)
 };
 
 //< Bounding sphere collision type definition
 static struct ComponentCollisionType ComponentCollisionSphereAttr = {
-	.Update					= &EntityCollisionSphereUpdate,
-	.Collide				= &EntityCollisionSphereCollide
+	TypeInit(Update, &EntityCollisionSphereUpdate),
+	TypeInit(Collide, &EntityCollisionSphereCollide)
 };
 
 static struct ComponentImplType ComponentCollisionSphereImpl = {
-	.Base = {	.Create		= &EntityCollisionSphereCreate,
-				.Destroy	= &EntityCollisionSphereDestroy },
-	.Type					= COMPONENT_TYPE_COLLISION,
-	.Attributes.Collision	= &ComponentCollisionSphereAttr
+	ExprInit(Base, TypeInit(Create, &EntityCollisionSphereCreate), TypeInit(Destroy, &EntityCollisionSphereDestroy)),
+	TypeInit(Type, COMPONENT_TYPE_COLLISION),
+	UnionInit(Attributes, Collision, &ComponentCollisionSphereAttr)
 };
-
-////////////////////////////////////////////////////////////
-// Methods
-////////////////////////////////////////////////////////////
-
-
 
 #endif // WORLD_ENTITY_COLLISION_H

@@ -186,11 +186,7 @@ cassert(sizeof(float64) == 8);
 #	if (COMPILER_TYPE == COMPILER_GNUC && COMPILER_VERSION >= 400)
 #		define OffsetOf(Type, Member) __builtin_offsetof(Type, Member)
 #	else
-#		if ARCH_FAMILY == ARCHITECTURE_64
-#			define OffsetOf(Type, Member) ((int64)(&(((Type*)0)->Member))
-#		else
-#			define OffsetOf(Type, Member) ((int32)(&((Type*)0)->Member))
-#		endif
+#		define OffsetOf(Type, Member) ((integer) ((int8 *)&((Type *)0)->Member - (int8 *)((Type *)0)))
 #	endif
 #endif
 
@@ -226,6 +222,23 @@ cassert(sizeof(float64) == 8);
 ////////////////////////////////////////////////////////////
 #ifndef UnusedParam
 #	define UnusedParam(arg) do { (void)arg; } while (0)
+#endif
+
+////////////////////////////////////////////////////////////
+// Generic struct member initializer macro
+////////////////////////////////////////////////////////////
+#ifndef TypeInit
+//	Initialization must be done in same order as
+//	in structure definition to allow backward compatibility
+#	if (LANGUAGE_VERSION_TYPE == LANGUAGE_VERSION_C99)
+#		define TypeInit(Member, Value)				.Member = Value
+#		define ExprInit(Member, ...)				.Member = { __VA_ARGS__ }
+#		define UnionInit(Name, Member, Value)		.Name.Member = Value
+#	else
+#		define TypeInit(Member, Value)				Value
+#		define ExprInit(Member, ...)				{ __VA_ARGS__ }
+#		define UnionInit(Name, Member, Value)		(void *)Value
+#	endif
 #endif
 
 #endif // TYPES_H
