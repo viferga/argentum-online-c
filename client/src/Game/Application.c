@@ -54,7 +54,7 @@
 #include <Game/Intro.h>
 #include <Game/Login.h>
 #include <Game/MainMenu.h>
-#include <Game/Index.h>
+#include <Graphics/Index.h>
 #include <Game/Display.h>
 #include <Game/User.h>
 #include <Game/Input.h>

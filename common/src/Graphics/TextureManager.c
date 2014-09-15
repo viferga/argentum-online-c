@@ -29,7 +29,7 @@
 #include <Graphics/TextureManager.h>
 #include <Graphics/Texture.h>
 #include <Graphics/TextureLoader.h>
-#include <Game/Index.h>
+#include <Graphics/Index.h>
 #include <System/Pack.h>
 #include <System/Platform.h>
 #include <System/IOHelper.h>

@@ -549,10 +549,6 @@
 					>
 				</File>
 				<File
-					RelativePath="..\src\Game\Index.c"
-					>
-				</File>
-				<File
 					RelativePath="..\src\Game\Input.c"
 					>
 				</File>
@@ -722,6 +718,10 @@
 				</File>
 				<File
 					RelativePath="..\..\common\src\Graphics\Font.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\Index.c"
 					>
 				</File>
 				<File
@@ -1183,10 +1183,6 @@
 					>
 				</File>
 				<File
-					RelativePath="..\src\Game\Index.h"
-					>
-				</File>
-				<File
 					RelativePath="..\src\Game\Input.h"
 					>
 				</File>
@@ -1368,6 +1364,10 @@
 				</File>
 				<File
 					RelativePath="..\..\common\src\Graphics\Font.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\Index.h"
 					>
 				</File>
 				<File

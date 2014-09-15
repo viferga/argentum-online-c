@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef GAME_INDEX_H
-#define GAME_INDEX_H
+#ifndef GRAPHICS_INDEX_H
+#define GRAPHICS_INDEX_H
 
 ////////////////////////////////////////////////////////////
 /// Author comments:
@@ -107,4 +107,4 @@ void IndexGetSize(int32 Index, int32 * Width, int32 * Height);
 ////////////////////////////////////////////////////////////
 struct GrhData * IndexGetGrh(uint32 Index);
 
-#endif // GAME_INDEX_H
+#endif // GRAPHICS_INDEX_H

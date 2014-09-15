@@ -637,6 +637,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\common\src\Graphics\Index.c"
+					>
+				</File>
+				<File
 					RelativePath="..\..\common\src\Graphics\IndexBuffer.c"
 					>
 				</File>
@@ -1040,6 +1044,10 @@
 				</File>
 				<File
 					RelativePath="..\..\common\src\Graphics\Font.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Graphics\Index.h"
 					>
 				</File>
 				<File
