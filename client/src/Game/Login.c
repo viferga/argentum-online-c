@@ -54,6 +54,21 @@ struct GuiWidget * UserTextBox, * PasswordTextBox, * AccountList;
 struct GuiWidget * LevelLabel, * GoldLabel, * DeadLabel, * ModelRenderImage;
 
 ////////////////////////////////////////////////////////////
+/// Register the login
+////////////////////////////////////////////////////////////
+void LoginRegister()
+{
+	// Login window
+	GuiEventHandlerAdd("LogConnect_ButtonReleased", (void*)&LoginConnect_ButtonReleased);
+	GuiEventHandlerAdd("LogExit_ButtonReleased", (void*)&LoginExit_ButtonReleased);
+
+	// Account window
+	GuiEventHandlerAdd("AccConnect_ButtonReleased", (void*)&AccountConnect_ButtonReleased);
+	GuiEventHandlerAdd("AccExit_ButtonReleased", (void*)&AccountExit_ButtonReleased);
+	GuiEventHandlerAdd("ListPlayers_ButtonReleased", (void*)ListPlayers_ButtonReleased);
+}
+
+////////////////////////////////////////////////////////////
 /// Initialize the login
 ////////////////////////////////////////////////////////////
 void LoginInitialize()

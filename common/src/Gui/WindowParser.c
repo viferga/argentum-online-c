@@ -29,11 +29,11 @@
 #include <Gui/WindowParser.h>
 #include <Gui/Widget.h>
 #include <Gui/WindowManager.h>
+
 #include <System/String/Lexer.h>
 #include <System/IOHelper.h>
 #include <System/Error.h>
-#include <Game/Configuration.h>
-#include <Game/Language.h>
+
 #include <Window/Window.h>
 
 #include <stdlib.h> // atoi
@@ -53,6 +53,16 @@
 #define GUI_PARSER_PROCESSING_OPENING		0x02	///< Processing an opening tag
 #define GUI_PARSER_PROCESSING_CLOSING		0x03	///< Processing a closing tag
 
+#define GUI_PARSER_MAP_LANG_NAME			"MSG"
+#define GUI_PARSER_MAP_CONFIG_NAME			"CFG"
+
+struct WindowParserMapTagType
+	WindowParserMapTags[GUI_PARSER_MAP_COUNT] =
+	{
+		{ GUI_PARSER_MAP_LANG_NAME },
+		{ GUI_PARSER_MAP_CONFIG_NAME }
+	};
+
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
@@ -62,6 +72,8 @@ uint32 ParserStatus				= GUI_PARSER_STATUS_WAITING;	///< Parser status indicator
 uint32 ProcessingStatus			= GUI_PARSER_PROCESSING_ERROR;	///< Processing status indicator
 uint32 WidgetType				= GUI_WIDGET_ERROR;				///< Type of the widget parsed
 uint32 ParameterType			= GUI_PARAMETER_ERROR;			///< Type of the parameter parsed
+
+struct WindowParserMapType WindowParserMap[GUI_PARSER_MAP_COUNT];
 
 ////////////////////////////////////////////////////////////
 // Internal functions
@@ -303,19 +315,23 @@ static bool GuiParserValue(char * Value)
 
 				strncpy(&Temp[0], &Value[0], 3);
 
-				if (strncmp(&Temp[0], "MSG", 3) == 0)
+				if (strncmp(&Temp[0], WindowParserMapTags[GUI_PARSER_MAP_LANG_ID].Name, 3) == 0)
 				{
 					sreadfield(Temp, Value, '_', 1);
 
-					strcpy(ParserWidget->Text, LanguageMessageGet(Temp));
+					strcpy(ParserWidget->Text, WindowParserMap[GUI_PARSER_MAP_LANG_ID].MapFunc(Temp));
+
+					// strcpy(ParserWidget->Text, LanguageMessageGet(Temp));
 
 					break;
 				}
-				else if (strncmp(&Temp[0], "CFG", 3) == 0)
+				else if (strncmp(&Temp[0], WindowParserMapTags[GUI_PARSER_MAP_CONFIG_ID].Name, 3) == 0)
 				{
 					sreadfield(Temp, Value, '_', 1);
 
-					strcpy(ParserWidget->Text, ConfigToString(Temp));
+					strcpy(ParserWidget->Text, WindowParserMap[GUI_PARSER_MAP_CONFIG_ID].MapFunc(Temp));
+
+					// strcpy(ParserWidget->Text, ConfigToString(Temp));
 
 					break;
 				}
@@ -778,6 +794,15 @@ bool GuiParserDestroy()
 {
 
 	return true;
+}
+
+////////////////////////////////////////////////////////////
+/// Register a mapping for script templating
+////////////////////////////////////////////////////////////
+void GuiParserRegisterMap(uint32 Index, WindowParserMapFunc MapFunction)
+{
+	WindowParserMap[Index].Tag = WindowParserMapTags[Index].Name;
+	WindowParserMap[Index].MapFunc = MapFunction;
 }
 
 ////////////////////////////////////////////////////////////

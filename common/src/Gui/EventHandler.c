@@ -27,8 +27,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Gui/EventHandler.h>
-#include <Game/Login.h>
-#include <Game/Chat.h>
+
 #include <System/IOHelper.h>
 #include <System/Memory/General.h>
 
@@ -49,18 +48,7 @@ struct EventNode * Last = NULL;
 ////////////////////////////////////////////////////////////
 void GuiEventHandlerInitialize()
 {
-	// Login window
-	GuiEventHandlerAdd("LogConnect_ButtonReleased", (void*)&LoginConnect_ButtonReleased);
-	GuiEventHandlerAdd("LogExit_ButtonReleased", (void*)&LoginExit_ButtonReleased);
 
-	// Account window
-	GuiEventHandlerAdd("AccConnect_ButtonReleased", (void*)&AccountConnect_ButtonReleased);
-	GuiEventHandlerAdd("AccExit_ButtonReleased", (void*)&AccountExit_ButtonReleased);
-	GuiEventHandlerAdd("ListPlayers_ButtonReleased", (void*)ListPlayers_ButtonReleased);
-
-	// Chat window
-	GuiEventHandlerAdd("ChatFormEnter_KeyReleased", (void*)&ChatFormEnter_KeyReleased);
-	GuiEventHandlerAdd("ChatInputSend_ButtonReleased", (void*)&ChatInputSend_ButtonReleased);
 }
 
 ////////////////////////////////////////////////////////////

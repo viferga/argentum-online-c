@@ -60,6 +60,7 @@
 #include <Game/Input.h>
 
 #include <Gui/WindowManager.h>		///< GUI includes
+#include <Gui/WindowParser.h>
 
 #include <World/SceneManager.h>		///< World includes
 
@@ -154,14 +155,27 @@ bool GameInitialize()
 	// Initialize the protocol
 	ProtocolInitialize();
 
-	// Initialize the gui
-	GuiInitialize();
+	// Gui initialization block
+	{
+		// Register maps to templating the script
+		GuiParserRegisterMap(GUI_PARSER_MAP_LANG_ID, (WindowParserMapFunc)&LanguageMessageGet);
+		GuiParserRegisterMap(GUI_PARSER_MAP_CONFIG_ID, (WindowParserMapFunc)&ConfigToString);
 
-	// Initialize the login
-	LoginInitialize();
+		// Register the login
+		LoginRegister();
 
-	// Initialize the main menu
-	MainMenuInitialize();
+		// Register the main menu
+		MainMenuRegister();
+
+		// Initialize the gui
+		GuiInitialize(ConfigGet()->GuiTemplate);
+
+		// Initialize the login
+		LoginInitialize();
+
+		// Initialize the main menu
+		MainMenuInitialize();
+	}
 
 	// Initialize scene
 	if (!(Scene = SceneManagerCreate()))

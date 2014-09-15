@@ -29,9 +29,11 @@
 #include <Gui/WindowManager.h>
 #include <Gui/Clipboard.h>
 #include <Gui/WindowParser.h>
+
 #include <Audio/SoundManager.h>
-#include <Game/Configuration.h>
+
 #include <Math/Geometry/Rect.h>
+
 #include <System/IOHelper.h>
 
 ////////////////////////////////////////////////////////////
@@ -44,10 +46,10 @@ bool					GuiKeyboardBlock = false;	///< Check if user is introducing input
 ////////////////////////////////////////////////////////////
 /// Initialize the windows
 ////////////////////////////////////////////////////////////
-void GuiInitialize()
+void GuiInitialize(uint32 Template)
 {
 	GuiEventHandlerInitialize();
-	GuiParserInitialize(ConfigGet()->GuiTemplate);
+	GuiParserInitialize(Template);
 }
 
 ////////////////////////////////////////////////////////////
@@ -247,9 +249,9 @@ void GuiUpdate(struct Event * EventData)
 	if (WindowList.First && WindowList.Focused)
 	{
 		// Check events
-		if ( EventData->Type )
+		if (EventData->Type)
 		{
-			switch ( EventData->Type )
+			switch (EventData->Type)
 			{
 				// Mouse events
 				case MouseMoved :

@@ -2,10 +2,11 @@
 development/
 client/include/*
 server/include/*
-!server/include/MinGW
+common/include/*
+!common/include/MinGW
 client/build/data/*
+guieditor/build/data/*
 !client/build/data/config
-lib/*
 
 # C language ignore
 
