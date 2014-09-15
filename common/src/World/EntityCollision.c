@@ -29,5 +29,109 @@
 #include <World/EntityCollision.h>
 
 ////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+
+//< Generic collision type definition
+struct ComponentCollisionType ComponentCollisionAttr = {
+	TypeInit(Update, NULL),
+	TypeInit(Collide, NULL)
+};
+
+struct ComponentImplType ComponentCollisionImpl = {
+	ExprInit(Base, TypeInit(Create, NULL), TypeInit(Destroy, NULL)),
+	TypeInit(Type, COMPONENT_TYPE_COLLISION),
+	UnionInit(Attributes, Collision, &ComponentCollisionAttr)
+};
+
+//< Bounding box collision type definition
+struct ComponentCollisionType ComponentCollisionBoxAttr = {
+	TypeInit(Update, &EntityCollisionBoxUpdate),
+	TypeInit(Collide, &EntityCollisionBoxCollide)
+};
+
+struct ComponentImplType ComponentCollisionBoxImpl = {
+	ExprInit(Base, TypeInit(Create, &EntityCollisionBoxCreate), TypeInit(Destroy, &EntityCollisionBoxDestroy)),
+	TypeInit(Type, COMPONENT_TYPE_COLLISION),
+	UnionInit(Attributes, Collision, &ComponentCollisionBoxAttr)
+};
+
+//< Bounding sphere collision type definition
+struct ComponentCollisionType ComponentCollisionSphereAttr = {
+	TypeInit(Update, &EntityCollisionSphereUpdate),
+	TypeInit(Collide, &EntityCollisionSphereCollide)
+};
+
+struct ComponentImplType ComponentCollisionSphereImpl = {
+	ExprInit(Base, TypeInit(Create, &EntityCollisionSphereCreate), TypeInit(Destroy, &EntityCollisionSphereDestroy)),
+	TypeInit(Type, COMPONENT_TYPE_COLLISION),
+	UnionInit(Attributes, Collision, &ComponentCollisionSphereAttr)
+};
+
+////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Create a bounding box component
+////////////////////////////////////////////////////////////
+struct EntityType * EntityCollisionBoxCreate(struct EntityType * Entity, void * Data)
+{
+	
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy a bounding box component
+////////////////////////////////////////////////////////////
+void EntityCollisionBoxDestroy(struct EntityType * Entity)
+{
+
+}
+
+////////////////////////////////////////////////////////////
+/// Update a bounding box component
+////////////////////////////////////////////////////////////
+void EntityCollisionBoxUpdate(struct EntityType * Entity, float ElapsedTime)
+{
+
+}
+
+////////////////////////////////////////////////////////////
+/// Check collision of a bounding box component
+////////////////////////////////////////////////////////////
+bool EntityCollisionBoxCollide(struct EntityType * Entity, struct EntityType * Target)
+{
+
+}
+
+////////////////////////////////////////////////////////////
+/// Create a bounding sphere component
+////////////////////////////////////////////////////////////
+struct EntityType * EntityCollisionSphereCreate(struct EntityType * Entity, void * Data)
+{
+
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy a bounding sphere component
+////////////////////////////////////////////////////////////
+void EntityCollisionSphereDestroy(struct EntityType * Entity)
+{
+
+}
+
+////////////////////////////////////////////////////////////
+/// Update a bounding sphere component
+////////////////////////////////////////////////////////////
+void EntityCollisionSphereUpdate(struct EntityType * Entity, float ElapsedTime)
+{
+
+}
+
+////////////////////////////////////////////////////////////
+/// Check collision of a bounding sphere component
+////////////////////////////////////////////////////////////
+bool EntityCollisionSphereCollide(struct EntityType * Entity, struct EntityType * Target)
+{
+
+}

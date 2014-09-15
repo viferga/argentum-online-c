@@ -48,6 +48,11 @@
 
 #define COMPONENT_DATA_SIZE				0x0A
 
+static struct ComponentDataTypeInfo					//< Map between component data type id and its type id
+{
+	uint32								Type;		//< Type associated to data component
+} ComponentDataInfoType[COMPONENT_DATA_SIZE];
+
 #define COMPONENT_TYPE_BASE				0x00
 #define COMPONENT_TYPE_TRANSFORM		0x01
 #define COMPONENT_TYPE_COLLISION		0x02
@@ -62,32 +67,12 @@
 static struct ComponentTagType						//< Map between component type and its tag
 {
 	char								Name[0x60];	//< Tag descriptor
-} ComponentTags[COMPONENT_TYPE_SIZE] = {
-	{ "Base" },										//< COMPONENT_TYPE_BASE
-	{ "Transform" },								//< COMPONENT_TYPE_TRANSFORM
-	{ "Collision" },								//< COMPONENT_TYPE_COLLISION
-	{ "Animation" },								//< COMPONENT_TYPE_ANIMATION
-	{ "Physics" },									//< COMPONENT_TYPE_PHYSICS
-	{ "Render" },									//< COMPONENT_TYPE_RENDER
-	{ "Occlusion" },								//< COMPONENT_DATA_OCCLUSION
-	{ "Sound" }										//< COMPONENT_DATA_SOUND
-};
+} ComponentTags[COMPONENT_TYPE_SIZE];
 
-static struct ComponentDataTypeInfo					//< Map between component data type id and its type id
+static struct ComponentTypesImpl					//< Table of component types
 {
-	uint32								Type;		//< Type associated to data component
-} ComponentDataInfoType[COMPONENT_DATA_SIZE] = {
-	{ COMPONENT_TYPE_BASE },						//< COMPONENT_DATA_BASE
-	{ COMPONENT_TYPE_TRANSFORM },					//< COMPONENT_DATA_TRANSFORM
-	{ COMPONENT_TYPE_COLLISION },					//< COMPONENT_DATA_COLLISION
-	{ COMPONENT_TYPE_COLLISION },					//< COMPONENT_DATA_COLLISION_BOX
-	{ COMPONENT_TYPE_COLLISION },					//< COMPONENT_DATA_COLLISION_SPHERE
-	{ COMPONENT_TYPE_ANIMATION },					//< COMPONENT_DATA_ANIMATION
-	{ COMPONENT_TYPE_PHYSICS },						//< COMPONENT_DATA_PHYSICS
-	{ COMPONENT_TYPE_RENDER },						//< COMPONENT_DATA_RENDER
-	{ COMPONENT_TYPE_OCCLUSION },					//< COMPONENT_DATA_OCCLUSION
-	{ COMPONENT_TYPE_SOUND }						//< COMPONENT_DATA_SOUND
-};
+	struct ComponentImplType *			Impl;		//< Component type implementation
+} ComponentTypes[COMPONENT_DATA_SIZE];
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -197,7 +182,7 @@ struct ComponentCollisionType
 	void (*Update)(struct EntityType * Entity, float ElapsedTime);
 
 	//< Check if collides with another entity
-	bool (*Collide)(struct EntityType * Entity);
+	bool (*Collide)(struct EntityType * Entity, struct EntityType * Target);
 };
 
 struct ComponentAnimationType
@@ -302,7 +287,7 @@ struct ComponentType
 ////////////////////////////////////////////////////////////
 /// Declare easy access for component type implementations
 ////////////////////////////////////////////////////////////
-#define ComponentTypeImplDecl(Component, Name) ComponentTypeImpl(Component, struct Component ## Name ## Type)
+#define ComponentTypeImplDecl(Component, Name)	ComponentTypeImpl(Component, struct Component ## Name ## Type)
 
 #	define ComponentTypeBase(Component)			ComponentTypeImplDecl(Component, Base)
 #	define ComponentTypeTransform(Component)	ComponentTypeImplDecl(Component, Transform)
@@ -312,7 +297,68 @@ struct ComponentType
 #	define ComponentTypeRender(Component)		ComponentTypeImplDecl(Component, Render)
 #	define ComponentTypeOcclusion(Component)	ComponentTypeImplDecl(Component, Occlusion)
 
-#undef ComponentTypeImplDecl
+////////////////////////////////////////////////////////////
+/// Declare easy access for component data interfaces
+///
+///	By default, size of interfaces (pure virtual) are 1 byte,
+///	the size of inheritable components, if there is no
+///	derived data equals to (sizeof(ParentComponentDataType) - 1)
+///	if derived data (sizeof(ParentComponentDataType) + 
+///	sizeof(DerivedComponentDataType) - 1)
+///
+///	Usage {
+///
+///	// With generic base component :
+///
+///	#define ComponentDataBaseTerrain(Component)	\
+///		(struct ComponentBaseTerrainData *)ComponentDataBase(Component)
+///
+///	struct ComponentBaseTerrainData * TerrainBaseData = ComponentDataBaseTerrain(Component);
+///
+///	// With a normal component (not inheritable) :
+///
+///	struct ComponentTransformData * TransformData = ComponentDataTransform(Component);
+///
+///	// With a pure virtual component (it can be casted or accessed directly
+///	// or by using implementation macros) :
+///
+///	struct ComponentCollisionBoxData * CollisionBoxData = 
+///		(struct ComponentCollisionData *)ComponentDataCollision(Component); // cast
+///
+///	struct ComponentCollisionBoxData * CollisionBoxData = ComponentDataCollisionBox(Component); // macro
+///
+///	// Mix (component inheritance) :
+///	//
+///	//	+---------+		 +-------------------+
+///	//	| Physics | <--- | PhysicsKinematics |
+///	//	+---------+		 +-------------------+
+///
+///	#define ComponentDataPhysicsKinematics(Component) ComponentDataImplDecl(Component, Physics, Kinematics)
+///
+///	// Same component (memory is contiguous) but different inherit attributes :
+///	
+///	struct ComponentPhysicsData * KinematicsBaseData = ComponentDataPhysics(Component);
+///	struct ComponentPhysicsKinematicsData * KinematicsData = ComponentDataPhysicsKinematics(Component);
+///
+/// }
+////////////////////////////////////////////////////////////
+#define ComponentDataDecl(Component, Name)		ComponentDataImplBase(Component, struct Component ## Name ## Data)
+
+#	define ComponentDataBase(Component)			ComponentDataDecl(Component, Base)
+#	define ComponentDataTransform(Component)	ComponentDataDecl(Component, Transform)
+#	define ComponentDataCollision(Component)	ComponentDataDecl(Component, Collision)
+#	define ComponentDataAnimation(Component)	ComponentDataDecl(Component, Animation)
+#	define ComponentDataPhysics(Component)		ComponentDataDecl(Component, Physics)
+#	define ComponentDataSound(Component)		ComponentDataDecl(Component, Sound)
+
+////////////////////////////////////////////////////////////
+/// Declare easy access for component data implementations
+////////////////////////////////////////////////////////////
+#define ComponentDataImplDecl(Component, Name, Derived) \
+	ComponentDataImpl(Component, struct Component ## Name ## Data, struct Component ## Name ## Derived ## Data)
+
+#	define ComponentDataCollisionBox(Component)		ComponentDataImplDecl(Component, Collision, Box)
+#	define ComponentDataCollisionSphere(Component)	ComponentDataImplDecl(Component, Collision, Sphere)
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -321,7 +367,7 @@ struct ComponentType
 ////////////////////////////////////////////////////////////
 /// Create a component
 ////////////////////////////////////////////////////////////
-struct ComponentType * ComponentCreate(struct EntityData * Entity, void * Data);
+struct ComponentType * ComponentCreate(struct EntityType * Entity, void * Data, uint32 DataType);
 
 ////////////////////////////////////////////////////////////
 /// Destroy a component
@@ -333,6 +379,6 @@ void ComponentDestroy(struct ComponentType * Component);
 ////////////////////////////////////////////////////////////
 #include <World/EntityTransform.h>
 #include <World/EntityCollision.h>
-#include <World/EntityRender.h>
+#include <World/EntityPhysics.h>
 
 #endif // WORLD_COMPONENT_H

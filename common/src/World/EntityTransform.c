@@ -29,6 +29,24 @@
 #include <World/EntityTransform.h>
 
 ////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+struct ComponentTransformType ComponentTransformAttr = {
+	TypeInit(Update, &EntityTransformUpdate),
+	TypeInit(Move, &EntityTransformPosition),
+	TypeInit(Scale, &EntityTransformScale),
+	TypeInit(Orient, &EntityTransformOrient),
+	TypeInit(Rotate, &EntityTransformRotate),
+	TypeInit(Matrix, &EntityTransfromWorldMatrix)
+};
+
+struct ComponentImplType ComponentTransformImpl = {
+	ExprInit(Base, TypeInit(Create, &EntityTransformCreate), TypeInit(Destroy, &EntityTransformDestroy)),
+	TypeInit(Type, COMPONENT_TYPE_TRANSFORM),
+	UnionInit(Attributes, Transform, &ComponentTransformAttr)
+};
+
+////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 

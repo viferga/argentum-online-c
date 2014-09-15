@@ -32,20 +32,47 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-static struct ComponentTypesImpl
-{
-	struct ComponentImplType *			Impl;		//< Component type implementation
-} ComponentTypes[COMPONENT_TYPE_SIZE] = {
-	{ &ComponentBaseImpl },							//< Base component type
-	{ &ComponentTransformImpl },					//< Transform component type
-	{ &ComponentCollisionImpl },					//< Generic collision component type
-	{ &ComponentCollisionBoxImpl },					//< Bounding box component type
-	{ &ComponentCollisionSphereImpl },				//< Bounding sphere component type
-	{ &ComponentAnimationImpl },					//< Animation component type
-	{ &ComponentPhysicsImpl },						//< Physics component type
-	{ &ComponentRenderImpl },						//< Render component type
-	{ &ComponentOcclusionImpl },					//< Occlusion component type
-	{ &ComponentSoundImpl }							//< Sound component type
+struct ComponentDataTypeInfo						//< Map between component data type id and its type id
+	ComponentDataInfoType[COMPONENT_DATA_SIZE] = {
+	
+		{ COMPONENT_TYPE_BASE },					//< COMPONENT_DATA_BASE
+		{ COMPONENT_TYPE_TRANSFORM },				//< COMPONENT_DATA_TRANSFORM
+		{ COMPONENT_TYPE_COLLISION },				//< COMPONENT_DATA_COLLISION
+		{ COMPONENT_TYPE_COLLISION },				//< COMPONENT_DATA_COLLISION_BOX
+		{ COMPONENT_TYPE_COLLISION },				//< COMPONENT_DATA_COLLISION_SPHERE
+		{ COMPONENT_TYPE_ANIMATION },				//< COMPONENT_DATA_ANIMATION
+		{ COMPONENT_TYPE_PHYSICS },					//< COMPONENT_DATA_PHYSICS
+		{ COMPONENT_TYPE_RENDER },					//< COMPONENT_DATA_RENDER
+		{ COMPONENT_TYPE_OCCLUSION },				//< COMPONENT_DATA_OCCLUSION
+		{ COMPONENT_TYPE_SOUND }					//< COMPONENT_DATA_SOUND
+};
+
+struct ComponentTagType								//< Map between component type and its tag
+	ComponentTags[COMPONENT_TYPE_SIZE] = {
+
+		{ "Base" },									//< COMPONENT_TYPE_BASE
+		{ "Transform" },							//< COMPONENT_TYPE_TRANSFORM
+		{ "Collision" },							//< COMPONENT_TYPE_COLLISION
+		{ "Animation" },							//< COMPONENT_TYPE_ANIMATION
+		{ "Physics" },								//< COMPONENT_TYPE_PHYSICS
+		{ "Render" },								//< COMPONENT_TYPE_RENDER
+		{ "Occlusion" },							//< COMPONENT_DATA_OCCLUSION
+		{ "Sound" }									//< COMPONENT_DATA_SOUND
+};
+
+struct ComponentTypesImpl							//< Table of component types
+	ComponentTypes[COMPONENT_DATA_SIZE] = {
+
+		{ &ComponentBaseImpl },						//< Base component type
+		{ &ComponentTransformImpl },				//< Transform component type
+		{ &ComponentCollisionImpl },				//< Generic collision component type
+		{ &ComponentCollisionBoxImpl },				//< Bounding box component type
+		{ &ComponentCollisionSphereImpl },			//< Bounding sphere component type
+		{ &ComponentAnimationImpl },				//< Animation component type
+		{ &ComponentPhysicsImpl },					//< Physics component type
+		{ &ComponentRenderImpl },					//< Render component type
+		{ &ComponentOcclusionImpl },				//< Occlusion component type
+		{ &ComponentSoundImpl }						//< Sound component type
 };
 
 ////////////////////////////////////////////////////////////
@@ -55,7 +82,7 @@ static struct ComponentTypesImpl
 ////////////////////////////////////////////////////////////
 /// Create a component
 ////////////////////////////////////////////////////////////
-struct ComponentType * ComponentCreate(struct EntityData * Entity, void * Data, uint32 DataType)
+struct ComponentType * ComponentCreate(struct EntityType * Entity, void * Data, uint32 DataType)
 {
 	struct ComponentType * Component = (struct ComponentType *)MemoryAllocate(sizeof(struct ComponentType));
 
@@ -65,7 +92,7 @@ struct ComponentType * ComponentCreate(struct EntityData * Entity, void * Data, 
 		Component->Data = Data;
 		Component->DataType = DataType;
 
-		Component->Impl = &ComponentTypes[ComponentDataInfoType[DataType].Type].Impl;
+		Component->Impl = ComponentTypes[ComponentDataInfoType[DataType].Type].Impl;
 
 		if (Component->Impl && Component->Impl->Type == ComponentDataInfoType[DataType].Type)
 		{

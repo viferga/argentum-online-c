@@ -817,6 +817,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\common\src\World\EntityPhysics.c"
+					>
+				</File>
+				<File
 					RelativePath="..\..\common\src\World\EntityRender.c"
 					>
 				</File>
@@ -1468,6 +1472,10 @@
 				</File>
 				<File
 					RelativePath="..\..\common\src\World\EntityManager.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\EntityPhysics.h"
 					>
 				</File>
 				<File
