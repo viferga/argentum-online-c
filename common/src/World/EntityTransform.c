@@ -71,14 +71,6 @@ void EntityUpdateRotation(struct EntityType * Entity, struct Vector3f * EulerRot
 void EntityUpdateWorldMatrix(struct EntityType * Entity);
 
 ////////////////////////////////////////////////////////////
-/// Set velocity of the entity
-////////////////////////////////////////////////////////////
-//void EntityPhysicsVelocity(struct EntityType * Entity, float x, float y, float z)
-//{
-//	Vector3fSet(&Entity->Velocity, x, y, z);
-//}
-
-////////////////////////////////////////////////////////////
 /// Create a transform component
 ////////////////////////////////////////////////////////////
 struct EntityType * EntityTransformCreate(struct EntityType * Entity, void * Data)

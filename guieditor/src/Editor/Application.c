@@ -27,6 +27,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Editor/Application.h>		//< Editor includes
+#include <Editor/MainMenu.h>
 
 #include <System/Platform.h>		//< Platform SO includes
 #include <System/Thread.h>
@@ -134,13 +135,13 @@ bool ApplicationInitialize()
 		// GuiParserRegisterMap(GUI_PARSER_MAP_CONFIG_ID, (WindowParserMapFunc)&ConfigToString);
 
 		// Register the main menu
-		// MainMenuRegister();
+		MainMenuRegister();
 
 		// Initialize the gui
 		GuiInitialize(0); // ConfigGet()->GuiTemplate
 
 		// Initialize the main menu
-		// MainMenuInitialize();
+		MainMenuInitialize();
 	}
 
 
@@ -198,6 +199,9 @@ void ApplicationEvents()
 
 				if (Evt.Key.Code == F1)
 					TextureScreenShot(WindowWidth, WindowHeight);
+
+				// Update main menu events
+				MainMenuUpdate(&Evt);
 
 				break;
 			}
@@ -260,7 +264,7 @@ void ApplicationRun()
 					DeviceSetState(DEVICE_RENDERING_3D);
 
 					// Render editor main menu
-					// MainMenuRender();
+					MainMenuRender();
 
 					// ...
 
@@ -354,13 +358,13 @@ void ApplicationSetStatus(uinteger State)
 
 		case APPLICATION_RUN :
 			// Open main menu
-			// MainMenuOpen();
+			MainMenuOpen();
 
 			break;
 
 		case APPLICATION_DESTROY :
 			// Close main menu
-			// MainMenuClose();
+			MainMenuClose();
 
 			break;
 	}
