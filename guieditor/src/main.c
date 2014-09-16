@@ -26,21 +26,20 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-//#include <Game/Application.h>
+#include <Application.h>
 
 int main(int argc, char *argv[])
 {
-	/*
 	// Application initialize
-	if (!GameInitialize())
-		return GameDestroy();
+	if (!ApplicationInitialize())
+		return ApplicationDestroy();
 
-	// Run the game
-	GameRun();
+	// Run the application
+	ApplicationRun();
 
 	// Application destroy
-    return GameDestroy();
-	*/
+    return ApplicationDestroy();
 
 	return 0;
 }
+
