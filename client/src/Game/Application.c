@@ -35,7 +35,7 @@
 #include <System/Mutex.h>
 #include <System/CPUInfo.h>
 
-#include <Math/General.h>
+#include <Math/General.h>			///< Math includes
 
 #include <Window/Window.h>			///< Window includes
 

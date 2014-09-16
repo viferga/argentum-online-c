@@ -77,4 +77,3 @@ void ApplicationSetStatus(uinteger State);
 void ApplicationGetStatus(uinteger * State);
 
 #endif // APPLICATION_H
-

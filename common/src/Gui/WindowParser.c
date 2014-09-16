@@ -311,29 +311,27 @@ static bool GuiParserValue(char * Value)
 		{
 			if (strlen(Value) > 3)
 			{
-				char Temp[0xFF];
+				uinteger i;
 
-				strncpy(&Temp[0], &Value[0], 3);
+				char Prefix[0x03];
 
-				if (strncmp(&Temp[0], WindowParserMapTags[GUI_PARSER_MAP_LANG_ID].Name, 3) == 0)
+				strncpy(&Prefix[0], &Value[0], 3);
+
+				for (i = 0; i < GUI_PARSER_MAP_COUNT; ++i)
 				{
-					sreadfield(Temp, Value, '_', 1);
+					if (WindowParserMap[i].MapFunc)
+					{
+						if (strncmp(&Prefix[0], WindowParserMapTags[i].Name, 3) == 0)
+						{
+							char Key[0xFF];
 
-					strcpy(ParserWidget->Text, WindowParserMap[GUI_PARSER_MAP_LANG_ID].MapFunc(Temp));
+							// Read key associated to this map (prefix)
+							sreadfield(Key, Value, '_', 1);
 
-					// strcpy(ParserWidget->Text, LanguageMessageGet(Temp));
-
-					break;
-				}
-				else if (strncmp(&Temp[0], WindowParserMapTags[GUI_PARSER_MAP_CONFIG_ID].Name, 3) == 0)
-				{
-					sreadfield(Temp, Value, '_', 1);
-
-					strcpy(ParserWidget->Text, WindowParserMap[GUI_PARSER_MAP_CONFIG_ID].MapFunc(Temp));
-
-					// strcpy(ParserWidget->Text, ConfigToString(Temp));
-
-					break;
+							// Obtain the map
+							strcpy(ParserWidget->Text, WindowParserMap[i].MapFunc(Key));
+						}
+					}
 				}
 			}
 

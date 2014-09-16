@@ -709,6 +709,18 @@
 					</File>
 				</Filter>
 			</Filter>
+			<Filter
+				Name="Editor"
+				>
+				<File
+					RelativePath="..\src\Editor\Application.c"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Editor\MainMenu.c"
+					>
+				</File>
+			</Filter>
 		</Filter>
 		<Filter
 			Name="Headers"
@@ -1124,6 +1136,18 @@
 				</File>
 				<File
 					RelativePath="..\..\common\src\Graphics\View.h"
+					>
+				</File>
+			</Filter>
+			<Filter
+				Name="Editor"
+				>
+				<File
+					RelativePath="..\src\Editor\Application.h"
+					>
+				</File>
+				<File
+					RelativePath="..\src\Editor\MainMenu.h"
 					>
 				</File>
 			</Filter>
