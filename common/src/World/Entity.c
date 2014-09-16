@@ -26,93 +26,66 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <System/Memory/General.h>
 #include <World/Entity.h>
+
+#include <World/Terrain.h>
+#include <World/Trigger.h>
+#include <World/Model.h>
+#include <World/Light.h>
+#include <World/Particle.h>
+#include <World/Point.h>
+
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+static struct EntityImplFactoryType
+	EntityFactoryList[ENTITY_TYPE_COUNT] = {
+		{ TypeInit(Create, &EntityTerrainCreate),	TypeInit(Destroy, &EntityTerrainDestroy) },
+		{ TypeInit(Create, &EntityTriggerCreate),	TypeInit(Destroy, &EntityTriggerDestroy) },
+		{ TypeInit(Create, &EntityLightCreate),		TypeInit(Destroy, &EntityLightDestroy) },
+		{ TypeInit(Create, &EntityModelCreate),		TypeInit(Destroy, &EntityModelDestroy) },
+		{ TypeInit(Create, &EntityParticleCreate),	TypeInit(Destroy, &EntityParticleDestroy) },
+		{ TypeInit(Create, &EntityPointCreate),		TypeInit(Destroy, &EntityPointDestroy) }
+};
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
-#if 0
+
 ////////////////////////////////////////////////////////////
 /// Create an entity
 ////////////////////////////////////////////////////////////
-struct EntityType * EntityCreate(uint32 Type)
+struct EntityType * EntityCreate(uint32 Index, uint32 Type)
 {
-	struct EntityType * Entity = (struct EntityType*)MemoryAllocate(sizeof(struct EntityType));
-
-	if (Entity == NULL)
-		return NULL;
-
-	Entity->Box = BoundingBoxCreate();
-
-	Entity->ViewArea = BoundingSphereCreate();
-
-	Matrix4fIdentity(&Entity->WorldMatrix);
-	
-	QuaternionIdentity(&Entity->Orientation);
-	
-	QuaternionIdentity(&Entity->Rotation);
-
-	Vector3fSet(&Entity->Scale, 1.0f, 1.0f, 1.0f);
-
-	Vector3fSet(&Entity->Right, 1.0f, 0.0f, 0.0f);
-
-	Vector3fSet(&Entity->Up, 0.0f, 1.0f, 0.0f);
-	
-	Vector3fSet(&Entity->Forward, 0.0f, 0.0f, -1.0f);
-
-	Vector3fSetNull(&Entity->Position);
-
-	Vector3fSetNull(&Entity->Velocity);
-	
-	Vector3fSetNull(&Entity->EulerOrient);
-	
-	Vector3fSetNull(&Entity->EulerRotate);
-
-    Entity->ConstrainedToWorldYAxis = false;
-
-	Entity->Type = Type;
-
-	switch (Entity->Type)
+	if (Type < ENTITY_TYPE_COUNT)
 	{
-		case ENTITY_TERRAIN :
-		{
-			Entity->Attr.Terrain = TerrainCreate();
-			break;
-		}
+		struct EntityType * Entity = (struct EntityType*)MemoryAllocate(sizeof(struct EntityType));
 
-		case ENTITY_TRIGGER :
+		if (Entity)
 		{
-			Entity->Attr.Trigger = TriggerCreate();
-			break;
-		}
+			Entity->Index			= Index;
 
-		case ENTITY_MODEL :
-		{
-			Entity->Attr.Model = ModelCreate();
-			break;
-		}
+			Entity->Components		= HashMapCreate();
+			Entity->DataType		= BitSetCreate(COMPONENT_DATA_SIZE);
 
-		case ENTITY_LIGHT :
-		{
-			Entity->Attr.Light = LightCreate();
-			break;
-		}
+			Entity->Impl.Type		= Type;
+			Entity->Impl.Factory	= EntityFactoryList[Type];
 
-		case ENTITY_PARTICLE :
-		{
-			Entity->Attr.Particle = ParticleCreate();
-			break;
-		}
+			if (Entity->Impl.Factory)
+			{
+				if (Entity->Impl.Factory->Create(Entity))
+				{
+					return Entity;
+				}
+			}
 
-		case ENTITY_POINT :
-		{
-			Entity->Attr.Point = PointCreate(POINT_SIZE_DEFAULT, NULL);
-			break;
+			MemoryDeallocate(Entity);
+
+			return NULL;
 		}
 	}
 
-	return Entity;
+	return NULL;
 }
 
 ////////////////////////////////////////////////////////////
@@ -120,49 +93,17 @@ struct EntityType * EntityCreate(uint32 Type)
 ////////////////////////////////////////////////////////////
 void EntityDestroy(struct EntityType * Entity)
 {
-	BoundingBoxDestroy(Entity->Box);
-
-	BoundingSphereDestroy(Entity->ViewArea);
-
-	switch (Entity->Type)
+	if (Entity)
 	{
-		case ENTITY_TERRAIN :
+		if (Entity->Impl.Factory)
 		{
-			TerrainDestroy(Entity);
-			break;
+			Entity->Impl.Factory->Destroy(Entity)
 		}
 
-		case ENTITY_TRIGGER :
-		{
-			TriggerDestroy(Entity);
-			break;
-		}
+		HashMapDestroy(Entity->Components);
 
-		case ENTITY_MODEL :
-		{
-			ModelDestroy(Entity);
-			break;
-		}
+		BitSetDestroy(Entity->DataType);
 
-		case ENTITY_LIGHT :
-		{
-			LightDestroy(Entity);
-			break;
-		}
-
-		case ENTITY_PARTICLE :
-		{
-			ParticleDestroy(Entity);
-			break;
-		}
-
-		case ENTITY_POINT :
-		{
-			PointDestroy(Entity);
-			break;
-		}
+		MemoryDeallocate(Entity);
 	}
-
-	MemoryDeallocate(Entity);
 }
-#endif

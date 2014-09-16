@@ -41,65 +41,88 @@
 #include <World/Build.h>
 #include <World/Component.h>
 
-#include <World/Terrain.h>
-#include <World/Trigger.h>
-#include <World/Model.h>
-#include <World/Light.h>
-#include <World/Particle.h>
-#include <World/Point.h>
-
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define ENTITY_TERRAIN			0x00
-#define ENTITY_TRIGGER			0x01
-#define ENTITY_MODEL			0x02
-#define ENTITY_LIGHT			0x03
-#define ENTITY_PARTICLE			0x04
-#define ENTITY_POINT			0x05
+#define ENTITY_TYPE_TERRAIN			0x00
+#define ENTITY_TYPE_TRIGGER			0x01
+#define ENTITY_TYPE_MODEL			0x02
+#define ENTITY_TYPE_LIGHT			0x03
+#define ENTITY_TYPE_PARTICLE		0x04
+#define ENTITY_TYPE_POINT			0x05
+
+#define ENTITY_TYPE_COUNT			0x06
 
 ////////////////////////////////////////////////////////////
 // Data structure
 ////////////////////////////////////////////////////////////
+struct EntityImplFactoryType
+{
+	//< Attaches all components to an entity
+	struct EntityType * (*Create)(struct EntityType * Entity);
+
+	//< Deataches all components of an entity
+	void (*Destroy)(struct EntityType * Entity);
+};
+
 struct EntityImplType
 {
-	uint32						Type;				//< Derived entity type
-
-	union EntityAttributesType
-	{
-		struct TerrainType *	Terrain;
-		struct TriggerType *	Trigger;
-		struct ModelType *		Model;
-		struct LightType *		Light;
-		struct ParticleGroup *	Particle;
-		struct PointType *		Point;
-	} Attributes;									//< Derived entity data
+	uint32							Type;				//< Derived entity type
+	struct EntityImplFactoryType *	Factory;			//< Manager of entity type
 };
 
-/*
-#define TERRAIN_COMPONENT_DATA		COMPONENT_DATA_TRANSFORM |
-									COMPONENT_DATA_COLLISION | COMPONENT_DATA_COLLISION_BOX |
-									COMPONENT_DATA_RENDER |
-									COMPONENT_DATA_OCCLUSION |
-									COMPONENT_DATA_SOUND
-
-struct TerrainType
-{
-	struct ComponentTransformData	Transform;
-	struct ComponentCollisionData	Collision;
-	struct ComponentRenderData		Render;
-	struct ComponentOcclusionData	Occlusion;
-	struct ComponentSoundData		Sound;
-};
-*/
+////////////////////////////////////////////////////////////
+/// Entity can be seen as this example {
+///
+/// #define TERRAIN_COMPONENT_DATA	COMPONENT_DATA_TRANSFORM |
+///									COMPONENT_DATA_COLLISION | COMPONENT_DATA_COLLISION_BOX |
+///									COMPONENT_DATA_RENDER |
+///									COMPONENT_DATA_OCCLUSION |
+///									COMPONENT_DATA_SOUND
+/// 
+/// struct TerrainType
+/// {
+/// 	struct ComponentTransformData	Transform;
+/// 	struct ComponentCollisionData	Collision;
+/// 	struct ComponentRenderData		Render;
+/// 	struct ComponentOcclusionData	Occlusion;
+/// 	struct ComponentSoundData		Sound;
+/// };
+/// 
+/// struct EntityType Terrain = {
+///		Index, TERRAIN_COMPONENT_DATA, [ struct TerrainType ]
+/// };
+/// 
+/// }
+///
+/// This would be the typical hierarchical model now removed by
+///	composition model. Now it is only a container holding
+///	a map to its attached components that can be managed
+///	by a factory (or manager).
+///
+////////////////////////////////////////////////////////////
 
 struct EntityType
 {
 	uint32						Index;				//< Entity index
-	struct BitSetType			Type;				//< Holds component data type info set
+	struct BitSetType *			DataType;			//< Holds component data type info set
 	struct HashMapType *		Components;			//< Base components
 	struct EntityImplType		Impl;				//< Entity implementation
 };
+
+////////////////////////////////////////////////////////////
+// Macros
+////////////////////////////////////////////////////////////
+#define EntityComponent(Entity, TypeId)		(struct ComponentType *)HashMapGet(Entity->Components, (void *)TypeId)
+
+#define EntityComponentBase(Entity)			EntityComponent(Entity, COMPONENT_TYPE_BASE)
+#define EntityComponentTransform(Entity)	EntityComponent(Entity, COMPONENT_TYPE_TRANSFORM)
+#define EntityComponentCollision(Entity)	EntityComponent(Entity, COMPONENT_TYPE_COLLISION)
+#define EntityComponentAnimation(Entity)	EntityComponent(Entity, COMPONENT_TYPE_ANIMATION)
+#define EntityComponentPhysics(Entity)		EntityComponent(Entity, COMPONENT_TYPE_PHYSICS)
+#define EntityComponentRender(Entity)		EntityComponent(Entity, COMPONENT_TYPE_RENDER)
+#define EntityComponentOcclusion(Entity)	EntityComponent(Entity, COMPONENT_TYPE_OCCLUSION)
+#define EntityComponentSound(Entity)		EntityComponent(Entity, COMPONENT_TYPE_SOUND)
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -108,7 +131,7 @@ struct EntityType
 ////////////////////////////////////////////////////////////
 /// Create an entity
 ////////////////////////////////////////////////////////////
-struct EntityType * EntityCreate(uint32 Type);
+struct EntityType * EntityCreate(uint32 Index, uint32 Type);
 
 ////////////////////////////////////////////////////////////
 /// Destroy an entity
