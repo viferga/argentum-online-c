@@ -32,7 +32,9 @@
 // Definitions
 ////////////////////////////////////////////////////////////
 
-//< Generic collision type definition
+////////////////////////////////////////////////////////////
+/// Generic collision type definition
+////////////////////////////////////////////////////////////
 struct ComponentCollisionType ComponentCollisionAttr = {
 	TypeInit(Update, NULL),
 	TypeInit(Collide, NULL)
@@ -44,7 +46,9 @@ struct ComponentImplType ComponentCollisionImpl = {
 	UnionInit(Attributes, Collision, &ComponentCollisionAttr)
 };
 
-//< Bounding box collision type definition
+////////////////////////////////////////////////////////////
+/// Bounding box collision type definition
+////////////////////////////////////////////////////////////
 struct ComponentCollisionType ComponentCollisionBoxAttr = {
 	TypeInit(Update, &EntityCollisionBoxUpdate),
 	TypeInit(Collide, &EntityCollisionBoxCollide)
@@ -56,7 +60,9 @@ struct ComponentImplType ComponentCollisionBoxImpl = {
 	UnionInit(Attributes, Collision, &ComponentCollisionBoxAttr)
 };
 
-//< Bounding sphere collision type definition
+////////////////////////////////////////////////////////////
+/// Bounding sphere collision type definition
+////////////////////////////////////////////////////////////
 struct ComponentCollisionType ComponentCollisionSphereAttr = {
 	TypeInit(Update, &EntityCollisionSphereUpdate),
 	TypeInit(Collide, &EntityCollisionSphereCollide)

@@ -40,12 +40,12 @@
 ////////////////////////////////////////////////////////////
 static struct EntityImplFactoryType
 	EntityFactoryList[ENTITY_TYPE_COUNT] = {
-		{ TypeInit(Create, &EntityTerrainCreate),	TypeInit(Destroy, &EntityTerrainDestroy) },
-		{ TypeInit(Create, &EntityTriggerCreate),	TypeInit(Destroy, &EntityTriggerDestroy) },
-		{ TypeInit(Create, &EntityLightCreate),		TypeInit(Destroy, &EntityLightDestroy) },
-		{ TypeInit(Create, &EntityModelCreate),		TypeInit(Destroy, &EntityModelDestroy) },
-		{ TypeInit(Create, &EntityParticleCreate),	TypeInit(Destroy, &EntityParticleDestroy) },
-		{ TypeInit(Create, &EntityPointCreate),		TypeInit(Destroy, &EntityPointDestroy) }
+		{ TypeInit(Create, /*&EntityTerrainCreate*/ NULL),	TypeInit(Destroy, /*&EntityTerrainDestroy*/ NULL) },
+		{ TypeInit(Create, /*&EntityTriggerCreate*/ NULL),	TypeInit(Destroy, /*&EntityTriggerDestroy*/ NULL) },
+		{ TypeInit(Create, /*&EntityLightCreate*/ NULL),	TypeInit(Destroy, /*&EntityLightDestroy*/ NULL) },
+		{ TypeInit(Create, /*&EntityModelCreate*/ NULL),	TypeInit(Destroy, /*&EntityModelDestroy*/ NULL) },
+		{ TypeInit(Create, /*&EntityParticleCreate*/ NULL),	TypeInit(Destroy, /*&EntityParticleDestroy*/ NULL) },
+		{ TypeInit(Create, /*&EntityPointCreate*/ NULL),	TypeInit(Destroy, /*&EntityPointDestroy*/ NULL) }
 };
 
 ////////////////////////////////////////////////////////////
@@ -69,7 +69,7 @@ struct EntityType * EntityCreate(uint32 Index, uint32 Type)
 			Entity->DataType		= BitSetCreate(COMPONENT_DATA_SIZE);
 
 			Entity->Impl.Type		= Type;
-			Entity->Impl.Factory	= EntityFactoryList[Type];
+			Entity->Impl.Factory	= &EntityFactoryList[Type];
 
 			if (Entity->Impl.Factory)
 			{
@@ -97,7 +97,7 @@ void EntityDestroy(struct EntityType * Entity)
 	{
 		if (Entity->Impl.Factory)
 		{
-			Entity->Impl.Factory->Destroy(Entity)
+			Entity->Impl.Factory->Destroy(Entity);
 		}
 
 		HashMapDestroy(Entity->Components);

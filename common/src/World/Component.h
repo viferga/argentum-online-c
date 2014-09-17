@@ -77,6 +77,34 @@ static struct ComponentTypesImpl					//< Table of component types
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Component data implementations and interfaces
+///
+///	The [Impl] attribute is used to make the derivation of
+///	components, so by this way a component can be derivded
+///	although it is being treated as if was of the same type
+///	as parent.
+///
+///	[Impl] is the first byte of the derived structure (that
+///	is allocated contigously in memory if there), so by this
+///	way we can define three kinds of components:
+///
+///	1) Basic component, with no derivation (it doesn't have
+///		the attribute [Impl] so it cannot be derived).
+///
+///	2) Pure interface, with no base implementation (it only
+///		has a one attributed that is [Impl], this is just
+///		a wrapper to make explicit that the component is of
+///		that type).
+///
+///	3) Derived component, with base implementation (the base
+///		component and the derived component have different
+///		attributes, so we can access to base attributes o to
+///		derived attributes, just casting the structure or
+///		doing the OffsetOf trick if we want to access from
+///		derived to the base).
+////////////////////////////////////////////////////////////
 struct ComponentBaseData
 {
 	uint8						Impl[1];			//< Base data if need that can be derived
@@ -146,6 +174,16 @@ struct ComponentSoundData
 	struct Vector3f				Origin;
 };
 
+////////////////////////////////////////////////////////////
+/// Component type interfaces (callbacks or handlers)
+///
+///	These are the function virtual types. There are some
+///	declared as base, for components that are basic, and dont
+///	have derivation.
+///
+///	In case of derived components, these functions can be
+///	override just passing a new type implementation.
+////////////////////////////////////////////////////////////
 struct ComponentBaseType
 {
 	//< Creates entity with component attached to it
@@ -242,6 +280,9 @@ union ComponentAttributesType
 	struct ComponentSoundType *			Sound;		//< Sound component type
 };
 
+////////////////////////////////////////////////////////////
+/// Component type implementation structure
+////////////////////////////////////////////////////////////
 struct ComponentImplType
 {
 	struct ComponentBaseType			Base;		//< Base component type
@@ -249,6 +290,9 @@ struct ComponentImplType
 	union ComponentAttributesType		Attributes;	//< Implementation components
 };
 
+////////////////////////////////////////////////////////////
+/// Component implementation structure
+////////////////////////////////////////////////////////////
 struct ComponentType
 {
 	struct EntityType *					Entity;		//< Entity which component is attached
@@ -287,7 +331,10 @@ struct ComponentType
 ////////////////////////////////////////////////////////////
 /// Declare easy access for component type implementations
 ////////////////////////////////////////////////////////////
-#define ComponentTypeImplDecl(Component, Name)	ComponentTypeImpl(Component, struct Component ## Name ## Type)
+
+#define ComponentTypeDecl(Name)					struct Component ## Name ## Type
+
+#define ComponentTypeImplDecl(Component, Name)	ComponentTypeImpl(Component, ComponentTypeDecl(Name))
 
 #	define ComponentTypeBase(Component)			ComponentTypeImplDecl(Component, Base)
 #	define ComponentTypeTransform(Component)	ComponentTypeImplDecl(Component, Transform)
@@ -342,7 +389,10 @@ struct ComponentType
 ///
 /// }
 ////////////////////////////////////////////////////////////
-#define ComponentDataDecl(Component, Name)		ComponentDataImplBase(Component, struct Component ## Name ## Data)
+
+#define ComponentDataTypeDecl(Name)				struct Component ## Name ## Data
+
+#define ComponentDataDecl(Component, Name)		ComponentDataImplBase(Component, ComponentDataTypeDecl(Name))
 
 #	define ComponentDataBase(Component)			ComponentDataDecl(Component, Base)
 #	define ComponentDataTransform(Component)	ComponentDataDecl(Component, Transform)
@@ -354,20 +404,23 @@ struct ComponentType
 ////////////////////////////////////////////////////////////
 /// Declare easy access for component data implementations
 ////////////////////////////////////////////////////////////
-#define ComponentDataImplDecl(Component, Name, Derived) \
-	ComponentDataImpl(Component, struct Component ## Name ## Data, struct Component ## Name ## Derived ## Data)
+#define ComponentDerivedDataTypeDecl(Name, Derived)	\
+		struct Component ## Name ## Derived ## Data
 
-#	define ComponentDataCollisionBox(Component)		ComponentDataImplDecl(Component, Collision, Box)
-#	define ComponentDataCollisionSphere(Component)	ComponentDataImplDecl(Component, Collision, Sphere)
+#define ComponentDataImplDecl(Component, Name, Derived)	\
+		ComponentDataImpl(Component, ComponentDataTypeDecl(Name), ComponentDerivedDataTypeDecl(Name, Derived))
+
+#	define ComponentDataCollisionBox(Component)				ComponentDataImplDecl(Component, Collision, Box)
+#	define ComponentDataCollisionSphere(Component)			ComponentDataImplDecl(Component, Collision, Sphere)
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
-/// Create a component
+/// Create a component (optional with a given type impl)
 ////////////////////////////////////////////////////////////
-struct ComponentType * ComponentCreate(struct EntityType * Entity, void * Data, uint32 DataType);
+struct ComponentType * ComponentCreate(struct EntityType * Entity, void * Data, uint32 DataType, struct ComponentImplType * Impl);
 
 ////////////////////////////////////////////////////////////
 /// Destroy a component

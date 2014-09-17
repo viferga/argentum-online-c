@@ -26,13 +26,16 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <System/Memory/General.h>
 #include <World/Component.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-struct ComponentDataTypeInfo						//< Map between component data type id and its type id
+
+////////////////////////////////////////////////////////////
+/// Map between component data type id and its type id
+////////////////////////////////////////////////////////////
+struct ComponentDataTypeInfo
 	ComponentDataInfoType[COMPONENT_DATA_SIZE] = {
 	
 		{ COMPONENT_TYPE_BASE },					//< COMPONENT_DATA_BASE
@@ -47,7 +50,10 @@ struct ComponentDataTypeInfo						//< Map between component data type id and its
 		{ COMPONENT_TYPE_SOUND }					//< COMPONENT_DATA_SOUND
 };
 
-struct ComponentTagType								//< Map between component type and its tag
+////////////////////////////////////////////////////////////
+/// Map between component type and its tag
+////////////////////////////////////////////////////////////
+struct ComponentTagType
 	ComponentTags[COMPONENT_TYPE_SIZE] = {
 
 		{ "Base" },									//< COMPONENT_TYPE_BASE
@@ -60,7 +66,19 @@ struct ComponentTagType								//< Map between component type and its tag
 		{ "Sound" }									//< COMPONENT_DATA_SOUND
 };
 
-struct ComponentTypesImpl							//< Table of component types
+////////////////////////////////////////////////////////////
+/// Definition of interface base (null type implementation)
+////////////////////////////////////////////////////////////
+struct ComponentImplType ComponentBaseImpl = {
+	ExprInit(Base, TypeInit(Create, NULL), TypeInit(Destroy, NULL)),
+	TypeInit(Type, COMPONENT_TYPE_COLLISION),
+	UnionInit(Attributes, Base, &(ComponentBaseImpl.Base))
+};
+
+////////////////////////////////////////////////////////////
+/// Table of component types
+////////////////////////////////////////////////////////////
+struct ComponentTypesImpl
 	ComponentTypes[COMPONENT_DATA_SIZE] = {
 
 		{ &ComponentBaseImpl },						//< Base component type
@@ -68,11 +86,11 @@ struct ComponentTypesImpl							//< Table of component types
 		{ &ComponentCollisionImpl },				//< Generic collision component type
 		{ &ComponentCollisionBoxImpl },				//< Bounding box component type
 		{ &ComponentCollisionSphereImpl },			//< Bounding sphere component type
-		{ &ComponentAnimationImpl },				//< Animation component type
+		{ /*&ComponentAnimationImpl*/ NULL },		//< Animation component type
 		{ &ComponentPhysicsImpl },					//< Physics component type
-		{ &ComponentRenderImpl },					//< Render component type
-		{ &ComponentOcclusionImpl },				//< Occlusion component type
-		{ &ComponentSoundImpl }						//< Sound component type
+		{ /*&ComponentRenderImpl*/ NULL },			//< Render component type
+		{ /*&ComponentOcclusionImpl*/ NULL },		//< Occlusion component type
+		{ /*&ComponentSoundImpl*/ NULL }			//< Sound component type
 };
 
 ////////////////////////////////////////////////////////////
@@ -82,7 +100,7 @@ struct ComponentTypesImpl							//< Table of component types
 ////////////////////////////////////////////////////////////
 /// Create a component
 ////////////////////////////////////////////////////////////
-struct ComponentType * ComponentCreate(struct EntityType * Entity, void * Data, uint32 DataType)
+struct ComponentType * ComponentCreate(struct EntityType * Entity, void * Data, uint32 DataType, struct ComponentImplType * Impl)
 {
 	struct ComponentType * Component = (struct ComponentType *)MemoryAllocate(sizeof(struct ComponentType));
 
@@ -92,13 +110,20 @@ struct ComponentType * ComponentCreate(struct EntityType * Entity, void * Data, 
 		Component->Data = Data;
 		Component->DataType = DataType;
 
-		Component->Impl = ComponentTypes[ComponentDataInfoType[DataType].Type].Impl;
+		if (Impl != NULL)
+		{
+			Component->Impl = Impl;
+		}
+		else
+		{
+			Component->Impl = ComponentTypes[ComponentDataInfoType[DataType].Type].Impl;
+		}
 
 		if (Component->Impl && Component->Impl->Type == ComponentDataInfoType[DataType].Type)
 		{
 			Component->Tag = &ComponentTags[Component->Impl->Type].Name[0];
 
-			// Attach to entity 
+			// Attach to entity
 			if (Entity)
 			{
 				EntityAttachComponent(Entity, Component);
