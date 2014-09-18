@@ -114,6 +114,7 @@ struct ComponentTransformData
 {
 	struct Vector3f				Position;
 	struct Quaternion			Rotation;
+	struct Quaternion			Orientation;
 	struct Vector3f				Scale;
 
 	struct Vector3f				Right;
@@ -315,18 +316,18 @@ struct ComponentType
 ////////////////////////////////////////////////////////////
 /// Obtains the implementation component
 ////////////////////////////////////////////////////////////
-#define ComponentTypeImpl(Component, Type) ((Type *)(&Component->Impl->Attributes))
+#define ComponentTypeImpl(Component, Type) ((Type *)(&(Component)->Impl->Attributes))
 
 ////////////////////////////////////////////////////////////
 /// Obtains the base component data
 ////////////////////////////////////////////////////////////
-#define ComponentDataImplBase(Component, DataType) ((DataType *)(Component->Data))
+#define ComponentDataImplBase(Component, DataType) ((DataType *)((Component)->Data))
 
 ////////////////////////////////////////////////////////////
 /// Obtains the derived component data (contiguous allocation)
 ////////////////////////////////////////////////////////////
 #define ComponentDataImpl(Component, BaseDataType, DerivedDataType) \
-	((DerivedDataType *)(&((BaseDataType *)Component->Data)->Impl[0]))
+	((DerivedDataType *)(&((BaseDataType *)((Component)->Data))->Impl[0]))
 
 ////////////////////////////////////////////////////////////
 /// Declare easy access for component type implementations

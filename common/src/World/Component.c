@@ -106,28 +106,38 @@ struct ComponentType * ComponentCreate(struct EntityType * Entity, void * Data, 
 
 	if (Component)
 	{
-		Component->Entity = Entity;
+		// Initialize data (must be always preallocated)
 		Component->Data = Data;
+
+		// Initialize component data type
 		Component->DataType = DataType;
 
+		// Check if derived implementation or not
 		if (Impl != NULL)
 		{
+			// Initialize as a derived component
 			Component->Impl = Impl;
 		}
 		else
 		{
+			// Initialize as a basic component
 			Component->Impl = ComponentTypes[ComponentDataInfoType[DataType].Type].Impl;
 		}
 
+		// Check if implementation exists and for type safety
 		if (Component->Impl && Component->Impl->Type == ComponentDataInfoType[DataType].Type)
 		{
+			// Initialize tag data
 			Component->Tag = &ComponentTags[Component->Impl->Type].Name[0];
 
-			// Attach to entity
+			// Attach component to the entity
 			if (Entity)
 			{
 				EntityAttachComponent(Entity, Component);
 			}
+
+			// Initialize component
+			Component->Impl->Base.Create(Entity, Data);
 
 			return Component;
 		}
@@ -146,10 +156,13 @@ struct ComponentType * ComponentCreate(struct EntityType * Entity, void * Data, 
 void ComponentDestroy(struct ComponentType * Component)
 {
 	if (Component)
-	{
-		// Detach from entity
+	{	
 		if (Component->Entity)
 		{
+			// Destroy component
+			Component->Impl->Base.Destroy(Component->Entity);
+
+			// Detach from entity
 			EntityDetachComponent(Component->Entity, Component);
 		}
 

@@ -57,6 +57,10 @@ struct EntityType * EntityPhysicsCreate(struct EntityType * Entity, void * Data)
 
 	// ...
 
+	// Vector3fCopy(&Physics->Velocity, &Parameters->Velocity);
+	
+	// Vector3fSetNull(&Physics->Velocity);
+
 	return Entity;
 }
 

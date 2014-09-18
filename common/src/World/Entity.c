@@ -107,3 +107,45 @@ void EntityDestroy(struct EntityType * Entity)
 		MemoryDeallocate(Entity);
 	}
 }
+
+////////////////////////////////////////////////////////////
+/// Attach component to an entity
+////////////////////////////////////////////////////////////
+void EntityAttachComponent(struct EntityType * Entity, struct ComponentType * Component)
+{
+	// Set entity reference
+	Component->Entity = Entity;
+
+	// Append to component map
+	HashMapInsert(Entity->Components, (void *)Component->DataType, Component->Data);
+
+	// Set bitset flag
+	// Entity->DataType
+}
+
+////////////////////////////////////////////////////////////
+/// Detach component to an entity
+////////////////////////////////////////////////////////////
+void EntityDetachComponent(struct EntityType * Entity, struct ComponentType * Component)
+{
+	// Set bitset flag
+	// Entity->DataType
+
+	if (Component->Entity)
+	{
+		// Remove from component map
+		HashMapRemove(Entity->Components, (void *)Component->DataType);
+
+		// Set entity reference
+		Component->Entity = NULL;
+	}
+
+	// Set data reference (data deallocation must be managed)
+	Component->Data = NULL;
+
+	// Set impl reference
+	Component->Impl = NULL;
+
+	// Set tag reference
+	Component->Tag = NULL;
+}
