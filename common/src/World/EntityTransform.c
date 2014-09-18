@@ -46,6 +46,10 @@ struct ComponentImplType ComponentTransformImpl = {
 	UnionInit(Attributes, Transform, &ComponentTransformAttr)
 };
 
+#define FloatRoundUp(Float) (Float > 360.0f ? Float -= 360.0f : 0)
+#define FloatRoundDown(Float) (Float < -360.0f ? Float += 360.0f : 0)
+#define FloatRound(Float) FloatRoundUp(Float) && FloatRoundDown(Float)
+
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
@@ -75,9 +79,11 @@ void EntityUpdateWorldMatrix(struct EntityType * Entity);
 ////////////////////////////////////////////////////////////
 struct EntityType * EntityTransformCreate(struct EntityType * Entity, void * Data)
 {
-	struct ComponentType * Component = Entity->Components;
+	struct ComponentType * TransformComponent = EntityComponentTransform(Entity);
+	
+	ComponentDataTransform(TransformComponent);
 
-	Component->
+	// ..
 }
 
 ////////////////////////////////////////////////////////////
@@ -93,7 +99,9 @@ void EntityTransformDestroy(struct EntityType * Entity)
 ////////////////////////////////////////////////////////////
 void EntityTransformPosition(struct EntityType * Entity, float x, float y, float z)
 {
-	Vector3fSet(&Entity->Position, x, y, z);
+	struct ComponentType * TransformComponent = EntityComponentTransform(Entity);
+	
+	Vector3fSet(&ComponentDataTransform(TransformComponent)->Position, x, y, z);
 }
 
 ////////////////////////////////////////////////////////////
@@ -101,27 +109,15 @@ void EntityTransformPosition(struct EntityType * Entity, float x, float y, float
 ////////////////////////////////////////////////////////////
 void EntityTransformOrient(struct EntityType * Entity, float Heading, float Pitch, float Roll)
 {
-    Entity->EulerOrient.x += Pitch;
-    Entity->EulerOrient.y += Heading;
-    Entity->EulerOrient.z += Roll;
-
-    if (Entity->EulerOrient.x > 360.0f)
-        Entity->EulerOrient.x -= 360.0f;
-
-    if (Entity->EulerOrient.x < -360.0f)
-        Entity->EulerOrient.x += 360.0f;
-
-    if (Entity->EulerOrient.y > 360.0f)
-        Entity->EulerOrient.y -= 360.0f;
-
-    if (Entity->EulerOrient.y < -360.0f)
-        Entity->EulerOrient.y += 360.0f;
-
-    if (Entity->EulerOrient.z > 360.0f)
-        Entity->EulerOrient.z -= 360.0f;
-
-    if (Entity->EulerOrient.z < -360.0f)
-        Entity->EulerOrient.z += 360.0f;
+	struct ComponentType * TransformComponent = EntityComponentTransform(Entity);
+	
+	ComponentDataTransform(TransformComponent)->EulerOrient.x += Pitch;
+    ComponentDataTransform(TransformComponent)->EulerOrient.y += Heading;
+    ComponentDataTransform(TransformComponent)->EulerOrient.z += Roll;
+	
+	FloatRound(ComponentDataTransform(TransformComponent)->EulerOrient.x);
+	FloatRound(ComponentDataTransform(TransformComponent)->EulerOrient.y);
+	FloatRound(ComponentDataTransform(TransformComponent)->EulerOrient.z);
 }
 
 ////////////////////////////////////////////////////////////
@@ -129,27 +125,15 @@ void EntityTransformOrient(struct EntityType * Entity, float Heading, float Pitc
 ////////////////////////////////////////////////////////////
 void EntityTransformRotate(struct EntityType * Entity, float Heading, float Pitch, float Roll)
 {
-    Entity->EulerRotate.x += Pitch;
-    Entity->EulerRotate.y += Heading;
-    Entity->EulerRotate.z += Roll;
-
-    if (Entity->EulerRotate.x > 360.0f)
-        Entity->EulerRotate.x -= 360.0f;
-
-    if (Entity->EulerRotate.x < -360.0f)
-        Entity->EulerRotate.x += 360.0f;
-
-    if (Entity->EulerRotate.y > 360.0f)
-        Entity->EulerRotate.y -= 360.0f;
-
-    if (Entity->EulerRotate.y < -360.0f)
-        Entity->EulerRotate.y += 360.0f;
-
-    if (Entity->EulerRotate.z > 360.0f)
-        Entity->EulerRotate.z -= 360.0f;
-
-    if (Entity->EulerRotate.z < -360.0f)
-        Entity->EulerRotate.z += 360.0f;
+	struct ComponentType * TransformComponent = EntityComponentTransform(Entity);
+	
+	ComponentDataTransform(TransformComponent)->EulerRotate.x += Pitch;
+    ComponentDataTransform(TransformComponent)->EulerRotate.y += Heading;
+    ComponentDataTransform(TransformComponent)->EulerRotate.z += Roll;
+	
+	FloatRound(ComponentDataTransform(TransformComponent)->EulerRotate.x);
+	FloatRound(ComponentDataTransform(TransformComponent)->EulerRotate.y);
+	FloatRound(ComponentDataTransform(TransformComponent)->EulerRotate.z);
 }
 
 ////////////////////////////////////////////////////////////
@@ -157,7 +141,9 @@ void EntityTransformRotate(struct EntityType * Entity, float Heading, float Pitc
 ////////////////////////////////////////////////////////////
 void EntityTransformScale(struct EntityType * Entity, float x, float y, float z)
 {
-	Vector3fSet(&Entity->Scale, x, y, z);
+	struct ComponentType * TransformComponent = EntityComponentTransform(Entity);
+	
+	Vector3fSet(&ComponentDataTransform(TransformComponent)->Scale, x, y, z);
 }
 
 ////////////////////////////////////////////////////////////
@@ -165,17 +151,19 @@ void EntityTransformScale(struct EntityType * Entity, float x, float y, float z)
 ////////////////////////////////////////////////////////////
 void EntityExtractAxes(struct EntityType * Entity)
 {
+	struct ComponentType * TransformComponent = EntityComponentTransform(Entity);
 	struct Matrix4f Matrix;
-	QuaternionToMatrix(&Entity->Orientation, &Matrix);
+	
+	QuaternionToMatrix(&ComponentDataTransform(TransformComponent)->Orientation, &Matrix);
 
-	Vector3fSet(&Entity->Right, Matrix.m[0][0], Matrix.m[0][1], Matrix.m[0][2]);
-	Vector3fNormalize(&Entity->Right);
+	Vector3fSet(&ComponentDataTransform(TransformComponent)->Right, Matrix.m[0][0], Matrix.m[0][1], Matrix.m[0][2]);
+	Vector3fNormalize(&ComponentDataTransform(TransformComponent)->Right);
 
-    Vector3fSet(&Entity->Up, Matrix.m[1][0], Matrix.m[1][1], Matrix.m[1][2]);
-    Vector3fNormalize(&Entity->Up);
+    Vector3fSet(&ComponentDataTransform(TransformComponent)->Up, Matrix.m[1][0], Matrix.m[1][1], Matrix.m[1][2]);
+    Vector3fNormalize(&ComponentDataTransform(TransformComponent)->Up);
 
-	Vector3fSet(&Entity->Forward, -Matrix.m[2][0], -Matrix.m[2][1], -Matrix.m[2][2]);
-    Vector3fNormalize(&Entity->Forward);
+	Vector3fSet(&ComponentDataTransform(TransformComponent)->Forward, -Matrix.m[2][0], -Matrix.m[2][1], -Matrix.m[2][2]);
+    Vector3fNormalize(&ComponentDataTransform(TransformComponent)->Forward);
 }
 
 ////////////////////////////////////////////////////////////
