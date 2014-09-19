@@ -10,7 +10,7 @@ __A cross-platform mmorpg which keeps the original essence of Argentum Online as
 __LICENSE__
 
 Copyright (C) 2009 - 2014
-Vicente Ferrer - Parra Studios (<vic798@gmail.com>)
+Vicente Eduardo Ferrer García - Parra Studios (<vic798@gmail.com>)
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU Affero General Public License as
@@ -35,8 +35,6 @@ This work is licensed under a [Creative Commons Attribution-NonCommercial-ShareA
 
 
 __ACKNOWLEDGMENTS__
-
-SFML (<http://www.sfml-dev.org/>) : By cross-platform socket and thread support.
 
 Gulfas Morgolok (Pablo Ignacio Marquez <morgolock@speedy.com.ar>) : For creating Argentum Online.
 

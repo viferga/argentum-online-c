@@ -51,6 +51,23 @@ struct ComponentDataTypeInfo
 };
 
 ////////////////////////////////////////////////////////////
+/// Array holding size of each component data
+////////////////////////////////////////////////////////////
+static uinteger ComponentDataSize[COMPONENT_DATA_SIZE] = {
+	sizeof(struct ComponentBaseData),
+	sizeof(struct ComponentTransformData),
+	sizeof(struct ComponentCollisionData),
+	sizeof(struct ComponentCollisionBoxData),
+	sizeof(struct ComponentCollisionSphereData),
+	sizeof(struct ComponentAnimationData),
+	sizeof(struct ComponentPhysicsData),
+	sizeof(struct ComponentRenderData),
+	sizeof(struct ComponentOcclusionData),
+	sizeof(struct ComponentSoundData)
+};
+
+
+////////////////////////////////////////////////////////////
 /// Map between component type and its tag
 ////////////////////////////////////////////////////////////
 struct ComponentTagType
@@ -100,35 +117,63 @@ struct ComponentTypesImpl
 ////////////////////////////////////////////////////////////
 /// Create a component
 ////////////////////////////////////////////////////////////
-struct ComponentType * ComponentCreate(struct EntityType * Entity, void * Data, uint32 DataType, struct ComponentImplType * Impl)
+struct ComponentType * ComponentCreate(	struct EntityType * Entity,
+										struct ComponentImplData * DataImpl,
+										struct ComponentImplType * TypeImpl)
 {
 	struct ComponentType * Component = (struct ComponentType *)MemoryAllocate(sizeof(struct ComponentType));
 
 	if (Component)
 	{
-		// Initialize data (must be always preallocated)
-		Component->Data = Data;
-
-		// Initialize component data type
-		Component->DataType = DataType;
-
-		// Check if derived implementation or not
-		if (Impl != NULL)
+		if (DataImpl != NULL)
 		{
-			// Initialize as a derived component
-			Component->Impl = Impl;
+			// Copy the data type
+			Component->DataImpl.Type = DataImpl->Type;
+
+			// If there is a valid data input
+			if (DataImpl->Attributes != NULL)
+			{
+				// Assign data to the entity
+				Component->DataImpl.Attributes = DataImpl->Attributes;
+
+				// Deallocation will be done by the manager
+				Component->Deallocate = false;
+			}
+			else
+			{
+				// Otherwhise allocate it automatically by default
+				Component->DataImpl.Attributes = (union ComponentAttributesData *)MemoryAllocate(
+															ComponentDataSize[DataImpl->Type]);
+				// Deallocation done automatically
+				Component->Deallocate = true;
+			
+			}
+		}
+		else
+		{
+			// Delegate creation of data object in the component create method
+			Component->DataImpl.Type = COMPONENT_DATA_BASE;
+			Component->DataImpl.Attributes = NULL;
+			Component->Deallocate = false;
+		}
+
+		// Check if derived type implementation or not
+		if (TypeImpl != NULL)
+		{
+			// Initialize as a derived type component
+			Component->TypeImpl = TypeImpl;
 		}
 		else
 		{
 			// Initialize as a basic component
-			Component->Impl = ComponentTypes[ComponentDataInfoType[DataType].Type].Impl;
+			Component->TypeImpl = ComponentTypes[ComponentDataInfoType[DataImpl->Type].Type].Impl;
 		}
 
 		// Check if implementation exists and for type safety
-		if (Component->Impl && Component->Impl->Type == ComponentDataInfoType[DataType].Type)
+		if (Component->TypeImpl && Component->TypeImpl->Type == ComponentDataInfoType[DataImpl->Type].Type)
 		{
 			// Initialize tag data
-			Component->Tag = &ComponentTags[Component->Impl->Type].Name[0];
+			Component->Tag = &ComponentTags[Component->TypeImpl->Type].Name[0];
 
 			// Attach component to the entity
 			if (Entity)
@@ -137,7 +182,7 @@ struct ComponentType * ComponentCreate(struct EntityType * Entity, void * Data, 
 			}
 
 			// Initialize component
-			Component->Impl->Base.Create(Entity, Data);
+			Component->TypeImpl->Base.Create(Entity, (void *)Component->DataImpl.Attributes);
 
 			return Component;
 		}
@@ -156,14 +201,36 @@ struct ComponentType * ComponentCreate(struct EntityType * Entity, void * Data, 
 void ComponentDestroy(struct ComponentType * Component)
 {
 	if (Component)
-	{	
+	{
 		if (Component->Entity)
 		{
 			// Destroy component
-			Component->Impl->Base.Destroy(Component->Entity);
+			Component->TypeImpl->Base.Destroy(Component->Entity);
+
+			// Set impl reference
+			Component->TypeImpl = NULL;
+
+			// Set tag reference
+			Component->Tag = NULL;
 
 			// Detach from entity
 			EntityDetachComponent(Component->Entity, Component);
+
+			// If deallocation has not been managed
+			if (Component->DataImpl.Attributes != NULL)
+			{
+				// If allocation was done automatically
+				if (Component->Deallocate)
+				{
+					// Deallocate data automatically
+					MemoryDeallocate(Component->DataImpl.Attributes);
+				}
+				else
+				{
+					// Deallocation done externally, set to null the reference
+					Component->DataImpl.Attributes = NULL;
+				}
+			}
 		}
 
 		MemoryDeallocate(Component);

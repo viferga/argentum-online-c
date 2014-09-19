@@ -175,6 +175,18 @@ struct ComponentSoundData
 	struct Vector3f				Origin;
 };
 
+union ComponentAttributesData
+{
+	struct ComponentBaseData *			Base;		//< Base component data interface
+	struct ComponentTransformData *		Transform;	//< Transform component data
+	struct ComponentCollisionData *		Collision;	//< Collision component data interface
+	struct ComponentAnimationData *		Animation;	//< Animation component data interface
+	struct ComponentPhysicsData *		Physics;	//< Physics component data
+	struct ComponentRenderData *		Render;		//< Render component data interface
+	struct ComponentOcclusionData *		Occlusion;	//< Occlusion component data interface
+	struct ComponentSoundData *			Sound;		//< Sound component data
+};
+
 ////////////////////////////////////////////////////////////
 /// Component type interfaces (callbacks or handlers)
 ///
@@ -282,6 +294,15 @@ union ComponentAttributesType
 };
 
 ////////////////////////////////////////////////////////////
+/// Component data implementation structure
+////////////////////////////////////////////////////////////
+struct ComponentImplData
+{
+	uint32								Type;		//< Component type id
+	union ComponentAttributesData *		Attributes;	//< Implementation components
+};
+
+////////////////////////////////////////////////////////////
 /// Component type implementation structure
 ////////////////////////////////////////////////////////////
 struct ComponentImplType
@@ -297,53 +318,46 @@ struct ComponentImplType
 struct ComponentType
 {
 	struct EntityType *					Entity;		//< Entity which component is attached
-	void *								Data;		//< Component data
-	uint32								DataType;	//< Component data type
-	struct ComponentImplType *			Impl;		//< Component implementation
+	struct ComponentImplData 			DataImpl;	//< Component data implementation
+	bool								Deallocate;	//< Check if deallocation of data is done explicitly or not
+	struct ComponentImplType *			TypeImpl;	//< Component type implementation
 	char *								Tag;		//< Component type tag
 };
 
 ////////////////////////////////////////////////////////////
-// Methods
+// Macros
 ////////////////////////////////////////////////////////////
-
-////////////////////////////////////////////////////////////
-/// Obtains the base component from component implementation
-////////////////////////////////////////////////////////////
-#define ComponentTypeImplBase(ComponentImpl) \
-	((struct ComponentBaseType *)((int64)(&ComponentImpl) - OffsetOf(struct ComponentImplType, Attributes)))
 
 ////////////////////////////////////////////////////////////
 /// Obtains the implementation component
 ////////////////////////////////////////////////////////////
-#define ComponentTypeImpl(Component, Type) ((Type *)(&(Component)->Impl->Attributes))
+#define ComponentTypeImpl(Component, Type) ((Type *)(&(Component)->TypeImpl->Attributes))
 
 ////////////////////////////////////////////////////////////
 /// Obtains the base component data
 ////////////////////////////////////////////////////////////
-#define ComponentDataImplBase(Component, DataType) ((DataType *)((Component)->Data))
+#define ComponentDataImplBase(Component, DataType) ((Type *)((Component)->DataImpl.Attributes)
 
 ////////////////////////////////////////////////////////////
 /// Obtains the derived component data (contiguous allocation)
 ////////////////////////////////////////////////////////////
-#define ComponentDataImpl(Component, BaseDataType, DerivedDataType) \
-	((DerivedDataType *)(&((BaseDataType *)((Component)->Data))->Impl[0]))
+#define ComponentDataImplDerived(Component, BaseDataType, DerivedDataType) \
+	((DerivedDataType *)(&(ComponentDataImplBase((Component), BaseDataType)->Impl[0])))
 
 ////////////////////////////////////////////////////////////
 /// Declare easy access for component type implementations
 ////////////////////////////////////////////////////////////
+#define ComponentTypeDecl(Name)						struct Component ## Name ## Type
 
-#define ComponentTypeDecl(Name)					struct Component ## Name ## Type
+#define ComponentTypeImplDecl(Component, Name)		ComponentTypeImpl(Component, ComponentTypeDecl(Name))
 
-#define ComponentTypeImplDecl(Component, Name)	ComponentTypeImpl(Component, ComponentTypeDecl(Name))
-
-#	define ComponentTypeBase(Component)			ComponentTypeImplDecl(Component, Base)
-#	define ComponentTypeTransform(Component)	ComponentTypeImplDecl(Component, Transform)
-#	define ComponentTypeCollision(Component)	ComponentTypeImplDecl(Component, Collision)
-#	define ComponentTypeAnimation(Component)	ComponentTypeImplDecl(Component, Animation)
-#	define ComponentTypePhysics(Component)		ComponentTypeImplDecl(Component, Physics)
-#	define ComponentTypeRender(Component)		ComponentTypeImplDecl(Component, Render)
-#	define ComponentTypeOcclusion(Component)	ComponentTypeImplDecl(Component, Occlusion)
+#	define ComponentTypeBase(Component)				ComponentTypeImplDecl(Component, Base)
+#	define ComponentTypeTransform(Component)		ComponentTypeImplDecl(Component, Transform)
+#	define ComponentTypeCollision(Component)		ComponentTypeImplDecl(Component, Collision)
+#	define ComponentTypeAnimation(Component)		ComponentTypeImplDecl(Component, Animation)
+#	define ComponentTypePhysics(Component)			ComponentTypeImplDecl(Component, Physics)
+#	define ComponentTypeRender(Component)			ComponentTypeImplDecl(Component, Render)
+#	define ComponentTypeOcclusion(Component)		ComponentTypeImplDecl(Component, Occlusion)
 
 ////////////////////////////////////////////////////////////
 /// Declare easy access for component data interfaces
@@ -391,28 +405,33 @@ struct ComponentType
 /// }
 ////////////////////////////////////////////////////////////
 
-#define ComponentDataTypeDecl(Name)				struct Component ## Name ## Data
+////////////////////////////////////////////////////////////
+/// Declare easy access for component data
+////////////////////////////////////////////////////////////
+#define ComponentDataTypeDecl(Name)					struct Component ## Name ## Data
 
-#define ComponentDataDecl(Component, Name)		ComponentDataImplBase(Component, ComponentDataTypeDecl(Name))
+#define ComponentDataDecl(Component, Name)			ComponentDataImplBase(Component, ComponentDataTypeDecl(Name))
 
-#	define ComponentDataBase(Component)			ComponentDataDecl(Component, Base)
-#	define ComponentDataTransform(Component)	ComponentDataDecl(Component, Transform)
-#	define ComponentDataCollision(Component)	ComponentDataDecl(Component, Collision)
-#	define ComponentDataAnimation(Component)	ComponentDataDecl(Component, Animation)
-#	define ComponentDataPhysics(Component)		ComponentDataDecl(Component, Physics)
-#	define ComponentDataSound(Component)		ComponentDataDecl(Component, Sound)
+#	define ComponentDataBase(Component)				ComponentDataDecl(Component, Base)
+#	define ComponentDataTransform(Component)		ComponentDataDecl(Component, Transform)
+#	define ComponentDataCollision(Component)		ComponentDataDecl(Component, Collision)
+#	define ComponentDataAnimation(Component)		ComponentDataDecl(Component, Animation)
+#	define ComponentDataPhysics(Component)			ComponentDataDecl(Component, Physics)
+#	define ComponentDataSound(Component)			ComponentDataDecl(Component, Sound)
 
 ////////////////////////////////////////////////////////////
 /// Declare easy access for component data implementations
 ////////////////////////////////////////////////////////////
-#define ComponentDerivedDataTypeDecl(Name, Derived)	\
-		struct Component ## Name ## Derived ## Data
+#define ComponentDerivedDataTypeDecl(Name, Derived)	struct Component ## Name ## Derived ## Data
 
 #define ComponentDataImplDecl(Component, Name, Derived)	\
-		ComponentDataImpl(Component, ComponentDataTypeDecl(Name), ComponentDerivedDataTypeDecl(Name, Derived))
+						ComponentDataImplDerived(	(Component), \
+													ComponentDataTypeDecl(Name), \
+													ComponentDerivedDataTypeDecl(Name, Derived) \
+												)
 
-#	define ComponentDataCollisionBox(Component)				ComponentDataImplDecl(Component, Collision, Box)
-#	define ComponentDataCollisionSphere(Component)			ComponentDataImplDecl(Component, Collision, Sphere)
+#	define ComponentDataCollisionBox(Component)		ComponentDataImplDecl(Component, Collision, Box)
+#	define ComponentDataCollisionSphere(Component)	ComponentDataImplDecl(Component, Collision, Sphere)
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -420,19 +439,46 @@ struct ComponentType
 
 ////////////////////////////////////////////////////////////
 /// Create a component (optional with a given type impl)
+///
+///	If no [DataImpl] defined, the component is created
+///	with no data attached to it.
+///
+///	If there is [DataImpl] defined, but not has allocated
+///	data for implementation, data is preallocated automatically
+///	with no support for derived data (review this, or just
+///	adopt this constrait).
+///
+///	If [DataImpl] defined and allocation done (this means
+///	that management will be done externally), then only
+///	copy the pointer to allocated data. External allocation
+///	and deallocation can also be done dynamically or statically.
+///	In case of dynamically, component data must be
+///	deallocated explicitly when calling to the component
+///	data destructor. Otherwise it can be deallocated after
+///	destruction of the component (by this way, deallocation
+///	can be performed in block).
+///
+///
+///	If no [TypeImpl] defined, the system will use the
+///	predefined callbacks associated to the data.
+///	Otherwise it will override the callbacks with the
+///	new implementation.
+///
+///	Overridden functions can call parent functions if
+///	needed, by using the same strategy as if [Type Impl]
+///	was not defined.
 ////////////////////////////////////////////////////////////
-struct ComponentType * ComponentCreate(struct EntityType * Entity, void * Data, uint32 DataType, struct ComponentImplType * Impl);
+struct ComponentType * ComponentCreate(	struct EntityType * Entity,
+										struct ComponentImplData * DataImpl,
+										struct ComponentImplType * TypeImpl);
 
 ////////////////////////////////////////////////////////////
 /// Destroy a component
+///
+///	Deallocation of data can be done automatically, by
+///	means of the destructor of the component (dynamically)
+///	or after destruction of all components (statically).
 ////////////////////////////////////////////////////////////
 void ComponentDestroy(struct ComponentType * Component);
-
-////////////////////////////////////////////////////////////
-// Component includes
-////////////////////////////////////////////////////////////
-#include <World/EntityTransform.h>
-#include <World/EntityCollision.h>
-#include <World/EntityPhysics.h>
 
 #endif // WORLD_COMPONENT_H

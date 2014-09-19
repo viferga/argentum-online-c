@@ -41,6 +41,10 @@
 #include <World/Build.h>
 #include <World/Component.h>
 
+#include <World/EntityTransform.h>
+#include <World/EntityCollision.h>
+#include <World/EntityPhysics.h>
+
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////

@@ -117,7 +117,7 @@ void EntityAttachComponent(struct EntityType * Entity, struct ComponentType * Co
 	Component->Entity = Entity;
 
 	// Append to component map
-	HashMapInsert(Entity->Components, (void *)Component->DataType, Component->Data);
+	HashMapInsert(Entity->Components, (void *)Component->DataImpl.Type, (void *)Component->DataImpl.Attributes);
 
 	// Set bitset flag
 	// Entity->DataType
@@ -134,18 +134,9 @@ void EntityDetachComponent(struct EntityType * Entity, struct ComponentType * Co
 	if (Component->Entity)
 	{
 		// Remove from component map
-		HashMapRemove(Entity->Components, (void *)Component->DataType);
+		HashMapRemove(Entity->Components, (void *)Component->DataImpl.Type);
 
 		// Set entity reference
 		Component->Entity = NULL;
 	}
-
-	// Set data reference (data deallocation must be managed)
-	Component->Data = NULL;
-
-	// Set impl reference
-	Component->Impl = NULL;
-
-	// Set tag reference
-	Component->Tag = NULL;
 }
