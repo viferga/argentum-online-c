@@ -76,34 +76,14 @@ void EntityUpdateWorldMatrix(struct EntityType * Entity);
 
 ////////////////////////////////////////////////////////////
 /// Create a transform component
+///
+///	In this case allocation will be done managed
 ////////////////////////////////////////////////////////////
-struct EntityType * EntityTransformCreate(struct EntityType * Entity, void * Data)
+struct EntityType * EntityTransformCreate(struct EntityType * Entity)
 {
 	struct ComponentTransformData * Transform = ComponentDataTransform(EntityComponentTransform(Entity));
 	
-	if (Data != NULL)
-	{
-		struct ComponentTransformData * Parameters = (struct ComponentTransformData *)Data;
-
-		Matrix4fCopy(&Transform->WorldMatrix, &Parameters->WorldMatrix);
-
-		QuaternionCopy(&Transform->Orientation, &Parameters->Orientation);
-
-		QuaternionCopy(&Transform->Rotation, &Parameters->Rotation);
-
-		Vector3fCopy(&Transform->Scale, &Parameters->Scale);
-
-		Vector3fCopy(&Transform->Right, &Parameters->Right);
-
-		Vector3fCopy(&Transform->Up, &Parameters->Up);
-
-		Vector3fCopy(&Transform->Forward, &Parameters->Forward);
-
-		Vector3fCopy(&Transform->EulerOrient, &Parameters->EulerRotate);
-
-		Transform->ConstrainedToWorldYAxis = Parameters->ConstrainedToWorldYAxis;
-	}
-	else
+	if (Transform != NULL)
 	{
 		Matrix4fIdentity(&Transform->WorldMatrix);
 

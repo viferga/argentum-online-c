@@ -36,12 +36,15 @@
 ////////////////////////////////////////////////////////////
 /// Render a point
 ////////////////////////////////////////////////////////////
-void PointRender(struct PointType * Point)
+void PointRender(struct EntityType * Entity)
 {
-	glPointSize(Point->Size);
+	struct PointRenderData * PointRender =
+		(struct PointRenderData *)ComponentDataRender(EntityComponentRender(Entity));
+
+	glPointSize(PointRender->Size);
 
 	glBegin(GL_POINTS);
-		glColor4ubv((GLubyte*)&Point->Color);
+		glColor4ubv((GLubyte*)&PointRender->Color);
 		glVertex3f(0.0f, 0.0f, 0.0f);
 	glEnd();
 }

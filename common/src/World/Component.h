@@ -136,12 +136,12 @@ struct ComponentCollisionData
 
 struct ComponentCollisionBoxData
 {
-	struct BoundingBox *		Box;
+	struct BoundingBox			Box;
 };
 
 struct ComponentCollisionSphereData
 {
-	struct BoundingSphere *		Sphere;
+	struct BoundingSphere		Sphere;
 };
 
 struct ComponentAnimationData
@@ -200,7 +200,7 @@ union ComponentAttributesData
 struct ComponentBaseType
 {
 	//< Creates entity with component attached to it
-	struct EntityType * (*Create)(struct EntityType * Entity, void * Data);
+	struct EntityType * (*Create)(struct EntityType * Entity);
 
 	//< Destroy a component of an entity
 	void (*Destroy)(struct EntityType * Entity);
@@ -299,6 +299,7 @@ union ComponentAttributesType
 struct ComponentImplData
 {
 	uint32								Type;		//< Component type id
+	uint32								Size;		//< Component data size
 	union ComponentAttributesData *		Attributes;	//< Implementation components
 };
 
@@ -318,10 +319,10 @@ struct ComponentImplType
 struct ComponentType
 {
 	struct EntityType *					Entity;		//< Entity which component is attached
-	struct ComponentImplData 			DataImpl;	//< Component data implementation
-	bool								Deallocate;	//< Check if deallocation of data is done explicitly or not
+	struct ComponentImplData * 			DataImpl;	//< Component data implementation
 	struct ComponentImplType *			TypeImpl;	//< Component type implementation
 	char *								Tag;		//< Component type tag
+	bool								Managed;	//< Check if data is managed externally or not
 };
 
 ////////////////////////////////////////////////////////////
@@ -373,21 +374,30 @@ struct ComponentType
 ///	// With generic base component :
 ///
 ///	#define ComponentDataBaseTerrain(Component)	\
-///		(struct ComponentBaseTerrainData *)ComponentDataBase(Component)
+///		(struct ComponentBaseTerrainData *) \
+///			ComponentDataBase(Component)
 ///
-///	struct ComponentBaseTerrainData * TerrainBaseData = ComponentDataBaseTerrain(Component);
+///	struct ComponentBaseTerrainData * TerrainBaseData =
+///		ComponentDataBaseTerrain(Component);
 ///
 ///	// With a normal component (not inheritable) :
 ///
-///	struct ComponentTransformData * TransformData = ComponentDataTransform(Component);
+///	struct ComponentTransformData * TransformData =
+///		ComponentDataTransform(Component);
 ///
-///	// With a pure virtual component (it can be casted or accessed directly
-///	// or by using implementation macros) :
+///	// With a pure virtual component (it can be casted,
+///	//  accessed directly or by using implementation macros) :
 ///
 ///	struct ComponentCollisionBoxData * CollisionBoxData = 
-///		(struct ComponentCollisionData *)ComponentDataCollision(Component); // cast
+///		(struct ComponentCollisionData *)
+///		ComponentDataCollision(Component); // cast
 ///
-///	struct ComponentCollisionBoxData * CollisionBoxData = ComponentDataCollisionBox(Component); // macro
+///	struct ComponentCollisionBoxData * CollisionBoxData =
+///		(struct ComponentCollisionData *) // optional cast (derivation)
+///		Component->DataImpl.Attributes->Collision; // direct access
+///
+///	struct ComponentCollisionBoxData * CollisionBoxData =
+///		ComponentDataCollisionBox(Component); // macro
 ///
 ///	// Mix (component inheritance) :
 ///	//

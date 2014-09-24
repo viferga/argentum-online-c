@@ -45,7 +45,7 @@ static struct ComponentImplType			ComponentTransformImpl;
 ////////////////////////////////////////////////////////////
 /// Create a transform component
 ////////////////////////////////////////////////////////////
-struct EntityType * EntityTransformCreate(struct EntityType * Entity, void * Data);
+struct EntityType * EntityTransformCreate(struct EntityType * Entity);
 
 ////////////////////////////////////////////////////////////
 /// Destroy a transform component of an entity

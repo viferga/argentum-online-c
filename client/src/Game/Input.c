@@ -95,7 +95,7 @@ void InputUpdateMovement()
 
 	if (Key != MOVEMENT_KEY_NONE)
 	{
-		if (UserMove(UserGetData(), Key, Pressed))
+		if (UserCharacterMove(UserGetData(), Key, Pressed))
 		{
 			// Send to the server
 			PacketSendMovementWalk(Key, Pressed);

@@ -22,3 +22,24 @@
 //  along with this program.  If not, see <http://www.gnu.org/licenses/> or
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
+
+
+struct SceneType
+{
+	struct OctreeType *	Octree;
+
+/*
+	struct
+	{
+		Vector				Base;
+		Vector				Transform;
+		Vector				CollisionBox;
+		Vector				CollisionSphere;
+		Vector				Animation;
+		Vector				Physics;
+		Vector				Render;
+		Vector				Occlusion;
+		Vector				Sound;
+	} ComponentList;
+	*/
+};

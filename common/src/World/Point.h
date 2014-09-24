@@ -30,30 +30,24 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <World/Build.h>
-//#include <Graphics/Color.h>
+#include <World/Entity.h>
 
-////////////////////////////////////////////////////////////
-// Definitions
-////////////////////////////////////////////////////////////
-#define POINT_SIZE_DEFAULT		12.0f
-#define POINT_COLOR_DEFAULT		255, 0, 255, 127
+#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
+#	include <World/PointRender.h>
+#endif
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct PointType
+struct PointData
 {
-	struct ComponentTransformData *	Transform;
-	struct ComponentCollisionData *	Collision;
-	struct ComponentRenderData *	Render;
-};
+	struct ComponentTransformData	Transform;
+	struct ComponentCollisionData	Collision;
 
-////////////////////////////////////////////////////////////
-// Point includes
-////////////////////////////////////////////////////////////
-#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
-#	include <World/PointRender.h>
-#endif
+	#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
+		struct PointRenderData		Render;
+	#endif
+};
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -62,21 +56,21 @@ struct PointType
 ////////////////////////////////////////////////////////////
 /// Create a point
 ////////////////////////////////////////////////////////////
-struct PointType * PointCreate();
+struct EntityType * PointCreate();
 
 ////////////////////////////////////////////////////////////
 /// Initialize point properties
 ////////////////////////////////////////////////////////////
-//struct PointType * PointInitialize(struct PointType * Point, float Size, struct Color4ub * Color);
+struct EntityType * PointInitialize(struct EntityType * Entity, float Size, struct Color4ub * Color);
 
 ////////////////////////////////////////////////////////////
 /// Destroy a point
 ////////////////////////////////////////////////////////////
-void PointDestroy(struct PointType * Point);
+void PointDestroy(struct EntityType * Entity);
 
 ////////////////////////////////////////////////////////////
 /// Update a point
 ////////////////////////////////////////////////////////////
-void PointUpdate(struct PointType * Point, float ElapsedTime);
+void PointUpdate(struct EntityType * Entity, float ElapsedTime);
 
 #endif // WORLD_POINT_H

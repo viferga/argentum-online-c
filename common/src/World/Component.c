@@ -121,7 +121,39 @@ struct ComponentType * ComponentCreate(	struct EntityType * Entity,
 										struct ComponentImplData * DataImpl,
 										struct ComponentImplType * TypeImpl)
 {
-	struct ComponentType * Component = (struct ComponentType *)MemoryAllocate(sizeof(struct ComponentType));
+	struct ComponentType * Component = NULL;
+
+	//
+	if (DataImpl != NULL && DataImpl->Attributes == NULL)
+	{
+
+		ComponentDataSize[DataImpl->Type]
+
+
+
+		/*
+		// Copy the size of component
+		if (DataImpl->Size > 0)
+		{
+			Component->DataImpl.Size = DataImpl->Size;
+		}
+		else
+		{
+			Component->DataImpl.Size = ComponentDataSize[DataImpl->Type];
+		}
+
+		// Otherwhise allocate it automatically by default
+		Component->DataImpl.Attributes = (union ComponentAttributesData *)MemoryAllocate(
+													Component->DataImpl.Size);
+
+		// Deallocation done automatically
+		Component->Managed = false;
+		*/
+	}
+	else
+	{
+		Component = (struct ComponentType *)MemoryAllocate(sizeof(struct ComponentType));
+	}
 
 	if (Component)
 	{
@@ -130,31 +162,47 @@ struct ComponentType * ComponentCreate(	struct EntityType * Entity,
 			// Copy the data type
 			Component->DataImpl.Type = DataImpl->Type;
 
+			// Copy the size of component
+			Component->DataImpl.Size = DataImpl->Size;
+
 			// If there is a valid data input
 			if (DataImpl->Attributes != NULL)
 			{
 				// Assign data to the entity
 				Component->DataImpl.Attributes = DataImpl->Attributes;
 
-				// Deallocation will be done by the manager
-				Component->Deallocate = false;
+				// Data deallocation will be done by manager
+				Component->Managed = true;
 			}
 			else
 			{
+				// Copy the size of component
+				if (DataImpl->Size > 0)
+				{
+					Component->DataImpl.Size = DataImpl->Size;
+				}
+				else
+				{
+					Component->DataImpl.Size = ComponentDataSize[DataImpl->Type];
+				}
+
 				// Otherwhise allocate it automatically by default
 				Component->DataImpl.Attributes = (union ComponentAttributesData *)MemoryAllocate(
-															ComponentDataSize[DataImpl->Type]);
+															Component->DataImpl.Size);
+
 				// Deallocation done automatically
-				Component->Deallocate = true;
-			
+				Component->Managed = false;
 			}
 		}
 		else
 		{
 			// Delegate creation of data object in the component create method
 			Component->DataImpl.Type = COMPONENT_DATA_BASE;
+			Component->DataImpl.Size = 0;
 			Component->DataImpl.Attributes = NULL;
-			Component->Deallocate = false;
+
+			// Data allocation/deallocation will be done by manager
+			Component->Managed = true;
 		}
 
 		// Check if derived type implementation or not
@@ -182,7 +230,7 @@ struct ComponentType * ComponentCreate(	struct EntityType * Entity,
 			}
 
 			// Initialize component
-			Component->TypeImpl->Base.Create(Entity, (void *)Component->DataImpl.Attributes);
+			Component->TypeImpl->Base.Create(Entity);
 
 			return Component;
 		}
@@ -193,6 +241,16 @@ struct ComponentType * ComponentCreate(	struct EntityType * Entity,
 	}
 
 	return NULL;
+}
+
+uinteger ComponentSize(struct ComponentType * Component)
+{
+	if (Component)
+	{
+		ComponentDataSize[Component->DataImpl.Type];
+	}
+
+	return 0;
 }
 
 ////////////////////////////////////////////////////////////
