@@ -35,6 +35,8 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
+#define COMPONENT_DATA_SIZE_DEFAULT		0x00
+
 #define COMPONENT_DATA_BASE				0x00
 #define COMPONENT_DATA_TRANSFORM		0x01
 #define COMPONENT_DATA_COLLISION		0x02
@@ -71,7 +73,7 @@ static struct ComponentTagType						//< Map between component type and its tag
 
 static struct ComponentTypesImpl					//< Table of component types
 {
-	struct ComponentImplType *			Impl;		//< Component type implementation
+	const struct ComponentImplType *	Impl;		//< Component type implementation
 } ComponentTypes[COMPONENT_DATA_SIZE];
 
 ////////////////////////////////////////////////////////////
@@ -319,8 +321,8 @@ struct ComponentImplType
 struct ComponentType
 {
 	struct EntityType *					Entity;		//< Entity which component is attached
-	struct ComponentImplData * 			DataImpl;	//< Component data implementation
-	struct ComponentImplType *			TypeImpl;	//< Component type implementation
+	struct ComponentImplData			DataImpl;	//< Component data implementation
+	const struct ComponentImplType *	TypeImpl;	//< Component type implementation
 	char *								Tag;		//< Component type tag
 	bool								Managed;	//< Check if data is managed externally or not
 };
@@ -337,13 +339,13 @@ struct ComponentType
 ////////////////////////////////////////////////////////////
 /// Obtains the base component data
 ////////////////////////////////////////////////////////////
-#define ComponentDataImplBase(Component, DataType) ((Type *)((Component)->DataImpl.Attributes)
+#define ComponentDataImplBase(Component, DataType) ((DataType *)((Component)->DataImpl.Attributes))
 
 ////////////////////////////////////////////////////////////
 /// Obtains the derived component data (contiguous allocation)
 ////////////////////////////////////////////////////////////
 #define ComponentDataImplDerived(Component, BaseDataType, DerivedDataType) \
-	((DerivedDataType *)(&(ComponentDataImplBase((Component), BaseDataType)->Impl[0])))
+	((DerivedDataType *)(&(ComponentDataImplBase(Component, BaseDataType)->Impl[0])))
 
 ////////////////////////////////////////////////////////////
 /// Declare easy access for component type implementations
@@ -481,6 +483,11 @@ struct ComponentType
 struct ComponentType * ComponentCreate(	struct EntityType * Entity,
 										struct ComponentImplData * DataImpl,
 										struct ComponentImplType * TypeImpl);
+
+////////////////////////////////////////////////////////////
+/// Get the size of a component including its data block
+////////////////////////////////////////////////////////////
+uint32 ComponentGetSize(uint32 DataType, uint32 DerivedSize);
 
 ////////////////////////////////////////////////////////////
 /// Destroy a component

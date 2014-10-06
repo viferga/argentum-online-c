@@ -38,9 +38,9 @@
 ////////////////////////////////////////////////////////////
 /// Physics type definition
 ////////////////////////////////////////////////////////////
-static struct ComponentPhysicsType		ComponentPhysicsAttr;
+extern struct ComponentPhysicsType		ComponentPhysicsAttr;
 
-static struct ComponentImplType			ComponentPhysicsImpl;
+extern struct ComponentImplType			ComponentPhysicsImpl;
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -49,7 +49,7 @@ static struct ComponentImplType			ComponentPhysicsImpl;
 ////////////////////////////////////////////////////////////
 /// Create a physics component
 ////////////////////////////////////////////////////////////
-struct EntityType * EntityPhysicsCreate(struct EntityType * Entity, void * Data);
+struct EntityType * EntityPhysicsCreate(struct EntityType * Entity);
 
 ////////////////////////////////////////////////////////////
 /// Destroy a physics component

@@ -35,12 +35,12 @@
 ////////////////////////////////////////////////////////////
 /// Generic collision type definition
 ////////////////////////////////////////////////////////////
-struct ComponentCollisionType ComponentCollisionAttr = {
+const struct ComponentCollisionType ComponentCollisionAttr = {
 	TypeInit(Update, NULL),
 	TypeInit(Collide, NULL)
 };
 
-struct ComponentImplType ComponentCollisionImpl = {
+const struct ComponentImplType ComponentCollisionImpl = {
 	ExprInit(Base, TypeInit(Create, NULL), TypeInit(Destroy, NULL)),
 	TypeInit(Type, COMPONENT_TYPE_COLLISION),
 	UnionInit(Attributes, Collision, &ComponentCollisionAttr)
@@ -49,12 +49,12 @@ struct ComponentImplType ComponentCollisionImpl = {
 ////////////////////////////////////////////////////////////
 /// Bounding box collision type definition
 ////////////////////////////////////////////////////////////
-struct ComponentCollisionType ComponentCollisionBoxAttr = {
+const struct ComponentCollisionType ComponentCollisionBoxAttr = {
 	TypeInit(Update, &EntityCollisionBoxUpdate),
 	TypeInit(Collide, &EntityCollisionBoxCollide)
 };
 
-struct ComponentImplType ComponentCollisionBoxImpl = {
+const struct ComponentImplType ComponentCollisionBoxImpl = {
 	ExprInit(Base, TypeInit(Create, &EntityCollisionBoxCreate), TypeInit(Destroy, &EntityCollisionBoxDestroy)),
 	TypeInit(Type, COMPONENT_TYPE_COLLISION),
 	UnionInit(Attributes, Collision, &ComponentCollisionBoxAttr)
@@ -63,12 +63,12 @@ struct ComponentImplType ComponentCollisionBoxImpl = {
 ////////////////////////////////////////////////////////////
 /// Bounding sphere collision type definition
 ////////////////////////////////////////////////////////////
-struct ComponentCollisionType ComponentCollisionSphereAttr = {
+const struct ComponentCollisionType ComponentCollisionSphereAttr = {
 	TypeInit(Update, &EntityCollisionSphereUpdate),
 	TypeInit(Collide, &EntityCollisionSphereCollide)
 };
 
-struct ComponentImplType ComponentCollisionSphereImpl = {
+const struct ComponentImplType ComponentCollisionSphereImpl = {
 	ExprInit(Base, TypeInit(Create, &EntityCollisionSphereCreate), TypeInit(Destroy, &EntityCollisionSphereDestroy)),
 	TypeInit(Type, COMPONENT_TYPE_COLLISION),
 	UnionInit(Attributes, Collision, &ComponentCollisionSphereAttr)
@@ -81,7 +81,7 @@ struct ComponentImplType ComponentCollisionSphereImpl = {
 ////////////////////////////////////////////////////////////
 /// Create a bounding box component
 ////////////////////////////////////////////////////////////
-struct EntityType * EntityCollisionBoxCreate(struct EntityType * Entity, void * Data)
+struct EntityType * EntityCollisionBoxCreate(struct EntityType * Entity)
 {
 	
 }
@@ -113,7 +113,7 @@ bool EntityCollisionBoxCollide(struct EntityType * Entity, struct EntityType * T
 ////////////////////////////////////////////////////////////
 /// Create a bounding sphere component
 ////////////////////////////////////////////////////////////
-struct EntityType * EntityCollisionSphereCreate(struct EntityType * Entity, void * Data)
+struct EntityType * EntityCollisionSphereCreate(struct EntityType * Entity)
 {
 
 }

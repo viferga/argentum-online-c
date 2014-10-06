@@ -51,15 +51,18 @@ struct ComponentImplType ComponentPhysicsImpl = {
 ////////////////////////////////////////////////////////////
 /// Create a physics component
 ////////////////////////////////////////////////////////////
-struct EntityType * EntityPhysicsCreate(struct EntityType * Entity, void * Data)
+struct EntityType * EntityPhysicsCreate(struct EntityType * Entity)
 {
-	struct ComponentPhysicsData * PhysicsData = Data;
+	struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(EntityComponentPhysics(Entity));
 
-	// ...
+	// Initialize physics data
+	Vector3fSetNull(&PhysicsData->Velocity);
 
-	// Vector3fCopy(&Physics->Velocity, &Parameters->Velocity);
-	
-	// Vector3fSetNull(&Physics->Velocity);
+	Vector3fSetNull(&PhysicsData->Acceleration);
+
+	Vector3fSetNull(&PhysicsData->Force);
+
+	PhysicsData->Mass = 1.0f;
 
 	return Entity;
 }
@@ -69,7 +72,7 @@ struct EntityType * EntityPhysicsCreate(struct EntityType * Entity, void * Data)
 ////////////////////////////////////////////////////////////
 void EntityPhysicsDestroy(struct EntityType * Entity)
 {
-	// ...
+
 }
 
 ////////////////////////////////////////////////////////////
@@ -77,7 +80,7 @@ void EntityPhysicsDestroy(struct EntityType * Entity)
 ////////////////////////////////////////////////////////////
 void EntityPhysicsGenerate(struct EntityType * Entity, float ElapsedTime)
 {
-	struct ComponentPhysicsData * PhysicsData = EntityPhysicsData(Entity);
+	struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(EntityComponentPhysics(Entity));
 
 	// ...
 }
@@ -87,7 +90,7 @@ void EntityPhysicsGenerate(struct EntityType * Entity, float ElapsedTime)
 ////////////////////////////////////////////////////////////
 void EntityPhysicsVelocity(struct EntityType * Entity, float x, float y, float z)
 {
-	struct ComponentPhysicsData * PhysicsData = EntityPhysicsData(Entity);
+	struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(EntityComponentPhysics(Entity));
 	
 	Vector3fSet(&PhysicsData->Velocity, x, y, z);
 }

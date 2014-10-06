@@ -38,23 +38,20 @@
 ////////////////////////////////////////////////////////////
 /// Generic collision type definition
 ////////////////////////////////////////////////////////////
-static struct ComponentCollisionType	ComponentCollisionAttr;
-
-static struct ComponentImplType			ComponentCollisionImpl;
+extern const struct ComponentCollisionType	ComponentCollisionAttr;
+extern const struct ComponentImplType		ComponentCollisionImpl;
 
 ////////////////////////////////////////////////////////////
 /// Bounding box collision type definition
 ////////////////////////////////////////////////////////////
-static struct ComponentCollisionType	ComponentCollisionBoxAttr;
-
-static struct ComponentImplType			ComponentCollisionBoxImpl;
+extern const struct ComponentCollisionType	ComponentCollisionBoxAttr;
+extern const struct ComponentImplType		ComponentCollisionBoxImpl;
 
 ////////////////////////////////////////////////////////////
 /// Bounding sphere collision type definition
 ////////////////////////////////////////////////////////////
-static struct ComponentCollisionType	ComponentCollisionSphereAttr;
-
-static struct ComponentImplType			ComponentCollisionSphereImpl;
+extern const struct ComponentCollisionType	ComponentCollisionSphereAttr;
+extern const struct ComponentImplType		ComponentCollisionSphereImpl;
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -63,7 +60,7 @@ static struct ComponentImplType			ComponentCollisionSphereImpl;
 ////////////////////////////////////////////////////////////
 /// Create a bounding box component
 ////////////////////////////////////////////////////////////
-struct EntityType * EntityCollisionBoxCreate(struct EntityType * Entity, void * Data);
+struct EntityType * EntityCollisionBoxCreate(struct EntityType * Entity);
 
 ////////////////////////////////////////////////////////////
 /// Destroy a bounding box component
@@ -83,7 +80,7 @@ bool EntityCollisionBoxCollide(struct EntityType * Entity, struct EntityType * T
 ////////////////////////////////////////////////////////////
 /// Create a bounding sphere component
 ////////////////////////////////////////////////////////////
-struct EntityType * EntityCollisionSphereCreate(struct EntityType * Entity, void * Data);
+struct EntityType * EntityCollisionSphereCreate(struct EntityType * Entity);
 
 ////////////////////////////////////////////////////////////
 /// Destroy a bounding sphere component

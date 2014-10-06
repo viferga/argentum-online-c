@@ -54,15 +54,15 @@ struct ComponentDataTypeInfo
 /// Array holding size of each component data
 ////////////////////////////////////////////////////////////
 static uinteger ComponentDataSize[COMPONENT_DATA_SIZE] = {
-	sizeof(struct ComponentBaseData),
+	sizeof(struct ComponentBaseData) - 1,
 	sizeof(struct ComponentTransformData),
-	sizeof(struct ComponentCollisionData),
+	sizeof(struct ComponentCollisionData) - 1,
 	sizeof(struct ComponentCollisionBoxData),
 	sizeof(struct ComponentCollisionSphereData),
-	sizeof(struct ComponentAnimationData),
-	sizeof(struct ComponentPhysicsData),
-	sizeof(struct ComponentRenderData),
-	sizeof(struct ComponentOcclusionData),
+	sizeof(struct ComponentAnimationData) - 1,
+	sizeof(struct ComponentPhysicsData) - 1,
+	sizeof(struct ComponentRenderData) - 1,
+	sizeof(struct ComponentOcclusionData) - 1,
 	sizeof(struct ComponentSoundData)
 };
 
@@ -123,72 +123,26 @@ struct ComponentType * ComponentCreate(	struct EntityType * Entity,
 {
 	struct ComponentType * Component = NULL;
 
-	//
-	if (DataImpl != NULL && DataImpl->Attributes == NULL)
+	// Create component by its data
+	if (DataImpl != NULL)
 	{
-
-		ComponentDataSize[DataImpl->Type]
-
-
-
-		/*
-		// Copy the size of component
-		if (DataImpl->Size > 0)
+		// If not attribute defined (automatically managed)
+		if (DataImpl->Attributes == NULL)
 		{
-			Component->DataImpl.Size = DataImpl->Size;
-		}
-		else
-		{
-			Component->DataImpl.Size = ComponentDataSize[DataImpl->Type];
-		}
+			// Calculate the size of component (component size, data type size, derived data size)
+			uint32 Size = ComponentGetSize(DataImpl->Type, DataImpl->Size);
 
-		// Otherwhise allocate it automatically by default
-		Component->DataImpl.Attributes = (union ComponentAttributesData *)MemoryAllocate(
-													Component->DataImpl.Size);
+			// Allocate it automatically by default
+			Component = (struct ComponentType *)MemoryAllocate(Size);
 
-		// Deallocation done automatically
-		Component->Managed = false;
-		*/
-	}
-	else
-	{
-		Component = (struct ComponentType *)MemoryAllocate(sizeof(struct ComponentType));
-	}
-
-	if (Component)
-	{
-		if (DataImpl != NULL)
-		{
-			// Copy the data type
-			Component->DataImpl.Type = DataImpl->Type;
-
-			// Copy the size of component
-			Component->DataImpl.Size = DataImpl->Size;
-
-			// If there is a valid data input
-			if (DataImpl->Attributes != NULL)
+			if (Component)
 			{
-				// Assign data to the entity
-				Component->DataImpl.Attributes = DataImpl->Attributes;
+				// Copy the data type
+				Component->DataImpl.Type = DataImpl->Type;
 
-				// Data deallocation will be done by manager
-				Component->Managed = true;
-			}
-			else
-			{
-				// Copy the size of component
-				if (DataImpl->Size > 0)
-				{
-					Component->DataImpl.Size = DataImpl->Size;
-				}
-				else
-				{
-					Component->DataImpl.Size = ComponentDataSize[DataImpl->Type];
-				}
-
-				// Otherwhise allocate it automatically by default
-				Component->DataImpl.Attributes = (union ComponentAttributesData *)MemoryAllocate(
-															Component->DataImpl.Size);
+				// Set the attributes
+				Component->DataImpl.Attributes = (union ComponentAttributesData *)
+												((&Component) + sizeof(struct ComponentType));
 
 				// Deallocation done automatically
 				Component->Managed = false;
@@ -196,15 +150,43 @@ struct ComponentType * ComponentCreate(	struct EntityType * Entity,
 		}
 		else
 		{
+			Component = (struct ComponentType *)MemoryAllocate(sizeof(struct ComponentType));
+
+			if (Component)
+			{
+				// Copy the data type
+				Component->DataImpl.Type = DataImpl->Type;
+
+				// Copy the size of component
+				Component->DataImpl.Size = DataImpl->Size;
+
+				// Assign data to the entity
+				Component->DataImpl.Attributes = DataImpl->Attributes;
+
+				// Data deallocation will be done by manager
+				Component->Managed = true;
+			}
+		}
+	}
+	else
+	{
+		Component = (struct ComponentType *)MemoryAllocate(sizeof(struct ComponentType));
+
+		if (Component)
+		{
 			// Delegate creation of data object in the component create method
 			Component->DataImpl.Type = COMPONENT_DATA_BASE;
 			Component->DataImpl.Size = 0;
 			Component->DataImpl.Attributes = NULL;
 
-			// Data allocation/deallocation will be done by manager
+			// Data allocation / deallocation will be done by manager
 			Component->Managed = true;
 		}
+	}
 
+	// Define the type, tag and attach to entity
+	if (Component)
+	{
 		// Check if derived type implementation or not
 		if (TypeImpl != NULL)
 		{
@@ -214,11 +196,11 @@ struct ComponentType * ComponentCreate(	struct EntityType * Entity,
 		else
 		{
 			// Initialize as a basic component
-			Component->TypeImpl = ComponentTypes[ComponentDataInfoType[DataImpl->Type].Type].Impl;
+			Component->TypeImpl = ComponentTypes[ComponentDataInfoType[Component->DataImpl.Type].Type].Impl;
 		}
 
 		// Check if implementation exists and for type safety
-		if (Component->TypeImpl && Component->TypeImpl->Type == ComponentDataInfoType[DataImpl->Type].Type)
+		if (Component->TypeImpl && Component->TypeImpl->Type == ComponentDataInfoType[Component->DataImpl.Type].Type)
 		{
 			// Initialize tag data
 			Component->Tag = &ComponentTags[Component->TypeImpl->Type].Name[0];
@@ -243,14 +225,12 @@ struct ComponentType * ComponentCreate(	struct EntityType * Entity,
 	return NULL;
 }
 
-uinteger ComponentSize(struct ComponentType * Component)
+////////////////////////////////////////////////////////////
+/// Get the size of a component including its data block
+////////////////////////////////////////////////////////////
+uint32 ComponentGetSize(uint32 DataType, uint32 DerivedSize)
 {
-	if (Component)
-	{
-		ComponentDataSize[Component->DataImpl.Type];
-	}
-
-	return 0;
+	return sizeof(struct ComponentType) + ComponentDataSize[DataType] + DerivedSize;
 }
 
 ////////////////////////////////////////////////////////////
@@ -260,37 +240,26 @@ void ComponentDestroy(struct ComponentType * Component)
 {
 	if (Component)
 	{
+		// Detach from entity
 		if (Component->Entity)
 		{
 			// Destroy component
 			Component->TypeImpl->Base.Destroy(Component->Entity);
 
-			// Set impl reference
-			Component->TypeImpl = NULL;
-
-			// Set tag reference
-			Component->Tag = NULL;
-
 			// Detach from entity
 			EntityDetachComponent(Component->Entity, Component);
-
-			// If deallocation has not been managed
-			if (Component->DataImpl.Attributes != NULL)
-			{
-				// If allocation was done automatically
-				if (Component->Deallocate)
-				{
-					// Deallocate data automatically
-					MemoryDeallocate(Component->DataImpl.Attributes);
-				}
-				else
-				{
-					// Deallocation done externally, set to null the reference
-					Component->DataImpl.Attributes = NULL;
-				}
-			}
 		}
 
+		// Set tag reference
+		Component->Tag = NULL;
+
+		// Set impl reference
+		Component->TypeImpl = NULL;
+
+		// Set data attributes reference
+		Component->DataImpl.Attributes = NULL;
+
+		// Deallocate data automatically
 		MemoryDeallocate(Component);
 	}
 }
