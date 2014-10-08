@@ -34,9 +34,9 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-extern struct ComponentTransformType	ComponentTransformAttr;
+extern const struct ComponentTransformType	ComponentTransformAttr;
 
-extern struct ComponentImplType			ComponentTransformImpl;
+extern const struct ComponentImplType		ComponentTransformImpl;
 
 ////////////////////////////////////////////////////////////
 // Methods

@@ -31,7 +31,7 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-struct ComponentTransformType ComponentTransformAttr = {
+const struct ComponentTransformType ComponentTransformAttr = {
 	TypeInit(Update, &EntityTransformUpdate),
 	TypeInit(Move, &EntityTransformPosition),
 	TypeInit(Scale, &EntityTransformScale),
@@ -40,7 +40,7 @@ struct ComponentTransformType ComponentTransformAttr = {
 	TypeInit(Matrix, &EntityTransfromWorldMatrix)
 };
 
-struct ComponentImplType ComponentTransformImpl = {
+const struct ComponentImplType ComponentTransformImpl = {
 	ExprInit(Base, TypeInit(Create, &EntityTransformCreate), TypeInit(Destroy, &EntityTransformDestroy)),
 	TypeInit(Type, COMPONENT_TYPE_TRANSFORM),
 	UnionInit(Attributes, Transform, &ComponentTransformAttr)

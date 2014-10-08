@@ -256,7 +256,7 @@ static inline void VectorClear(Vector v)
     VectorResize(v, 0);
 }
 
-// Returns the amount of objects that can store with te actual allocated memory
+// Returns the amount of objects that can store with the actual allocated memory
 static inline uinteger VectorCapacity(Vector v) 
 {
     return v->Capacity;

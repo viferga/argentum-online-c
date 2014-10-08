@@ -33,7 +33,7 @@
 ////////////////////////////////////////////////////////////
 void LightRender(struct EntityType * Entity)
 {
-	struct LightRenderType * Light = (struct LightRenderType *)&Entity->Attr.Light;
+	// struct LightRenderType * Light = (struct LightRenderType *)&Entity->Attr.Light;
 
 	// ...
 }

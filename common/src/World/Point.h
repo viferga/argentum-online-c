@@ -39,15 +39,13 @@
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct PointData
+struct PointComponentBaseData
 {
-	struct ComponentTransformData	Transform;
-	struct ComponentCollisionData	Collision;
-
-	#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
-		struct PointRenderData		Render;
-	#endif
+	char	Name[0x20];
+	float	Size;
 };
+
+struct EntityFactoryType EntityPointFactory;
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -61,7 +59,7 @@ struct EntityType * PointCreate();
 ////////////////////////////////////////////////////////////
 /// Initialize point properties
 ////////////////////////////////////////////////////////////
-struct EntityType * PointInitialize(struct EntityType * Entity, float Size, struct Color4ub * Color);
+struct EntityType * PointInitialize(struct EntityType * Entity, char * Name, float Size);
 
 ////////////////////////////////////////////////////////////
 /// Destroy a point

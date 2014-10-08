@@ -30,6 +30,17 @@
 #include <World/Point.h>
 
 ////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+struct EntityPointFactoryType = {
+	ENTITY_TYPE_POINT,
+	TypeInit(Create, &EntityPointCreate),
+	TypeInit(Destroy, &EntityPointDestroy),
+	NULL,
+	NULL
+};
+
+////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
@@ -38,6 +49,15 @@
 ////////////////////////////////////////////////////////////
 struct PointType * PointCreate()
 {
+	/*
+	struct ComponentTransformData	Transform;
+	struct ComponentCollisionData	Collision;
+
+	#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
+		struct PointRenderData		Render;
+	#endif
+		*/
+
 	struct PointType * Point = (struct PointType*)(MemoryAllocate(sizeof(struct PointType)));
 
 	if (Point)

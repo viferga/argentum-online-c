@@ -38,14 +38,57 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-static struct EntityImplFactoryType
+
+// todo: move to respective modules and implement it
+
+struct EntityFactoryType EntityTerrainFactory = {
+	ENTITY_TYPE_TERRAIN,
+	TypeInit(Create, /*&EntityTerrainCreate*/ NULL),
+	TypeInit(Destroy, /*&EntityTerrainDestroy*/ NULL),
+	NULL,
+	NULL
+};
+
+struct EntityFactoryType EntityTriggerFactory = {
+	ENTITY_TYPE_TRIGGER,
+	TypeInit(Create, /*&EntityTriggerCreate*/ NULL),
+	TypeInit(Create, /*&EntityTriggerDestroy*/ NULL),
+	NULL,
+	NULL
+};
+
+struct EntityFactoryType EntityLightFactory = {
+	ENTITY_TYPE_LIGHT,
+	TypeInit(Create, /*&EntityLightCreate*/ NULL),
+	TypeInit(Destroy, /*&EntityLightDestroy*/ NULL),
+	NULL,
+	NULL
+};
+
+struct EntityFactoryType EntityModelFactory = {
+	ENTITY_TYPE_MODEL,
+	TypeInit(Create, /*&EntityModelCreate*/ NULL),
+	TypeInit(Destroy, /*&EntityModelDestroy*/ NULL),
+	NULL,
+	NULL
+};
+
+struct EntityFactoryType EntityParticleFactory = {
+	ENTITY_TYPE_PARTICLE,
+	TypeInit(Create, /*&EntityParticleCreate*/ NULL),
+	TypeInit(Destroy, /*&EntityParticleDestroy*/ NULL),
+	NULL,
+	NULL
+};
+
+struct EntityFactoryType *
 	EntityFactoryList[ENTITY_TYPE_COUNT] = {
-		{ TypeInit(Create, /*&EntityTerrainCreate*/ NULL),	TypeInit(Destroy, /*&EntityTerrainDestroy*/ NULL) },
-		{ TypeInit(Create, /*&EntityTriggerCreate*/ NULL),	TypeInit(Destroy, /*&EntityTriggerDestroy*/ NULL) },
-		{ TypeInit(Create, /*&EntityLightCreate*/ NULL),	TypeInit(Destroy, /*&EntityLightDestroy*/ NULL) },
-		{ TypeInit(Create, /*&EntityModelCreate*/ NULL),	TypeInit(Destroy, /*&EntityModelDestroy*/ NULL) },
-		{ TypeInit(Create, /*&EntityParticleCreate*/ NULL),	TypeInit(Destroy, /*&EntityParticleDestroy*/ NULL) },
-		{ TypeInit(Create, /*&EntityPointCreate*/ NULL),	TypeInit(Destroy, /*&EntityPointDestroy*/ NULL) }
+		&EntityTerrainFactory,
+		&EntityTriggerFactory,
+		&EntityLightFactory,
+		&EntityModelFactory,
+		&EntityParticleFactory,
+		&EntityPointFactory
 };
 
 ////////////////////////////////////////////////////////////
@@ -53,39 +96,201 @@ static struct EntityImplFactoryType
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
+/// Initialize all factories
+////////////////////////////////////////////////////////////
+void EntitySystemInitialize()
+{
+	uinteger i;
+
+	for (i = 0; i < ENTITY_TYPE_COUNT; ++i)
+	{
+		EntityFactoryInitialize(EntityFactoryList[i]);
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy all factories
+////////////////////////////////////////////////////////////
+void EntitySystemDestroy()
+{
+	uinteger i;
+
+	for (i = 0; i < ENTITY_TYPE_COUNT; ++i)
+	{
+		EntityFactoryDestroy(EntityFactoryList[i]);
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Initialize a factory
+////////////////////////////////////////////////////////////
+void EntityFactoryInitialize(struct EntityFactoryType * EntityFactory)
+{
+	if (EntityFactory)
+	{
+		if (EntityFactory->EntityList == NULL)
+		{
+			EntityFactory->EntityList = VectorNew(sizeof(struct EntityType));
+		}
+
+		if (EntityFactory->ComponentMap == NULL)
+		{
+			EntityFactory->ComponentMap = HashMapCreate();
+		}
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy a factory from memory
+////////////////////////////////////////////////////////////
+void EntityFactoryDestroy(struct EntityFactoryType * EntityFactory)
+{
+	if (EntityFactory)
+	{
+		if (EntityFactory->EntityList)
+		{
+			VectorDestroy(EntityFactory->EntityList);
+		}
+
+		if (EntityFactory->ComponentMap)
+		{
+			HashMapDestroy(EntityFactory->ComponentMap);
+		}
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Create a component vector into a factory
+////////////////////////////////////////////////////////////
+bool EntityFactoryCreateComponents(struct EntityFactoryType * EntityFactory, uint32 DataType, uint32 DerivedSize)
+{
+	if (EntityFactory && EntityFactory->ComponentMap)
+	{
+		Vector Components = (Vector)HashMapGet(EntityFactory->ComponentMap, (void *)DataType);
+
+		if (Components == NULL)
+		{
+			Components = VectorNew(ComponentGetSize(DataType, DerivedSize));
+
+			if (Components)
+			{
+				HashMapInsert(EntityFactory->ComponentMap, (void *)DataType, (void *)Components);
+			}
+		}
+
+		return (Components != NULL);
+	}
+
+	return false;
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy component vector from a factory
+////////////////////////////////////////////////////////////
+void EntityFactoryDestroyComponents(struct EntityFactoryType * EntityFactory, uint32 DataType)
+{
+	if (EntityFactory && EntityFactory->ComponentMap)
+	{
+		Vector Components = (Vector)HashMapGet(EntityFactory->ComponentMap, (void *)DataType);
+
+		if (Components != NULL)
+		{
+			VectorDestroy(Components);
+		}
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Create an entity in a factory
+////////////////////////////////////////////////////////////
+struct EntityType * EntityFactoryCreateEntity(struct EntityFactoryType * EntityFactory)
+{
+	if (EntityFactory)
+	{
+		VectorPushBackEmpty(EntityFactory->EntityList);
+
+		return (struct EntityType *)VectorBack(EntityFactory->EntityList);
+	}
+
+	
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy an entity from a factory
+////////////////////////////////////////////////////////////
+bool EntityFactoryDestroyEntity(struct EntityFactoryType * EntityFactory, struct EntityType * Entity)
+{
+	if (EntityFactory)
+	{
+		uinteger i;
+
+		for (i = 0; i < VectorSize(EntityFactory->EntityList); ++i)
+		{
+			struct EntityType * EntityIterator = VectorAt(EntityFactory->EntityList, i);
+
+			if (EntityIterator->Index == Entity->Index)
+			{
+				VectorErase(EntityFactory->EntityList, i);
+
+				return true;
+			}
+		}
+	}
+
+	// ERROR: Invalid entity
+	return false;
+}
+
+////////////////////////////////////////////////////////////
 /// Create an entity
 ////////////////////////////////////////////////////////////
 struct EntityType * EntityCreate(uint32 Index, uint32 Type)
 {
-	if (Type < ENTITY_TYPE_COUNT)
+	struct EntityType * Entity = NULL;
+	
+	if (Type < ENTITY_TYPE_COUNT && EntityFactoryList[Type] != NULL)
 	{
-		struct EntityType * Entity = (struct EntityType*)MemoryAllocate(sizeof(struct EntityType));
+		Entity = EntityFactoryCreateEntity(EntityFactoryList[Type]);
 
 		if (Entity)
 		{
-			Entity->Index			= Index;
+			Entity->Index		= Index;
 
-			Entity->Components		= HashMapCreate();
-			Entity->DataType		= BitSetCreate(COMPONENT_DATA_SIZE);
+			Entity->Components	= HashMapCreate();
 
-			Entity->Impl.Type		= Type;
-			Entity->Impl.Factory	= &EntityFactoryList[Type];
+			Entity->DataType	= BitSetCreate(COMPONENT_DATA_SIZE);
 
-			if (Entity->Impl.Factory)
-			{
-				if (Entity->Impl.Factory->Create(Entity))
-				{
-					return Entity;
-				}
-			}
+			Entity->Factory		= EntityFactoryList[Type];
 
-			MemoryDeallocate(Entity);
+			Entity				= Entity->Factory->Create(Entity);
+		}
+		else
+		{
+			return NULL;
+		}
+	}
+	else
+	{
+		Entity = (struct EntityType*)MemoryAllocate(sizeof(struct EntityType));
 
+		if (Entity)
+		{
+			Entity->Index		= Index;
+
+			Entity->Components	= HashMapCreate();
+
+			Entity->DataType	= BitSetCreate(COMPONENT_DATA_SIZE);
+
+			Entity->Factory		= NULL;
+		}
+		else
+		{
 			return NULL;
 		}
 	}
 
-	return NULL;
+	return Entity;
 }
 
 ////////////////////////////////////////////////////////////
@@ -95,17 +300,67 @@ void EntityDestroy(struct EntityType * Entity)
 {
 	if (Entity)
 	{
-		if (Entity->Impl.Factory)
+		if (Entity->Factory)
 		{
-			Entity->Impl.Factory->Destroy(Entity);
+			Entity->Factory->Destroy(Entity);
 		}
 
 		HashMapDestroy(Entity->Components);
 
 		BitSetDestroy(Entity->DataType);
 
-		MemoryDeallocate(Entity);
+		if (Entity->Factory)
+		{
+			EntityFactoryDestroyEntity(Entity->Factory, Entity);
+		}
+		else
+		{
+			MemoryDeallocate(Entity);
+		}
 	}
+}
+
+////////////////////////////////////////////////////////////
+/// Creates a component in the factory
+////////////////////////////////////////////////////////////
+struct ComponentType * EntityCreateComponent(struct EntityType * Entity, uint32 DataType)
+{
+	if (Entity->Factory)
+	{
+		Vector Components = (Vector)HashMapGet(Entity->Factory->ComponentMap, (void *)DataType);
+		
+		VectorPushBackEmpty(Components);
+		
+		return (struct ComponentType *)VectorBack(Components);
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy a component of the factory
+////////////////////////////////////////////////////////////
+bool EntityDestroyComponent(struct EntityType * Entity, struct ComponentType * Component)
+{
+	if (Entity->Factory)
+	{
+		Vector Components = (Vector)HashMapGet(Entity->Factory->ComponentMap, (void *)Component->DataImpl.Type);
+
+		uinteger i;
+
+		for (i = 0; i < VectorSize(Components); ++i)
+		{
+			if (VectorAt(Components, i) == Component)
+			{
+				VectorErase(Components, i);
+
+				return true;
+			}
+		}
+	}
+
+	// Invalid component
+	return false;
 }
 
 ////////////////////////////////////////////////////////////
@@ -117,10 +372,10 @@ void EntityAttachComponent(struct EntityType * Entity, struct ComponentType * Co
 	Component->Entity = Entity;
 
 	// Append to component map
-	HashMapInsert(Entity->Components, (void *)Component->DataImpl.Type, (void *)Component->DataImpl.Attributes);
+	HashMapInsert(Entity->Components, (void *)Component->DataImpl.Type, (void *)Component);
 
 	// Set bitset flag
-	// Entity->DataType
+	BitSetAdd(Entity->DataType, Component->DataImpl.Type);
 }
 
 ////////////////////////////////////////////////////////////
@@ -129,7 +384,7 @@ void EntityAttachComponent(struct EntityType * Entity, struct ComponentType * Co
 void EntityDetachComponent(struct EntityType * Entity, struct ComponentType * Component)
 {
 	// Set bitset flag
-	// Entity->DataType
+	BitSetClear(Entity->DataType, Component->DataImpl.Type);
 
 	if (Component->Entity)
 	{

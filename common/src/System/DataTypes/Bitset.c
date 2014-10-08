@@ -39,7 +39,14 @@ struct BitSetType * BitSetCreate(uint32 BitsCount)
 		BitSet->ByteCount = 0;
 		BitSet->Bits = NULL;
 
-		return BitSet;
+		if (BitSetInitialize(BitSet, BitsCount))
+		{
+			return BitSet;
+		}
+		else
+		{
+			MemoryDeallocate(BitSet);
+		}
 	}
 
 	return NULL;
@@ -56,16 +63,22 @@ void BitSetDestroy(struct BitSetType * BitSet)
 
 bool BitSetInitialize(struct BitSetType * BitSet, uint32 BitsCount)
 {
-	MemoryDeallocate(BitSet->Bits);
-
-	BitSet->BitCount = BitsCount;
-	BitSet->ByteCount = (BitsCount >> 3) + 1;
-	BitSet->Bits = (uint8*)MemoryAllocate(sizeof(uint8) * BitSet->ByteCount);
-
-	if (BitSet->Bits)
+	if (BitSet)
 	{
-		BitSetReset(BitSet);
-		return true;
+		if (BitSet->Bits)
+		{
+			MemoryDeallocate(BitSet->Bits);
+		}
+
+		BitSet->BitCount = BitsCount;
+		BitSet->ByteCount = (BitsCount >> 3) + 1;
+		BitSet->Bits = (uint8*)MemoryAllocate(sizeof(uint8) * BitSet->ByteCount);
+
+		if (BitSet->Bits)
+		{
+			BitSetReset(BitSet);
+			return true;
+		}
 	}
 
 	return false;

@@ -29,8 +29,9 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <System/DataTypes/BitSet.h>
+#include <System/DataTypes/Vector.h>
 #include <System/DataTypes/HashMap.h>
+#include <System/DataTypes/BitSet.h>
 
 #include <Math/Geometry/Bounding/Box.h>
 #include <Math/Geometry/Bounding/Sphere.h>
@@ -60,20 +61,16 @@
 ////////////////////////////////////////////////////////////
 // Data structure
 ////////////////////////////////////////////////////////////
-struct EntityImplFactoryType
+struct EntityFactoryType
 {
-	//< Attaches all components to an entity
-	struct EntityType * (*Create)(struct EntityType * Entity);
-
-	//< Deataches all components of an entity
-	void (*Destroy)(struct EntityType * Entity);
+	uint32				Type;									//< Entity factory type
+	struct EntityType *	(*Create)(struct EntityType * Entity);	//< Attaches all components to an entity	
+	void				(*Destroy)(struct EntityType * Entity);	//< Deataches all components of an entity
+	Vector				EntityList;								//< Container holding entity data
+	HashMap				ComponentMap;							//< Holds arrays of components sorted by data type
 };
 
-struct EntityImplType
-{
-	uint32							Type;				//< Derived entity type
-	struct EntityImplFactoryType *	Factory;			//< Manager of entity type
-};
+extern struct EntityFactoryType * EntityFactoryList[ENTITY_TYPE_COUNT];
 
 ////////////////////////////////////////////////////////////
 /// Entity can be seen as this example {
@@ -110,8 +107,8 @@ struct EntityType
 {
 	uint32						Index;				//< Entity index
 	struct BitSetType *			DataType;			//< Holds component data type info set
-	struct HashMapType *		Components;			//< Base components
-	struct EntityImplType		Impl;				//< Entity implementation
+	HashMap						Components;			//< Base components
+	struct EntityFactoryType *	Factory;			//< Entity factory
 };
 
 ////////////////////////////////////////////////////////////
@@ -133,6 +130,46 @@ struct EntityType
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
+/// Initialize all entity factories
+////////////////////////////////////////////////////////////
+void EntitySystemInitialize();
+
+////////////////////////////////////////////////////////////
+/// Destroy all entity factories
+////////////////////////////////////////////////////////////
+void EntitySystemDestroy();
+
+////////////////////////////////////////////////////////////
+/// Initialize a factory
+////////////////////////////////////////////////////////////
+void EntityFactoryInitialize(struct EntityFactoryType * EntityFactory);
+
+////////////////////////////////////////////////////////////
+/// Destroy a factory from memory
+////////////////////////////////////////////////////////////
+void EntityFactoryDestroy(struct EntityFactoryType * EntityFactory);
+
+////////////////////////////////////////////////////////////
+/// Create a component vector into a factory
+////////////////////////////////////////////////////////////
+bool EntityFactoryCreateComponents(struct EntityFactoryType * EntityFactory, uint32 DataType, uint32 DerivedSize);
+
+////////////////////////////////////////////////////////////
+/// Destroy component vector from a factory
+////////////////////////////////////////////////////////////
+void EntityFactoryDestroyComponents(struct EntityFactoryType * EntityFactory, uint32 DataType);
+
+////////////////////////////////////////////////////////////
+/// Create an entity in a factory
+////////////////////////////////////////////////////////////
+struct EntityType * EntityFactoryCreateEntity(struct EntityFactoryType * EntityFactory);
+
+////////////////////////////////////////////////////////////
+/// Destroy an entity from a factory
+////////////////////////////////////////////////////////////
+bool EntityFactoryDestroyEntity(struct EntityFactoryType * EntityFactory, struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
 /// Create an entity
 ////////////////////////////////////////////////////////////
 struct EntityType * EntityCreate(uint32 Index, uint32 Type);
@@ -141,6 +178,16 @@ struct EntityType * EntityCreate(uint32 Index, uint32 Type);
 /// Destroy an entity
 ////////////////////////////////////////////////////////////
 void EntityDestroy(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Creates a component in the factory
+////////////////////////////////////////////////////////////
+struct ComponentType * EntityCreateComponent(struct EntityType * Entity, uint32 DataType);
+
+////////////////////////////////////////////////////////////
+/// Destroy a component of the factory
+////////////////////////////////////////////////////////////
+bool EntityDestroyComponent(struct EntityType * Entity, struct ComponentType * Component);
 
 ////////////////////////////////////////////////////////////
 /// Attach component to an entity

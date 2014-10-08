@@ -67,6 +67,8 @@ struct HashMapType
     CompareCallback				CompareFunc;
 };
 
+typedef struct HashMapType *	HashMap;
+
 struct HashMapIterator
 {
 	struct HashMapType *		HashMap;

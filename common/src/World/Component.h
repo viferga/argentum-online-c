@@ -320,6 +320,7 @@ struct ComponentImplType
 ////////////////////////////////////////////////////////////
 struct ComponentType
 {
+	uint32								Index;		//< Index if need in managed way
 	struct EntityType *					Entity;		//< Entity which component is attached
 	struct ComponentImplData			DataImpl;	//< Component data implementation
 	const struct ComponentImplType *	TypeImpl;	//< Component type implementation
@@ -330,6 +331,12 @@ struct ComponentType
 ////////////////////////////////////////////////////////////
 // Macros
 ////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Size macro definition for static definitions
+////////////////////////////////////////////////////////////
+#define ComponentSize(DataType, DerivedSize) \
+	(sizeof(struct ComponentType) + ComponentDataSize[DataType] + DerivedSize)
 
 ////////////////////////////////////////////////////////////
 /// Obtains the implementation component
@@ -483,6 +490,15 @@ struct ComponentType
 struct ComponentType * ComponentCreate(	struct EntityType * Entity,
 										struct ComponentImplData * DataImpl,
 										struct ComponentImplType * TypeImpl);
+
+////////////////////////////////////////////////////////////
+///	The same as before but with the component allocated
+/// previously with data contigous (remember, update the doc!)
+////////////////////////////////////////////////////////////
+struct ComponentType * ComponentInitialize(	struct ComponentType * Component,
+											struct EntityType * Entity,
+											struct ComponentImplData * DataImpl,
+											struct ComponentImplType * TypeImpl);
 
 ////////////////////////////////////////////////////////////
 /// Get the size of a component including its data block
