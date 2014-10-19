@@ -32,10 +32,12 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-struct EntityPointFactoryType = {
+struct EntityFactoryType EntityPointFactory = {
 	ENTITY_TYPE_POINT,
 	TypeInit(Create, &EntityPointCreate),
 	TypeInit(Destroy, &EntityPointDestroy),
+	TypeInit(InitializeImpl, &PointFactoryInitialize),
+	TypeInit(DestroyImpl, &PointFactoryDestroy),
 	NULL,
 	NULL
 };
@@ -45,9 +47,73 @@ struct EntityPointFactoryType = {
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
+/// Initialize component pool of point factory
+////////////////////////////////////////////////////////////
+bool PointFactoryInitialize()
+{
+	// Initialize transform components
+	if (!EntityFactoryCreateComponents(&EntityPointFactory,
+		COMPONENT_DATA_TRANSFORM, COMPONENT_DATA_SIZE_DEFAULT))
+	{
+		// Error: Invalid transform allocation
+		return false;
+	}
+
+	// Initialize collision components
+	if (!EntityFactoryCreateComponents(&EntityPointFactory,
+		COMPONENT_DATA_COLLISION_SPHERE, COMPONENT_DATA_SIZE_DEFAULT))
+	{
+		// Error: Invalid collision allocation
+		return false;
+	}
+
+	// Initialize render components
+	#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
+		if (!EntityFactoryCreateComponents(&EntityPointFactory,
+			COMPONENT_DATA_RENDER, sizeof(struct PointRenderData)))
+		{
+			// Error: Invalid render allocation
+			return false;
+		}
+	#endif
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy component pool of point factory
+////////////////////////////////////////////////////////////
+bool PointFactoryDestroy()
+{
+	// Initialize transform components
+	if (!EntityFactoryCreateComponents(&EntityPointFactory,
+		COMPONENT_DATA_TRANSFORM, COMPONENT_DATA_SIZE_DEFAULT))
+	{
+		// Error: Invalid transform deallocation
+		return false;
+	}
+
+	// Initialize collision components
+	if (!EntityFactoryCreateComponents(&EntityPointFactory,
+		COMPONENT_DATA_COLLISION_SPHERE, COMPONENT_DATA_SIZE_DEFAULT))
+	{
+		// Error: Invalid collision deallocation
+		return false;
+	}
+
+	// Initialize render components
+	#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
+		if (!EntityFactoryCreateComponents(&EntityPointFactory,
+			COMPONENT_DATA_RENDER, sizeof(struct PointRenderData)))
+		{
+			// Error: Invalid render deallocation
+			return false;
+		}
+	#endif
+}
+
+////////////////////////////////////////////////////////////
 /// Create a point
 ////////////////////////////////////////////////////////////
-struct PointType * PointCreate()
+struct EntityType * PointCreate(uint32 Index)
 {
 	/*
 	struct ComponentTransformData	Transform;
@@ -58,6 +124,16 @@ struct PointType * PointCreate()
 	#endif
 		*/
 
+	///////////////
+
+	struct EntityType * Entity = EntityCreate(Index, ENTITY_TYPE_POINT);
+
+	if (Entity)
+	{
+		
+	}
+
+	/*
 	struct PointType * Point = (struct PointType*)(MemoryAllocate(sizeof(struct PointType)));
 
 	if (Point)
@@ -70,12 +146,14 @@ struct PointType * PointCreate()
 	}
 
 	return NULL;
+	*/
 }
+
 
 ////////////////////////////////////////////////////////////
 /// Initialize point properties
 ////////////////////////////////////////////////////////////
-struct PointType * PointInitialize(struct PointType * Point, float Size, struct Color4ub * Color)
+struct EntityType * PointInitialize(struct EntityType * Entity, char * Name, float Size)
 {
 	if (Point)
 	{
@@ -104,7 +182,7 @@ struct PointType * PointInitialize(struct PointType * Point, float Size, struct 
 ////////////////////////////////////////////////////////////
 /// Destroy a point
 ////////////////////////////////////////////////////////////
-void PointDestroy(struct PointType * Point)
+void PointDestroy(struct EntityType * Entity)
 {
 	MemoryDeallocate(Point);
 }
@@ -112,7 +190,7 @@ void PointDestroy(struct PointType * Point)
 ////////////////////////////////////////////////////////////
 /// Update a point
 ////////////////////////////////////////////////////////////
-void PointUpdate(struct PointType * Point, float ElapsedTime)
+void PointUpdate(struct EntityType * Entity, float ElapsedTime)
 {
 	// Nothing here
 }

@@ -137,6 +137,11 @@ void EntityFactoryInitialize(struct EntityFactoryType * EntityFactory)
 		{
 			EntityFactory->ComponentMap = HashMapCreate();
 		}
+
+		if (!EntityFactory->InitializeImpl())
+		{
+			// Error: Invalid factory initialization
+		}
 	}
 }
 
@@ -147,6 +152,11 @@ void EntityFactoryDestroy(struct EntityFactoryType * EntityFactory)
 {
 	if (EntityFactory)
 	{
+		if (!EntityFactory->DestroyImpl())
+		{
+			// Error: Invalid factory destruction
+		}
+
 		if (EntityFactory->EntityList)
 		{
 			VectorDestroy(EntityFactory->EntityList);
@@ -207,9 +217,18 @@ struct EntityType * EntityFactoryCreateEntity(struct EntityFactoryType * EntityF
 {
 	if (EntityFactory)
 	{
+		struct EntityType * Entity;
+
 		VectorPushBackEmpty(EntityFactory->EntityList);
 
-		return (struct EntityType *)VectorBack(EntityFactory->EntityList);
+		Entity = (struct EntityType *)VectorBack(EntityFactory->EntityList);
+
+		if (Entity != NULL)
+		{
+			Entity->Factory = EntityFactory;
+
+			return Entity;
+		}
 	}
 
 	
@@ -219,26 +238,52 @@ struct EntityType * EntityFactoryCreateEntity(struct EntityFactoryType * EntityF
 ////////////////////////////////////////////////////////////
 /// Destroy an entity from a factory
 ////////////////////////////////////////////////////////////
-bool EntityFactoryDestroyEntity(struct EntityFactoryType * EntityFactory, struct EntityType * Entity)
+bool EntityFactoryDestroyEntity(struct EntityType * Entity)
 {
-	if (EntityFactory)
+	if (Entity && Entity->Factory)
 	{
 		uinteger i;
 
-		for (i = 0; i < VectorSize(EntityFactory->EntityList); ++i)
+		// Find entity on the factory list
+		for (i = 0; i < VectorSize(Entity->Factory->EntityList); ++i)
 		{
-			struct EntityType * EntityIterator = VectorAt(EntityFactory->EntityList, i);
+			struct EntityType * EntityIterator = VectorAt(Entity->Factory->EntityList, i);
 
+			// Entity found
 			if (EntityIterator->Index == Entity->Index)
 			{
-				VectorErase(EntityFactory->EntityList, i);
+				struct HashMapIterator ComponentsIterator;
+
+				// Remove components of the entity from factory
+				if (HashMapIteratorBegin(&ComponentsIterator, Entity->Components))
+				{
+					do
+					{
+						struct ComponentType * Component =
+							(struct ComponentType *)HashMapIteratorData(&ComponentsIterator);
+
+						// Remove component
+						if (Component)
+						{
+							if (!EntityDestroyComponent(Entity, Component))
+							{
+								// Error: Invalid component
+								return false;
+							}
+						}
+
+					} while (!HashMapIteratorEnd(&ComponentsIterator) && HashMapIteratorNext(&ComponentsIterator));
+				}
+
+				// Remove entity from factory
+				VectorErase(Entity->Factory->EntityList, i);
 
 				return true;
 			}
 		}
 	}
 
-	// ERROR: Invalid entity
+	// Error: Invalid entity or entity factory
 	return false;
 }
 
@@ -260,8 +305,6 @@ struct EntityType * EntityCreate(uint32 Index, uint32 Type)
 			Entity->Components	= HashMapCreate();
 
 			Entity->DataType	= BitSetCreate(COMPONENT_DATA_SIZE);
-
-			Entity->Factory		= EntityFactoryList[Type];
 
 			Entity				= Entity->Factory->Create(Entity);
 		}
@@ -311,7 +354,10 @@ void EntityDestroy(struct EntityType * Entity)
 
 		if (Entity->Factory)
 		{
-			EntityFactoryDestroyEntity(Entity->Factory, Entity);
+			if (!EntityFactoryDestroyEntity(Entity))
+			{
+				// Error: Invalid destruction
+			}
 		}
 		else
 		{
@@ -344,6 +390,7 @@ bool EntityDestroyComponent(struct EntityType * Entity, struct ComponentType * C
 {
 	if (Entity->Factory)
 	{
+		// Obtain component vector containing it
 		Vector Components = (Vector)HashMapGet(Entity->Factory->ComponentMap, (void *)Component->DataImpl.Type);
 
 		uinteger i;
