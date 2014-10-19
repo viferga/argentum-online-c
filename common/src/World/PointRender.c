@@ -26,6 +26,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <World/Point.h>
 #include <World/PointRender.h>
 #include <Graphics/Device.h>
 
@@ -38,13 +39,21 @@
 ////////////////////////////////////////////////////////////
 void PointRender(struct EntityType * Entity)
 {
-	struct PointRenderData * PointRender =
-		(struct PointRenderData *)ComponentDataRender(EntityComponentRender(Entity));
+	if (Entity)
+	{
+		// Get base component and obtain data reference
+		struct ComponentType * Base = EntityComponentBase(Entity);
+		struct PointComponentBaseData * BaseData = (struct PointComponentBaseData *)ComponentDataBase(Base);
 
-	glPointSize(PointRender->Size);
+		// Get render component and obtain data reference
+		struct ComponentType * Render = EntityComponentRender(Entity);
+		struct PointRenderData * RenderData = ComponentDataRender(Base, struct PointRenderData);
 
-	glBegin(GL_POINTS);
-		glColor4ubv((GLubyte*)&PointRender->Color);
-		glVertex3f(0.0f, 0.0f, 0.0f);
-	glEnd();
+		glPointSize(BaseData->Size);
+
+		glBegin(GL_POINTS);
+			glColor4ubv((GLubyte*)&RenderData->Color);
+			glVertex3f(0.0f, 0.0f, 0.0f);
+		glEnd();
+	}
 }

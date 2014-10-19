@@ -67,7 +67,7 @@ struct EntityFactoryType
 	struct EntityType *	(*Create)(struct EntityType * Entity);	//< Attaches all components to an entity	
 	void				(*Destroy)(struct EntityType * Entity);	//< Deataches all components of an entity
 	bool				(*InitializeImpl)();					//< Initialize pool of vectors of entity entity factory
-	bool				(*DestroyImpl)();						//< Destroy pool of vectors of entity factory
+	void				(*DestroyImpl)();						//< Destroy pool of vectors of entity factory
 	Vector				EntityList;								//< Container holding entity data
 	HashMap				ComponentMap;							//< Holds arrays of components sorted by data type
 };

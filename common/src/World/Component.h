@@ -436,6 +436,7 @@ struct ComponentType
 #	define ComponentDataCollision(Component)		ComponentDataDecl(Component, Collision)
 #	define ComponentDataAnimation(Component)		ComponentDataDecl(Component, Animation)
 #	define ComponentDataPhysics(Component)			ComponentDataDecl(Component, Physics)
+#	define ComponentDataRender(Component, Derived)	ComponentDataImplDerived(Component, struct ComponentRenderData, Derived)
 #	define ComponentDataSound(Component)			ComponentDataDecl(Component, Sound)
 
 ////////////////////////////////////////////////////////////

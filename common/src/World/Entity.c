@@ -152,16 +152,16 @@ void EntityFactoryDestroy(struct EntityFactoryType * EntityFactory)
 {
 	if (EntityFactory)
 	{
-		if (!EntityFactory->DestroyImpl())
-		{
-			// Error: Invalid factory destruction
-		}
+		// Destroy factory impl
+		EntityFactory->DestroyImpl();
 
+		// Destroy entity list
 		if (EntityFactory->EntityList)
 		{
 			VectorDestroy(EntityFactory->EntityList);
 		}
 
+		// Destroy map (assume vectors are already deleted)
 		if (EntityFactory->ComponentMap)
 		{
 			HashMapDestroy(EntityFactory->ComponentMap);

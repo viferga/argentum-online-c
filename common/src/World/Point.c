@@ -28,14 +28,15 @@
 ////////////////////////////////////////////////////////////
 #include <System/Memory/General.h>
 #include <World/Point.h>
+#include <stdio.h> // For sprintf
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
 struct EntityFactoryType EntityPointFactory = {
 	ENTITY_TYPE_POINT,
-	TypeInit(Create, &EntityPointCreate),
-	TypeInit(Destroy, &EntityPointDestroy),
+	TypeInit(Create, &PointCreate),
+	TypeInit(Destroy, &PointDestroy),
 	TypeInit(InitializeImpl, &PointFactoryInitialize),
 	TypeInit(DestroyImpl, &PointFactoryDestroy),
 	NULL,
@@ -51,6 +52,14 @@ struct EntityFactoryType EntityPointFactory = {
 ////////////////////////////////////////////////////////////
 bool PointFactoryInitialize()
 {
+	// Initialize base components
+	if (!EntityFactoryCreateComponents(&EntityPointFactory,
+		COMPONENT_DATA_BASE, sizeof(struct PointComponentBaseData)))
+	{
+		// Error: Invalid base allocation
+		return false;
+	}
+
 	// Initialize transform components
 	if (!EntityFactoryCreateComponents(&EntityPointFactory,
 		COMPONENT_DATA_TRANSFORM, COMPONENT_DATA_SIZE_DEFAULT))
@@ -76,77 +85,99 @@ bool PointFactoryInitialize()
 			return false;
 		}
 	#endif
+
+	return true;
 }
 
 ////////////////////////////////////////////////////////////
 /// Destroy component pool of point factory
 ////////////////////////////////////////////////////////////
-bool PointFactoryDestroy()
+void PointFactoryDestroy()
 {
-	// Initialize transform components
-	if (!EntityFactoryCreateComponents(&EntityPointFactory,
-		COMPONENT_DATA_TRANSFORM, COMPONENT_DATA_SIZE_DEFAULT))
-	{
-		// Error: Invalid transform deallocation
-		return false;
-	}
+	// Destroy base components
+	EntityFactoryDestroyComponents(&EntityPointFactory, COMPONENT_DATA_BASE);
 
-	// Initialize collision components
-	if (!EntityFactoryCreateComponents(&EntityPointFactory,
-		COMPONENT_DATA_COLLISION_SPHERE, COMPONENT_DATA_SIZE_DEFAULT))
-	{
-		// Error: Invalid collision deallocation
-		return false;
-	}
+	// Destroy transform components
+	EntityFactoryDestroyComponents(&EntityPointFactory, COMPONENT_DATA_TRANSFORM);
 
-	// Initialize render components
+	// Destroy collision components
+	EntityFactoryDestroyComponents(&EntityPointFactory, COMPONENT_DATA_COLLISION_SPHERE);
+
+	// Destroy render components
 	#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
-		if (!EntityFactoryCreateComponents(&EntityPointFactory,
-			COMPONENT_DATA_RENDER, sizeof(struct PointRenderData)))
-		{
-			// Error: Invalid render deallocation
-			return false;
-		}
+		EntityFactoryDestroyComponents(&EntityPointFactory, COMPONENT_DATA_RENDER);
 	#endif
+
+	return true;
 }
 
 ////////////////////////////////////////////////////////////
 /// Create a point
 ////////////////////////////////////////////////////////////
-struct EntityType * PointCreate(uint32 Index)
+struct EntityType * PointCreate(struct EntityType * Entity)
 {
-	/*
-	struct ComponentTransformData	Transform;
-	struct ComponentCollisionData	Collision;
-
-	#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
-		struct PointRenderData		Render;
-	#endif
-		*/
-
-	///////////////
-
-	struct EntityType * Entity = EntityCreate(Index, ENTITY_TYPE_POINT);
-
 	if (Entity)
 	{
-		
-	}
+		// Create components
 
-	/*
-	struct PointType * Point = (struct PointType*)(MemoryAllocate(sizeof(struct PointType)));
+		// Create base component and obtain data reference
+		struct ComponentType * Base = EntityCreateComponent(Entity, COMPONENT_DATA_BASE);
+		struct PointComponentBaseData * BaseData = (struct PointComponentBaseData *)ComponentDataBase(Base);
 
-	if (Point)
-	{
-		Color4ubSet(&Point->Color, POINT_COLOR_DEFAULT);
+		// Create transform component and obtain data reference
+		struct ComponentType * Transform = EntityCreateComponent(Entity, COMPONENT_DATA_TRANSFORM);
+		struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
 
-		Point->Size = POINT_SIZE_DEFAULT;
+		// Create collision component and obtain data reference
+		struct ComponentType * Collision = EntityCreateComponent(Entity, COMPONENT_DATA_COLLISION_SPHERE);
+		struct ComponentCollisionSphereData * CollisionData = ComponentDataCollisionSphere(Collision);
 
-		return Point;
+		// Create render component and obtain data reference
+		#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
+			struct ComponentType * Render = EntityCreateComponent(Entity, COMPONENT_DATA_RENDER);
+			struct PointRenderData * RenderData = ComponentDataRender(Render, struct PointRenderData);
+		#endif
+
+		// Attach components
+
+		// Attach base component
+		EntityAttachComponent(Entity, Base);
+
+		// Attach transform component
+		EntityAttachComponent(Entity, Transform);
+
+		// Attach collision component
+		EntityAttachComponent(Entity, Collision);
+
+		#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
+			// Attach render component
+			EntityAttachComponent(Entity, Render);
+		#endif
+
+
+		// Initialize components
+
+		// Set default base name for point
+		sprintf(BaseData->Name, "Point <%d>", Entity->Index);
+
+		// Set default base size for point
+		BaseData->Size = POINT_SIZE_DEFAULT;
+
+		// Set default bounding sphere size
+		CollisionData->Sphere.Radius = POINT_SIZE_DEFAULT;
+
+		// Set default bounding sphere position
+		Vector3fCopy(&CollisionData->Sphere.Center, &TransformData->Position);
+
+		#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
+			// Set default render color
+			Color4ubSet(&RenderData->Color, POINT_RENDER_COLOR_DEFAULT);
+		#endif
+
+		return Entity;
 	}
 
 	return NULL;
-	*/
 }
 
 
@@ -155,17 +186,30 @@ struct EntityType * PointCreate(uint32 Index)
 ////////////////////////////////////////////////////////////
 struct EntityType * PointInitialize(struct EntityType * Entity, char * Name, float Size)
 {
-	if (Point)
+	if (Entity)
 	{
+		// Get base component and obtain data reference
+		struct ComponentType * Base = EntityComponentBase(Entity);
+		struct PointComponentBaseData * BaseData = (struct PointComponentBaseData *)ComponentDataBase(Base);
+
+		// Set base name for point
+		if (Name)
+		{
+			sprintf(BaseData->Name, "%s <%d>", Name, Entity->Index);
+		}
+
 		if (Size <= 0.0f)
 		{
-			Point->Size = POINT_SIZE_DEFAULT;
+			// Set default base size for point
+			BaseData->Size = POINT_SIZE_DEFAULT;
 		}
 		else
 		{
-			Point->Size = Size;
+			// Set base size for point
+			BaseData->Size = Size;
 		}
 
+		/* todo: move to PointRender
 		if (!Color)
 		{
 			Color4ubSet(&Point->Color, POINT_COLOR_DEFAULT);
@@ -174,9 +218,10 @@ struct EntityType * PointInitialize(struct EntityType * Entity, char * Name, flo
 		{
 			Color4ubCopy(&Point->Color, Color);
 		}
+		*/
 	}
 
-	return Point;
+	return Entity;
 }
 
 ////////////////////////////////////////////////////////////
@@ -184,7 +229,68 @@ struct EntityType * PointInitialize(struct EntityType * Entity, char * Name, flo
 ////////////////////////////////////////////////////////////
 void PointDestroy(struct EntityType * Entity)
 {
-	MemoryDeallocate(Point);
+	if (Entity)
+	{
+		// Get components
+
+		// Get base component
+		struct ComponentType * Base = EntityComponentBase(Entity);
+
+		// Get transform component
+		struct ComponentType * Transform = EntityComponentTransform(Entity);
+
+		// Get collision component
+		struct ComponentType * Collision = EntityComponentCollision(Entity);
+
+		// Get render component
+		#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
+			struct ComponentType * Render = EntityComponentRender(Entity);
+		#endif
+
+		// Detach components
+
+		// Detach base component
+		EntityDetachComponent(Entity, Base);
+
+		// Detach transform component
+		EntityDetachComponent(Entity, Transform);
+
+		// Detach collision component
+		EntityDetachComponent(Entity, Collision);
+
+		// Detach render component
+		#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
+			EntityDetachComponent(Entity, Render);
+		#endif
+
+		// Destroy components
+
+		// Destroy base component
+		if (!EntityDestroyComponent(Entity, Base))
+		{
+			// Error: Invalid destruction of base component
+		}
+
+		// Destroy transform component
+		if (!EntityDestroyComponent(Entity, Transform))
+		{
+			// Error: Invalid destruction of transform component
+		}
+
+		// Destroy collision component
+		if (!EntityDestroyComponent(Entity, Collision))
+		{
+			// Error: Invalid destruction of collision component
+		}
+
+		// Destroy render component
+		#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
+			if (!EntityDestroyComponent(Entity, Render))
+			{
+				// Error: Invalid destruction of render component
+			}
+		#endif
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -192,5 +298,5 @@ void PointDestroy(struct EntityType * Entity)
 ////////////////////////////////////////////////////////////
 void PointUpdate(struct EntityType * Entity, float ElapsedTime)
 {
-	// Nothing here
+	// Nothing to update in base component
 }
