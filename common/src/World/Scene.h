@@ -26,20 +26,7 @@
 
 struct SceneType
 {
-	struct OctreeType *	Octree;
+	struct OctreeType *	Octree;			//< Octree for holding collision and render
+	Vector				EntityList;		//< List of entities contained in this scene
 
-/*
-	struct
-	{
-		Vector				Base;
-		Vector				Transform;
-		Vector				CollisionBox;
-		Vector				CollisionSphere;
-		Vector				Animation;
-		Vector				Physics;
-		Vector				Render;
-		Vector				Occlusion;
-		Vector				Sound;
-	} ComponentList;
-	*/
 };

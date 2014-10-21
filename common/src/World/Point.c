@@ -76,10 +76,17 @@ bool PointFactoryInitialize()
 		return false;
 	}
 
+	// Initialize physics components
+	if (!EntityFactoryCreateComponents(&EntityPointFactory,
+		COMPONENT_DATA_PHYSICS, COMPONENT_DATA_SIZE_DEFAULT))
+	{
+		// Error: Invalid physics allocation
+		return false;
+	}
+
 	// Initialize render components
 	#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
-		if (!EntityFactoryCreateComponents(&EntityPointFactory,
-			COMPONENT_DATA_RENDER, sizeof(struct PointRenderData)))
+		if (!PointFactoryInitializeRender())
 		{
 			// Error: Invalid render allocation
 			return false;
@@ -103,12 +110,13 @@ void PointFactoryDestroy()
 	// Destroy collision components
 	EntityFactoryDestroyComponents(&EntityPointFactory, COMPONENT_DATA_COLLISION_SPHERE);
 
+	// Destroy physics components
+	EntityFactoryDestroyComponents(&EntityPointFactory, COMPONENT_DATA_PHYSICS);
+
 	// Destroy render components
 	#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
-		EntityFactoryDestroyComponents(&EntityPointFactory, COMPONENT_DATA_RENDER);
+		PointFactoryDestroyRender();
 	#endif
-
-	return true;
 }
 
 ////////////////////////////////////////////////////////////
@@ -132,11 +140,8 @@ struct EntityType * PointCreate(struct EntityType * Entity)
 		struct ComponentType * Collision = EntityCreateComponent(Entity, COMPONENT_DATA_COLLISION_SPHERE);
 		struct ComponentCollisionSphereData * CollisionData = ComponentDataCollisionSphere(Collision);
 
-		// Create render component and obtain data reference
-		#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
-			struct ComponentType * Render = EntityCreateComponent(Entity, COMPONENT_DATA_RENDER);
-			struct PointRenderData * RenderData = ComponentDataRender(Render, struct PointRenderData);
-		#endif
+		// Create physics component and obtain data reference
+		struct ComponentType * Physics = EntityCreateComponent(Entity, COMPONENT_DATA_PHYSICS);
 
 		// Attach components
 
@@ -149,11 +154,8 @@ struct EntityType * PointCreate(struct EntityType * Entity)
 		// Attach collision component
 		EntityAttachComponent(Entity, Collision);
 
-		#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
-			// Attach render component
-			EntityAttachComponent(Entity, Render);
-		#endif
-
+		// Attach physics component
+		EntityAttachComponent(Entity, Physics);
 
 		// Initialize components
 
@@ -169,9 +171,9 @@ struct EntityType * PointCreate(struct EntityType * Entity)
 		// Set default bounding sphere position
 		Vector3fCopy(&CollisionData->Sphere.Center, &TransformData->Position);
 
+		// Create render component
 		#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
-			// Set default render color
-			Color4ubSet(&RenderData->Color, POINT_RENDER_COLOR_DEFAULT);
+			Entity = PointRenderCreate(Entity);
 		#endif
 
 		return Entity;
@@ -179,7 +181,6 @@ struct EntityType * PointCreate(struct EntityType * Entity)
 
 	return NULL;
 }
-
 
 ////////////////////////////////////////////////////////////
 /// Initialize point properties
@@ -209,16 +210,10 @@ struct EntityType * PointInitialize(struct EntityType * Entity, char * Name, flo
 			BaseData->Size = Size;
 		}
 
-		/* todo: move to PointRender
-		if (!Color)
-		{
-			Color4ubSet(&Point->Color, POINT_COLOR_DEFAULT);
-		}
-		else
-		{
-			Color4ubCopy(&Point->Color, Color);
-		}
-		*/
+		// Initialize render component by default
+		#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
+			Entity = PointRenderInitialize(Entity, NULL);
+		#endif
 	}
 
 	return Entity;
@@ -242,10 +237,8 @@ void PointDestroy(struct EntityType * Entity)
 		// Get collision component
 		struct ComponentType * Collision = EntityComponentCollision(Entity);
 
-		// Get render component
-		#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
-			struct ComponentType * Render = EntityComponentRender(Entity);
-		#endif
+		// Get physics component
+		struct ComponentType * Physics = EntityComponentPhysics(Entity);
 
 		// Detach components
 
@@ -258,10 +251,8 @@ void PointDestroy(struct EntityType * Entity)
 		// Detach collision component
 		EntityDetachComponent(Entity, Collision);
 
-		// Detach render component
-		#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
-			EntityDetachComponent(Entity, Render);
-		#endif
+		// Detach physics component
+		EntityDetachComponent(Entity, Physics);
 
 		// Destroy components
 
@@ -283,12 +274,15 @@ void PointDestroy(struct EntityType * Entity)
 			// Error: Invalid destruction of collision component
 		}
 
+		// Destroy physics component
+		if (!EntityDestroyComponent(Entity, Physics))
+		{
+			// Error: Invalid destruction of physics component
+		}
+
 		// Destroy render component
 		#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
-			if (!EntityDestroyComponent(Entity, Render))
-			{
-				// Error: Invalid destruction of render component
-			}
+			PointRenderDestroy(Entity);
 		#endif
 	}
 }

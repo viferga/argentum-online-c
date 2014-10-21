@@ -35,6 +35,98 @@
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
+/// Initialize point render components
+////////////////////////////////////////////////////////////
+bool PointFactoryInitializeRender()
+{
+	if (!EntityFactoryCreateComponents(&EntityPointFactory,
+		COMPONENT_DATA_RENDER, sizeof(struct PointComponentRenderData)))
+	{
+		// Error: Invalid render allocation
+		return false;
+	}
+
+	return true;
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy render component pool of point factory
+////////////////////////////////////////////////////////////
+void PointFactoryDestroyRender()
+{
+	// Destroy render components
+	EntityFactoryDestroyComponents(&EntityPointFactory, COMPONENT_DATA_RENDER);
+}
+
+////////////////////////////////////////////////////////////
+/// Create render component in a entity point
+////////////////////////////////////////////////////////////
+struct EntityType * PointRenderCreate(struct EntityType * Entity)
+{
+	if (Entity)
+	{
+		// Create render component and obtain data reference
+		struct ComponentType * Render = EntityCreateComponent(Entity, COMPONENT_DATA_RENDER);
+		struct PointComponentRenderData * RenderData = ComponentDataRender(Render, struct PointComponentRenderData);
+
+		// Attach render component
+		EntityAttachComponent(Entity, Render);
+
+		// Set default render color
+		Color4ubSet(&RenderData->Color, POINT_RENDER_COLOR_DEFAULT);
+
+		return Entity;
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Initialize point render properties
+////////////////////////////////////////////////////////////
+struct EntityType * PointRenderInitialize(struct EntityType * Entity, struct Color4ub * Color)
+{
+	if (Entity)
+	{
+		// Get base component and obtain data reference
+		struct ComponentType * Render = EntityComponentRender(Entity);
+		struct PointComponentRenderData * RenderData = ComponentDataRender(Render, struct PointComponentRenderData);
+
+		if (!Color)
+		{
+			Color4ubSet(&RenderData->Color, POINT_RENDER_COLOR_DEFAULT);
+		}
+		else
+		{
+			Color4ubCopy(&RenderData->Color, Color);
+		}
+	}
+
+	return Entity;
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy a point render component
+////////////////////////////////////////////////////////////
+void PointRenderDestroy(struct EntityType * Entity)
+{
+	if (Entity)
+	{
+		// Get render component
+		struct ComponentType * Render = EntityComponentRender(Entity);
+
+		// Detach render component
+		EntityDetachComponent(Entity, Render);
+
+		// Destroy render component
+		if (!EntityDestroyComponent(Entity, Render))
+		{
+			// Error: Invalid destruction of render component
+		}
+	}
+}
+
+////////////////////////////////////////////////////////////
 /// Render a point
 ////////////////////////////////////////////////////////////
 void PointRender(struct EntityType * Entity)
@@ -47,7 +139,7 @@ void PointRender(struct EntityType * Entity)
 
 		// Get render component and obtain data reference
 		struct ComponentType * Render = EntityComponentRender(Entity);
-		struct PointRenderData * RenderData = ComponentDataRender(Base, struct PointRenderData);
+		struct PointComponentRenderData * RenderData = ComponentDataRender(Base, struct PointComponentRenderData);
 
 		glPointSize(BaseData->Size);
 

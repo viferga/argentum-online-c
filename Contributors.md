@@ -11,7 +11,7 @@
 ##### CONTRIBUTORS
 
 * Maximiliano Duthey (<lokomax@gmail.com>)
-* Adrián García Santiago (dev@agaman.me)
+* Adrián García Santiago (<dev@agaman.me>)
 * José Antonio Dominguez (<chamot11@gmail.com>)
 * Nelson Bermudez-Bassett (<nelsonbassett13@gmail.com>)
 * Alejandro Juan Pérez (<tuketelamodelmon@gmail.com>)
