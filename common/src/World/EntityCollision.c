@@ -37,7 +37,11 @@
 ////////////////////////////////////////////////////////////
 const struct ComponentCollisionType ComponentCollisionAttr = {
 	TypeInit(Update, NULL),
-	TypeInit(Collide, NULL)
+	TypeInit(Collide, NULL),
+	ExprInit(CollideImpl,
+				ArrayInit(COMPONENT_TYPE_COLLISION_IMPL_BOX, NULL),
+				ArrayInit(COMPONENT_TYPE_COLLISION_IMPL_SPHERE, NULL)
+			)
 };
 
 const struct ComponentImplType ComponentCollisionImpl = {
@@ -51,7 +55,13 @@ const struct ComponentImplType ComponentCollisionImpl = {
 ////////////////////////////////////////////////////////////
 const struct ComponentCollisionType ComponentCollisionBoxAttr = {
 	TypeInit(Update, &EntityCollisionBoxUpdate),
-	TypeInit(Collide, &EntityCollisionBoxCollide)
+	TypeInit(Collide, &EntityCollisionBoxCollide),
+	TypeInit(CollideImpl,
+			ExprInit(
+				ArrayInit(COMPONENT_TYPE_COLLISION_IMPL_BOX, &CollisionBoxCollideImplBox),
+				ArrayInit(COMPONENT_TYPE_COLLISION_IMPL_SPHERE, &CollisionBoxCollideImplSphere)
+				)
+			)
 };
 
 const struct ComponentImplType ComponentCollisionBoxImpl = {
@@ -65,7 +75,13 @@ const struct ComponentImplType ComponentCollisionBoxImpl = {
 ////////////////////////////////////////////////////////////
 const struct ComponentCollisionType ComponentCollisionSphereAttr = {
 	TypeInit(Update, &EntityCollisionSphereUpdate),
-	TypeInit(Collide, &EntityCollisionSphereCollide)
+	TypeInit(Collide, &EntityCollisionSphereCollide),
+	TypeInit(CollideImpl,
+		ExprInit(
+			ArrayInit(COMPONENT_TYPE_COLLISION_IMPL_BOX, &CollisionSphereCollideImplBox),
+			ArrayInit(COMPONENT_TYPE_COLLISION_IMPL_SPHERE, &CollisionSphereCollideImplSphere)
+			)
+		)
 };
 
 const struct ComponentImplType ComponentCollisionSphereImpl = {
@@ -139,5 +155,20 @@ void EntityCollisionSphereUpdate(struct EntityType * Entity, float ElapsedTime)
 ////////////////////////////////////////////////////////////
 bool EntityCollisionSphereCollide(struct EntityType * Entity, struct EntityType * Target)
 {
+	struct ComponentType * Collision = EntityComponentCollision(Entity);
+	struct ComponentCollisionType * CollisionType = ComponentTypeCollision(Collision);
+	struct ComponentCollisionData * CollisionData = ComponentDataCollision(Collision);
+	struct ComponentCollisionData * Collider = ComponentDataCollision(EntityComponentCollision(Target));
 
+	// Check for type of target
+	if (BitSetIsSet(Target->DataType, COMPONENT_DATA_COLLISION_BOX))
+	{
+		return CollisionType->CollideImpl[COMPONENT_TYPE_COLLISION_IMPL_BOX](CollisionData, Collider);
+	}
+	else if (BitSetIsSet(Target->DataType, COMPONENT_DATA_COLLISION_SPHERE))
+	{
+		return CollisionType->CollideImpl[COMPONENT_TYPE_COLLISION_IMPL_SPHERE](CollisionData, Collider);
+	}
+
+	return false;
 }

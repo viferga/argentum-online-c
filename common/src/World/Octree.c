@@ -43,16 +43,20 @@ struct OctreeType * OctreeCreate()
 
 	if (Octree)
 	{
+		// Create the bounding box
 		Octree->Box = BoundingBoxCreate();
 
+		// If invalid box allocation
 		if (!Octree->Box)
 		{
 			OctreeDestroy(Octree);
+
 			return NULL;
 		}
 
+		// Set to null the reference list
 		Octree->EntityRefList = NULL;
-
+		
 		return OctreeReset(Octree);
 	}
 
@@ -164,10 +168,14 @@ void OctreeUpdate(struct OctreeType * Octree, float ElapsedTime)
 	if (Octree->EntityRefList)
 	{
 		ListIterator Iterator;
+		struct EntityType * EntityRef;
 
 		ListForEach(Octree->EntityRefList, Iterator)
 		{
-			EntityUpdate(ListItData(Iterator, struct EntityType *), ElapsedTime);
+			EntityRef = ListItData(Iterator, struct EntityType *);
+
+			// todo:
+			// EntityUpdate(EntityRef, ElapsedTime);
 		}
 	}
 }
@@ -194,15 +202,18 @@ void OctreeSpawnEntity(struct OctreeType * Octree)
 
 		ListForEach(Octree->EntityRefList, Iterator)
 		{
-			uint32 i, Result;
+			uint32 i;
+			struct EntityType * EntityRef = ListItData(Iterator, struct EntityType *);
 
 			for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
 			{
-				Result = BoundingBoxCollision(Octree->Child[i]->Box, ListItData(Iterator, struct EntityType *)->Box);
+				
+
+				uint32 Result = BoundingBoxCollision(Octree->Child[i]->Box, EntityRef->Box);
 				
 				if (Result == BOUNDING_BOX_INSIDE || Result == BOUNDING_BOX_OVERLAP)
 				{
-					ListPushBack(Octree->Child[i]->EntityRefList, ListItData(Iterator, struct EntityType *));
+					ListPushBack(Octree->Child[i]->EntityRefList, EntityRef);
 					break;
 				}
 			}

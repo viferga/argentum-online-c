@@ -35,36 +35,40 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define COMPONENT_DATA_SIZE_DEFAULT		0x00
+#define COMPONENT_DATA_LENGTH_DEFAULT			0x00
 
-#define COMPONENT_DATA_BASE				0x00
-#define COMPONENT_DATA_TRANSFORM		0x01
-#define COMPONENT_DATA_COLLISION		0x02
-#define COMPONENT_DATA_COLLISION_BOX	0x03
-#define COMPONENT_DATA_COLLISION_SPHERE	0x04
-#define COMPONENT_DATA_ANIMATION		0x05
-#define COMPONENT_DATA_PHYSICS			0x06
-#define COMPONENT_DATA_RENDER			0x07
-#define COMPONENT_DATA_OCCLUSION		0x08
-#define COMPONENT_DATA_SOUND			0x09
+#define COMPONENT_DATA_BASE						0x00
+#define COMPONENT_DATA_TRANSFORM				0x01
+#define COMPONENT_DATA_COLLISION				0x02
+#define COMPONENT_DATA_COLLISION_BOX			0x03
+#define COMPONENT_DATA_COLLISION_SPHERE			0x04
+#define COMPONENT_DATA_ANIMATION				0x05
+#define COMPONENT_DATA_PHYSICS					0x06
+#define COMPONENT_DATA_RENDER					0x07
+#define COMPONENT_DATA_OCCLUSION				0x08
+#define COMPONENT_DATA_SOUND					0x09
 
-#define COMPONENT_DATA_SIZE				0x0A
+#define COMPONENT_DATA_SIZE						0x0A
+
+#define COMPONENT_TYPE_COLLISION_IMPL_BOX		0x00
+#define COMPONENT_TYPE_COLLISION_IMPL_SPHERE	0x01
+#define COMPONENT_TYPE_COLLISION_IMPL_SIZE		0x02
 
 static struct ComponentDataTypeInfo					//< Map between component data type id and its type id
 {
 	uint32								Type;		//< Type associated to data component
 } ComponentDataInfoType[COMPONENT_DATA_SIZE];
 
-#define COMPONENT_TYPE_BASE				0x00
-#define COMPONENT_TYPE_TRANSFORM		0x01
-#define COMPONENT_TYPE_COLLISION		0x02
-#define COMPONENT_TYPE_ANIMATION		0x03
-#define COMPONENT_TYPE_PHYSICS			0x04
-#define COMPONENT_TYPE_RENDER			0x05
-#define COMPONENT_TYPE_OCCLUSION		0x06
-#define COMPONENT_TYPE_SOUND			0x07
+#define COMPONENT_TYPE_BASE						0x00
+#define COMPONENT_TYPE_TRANSFORM				0x01
+#define COMPONENT_TYPE_COLLISION				0x02
+#define COMPONENT_TYPE_ANIMATION				0x03
+#define COMPONENT_TYPE_PHYSICS					0x04
+#define COMPONENT_TYPE_RENDER					0x05
+#define COMPONENT_TYPE_OCCLUSION				0x06
+#define COMPONENT_TYPE_SOUND					0x07
 
-#define COMPONENT_TYPE_SIZE				0x08
+#define COMPONENT_TYPE_SIZE						0x08
 
 static struct ComponentTagType						//< Map between component type and its tag
 {
@@ -236,6 +240,10 @@ struct ComponentCollisionType
 
 	//< Check if collides with another entity
 	bool (*Collide)(struct EntityType * Entity, struct EntityType * Target);
+
+	//< Check if collides with another component
+	bool (*CollideImpl[COMPONENT_TYPE_COLLISION_IMPL_SIZE])
+		(struct ComponentCollisionData * Collider, struct ComponentCollisionData * Target);
 };
 
 struct ComponentAnimationType

@@ -230,14 +230,16 @@ cassert(sizeof(float64) == 8);
 #ifndef TypeInit
 //	Initialization must be done in same order as
 //	in structure definition to allow backward compatibility
-#	if (LANGUAGE_VERSION_TYPE == LANGUAGE_VERSION_C99)
+#	if (LANGUAGE_VERSION_TYPE == LANGUAGE_VERSION_C99 || LANGUAGE_VERSION_TYPE == LANGUAGE_VERSION_C11)
 #		define TypeInit(Member, Value)				.Member = Value
 #		define ExprInit(Member, ...)				.Member = { __VA_ARGS__ }
 #		define UnionInit(Name, Member, Value)		.Name.Member = Value
+#		define ArrayInit(Position, Value)			[Position] = Value
 #	else
 #		define TypeInit(Member, Value)				Value
 #		define ExprInit(Member, ...)				{ __VA_ARGS__ }
 #		define UnionInit(Name, Member, Value)		(void *)Value
+#		define ArrayInit(Position, Value)			Value
 #	endif
 #endif
 

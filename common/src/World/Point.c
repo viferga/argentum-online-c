@@ -62,7 +62,7 @@ bool PointFactoryInitialize()
 
 	// Initialize transform components
 	if (!EntityFactoryCreateComponents(&EntityPointFactory,
-		COMPONENT_DATA_TRANSFORM, COMPONENT_DATA_SIZE_DEFAULT))
+		COMPONENT_DATA_TRANSFORM, COMPONENT_DATA_LENGTH_DEFAULT))
 	{
 		// Error: Invalid transform allocation
 		return false;
@@ -70,7 +70,7 @@ bool PointFactoryInitialize()
 
 	// Initialize collision components
 	if (!EntityFactoryCreateComponents(&EntityPointFactory,
-		COMPONENT_DATA_COLLISION_SPHERE, COMPONENT_DATA_SIZE_DEFAULT))
+		COMPONENT_DATA_COLLISION_SPHERE, COMPONENT_DATA_LENGTH_DEFAULT))
 	{
 		// Error: Invalid collision allocation
 		return false;
@@ -78,7 +78,7 @@ bool PointFactoryInitialize()
 
 	// Initialize physics components
 	if (!EntityFactoryCreateComponents(&EntityPointFactory,
-		COMPONENT_DATA_PHYSICS, COMPONENT_DATA_SIZE_DEFAULT))
+		COMPONENT_DATA_PHYSICS, COMPONENT_DATA_LENGTH_DEFAULT))
 	{
 		// Error: Invalid physics allocation
 		return false;

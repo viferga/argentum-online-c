@@ -1,0 +1,86 @@
+Argentum Online C
+Copyright (C) 2009 - 2014
+Vicente Eduardo Ferrer García - Parra Studios (vic798@gmail.com)
+
+
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+
+LINUX
+
+	For checking your version use:
+		lsb_release -a
+
+		or
+
+		cat /etc/*release
+
+	Ubuntu 12.04 LTS
+
+		1) Install and setup git.
+
+		Use:
+			sudo apt-get install git-core
+
+		In case of looking for lastest update or the previous command doesn't work, use:
+			sudo apt-get update
+			sudo apt-get install libcurl4-gnutls-dev libexpat1-dev gettext libz-dev libssl-dev build-essential
+
+			# 1.8.1.2 should be replaced by the version you want to download
+
+			wget https://git-core.googlecode.com/files/git-1.8.1.2.tar.gz
+			tar -zxf git-1.8.1.2.tar.gz
+			cd git-1.8.1.2
+
+			make prefix=/usr/local all
+			sudo make prefix=/usr/local install
+
+			# for future updates use
+
+			git clone git://git.kernel.org/pub/scm/git/git.git
+
+		For setup Git, use:
+			git config --global user.name "NewUser"
+			git config --global user.email newuser@example.com
+
+			# for checking your configuration (use vi or equivalent text editor)
+
+			sudo vi ~/.gitconfig
+
+			# in case of made a commit with invalid user / email, reconfigure it and then use
+
+			git commit --amend --reset-author
+
+		Reference:
+			http://git-scm.com/book/en/v2/Getting-Started-Installing-Git
+			https://www.digitalocean.com/community/tutorials/how-to-install-git-on-ubuntu-12-04
+
+		2) Install and setup CMake:
+	
+		Use:
+			sudo apt-get install cmake cmake-gui
+
+		If previous command doesn't work:
+
+			# go to: http://www.cmake.org/download/#latest
+			# and download the lastest release for your platform
+
+			wget http://www.cmake.org/files/v3.1/cmake-3.1.0-rc1-Linux-i386.tar.gz
+			tar xzf cmake-3.1.0-rc1-Linux-i386.tar.gz
+
+			# then install it manually
+			cd cmake-3.1.0-rc1-Linux-i386
+			./configure
+			make
+			make install
+
+		For checking your version use:
+			/usr/local/bin/cmake --version
+			
+		Reference:
+			http://www.cmake.org/install/
+			http://help.directadmin.com/item.php?id=494
+			https://secure.mash-project.eu/wiki/index.php/CMake:_Quick_Start_Guide#Linux_.2F_Unix
+
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
