@@ -86,6 +86,9 @@ Desktop.ini
 # Recycle Bin used on file shares
 $RECYCLE.BIN/
 
+# Code Blocks ignore
+*.save
+
 # Visual Studio ignore
 
 ## Ignore Visual Studio temporary files, build results, and
@@ -95,6 +98,7 @@ $RECYCLE.BIN/
 *.suo
 *.user
 *.sln.docstates
+*.filters
 
 # Build results
 
@@ -102,6 +106,7 @@ $RECYCLE.BIN/
 
 [Dd]ebug*/
 [Rr]elease/
+[Bb]ackup/
 
 [Tt]est[Rr]esult
 [Bb]uild[Ll]og.*
@@ -124,11 +129,11 @@ $RECYCLE.BIN/
 *.vspscc
 *.vssscc
 .builds
-
 *.pidb
-
 *.log
 *.scc
+UpgradeLog.htm
+
 # Visual C++ cache files
 ipch/
 *.aps
