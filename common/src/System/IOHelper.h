@@ -75,6 +75,10 @@ void IOHelperReadField(char * Destination, char * Source, char Separator, uint32
 
 #define sreadfield	IOHelperReadField
 
+uint32 IOHelperReadFieldEx(char * Destination, uint32 DestSize, char * Source, uint32 SrcSize, char Separator, uint32 Position);
+
+#define snreadfield IOHelperReadFieldEx
+
 ////////////////////////////////////////////////////////////
 // Function defines
 ////////////////////////////////////////////////////////////

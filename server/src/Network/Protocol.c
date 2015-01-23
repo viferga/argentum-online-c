@@ -83,6 +83,8 @@ bool PacketHandleLogoutAccount(struct UserData * User);
 
 bool PacketHandleWorldCheck(struct UserData * User);
 
+bool PacketHandleWorldLoad(struct UserData * User);
+
 bool PacketHandleMovementWalk(struct UserData * User);
 
 bool PacketHandleMovementRun(struct UserData * User);
@@ -329,6 +331,11 @@ bool ProtocolPacketCheckSize(struct UserData * User)
 				case NETWORK_CODE_WORLD_CHECK :
 				{
 					return (Size == sizeof(struct PacketWorldCheck));
+				}
+
+				case NETWORK_CODE_WORLD_LOAD :
+				{
+					return (Size == NETWORK_PACKET_DATA_EMPTY);
 				}
 			}
 
@@ -611,6 +618,11 @@ bool ProtocolHandleIncomingData(struct UserData * User)
 				case NETWORK_CODE_WORLD_CHECK :
 				{
 					return PacketHandleWorldCheck(User);
+				}
+
+				case NETWORK_CODE_WORLD_LOAD :
+				{
+					return PacketHandleWorldLoad(User);
 				}
 
 				default :

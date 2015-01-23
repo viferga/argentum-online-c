@@ -28,6 +28,7 @@
 ////////////////////////////////////////////////////////////
 #include <World/TerrainCollision.h>
 
+#if 0
 
 /*
  * Check for intersection of a line segment with a quadtree node bounding
@@ -522,3 +523,5 @@ bool lsc_checkCollision(lsc l, vec3 *p, bbox entBox,
 							p, move, &moveBox, entBox, &entAbsBox, nosize,
 							frac, collisionPlane);
 }
+
+#endif

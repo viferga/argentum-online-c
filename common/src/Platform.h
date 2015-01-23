@@ -66,16 +66,16 @@
 #define CompilerVersionBuild(Major, Minor, Micro) (((Major) << 24) + ((Minor) << 16) + (Micro))
 
 #if defined(__GCCE__)
-#   define COMPILER_TYPE COMPILER_GCCE
-#   define COMPILER_VERSION _MSC_VER
+#	define COMPILER_TYPE COMPILER_GCCE
+#	define COMPILER_VERSION _MSC_VER
 #	include <staticlibinit_gcce.h>
 #elif defined(__WINSCW__)
-#   define COMPILER_TYPE COMPILER_WINSCW
-#   define COMPILER_VERSION _MSC_VER
+#	define COMPILER_TYPE COMPILER_WINSCW
+#	define COMPILER_VERSION _MSC_VER
 #	pragma warning (disable: 4996)
 #elif defined(_QC)
-#   define COMPILER_TYPE COMPILER_MSQC
-#   define COMPILER_VERSION _QC
+#	define COMPILER_TYPE COMPILER_MSQC
+#	define COMPILER_VERSION _QC
 #elif defined(_MSC_VER)
 #	define COMPILER_TYPE COMPILER_MSVC
 #	if defined(_MSC_FULL_VER)
@@ -94,24 +94,24 @@
 #		define COMPILER_VERSION CompilerVersionBuild(__GNUC__, __GNUC_MINOR__, 0)
 #	endif
 #elif defined(__BORLANDC__)
-#   define COMPILER_TYPE COMPILER_BORLAND
-#   define COMPILER_VERSION __BCPLUSPLUS__
-#   define __FUNCTION__ __FUNC__
+#	define COMPILER_TYPE COMPILER_BORLAND
+#	define COMPILER_VERSION __BCPLUSPLUS__
+#	define __FUNCTION__ __FUNC__
 #elif defined(__WATCOMC__)
 #	define COMPILER_TYPE COMPILER_WATCOM
-#   define COMPILER_VERSION __WATCOMC__
+#	define COMPILER_VERSION __WATCOMC__
 #elif defined(__POWERC)
 #	define COMPILER_TYPE COMPILER_POWERC
-#   define COMPILER_VERSION __POWERC
+#	define COMPILER_VERSION __POWERC
 #elif defined(__COMO__)
 #	define COMPILER_TYPE COMPILER_COMEAU
 #	define COMPILER_VERSION __COMO_VERSION__
 #elif defined(_CRAYC)
 #	define COMPILER_TYPE COMPILER_CRAY
-#   define COMPILER_VERSION _REVISION
+#	define COMPILER_VERSION _REVISION
 #elif defined(__CYGWIN__)
 #	define COMPILER_TYPE COMPILER_CYGWIN
-#   define COMPILER_VERSION 0
+#	define COMPILER_VERSION 0
 #elif (defined(__DECC) || defined(__DECCXX)) || (defined(VAXC) || defined(__VAXC)) || (defined(__osf__) && defined(__LANGUAGE_C__) && !defined(__GNUC__))
 #	define COMPILER_TYPE COMPILER_COMPAQ
 #	if defined(__DECC_VER)
@@ -119,17 +119,17 @@
 #	else
 #		define COMPILER_VERSION 0
 #	endif
-#elif defined(__DCC__) && defined(__VERSION_NUMBER__)
+#elif ((defined(__DCC__) && defined(__VERSION_NUMBER__)))
 #	define COMPILER_TYPE COMPILER_DIAB
 #	define COMPILER_VERSION __VERSION_NUMBER__
-#elif defined(__DMC__) || (defined(__SC__) || defined(__ZTC__))
+#elif (defined(__DMC__) || (defined(__SC__) || defined(__ZTC__)))
 #	define COMPILER_TYPE COMPILER_DIGMARS
 #	if defined(__DMC__)
 #		define COMPILER_VERSION __DMC__
 #	else
 #		define COMPILER_VERSION 0
 #	endif
-#elif defined(__HP_aCC) || defined(__HP_cc) || ((__cplusplus - 0 >= 199707L) && defined(__hpux))
+#elif (defined(__HP_aCC) || defined(__HP_cc) || ((__cplusplus - 0 >= 199707L) && defined(__hpux)))
 #	define COMPILER_TYPE COMPILER_HPCC
 #	if defined(__HP_aCC)
 #		if (__HP_aCC == 1)
@@ -142,7 +142,7 @@
 #	else
 #		define COMPILER_VERSION 0
 #	endif
-#elif defined(__INTEL_COMPILER) || defined(__ICC)
+#elif (defined(__INTEL_COMPILER) || defined(__ICC))
 #	define COMPILER_TYPE COMPILER_INTEL
 #	if defined(__INTEL_COMPILER)
 #		define COMPILER_VERSION __INTEL_COMPILER
@@ -152,10 +152,10 @@
 #elif defined(__KCC)
 #	define COMPILER_TYPE COMPILER_KAY
 #	define COMPILER_VERSION __KCC_VERSION
-#elif (defined(sgi) || defined(__sgi)) && defined(_COMPILER_VERSION)
+#elif ((defined(sgi) || defined(__sgi)) && defined(_COMPILER_VERSION))
 #	define COMPILER_TYPE COMPILER_SGI
 #	define COMPILER_VERSION _COMPILER_VERSION
-#elif defined(__MRC__) || defined(MPW_C) || defined(MPW_CPLUS)
+#elif (defined(__MRC__) || defined(MPW_C) || defined(MPW_CPLUS))
 #	define COMPILER_TYPE COMPILER_MPW
 #	if defined(__MRC__)
 #		define COMPILER_VERSION __MRC__
@@ -171,7 +171,7 @@
 #elif defined(_SCO_DS)
 #	define COMPILER_TYPE COMPILER_SCO
 #	define COMPILER_VERSION 0
-#elif defined(__SUNPRO_C) || defined(__SUNPRO_CC)
+#elif (defined(__SUNPRO_C) || defined(__SUNPRO_CC))
 #	define COMPILER_TYPE COMPILER_SUNPRO
 #	if defined(__SUNPRO_C)
 #		define COMPILER_VERSION __SUNPRO_C
@@ -190,7 +190,7 @@
 #	else
 #		define COMPILER_VERSION 0
 #	endif
-#elif defined(__xlC__) || (defined(__IBMC__) || defined(__IBMCPP__)) || (defined(_AIX) && !defined(__GNUC__))
+#elif (defined(__xlC__) || (defined(__IBMC__) || defined(__IBMCPP__)) || (defined(_AIX) && !defined(__GNUC__)))
 #	define COMPILER_TYPE COMPILER_XLC
 #	if defined(__xlC__)
 #		define COMPILER_VERSION __xlC__
@@ -198,7 +198,7 @@
 #		define COMPILER_VERSION 0
 #	endif
 #else
-#   error This compiler is not supported
+#	error This compiler is not supported
 #endif
 
 #if COMPILER_TYPE == COMPILER_MSVC
@@ -207,11 +207,13 @@
 #   endif
 #	define __func__ __FUNCTION__
 #elif COMPILER_TYPE == COMPILER_MINGW
-#   if !defined(inline)
-#       define inline __inline
-#   endif
+#	if !defined(inline)
+#		define inline __inline
+#	endif
 #elif __STDC_VERSION__ < 199901L
-#   define inline static
+#   if !defined(inline)
+#	    define inline static
+#   endif
 #endif
 
 ////////////////////////////////////////////////////////////
@@ -256,8 +258,8 @@
 #define PLATFORM_UNKNOWN_UNIX		0x24
 #define PLATFORM_VXWORKS			0x25
 
-#if defined(linux) || defined(__linux) || defined(__linux__) || defined(__TOS_LINUX__)
-#   define PLATFORM_TYPE PLATFORM_LINUX
+#if (defined(linux) || defined(__linux) || defined(__linux__) || defined(__TOS_LINUX__))
+#	define PLATFORM_TYPE PLATFORM_LINUX
 #	define PLATFORM_FAMILY_UNIX
 #elif defined(__FreeBSD__)
 #	define PLATFORM_TYPE PLATFORM_FREE_BSD
@@ -271,7 +273,7 @@
 #	define PLATFORM_TYPE PLATFORM_OPEN_BSD
 #	define PLATFORM_FAMILY_UNIX
 #	define PLATFORM_FAMILY_BSD
-#elif defined(bsdi) || defined(__bsdi__)
+#elif (defined(bsdi) || defined(__bsdi__))
 #	define PLATFORM_TYPE PLATFORM_BSDI
 #	define PLATFORM_FAMILY_UNIX
 #	define PLATFORM_FAMILY_BSD
@@ -279,16 +281,16 @@
 #	define PLATFORM_TYPE PLATFORM_DRAGONFLY
 #	define PLATFORM_FAMILY_UNIX
 #	define PLATFORM_FAMILY_BSD
-#elif defined(_WIN32) || defined(__WIN32__) || defined(_WIN64)
-#   define PLATFORM_TYPE PLATFORM_WINDOWS_NT
+#elif (defined(_WIN32) || defined(__WIN32__) || defined(_WIN64))
+#	define PLATFORM_TYPE PLATFORM_WINDOWS_NT
 #	define PLATFORM_FAMILY_WINDOWS
 #elif defined(_WIN32_WCE)
-#   define PLATFORM_TYPE PLATFORM_WINDOWS_CE
+#	define PLATFORM_TYPE PLATFORM_WINDOWS_CE
 #	define PLATFORM_FAMILY_WINDOWS
-#elif defined(MSDOS) || defined(__MSDOS__) || defined(_MSDOS) || defined(__DOS__)
+#elif (defined(MSDOS) || defined(__MSDOS__) || defined(_MSDOS) || defined(__DOS__))
 #	define PLATFORM_TYPE PLATFORM_MSDOS
 #	define PLATFORM_FAMILY_WINDOWS
-#elif defined(__MACOS__) || defined(macintosh) || defined(Macintosh) || || defined(__TOS_MACOS__)
+#elif (defined(__MACOS__) || defined(macintosh) || defined(Macintosh) || defined(__TOS_MACOS__))
 #	define PLATFORM_TYPE PLATFORM_MACINTOSH
 #	define PLATFORM_FAMILY_UNIX
 #	define PLATFORM_FAMILY_BSD
@@ -296,80 +298,80 @@
 #	define PLATFORM_TYPE PLATFORM_MACOSX
 #	define PLATFORM_FAMILY_UNIX
 #	define PLATFORM_FAMILY_BSD
-#elif defined(hpux) || defined(_hpux) || defined(__hpux) || defined(_HPUX_SOURCE)
+#elif (defined(hpux) || defined(_hpux) || defined(__hpux) || defined(_HPUX_SOURCE))
 #	define PLATFORM_TYPE PLATFORM_HPUX
 #	define PLATFORM_FAMILY_UNIX
-#elif defined(sun) || defined(__sun) || defined(__sun__)
+#elif (defined(sun) || defined(__sun) || defined(__sun__))
 #	if defined(__SVR4) || defined(__svr4__)
 #		define PLATFORM_TYPE PLATFORM_SOLARIS
 #	else
 #		define PLATFORM_TYPE PLATFORM_SUNOS
 #	endif
 #	define PLATFORM_FAMILY_UNIX
-#elif defined(__amigaos__) || defined(AMIGA)
+#elif (defined(__amigaos__) || defined(AMIGA))
 #	define PLATFORM_TYPE PLATFORM_AMIGAOS
 #	if (COMPIPLER_TYPE == COMPILER_GCC)
 #		define PLATFORM_FAMILY_UNIX
 #	endif
-#elif defined(__HAIKU__) || defined(__BEOS__)
+#elif (defined(__HAIKU__) || defined(__BEOS__))
 #	define PLATFORM_TYPE PLATFORM_HAIKU
 #	define  PLATFORM_FAMILY_UNIX
-#elif defined(__digital__) || defined(__osf__) || defined(__osf) || (COMPILER_TYPE == COMPILER_DECC)
+#elif (defined(__digital__) || defined(__osf__) || defined(__osf) || (COMPILER_TYPE == COMPILER_DECC))
 #	define PLATFORM_TYPE PLATFORM_TRU64
 #	define PLATFORM_FAMILY_UNIX
-#elif defined(_AIX) || defined(__TOS_AIX__) || (COMPILER_TYPE == COMPILER_XLC)
-#   define PLATFORM_TYPE PLATFORM_AIX
+#elif (defined(_AIX) || defined(__TOS_AIX__) || (COMPILER_TYPE == COMPILER_XLC))
+#	define PLATFORM_TYPE PLATFORM_AIX
 #	define PLATFORM_FAMILY_UNIX
-#elif defined(sgi) || defined(__sgi) || defined(mips) || defined(_SGI_SOURCE)
-#   define PLATFORM_TYPE PLATFORM_IRIX
+#elif (defined(sgi) || defined(__sgi) || defined(mips) || defined(_SGI_SOURCE))
+#	define PLATFORM_TYPE PLATFORM_IRIX
 #	define PLATFORM_FAMILY_UNIX
 #elif defined(__GNU__)
 #	define PLATFORM_TYPE PLATFORM_HURD
 #	define PLATFORM_FAMILY_UNIX
-#elif defined(_UNICOS) || defined(_CRAY)
+#elif (defined(_UNICOS) || defined(_CRAY))
 #	define PLATFORM_TYPE PLATFORM_CRAY
 #	define PLATFORM_FAMILY_UNIX
-#elif defined(DGUX) || defined(__DGUX__) || defined(__dgux__)
+#elif (defined(DGUX) || defined(__DGUX__) || defined(__dgux__))
 #	define PLATFORM_TYPE PLATFORM_DGUX
 #	define PLATFORM_FAMILY_UNIX
-#elif defined(OS2) || defined(_OS2) || defined(__OS2__) || defined(__TOS_OS2__)
+#elif (defined(OS2) || defined(_OS2) || defined(__OS2__) || defined(__TOS_OS2__))
 #	define PLATFORM_TYPE PLATFORM_OS2
 #	define PLATFORM_FAMILY_UNIX
 #elif defined(pyr)
 #	define PLATFORM_TYPE PLATFORM_PYRAMID
 #	define PLATFORM_FAMILY_UNIX
-#elif defined(__QNX__) || defined(__QNXNTO__)
-#   define PLATFORM_TYPE PLATFORM_QNX
+#elif (defined(__QNX__) || defined(__QNXNTO__))
+#	define PLATFORM_TYPE PLATFORM_QNX
 #	define PLATFORM_FAMILY_UNIX
-#elif defined(M_I386) || defined(M_XENIX) || defined(_SCO_C_DIALECT) || (COMPILER_TYPE == COMPILER_SCO)
-#   define PLATFORM_TYPE PLATFORM_SCO
-#elif defined(_SEQUENT_) || defined(sequent)
+#elif (defined(M_I386) || defined(M_XENIX) || defined(_SCO_C_DIALECT) || (COMPILER_TYPE == COMPILER_SCO))
+#	define PLATFORM_TYPE PLATFORM_SCO
+#elif (defined(_SEQUENT_) || defined(sequent))
 #	define PLATFORM_TYPE PLATFORM_SEQUENT
 #elfi defined(sinix)
 #	define PLATFORM_TYPE PLATFORM_SINIX
-#elif defined(ultrix) || defined(__ultrix) || defined(__ultrix__)
+#elif (defined(ultrix) || defined(__ultrix) || defined(__ultrix__))
 #	define PLATFORM_TYPE PLATFORM_ULTRIX
 #	define PLATFORM_FAMILY_UNIX
 #elif defined(__CYGWIN__)
 #	define PLATFORM_TYPE PLATFORM_CYGWIN
 #	define PLATFORM_FAMILY_UNIX
-#elif defined(VMS) || defined(__VMS)
+#elif (defined(VMS) || defined(__VMS))
 #	define PLATFORM_TYPE PLATFORM_VMS
 #	define PLATFORM_FAMILY_VMS
 #elif defined(__SYMBIAN32__)
-#   define PLATFORM_TYPE PLATFORM_SYMBIAN
+#	define PLATFORM_TYPE PLATFORM_SYMBIAN
 #	define PLATFORM_FAMILY_UNIX
 #elif defined(__ANDROID__)
-#   define PLATFORM_TYPE PLATFORM_ANDROID
+#	define PLATFORM_TYPE PLATFORM_ANDROID
 #	define PLATFORM_FAMILY_UNIX
 #elif defined(__APPLE_CC__)
-#   if __ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__ >= 40000 || __IPHONE_OS_VERSION_MIN_REQUIRED >= 40000
-#       define PLATFORM_TYPE PLATFORM_IOS
+#	if __ENVIRONMENT_IPHONE_OS_VERSION_MIN_REQUIRED__ >= 40000 || __IPHONE_OS_VERSION_MIN_REQUIRED >= 40000
+#		define PLATFORM_TYPE PLATFORM_IOS
 #	endif
 #	define PLATFORM_FAMILY_UNIX
 #	define PLATFORM_FAMILY_BSD
 #elif defined(__native_client__)
-#   define PLATFORM_TYPE PLATFORM_NACL
+#	define PLATFORM_TYPE PLATFORM_NACL
 #elif defined(unix) || defined(__unix) || defined(__unix__)
 #	define PLATFORM_TYPE PLATFORM_UNKNOWN_UNIX
 #	define PLATFORM_FAMILY_UNIX
@@ -522,7 +524,7 @@
 #		define ENDIAN_TYPE ENDIAN_BIG
 #	elif defined(__THUMBEL__) || defined(__AARCH64EL__) || defined(vax) || \
 		 defined(WIN32) || defined(_WIN32) || defined(__WIN32__) || \
-		 defined(_WIN32_WCE) || defined(__NT__)	
+		 defined(_WIN32_WCE) || defined(__NT__)
 #		define ENDIAN_TYPE ENDIAN_LITTLE
 #	elif defined(PLATFORM_FAMILY_UNIX) || defined(PLATFORM_FAMILY_BSD) || COMPIER_TYPE == COMPILER_GNUC
 #		include <sys/param.h>
@@ -551,7 +553,7 @@
 #endif
 
 ////////////////////////////////////////////////////////////
-///Thread-safety of local static initialization
+/// Thread-safety of local static initialization
 ////////////////////////////////////////////////////////////
 #if (__cplusplus >= 201103L) || (__GNUC__ >= 4) || defined(__clang__)
 #	ifndef LOCAL_STATIC_THREADSAFE
@@ -620,7 +622,7 @@
 #	else
 #		define LANGUAGE_VERSION_TYPE LANGUAGE_VERSION_C89
 #	endif
-#elif defined(_MSC_EXTENSIONS) || (COMPILER_TYPE == COMPILER_BORLAND)
+#elif (defined(_MSC_EXTENSIONS) || (COMPILER_TYPE == COMPILER_BORLAND))
 #	define LANGUAGE_VERSION_TYPE LANGUAGE_VERSION_C89
 #elif defined(__cplusplus)
 #	if (__cplusplus == 1) || (__cplusplus == LANGUAGE_VERSION_CPP98)
@@ -648,6 +650,41 @@
 #	endif
 #	ifndef volatile
 #		define volatile
+#	endif
+#endif
+
+////////////////////////////////////////////////////////////
+/// Function call attribute declarations
+////////////////////////////////////////////////////////////
+#if COMPILER_TYPE == COMPILER_MSVC
+#	ifndef attr_cdecl
+#		define attr_cdecl __cdecl
+#	endif
+#	ifndef attr_stdcall
+#		define attr_stdcall __stdcall
+#	endif
+#	ifndef attr_fastcall
+#		define attr_fastcall __fastcall
+#	endif
+#elif COMPILER_TYPE == COMPILER_GNUC
+#	ifndef attr_cdecl
+#		define attr_cdecl __attribute__((cdecl))
+#	endif
+#	ifndef attr_stdcall
+#		define attr_stdcall __attribute__((stdcall))
+#	endif
+#	ifndef attr_fastcall
+#		define attr_fastcall __attribute__((fastcall))
+#	endif
+#else
+#	ifndef attr_cdecl
+#		define attr_cdecl
+#	endif
+#	ifndef attr_stdcall
+#		define attr_stdcall
+#	endif
+#	ifndef attr_fastcall
+#		define attr_fastcall
 #	endif
 #endif
 

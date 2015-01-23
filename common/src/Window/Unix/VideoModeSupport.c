@@ -26,6 +26,9 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <System/Memory/General.h>
+#include <System/Error.h>
+
 #include <Window/VideoModeSupport.h>
 
 ////////////////////////////////////////////////////////////
@@ -47,28 +50,28 @@ void VideoModeGetSupportedModes(struct VideoModeStruct * ModeList, Display* Disp
         if (Config)
         {
             // Get the available screen sizes
-            Int32 NbSizes;
+            int32 NbSizes;
             XRRScreenSize * Sizes = XRRConfigSizes(Config, &NbSizes);
 
             if (Sizes && (NbSizes > 0))
             {
                 // Get the list of supported depths
-                Int32 NbDepths = 0;
-                Int32 * Depths = XListDepths(Disp, Screen, &NbDepths);
+                int32 NbDepths = 0;
+                int32 * Depths = XListDepths(Disp, Screen, &NbDepths);
 
                 if (Depths && (NbDepths > 0))
                 {
                     // Combine depths and sizes to fill the array of supported modes
-					Int32 i = 0;
+					int32 i = 0;
 
                     for (i = 0; i < NbDepths; ++i)
                     {
-						Int32 j = 0;
+						int32 j = 0;
 
                         for (j = 0; j < NbSizes; ++j)
                         {
     						struct VideoMode Mode;
-    						Int32 ModeCounter = 0;
+    						int32 ModeCounter = 0;
 
     						Mode.Width = Sizes[j].width;
     						Mode.Height = Sizes[j].height;
@@ -76,7 +79,7 @@ void VideoModeGetSupportedModes(struct VideoModeStruct * ModeList, Display* Disp
 
     						if (ModeList->Modes == NULL)
     						{
-								ModeList->Modes = (struct VideoMode*)(malloc(sizeof(struct VideoMode)));
+								ModeList->Modes = (struct VideoMode*)(MemoryAllocate(sizeof(struct VideoMode)));
 								ModeList->Modes[0] = Mode;
     						}
 
@@ -128,9 +131,9 @@ void VideoModeGetSupportedModes(struct VideoModeStruct * ModeList, Display* Disp
 ////////////////////////////////////////////////////////////
 void VideoModeGetDesktopMode(struct VideoMode * Mode, Display* Disp, int * Screen, XIM * InputMethod)
 {
-    Int32 Version;
+    int32 Version;
 
-	// Get the display and screen from WindowImplUnix
+	// Get the display and screen
     OpenDisplay(Disp, Screen, InputMethod);
 
     // Check if the XRandR extension is present
@@ -142,10 +145,10 @@ void VideoModeGetDesktopMode(struct VideoMode * Mode, Display* Disp, int * Scree
         {
             // Get the current video mode
             Rotation CurrentRotation;
-            Int32 CurrentMode = XRRConfigCurrentConfiguration(Config, &CurrentRotation);
+            int32 CurrentMode = XRRConfigCurrentConfiguration(Config, &CurrentRotation);
 
             // Get the available screen sizes
-            Int32 NbSizes;
+            int32 NbSizes;
             XRRScreenSize * Sizes = XRRConfigSizes(Config, &NbSizes);
 
             if (Sizes && (NbSizes > 0))
@@ -161,7 +164,7 @@ void VideoModeGetDesktopMode(struct VideoMode * Mode, Display* Disp, int * Scree
     }
 }
 
-bool OpenDisplay(Display* Disp, Int32 * Screen, XIM * InputMethod)
+bool OpenDisplay(Display* Disp, int32 * Screen, XIM * InputMethod)
 {
     // If no display has been opened yet, open it
     if (Disp == NULL)

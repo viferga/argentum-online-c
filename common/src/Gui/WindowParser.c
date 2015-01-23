@@ -56,7 +56,7 @@
 #define GUI_PARSER_MAP_LANG_NAME			"MSG"
 #define GUI_PARSER_MAP_CONFIG_NAME			"CFG"
 
-struct WindowParserMapTagType
+static struct WindowParserMapTagType
 	WindowParserMapTags[GUI_PARSER_MAP_COUNT] =
 	{
 		{ GUI_PARSER_MAP_LANG_NAME },
@@ -296,46 +296,55 @@ static bool GuiParserEvent(char * Value)
 	return true;
 }
 
-static bool GuiParserValue(char * Value)
+static bool GuiParserValue(char * Value, uint32 Length)
 {
 	switch (ParameterType)
 	{
 		case GUI_PARAMETER_NAME :
 		{
-			strcpy(ParserWidget->Name, Value);
+			strncpy(ParserWidget->Name, Value, Length);
 
 			break;
 		}
 
 		case GUI_PARAMETER_TEXT :
 		{
-			if (strlen(Value) > 3)
+		    bool Found = false;
+
+			if (Length > 0x03)
 			{
 				uinteger i;
 
-				char Prefix[0x03];
+				char Prefix[0x04];
 
-				strncpy(&Prefix[0], &Value[0], 3);
+				strncpy(&Prefix[0], &Value[0], 0x03);
 
-				for (i = 0; i < GUI_PARSER_MAP_COUNT; ++i)
+				Prefix[0x03] = NULLCHAR;
+
+				for (i = 0; i < GUI_PARSER_MAP_COUNT && Found == false; ++i)
 				{
 					if (WindowParserMap[i].MapFunc)
 					{
-						if (strncmp(&Prefix[0], WindowParserMapTags[i].Name, 3) == 0)
+						if (strncmp(&Prefix[0], WindowParserMapTags[i].Name, 0x03) == 0)
 						{
 							char Key[0xFF];
 
 							// Read key associated to this map (prefix)
-							sreadfield(Key, Value, '_', 1);
+							uint32 KeyLength = snreadfield(Key, 0xFF, Value, Length, '_', 1);
 
-							// Obtain the map
+							// Obtain the map value
 							strcpy(ParserWidget->Text, WindowParserMap[i].MapFunc(Key));
+
+							Found = true;
 						}
 					}
 				}
 			}
 
-			strcpy(ParserWidget->Text, Value);
+            if (!Found)
+            {
+                strncpy(ParserWidget->Text, Value, Length);
+            }
 
 			break;
 		}
@@ -583,10 +592,7 @@ static bool GuiParserRead(struct Lexer * Input)
 
 							case ';' :
 							{
-								// Comment found, skip to the next line
-								uint32 Status = LexerNextLine(Input);
-
-								if (Status == LEXER_EOF)
+								if (LexerNextLine(Input) == LEXER_EOF)
 								{
 									ParserStatus = GUI_PARSER_STATUS_EOF;
 								}
@@ -654,18 +660,21 @@ static bool GuiParserRead(struct Lexer * Input)
 							// Get the value
 							LexerNextTo(Input, GUI_PARSER_VALUE_TAG);
 
-							if (!CheckIntegrity(Input))
-								break;
+							if (CheckIntegrity(Input))
+                            {
+                                char * Data = LexerItemGet(Input)->data;
+                                uint32 Length = blength(LexerItemGet(Input));
 
-							// Add the value to the widget object
-							if (!GuiParserValue(LexerItemGet(Input)->data))
-							{
-								ParserStatus = GUI_PARSER_STATUS_ERROR;
+                                // Add the value to the widget object
+                                if (!GuiParserValue(Data, Length))
+                                {
+                                    ParserStatus = GUI_PARSER_STATUS_ERROR;
 
-								MessageError("GuiParserRead", "Invalid parameter type (character: %d)", Input->Current);
-							}
+                                    MessageError("GuiParserRead", "Invalid parameter type (character: %d)", Input->Current);
+                                }
 
-							bdestroy(LexerItemGet(Input));
+                                bdestroy(LexerItemGet(Input));
+                            }
 						}
 					}
 

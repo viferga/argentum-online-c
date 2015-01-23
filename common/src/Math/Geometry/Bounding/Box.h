@@ -109,7 +109,7 @@ uint32 BoundingBoxCollisionCube(struct BoundingBox * Box, struct Vector3f * Cent
 ////////////////////////////////////////////////////////////
 /// Check if a bounding box is colliding with a sphere (qri algorithm)
 ////////////////////////////////////////////////////////////
-uint32 BoundingBoxCollisionSphere(struct BoundingBox * Box, struct Vector3f * Sphere, double Radius);
+uint32 BoundingBoxCollisionSphere(struct BoundingBox * Box, struct Vector3f * Center, double Radius);
 
 ////////////////////////////////////////////////////////////
 /// Check if a bounding box is colliding with a plane

@@ -124,7 +124,7 @@ uint32 CPUFeatureCheck(uint32 Feature)
 ////////////////////////////////////////////////////////////
 int8 * CPUGetID()
 {
-    #   if (ASM_SYNTAX_TYPE == ASM_SYNTAX_INTEL)
+#   if (ASM_SYNTAX_TYPE == ASM_SYNTAX_INTEL)
 	static int8 ID[13];
 
 	__asm
@@ -167,7 +167,7 @@ CLEARID:
 ////////////////////////////////////////////////////////////
 ///	Return the current usage of the cpu
 ////////////////////////////////////////////////////////////
-uint32 __cdecl CPUGetUsage()
+uint32 CPUGetUsage()
 {
     #if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 	if (CPUReadEnabled)

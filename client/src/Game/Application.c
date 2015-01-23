@@ -64,7 +64,6 @@
 
 #include <World/SceneManager.h>		///< World includes
 
-struct SceneType * Scene;
 struct Timer AppTimer;
 
 ////////////////////////////////////////////////////////////
@@ -134,7 +133,7 @@ bool GameInitialize()
         WindowShowMouseCursor(false);
     #endif
 
-	DeviceUseVerticalSync(ConfigGet()->Vsync);
+	DeviceUseVerticalSync(DeviceGet(), ConfigGet()->Vsync);
 
 	// Initialize Fonts
 	FontInitialize();
@@ -177,16 +176,21 @@ bool GameInitialize()
 		MainMenuInitialize();
 	}
 
-	// Initialize scene
-	if (!(Scene = SceneManagerCreate()))
-		return false;
-
 	// Set status to intro
 	#if COMPILE_TYPE == RELEASE_MODE
 		GameSetStatus(GAME_INTRO);
 	#else
-		GameSetStatus(GAME_LOGIN);
+		//GameSetStatus(GAME_LOGIN);
 		//GameSetStatus(GAME_RUN);
+
+		{
+			GameSetStatus(GAME_TEST);
+
+			// Initialize scene
+			if (!SceneManagerCreate(0))
+				return false;
+		}
+
 	#endif
 
     // Launch the event thread
@@ -274,7 +278,7 @@ void GameEvents()
 			case GAME_TEST :
 			{
 				if (Evt.Key.Code == Esc)
-					GameSetStatus(GAME_LOGIN);
+					GameSetStatus(GAME_DESTROY);
 
 				break;
 			}
@@ -302,7 +306,7 @@ void GameRun()
 	do
 	{
 		// Clear device scene
-		DeviceClear(true, false);
+		DeviceClear(DeviceGet(), true, false);
 
 		// Get the game status
 		GameGetStatus(&StatusController);
@@ -312,71 +316,71 @@ void GameRun()
 		{
 			case GAME_INTRO :
 			{
-				DeviceBegin();
-					DeviceSetState(DEVICE_RENDERING_2D);
+				DeviceBegin(DeviceGet());
+					DeviceSetState(DeviceGet(), DEVICE_RENDERING_2D);
 
 					// Show intro
 					IntroShow();
-				DeviceEnd();
+				DeviceEnd(DeviceGet());
 
 				break;
 			}
 
 			case GAME_LOGIN :
 			{
-				DeviceBegin();
-					DeviceSetState(DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
+				DeviceBegin(DeviceGet());
+					DeviceSetState(DeviceGet(), DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
 
 					// Render game login
 					LoginRender();
-				DeviceEnd();
+				DeviceEnd(DeviceGet());
 
 				break;
 			}
 
 			case GAME_ACCOUNT :
 			{
-				DeviceBegin();
-					DeviceSetState(DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
+				DeviceBegin(DeviceGet());
+					DeviceSetState(DeviceGet(), DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
 
 					// Render game account
 					AccountRender();
-				DeviceEnd();
+				DeviceEnd(DeviceGet());
 
 				break;
 			}
 
 			case GAME_RUN :
 			{
-				DeviceBegin();
-					DeviceSetState(DEVICE_RENDERING_3D);
+				DeviceBegin(DeviceGet());
+					DeviceSetState(DeviceGet(), DEVICE_RENDERING_3D);
 
 					// Render scene
-					SceneManagerRender(Scene);
+					//SceneManagerRender(Scene);
 
 					// ...
 
-				DeviceEnd();
+				DeviceEnd(DeviceGet());
 
 				break;
 			}
 
 			case GAME_TEST :
 			{
-				DeviceBegin();
-					DeviceSetState(DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
+				DeviceBegin(DeviceGet());
+					DeviceSetState(DeviceGet(), DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
 
 					// Render GUI Test
 					// GuiTestRender();
 
-				DeviceEnd();
+				DeviceEnd(DeviceGet());
 
 				break;
 			}
 		}
 
-		DeviceBegin();
-			DeviceSetState(DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
+		DeviceBegin(DeviceGet());
+			DeviceSetState(DeviceGet(), DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
 
 			// Render GUI
 			GuiRender();
@@ -386,12 +390,12 @@ void GameRun()
 
 
 			// Render camera info
-			#if COMPILE_TYPE == DEBUG_MODE
-				if (StatusController == GAME_RUN)
-					SceneManagerRenderDebug();
-			#endif
+			//#if COMPILE_TYPE == DEBUG_MODE
+			//	if (StatusController == GAME_RUN)
+			//		SceneManagerRenderDebug();
+			//#endif
 
-		DeviceEnd();
+		DeviceEnd(DeviceGet());
 
 		// Display on window handle
 		WindowDisplay();
@@ -429,13 +433,13 @@ bool GameDestroy()
 	FontDestroy();
 
 	// Destroy scene
-	SceneManagerDestroy(Scene);
+	//SceneManagerDestroy(Scene);
 
 	// Destroy textures
 	TextureManagerDestroy();
 
 	// Destroy graphical device
-	DeviceDestroy();
+	DeviceDestroy(DeviceGet());
 
 	// Destroy Sound Buffer
 	SoundBufferDestroy();

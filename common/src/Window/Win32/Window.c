@@ -74,7 +74,6 @@ long         WindowCallback			= 0;		///< Stores the original event callback func
 HCURSOR      WindowCursor 			= NULL;		///< The system cursor to display into the window
 HICON        WindowIcon 			= NULL;		///< Custom icon assigned to the window
 bool         WindowIsCursorIn 		= false;	///< Is the mouse cursor in the window's area ?
-HDC          WindowContext			= NULL;		///< HDC associated to the window
 struct Event WindowEvent			= {{0}};	///< Window input
 Mutex        WindowEventMutex;					///< Event input mutex
 bool		 EventUpdated			= false;	///< Check if the event was updated
@@ -235,8 +234,8 @@ void WindowProcessEvents()
 ////////////////////////////////////////////////////////////
 void WindowDisplay()
 {
-    if (WindowContext && DeviceContextValid())
-        SwapBuffers(WindowContext);
+	if (DeviceGet()->Context && DeviceContextValid(DeviceGet()))
+        SwapBuffers(DeviceGet()->Context);
 }
 
 
@@ -246,19 +245,13 @@ void WindowDisplay()
 ////////////////////////////////////////////////////////////
 void WindowSetActive(bool Active)
 {
-	if (Active)
+	if (!Active)
 	{
-		if (WindowContext)
-		{
-			DeviceSetRenderTarget(WindowContext);
-		}
+		DeviceGet()->Context = NULL;
 	}
-	else
-	{
-		DeviceSetRenderTarget(NULL);
-	}
-}
 
+	DeviceSetRenderTarget(DeviceGet());
+}
 
 ////////////////////////////////////////////////////////////
 /// Show or hide the mouse cursor
@@ -437,15 +430,16 @@ void SwitchToFullscreen(struct VideoMode * Mode)
 void CreateContext(struct VideoMode * Mode, struct WindowSettings * Params)
 {
     // Get the device context attached to the window
-    WindowContext = GetDC(WindowhWnd);
-    if (WindowContext == NULL)
+    DeviceGet()->Context = GetDC(WindowhWnd);
+
+	if (DeviceGet()->Context == NULL)
     {
         MessageError("CreateContext", "Failed to get device context of window -- cannot create OpenGL context.");
         return;
     }
 
 	// Create device
-	DeviceCreate(WindowContext, Mode, Params);
+	DeviceCreate(DeviceGet(), Mode, Params);
 }
 
 
@@ -461,24 +455,23 @@ void Cleanup()
     WindowShowMouseCursor(true);
 
     // Destroy the device context
-    if (DeviceContextValid())
+	if (DeviceContextValid(DeviceGet()))
     {
 		// Unbind the context before destroying it
 		WindowSetActive(false);
 
-		DeviceDestroy();
+		DeviceDestroy(DeviceGet());
     }
 
-    if (WindowContext)
+	if (DeviceGet()->Context)
     {
-        ReleaseDC(WindowhWnd, WindowContext);
-        WindowContext = NULL;
+        ReleaseDC(WindowhWnd, DeviceGet()->Context);
+		DeviceGet()->Context = NULL;
     }
 
     // Set window open state to false
     WindowIsOpened = false;
 }
-
 
 ////////////////////////////////////////////////////////////
 /// Process a Win32 event
@@ -946,7 +939,7 @@ bool HasUnicodeSupport()
     ZeroMemory(&VersionInfo, sizeof(VersionInfo));
     VersionInfo.dwOSVersionInfoSize = sizeof(VersionInfo);
 
-    if (GetVersionEx(&VersionInfo))
+    if (GetVersionEx(&VersionInfo)) // deprecated
     {
         return VersionInfo.dwPlatformId == VER_PLATFORM_WIN32_NT;
     }

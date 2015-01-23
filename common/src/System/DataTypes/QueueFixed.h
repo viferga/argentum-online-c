@@ -46,7 +46,6 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Types.h>
-#include <System/Memory/General.h>
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -97,103 +96,22 @@ struct QueueFixedBase
 // Methods
 ////////////////////////////////////////////////////////////
 
-static inline void QueueFixedClearType(struct QueueFixedBase * Queue);
+void QueueFixedClearType(struct QueueFixedBase * Queue);
 
-static inline void * QueueFixedGetHeadType(struct QueueFixedBase * Queue, uint32 TypeSize);
+void * QueueFixedGetHeadType(struct QueueFixedBase * Queue, uint32 TypeSize);
 
-static inline void * QueueFixedGetTailType(struct QueueFixedBase * Queue, uint32 Size, uint32 TypeSize);
+void * QueueFixedGetTailType(struct QueueFixedBase * Queue, uint32 Size, uint32 TypeSize);
 
-static inline bool QueueFixedEmptyType(struct QueueFixedBase * Queue);
+bool QueueFixedEmptyType(struct QueueFixedBase * Queue);
 
-static inline bool QueueFixedFullType(struct QueueFixedBase * Queue, uint32 Size);
+bool QueueFixedFullType(struct QueueFixedBase * Queue, uint32 Size);
 
-static inline void QueueFixedPushType(struct QueueFixedBase * Queue, void * Element, uint32 Size, uint32 TypeSize);
+void QueueFixedPushType(struct QueueFixedBase * Queue, void * Element, uint32 Size, uint32 TypeSize);
 
-static inline void QueueFixedPopType(struct QueueFixedBase * Queue, uint32 Size);
+void QueueFixedPopType(struct QueueFixedBase * Queue, uint32 Size);
 
-static inline void * QueueFixedIteratorNextType(struct QueueFixedBase * Queue, void * Iterator, uint32 Size, uint32 TypeSize);
+void * QueueFixedIteratorNextType(struct QueueFixedBase * Queue, void * Iterator, uint32 Size, uint32 TypeSize);
 
-static inline void * QueueFixedIteratorPrevType(struct QueueFixedBase * Queue, void * Iterator, uint32 Size, uint32 TypeSize);
-
-////////////////////////////////////////////////////////////
-// Inline
-////////////////////////////////////////////////////////////
-
-static inline void QueueFixedClearType(struct QueueFixedBase * Queue)
-{
-	Queue->Current = Queue->Count = 0;
-}
-
-static inline void * QueueFixedGetHeadType(struct QueueFixedBase * Queue, uint32 TypeSize)
-{
-	return (void*)((uint32)(&Queue->Buffer[0]) + (Queue->Current * TypeSize));
-}
-
-static inline void * QueueFixedGetTailType(struct QueueFixedBase * Queue, uint32 Size, uint32 TypeSize)
-{
-	return (void*)((uint32)(&Queue->Buffer[0]) + (((Queue->Current + Queue->Count) % Size) * TypeSize));
-}
-
-static inline bool QueueFixedEmptyType(struct QueueFixedBase * Queue)
-{
-	return (Queue->Count == 0);
-}
-
-static inline bool QueueFixedFullType(struct QueueFixedBase * Queue, uint32 Size)
-{
-	return (Queue->Count == Size);
-}
-
-static inline void QueueFixedPushType(struct QueueFixedBase * Queue, void * Element, uint32 Size, uint32 TypeSize)
-{
-	if (Queue->Count < Size)
-	{
-		void * Dest = QueueFixedGetTailType(Queue, Size, TypeSize);
-
-		// Copy into vector
-		MemoryCopy(Dest, Element, TypeSize);
-
-		// Increment current size
-		++Queue->Count;
-	}
-}
-
-static inline void QueueFixedPopType(struct QueueFixedBase * Queue, uint32 Size)
-{
-	if (Queue->Count > 0)
-	{
-		--Queue->Count;
-
-		Queue->Current = (++Queue->Current) % Size;
-	}
-}
-
-static inline void * QueueFixedIteratorNextType(struct QueueFixedBase * Queue, void * Iterator, uint32 Size, uint32 TypeSize)
-{
-	void * IteratorNext = (void*)((uint32)(Iterator) + TypeSize);
-
-	if ((uint32)(IteratorNext) < (uint32)(&Queue->Buffer[0]) + (Size * TypeSize))
-	{
-		return IteratorNext;
-	}
-	else
-	{
-		return (void*)&Queue->Buffer[0];
-	}
-}
-
-static inline void * QueueFixedIteratorPrevType(struct QueueFixedBase * Queue, void * Iterator, uint32 Size, uint32 TypeSize)
-{
-	void * IteratorPrev = (void*)((uint32)(Iterator) - TypeSize);
-
-	if ((uint32)(IteratorPrev) < (uint32)(&Queue->Buffer[0]))
-	{
-		return (void*)((uint32)(&Queue->Buffer[0]) + (Size * TypeSize));
-	}
-	else
-	{
-		return IteratorPrev;
-	}
-}
+void * QueueFixedIteratorPrevType(struct QueueFixedBase * Queue, void * Iterator, uint32 Size, uint32 TypeSize);
 
 #endif // SYSTEM_DATATYPES_QUEUE_FIXED_H

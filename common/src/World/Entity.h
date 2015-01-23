@@ -35,6 +35,7 @@
 
 #include <Math/Geometry/Bounding/Box.h>
 #include <Math/Geometry/Bounding/Sphere.h>
+#include <Math/Geometry/Bounding/Frustum.h>
 #include <Math/Geometry/Matrix.h>
 #include <Math/Geometry/Vector.h>
 #include <Math/Geometry/Quaternion.h>

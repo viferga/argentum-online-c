@@ -169,13 +169,16 @@ void OctreeUpdate(struct OctreeType * Octree, float ElapsedTime)
 	{
 		ListIterator Iterator;
 		struct EntityType * EntityRef;
+		struct ComponentType * Collision;
+		struct ComponentCollisionType * CollisionType;
 
 		ListForEach(Octree->EntityRefList, Iterator)
 		{
 			EntityRef = ListItData(Iterator, struct EntityType *);
+			Collision = EntityComponentCollision(EntityRef);
+			CollisionType = ComponentTypeCollision(Collision);
 
-			// todo:
-			// EntityUpdate(EntityRef, ElapsedTime);
+			CollisionType->Update(EntityRef, ElapsedTime);
 		}
 	}
 }
@@ -207,11 +210,7 @@ void OctreeSpawnEntity(struct OctreeType * Octree)
 
 			for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
 			{
-				
-
-				uint32 Result = BoundingBoxCollision(Octree->Child[i]->Box, EntityRef->Box);
-				
-				if (Result == BOUNDING_BOX_INSIDE || Result == BOUNDING_BOX_OVERLAP)
+				if (EntityCollisionComponentCollide(EntityRef, (struct ComponentCollisionData *)Octree->Child[i]->Box, COMPONENT_DATA_COLLISION_BOX))
 				{
 					ListPushBack(Octree->Child[i]->EntityRefList, EntityRef);
 					break;
@@ -375,9 +374,7 @@ void OctreeAddEntity(struct OctreeType * Octree, struct EntityType * Entity)
 
 		for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
 		{
-			uint32 Result = BoundingBoxCollision(Octree->Child[i]->Box, Entity->Box);
-
-			if (Result == BOUNDING_BOX_INSIDE || Result == BOUNDING_BOX_OVERLAP)
+			if (EntityCollisionComponentCollide(Entity, (struct ComponentCollisionData *)Octree->Child[i]->Box, COMPONENT_DATA_COLLISION_BOX))
 			{
 				OctreeAddEntity(Octree->Child[i], Entity);
 				break;
@@ -402,9 +399,7 @@ void OctreeRemoveEntity(struct OctreeType * Octree, struct EntityType * Entity)
 
 		for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
 		{
-			uint32 Result = BoundingBoxCollision(Octree->Child[i]->Box, Entity->Box);
-
-			if (Result == BOUNDING_BOX_INSIDE || Result == BOUNDING_BOX_OVERLAP)
+			if (EntityCollisionComponentCollide(Entity, (struct ComponentCollisionData *)Octree->Child[i]->Box, COMPONENT_DATA_COLLISION_BOX))
 			{
 				OctreeRemoveEntity(Octree->Child[i], Entity);
 				break;
@@ -451,14 +446,20 @@ void OctreeGetPotentialCollisions(struct OctreeType * Octree, List EntityRefList
 		{
 			uint32 i;
 
+			struct ComponentTransformData * Transform = ComponentDataTransform(EntityComponentTransform(Entity));
+
 			for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
 			{
-				// uint32 Result = BoudingBoxCollisionSphere(Octree->Box, Entity->ViewArea);
-				uint32 Result = BoundingBoxCollisionCube(Octree->Box,
-														&Entity->ViewArea->Center,
-														Entity->ViewArea->Radius);
-				
-				if (Result == BOUNDING_BOX_INSIDE || Result == BOUNDING_BOX_OVERLAP)
+				struct BoundingSphere Sphere;
+
+				// Copy radius
+				Sphere.Radius = BOUNDING_AREA_VIEW_RADIUS;
+
+				// Copy center
+				Vector3fCopy(&Sphere.Center, &Transform->Position);
+
+				// Check collision
+				if (EntityCollisionComponentCollide(Entity, (struct ComponentCollisionData *)(&Sphere), COMPONENT_DATA_COLLISION_SPHERE))
 				{
 					OctreeGetPotentialCollisions(Octree->Child[i], EntityRefList, Entity);
 				}

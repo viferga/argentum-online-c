@@ -67,7 +67,7 @@ void ProtocolInitialize()
 	SocketHelperInitialize();
 
 	// Set network status
-	NetworkConnection.Status = NETWORK_STATUS_INITIALIZED;
+	NetworkConnection.State = NETWORK_STATUS_INITIALIZED;
 }
 
 ////////////////////////////////////////////////////////////
@@ -75,7 +75,7 @@ void ProtocolInitialize()
 ////////////////////////////////////////////////////////////
 void ProtocolDestroy()
 {
-	if (NetworkConnection.Status != NETWORK_STATUS_DESTROYED)
+	if (NetworkConnection.State != NETWORK_STATUS_DESTROYED)
 	{
 		// Clean the socket helper from Win32
 		SocketHelperCleanup();
@@ -87,7 +87,7 @@ void ProtocolDestroy()
 ////////////////////////////////////////////////////////////
 uint32 ProtocolGetStatus()
 {
-	return NetworkConnection.Status;
+	return NetworkConnection.State;
 }
 
 ////////////////////////////////////////////////////////////
@@ -95,7 +95,7 @@ uint32 ProtocolGetStatus()
 ////////////////////////////////////////////////////////////
 void ProtocolConnect()
 {
-	if (NetworkConnection.Status != NETWORK_STATUS_CONNECTED)
+	if (NetworkConnection.State != NETWORK_STATUS_CONNECTED)
 	{
 		// Try to connect
 		if (SocketConnect(&NetworkConnection.Socket, NETWORK_CONNECTION_PORT, NETWORK_CONNECTION_IP, 5.0f) == Done)
@@ -107,7 +107,7 @@ void ProtocolConnect()
 			// ...
 
 			// Connected
-			NetworkConnection.Status = NETWORK_STATUS_CONNECTED;
+			NetworkConnection.State = NETWORK_STATUS_CONNECTED;
 
 			// Launch the thread
 			ThreadLaunch(&NetworkConnection.SocketThread, (FuncType)&ProtocolListen, NULL);
@@ -131,7 +131,7 @@ void ProtocolConnect()
 ////////////////////////////////////////////////////////////
 bool ProtocolDisconnect()
 {
-	if (NetworkConnection.Status == NETWORK_STATUS_CONNECTED)
+	if (NetworkConnection.State == NETWORK_STATUS_CONNECTED)
 	{
 		if (SocketClose(&NetworkConnection.Socket) == Done)
 		{
@@ -142,7 +142,7 @@ bool ProtocolDisconnect()
 			ThreadTerminate(&NetworkConnection.SocketThread);
 
 			// Update connection status
-			NetworkConnection.Status = NETWORK_STATUS_DISCONNECTED;
+			NetworkConnection.State = NETWORK_STATUS_DISCONNECTED;
 
 			return true;
 		}
@@ -156,7 +156,7 @@ bool ProtocolDisconnect()
 ////////////////////////////////////////////////////////////
 void ProtocolListen()
 {
-	while (NetworkConnection.Status == NETWORK_STATUS_CONNECTED)
+	while (NetworkConnection.State == NETWORK_STATUS_CONNECTED)
 	{
 		// Socket incoming buffer
 		uint8 Buffer[NETWORK_CONNECTION_SOCKET_MAX_SIZE];
@@ -199,7 +199,7 @@ void ProtocolListen()
 				ProtocolDisconnect();
 
 				// Set error status
-				NetworkConnection.Status = NETWORK_STATUS_ERROR;
+				NetworkConnection.State = NETWORK_STATUS_ERROR;
 				break;
 			}
 		}
@@ -301,7 +301,7 @@ uint32 ProtocolPacketGetSize()
 			break;
 		}
 	}
-	
+
 
 	// If invalid type or code
 	return NETWORK_PACKET_INVALID_SIZE;
@@ -397,7 +397,7 @@ bool ProtocolPacketCheckSize()
 					return (Size == (Length + 1));
 				}
 			}
-		
+
 			break;
 		}
 
@@ -636,7 +636,7 @@ bool ProtocolHandleData()
 				{
 					return PacketHandleLogoutAccountAck();
 				}
-		
+
 				case NETWORK_CODE_LOG_OUT_PLAYER :
 				{
 					return PacketHandleLogoutPlayerAck();
@@ -653,7 +653,7 @@ bool ProtocolHandleData()
 			switch (NetworkConnection.Incoming.Header.Code)
 			{
 				// todo: improve packet flow
-				
+
 				// setup:
 				// client	<--->	server
 				//
@@ -671,7 +671,7 @@ bool ProtocolHandleData()
 				//			<---	update		: (entity) update position, rotation
 				//			<---	modify		: (entity) update properties
 				//			<---	destroy		: (entity) destructor
-				//					
+				//
 
 				case NETWORK_CODE_WORLD_LOAD :
 				{
@@ -761,7 +761,7 @@ bool PacketHandleLoginPlayerAck()
 	AccountUnload();
 
 	// NetworkConnection.Incoming.Packet.LoginPlayerAck.Player.Index
-	
+
 	// Write MOTD into console
 	ChatAddLine((char*)&NetworkConnection.Incoming.Packet.LoginPlayerAck.Motd[0]);
 
@@ -787,9 +787,18 @@ bool PacketHandleLogoutPlayerAck()
 
 bool PacketHandleWorldLoad()
 {
-	// SceneManagerLoad(Index);
+	// TODO
 
-	return true;
+	// Load the scene
+	//if (SceneManagerLoad(NetworkConnection.Incoming.Packet.WorldLoad.Index))
+	{
+		// Send ack
+		ProtocolSendData(NETWORK_TYPE_WORLD, NETWORK_CODE_WORLD_LOAD);
+
+		return true;
+	}
+
+	return false;
 }
 
 bool PacketHandleWorldCreate()
@@ -817,7 +826,7 @@ bool PacketHandleWorldDestroy()
 
 bool PacketHandleTalkPublicAck()
 {
-	// Write menssage into console
+	// Write message into console
 	ChatAddLine((char*)&NetworkConnection.Incoming.Packet.TalkDefault.Text[0]);
 
 	return true;
@@ -836,7 +845,7 @@ void ProtocolSendData(uint8 Type, uint8 Code)
 	NetworkConnection.Outgoing.Header.Preamble	= NETWORK_PARSER_PREAMBLE;
 	NetworkConnection.Outgoing.Header.Type		= Type;
 	NetworkConnection.Outgoing.Header.Code		= Code;
-	
+
 	Size = ProtocolPacketGetSize();
 
 	if (Size != NETWORK_PACKET_INVALID_SIZE && Size <= NETWORK_PACKET_DATA_LENGTH)
@@ -893,7 +902,7 @@ void PacketSendLoginAccount()
 ///  Protocol packet player login sender
 ////////////////////////////////////////////////////////////
 void PacketSendLoginPlayer()
-{	
+{
 	if (UserGetData()->Account.PlayerLogged < ACCOUNT_PLAYER_MAX_SIZE)
 	{
 		// Set the packet data

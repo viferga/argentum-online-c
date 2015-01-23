@@ -166,10 +166,10 @@ struct EntityType * PointCreate(struct EntityType * Entity)
 		BaseData->Size = POINT_SIZE_DEFAULT;
 
 		// Set default bounding sphere size
-		CollisionData->Sphere.Radius = POINT_SIZE_DEFAULT;
+		CollisionData->Sphere->Radius = POINT_SIZE_DEFAULT;
 
 		// Set default bounding sphere position
-		Vector3fCopy(&CollisionData->Sphere.Center, &TransformData->Position);
+		Vector3fCopy(&CollisionData->Sphere->Center, &TransformData->Position);
 
 		// Create render component
 		#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)

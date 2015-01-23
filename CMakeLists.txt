@@ -67,9 +67,9 @@ set(PROJECT_NAME "Argentum Online C")
 
 set(PROJECT_RELEASE_LEVEL_ALPHA		0xA)	# For internal use
 set(PROJECT_RELEASE_LEVEL_BETA		0xB)	# For internal use
-set(PROJECT_RELEASE_LEVEL_GAMMA	0xC)	# For release candidates
-set(PROJECT_RELEASE_LEVEL_FINAL 		0xF)	# For final release
-set(PROJECT_RELEASE_SERIAL				0x0)
+set(PROJECT_RELEASE_LEVEL_GAMMA		0xC)	# For release candidates
+set(PROJECT_RELEASE_LEVEL_FINAL 	0xF)	# For final release
+set(PROJECT_RELEASE_SERIAL			0x0)
 
 set(PROJECT_VERSION_MAJOR 0x0 CACHE STRING "Version (major) of ${PROJECT_NAME}")
 set(PROJECT_VERSION_MINOR 0x1 CACHE STRING "Version (minor) of ${PROJECT_NAME}")

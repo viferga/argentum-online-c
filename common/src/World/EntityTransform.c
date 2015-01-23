@@ -37,7 +37,7 @@ const struct ComponentTransformType ComponentTransformAttr = {
 	TypeInit(Scale, &EntityTransformScale),
 	TypeInit(Orient, &EntityTransformOrient),
 	TypeInit(Rotate, &EntityTransformRotate),
-	TypeInit(Matrix, &EntityTransfromWorldMatrix)
+	TypeInit(Matrix, &EntityTransformWorldMatrix)
 };
 
 const struct ComponentImplType ComponentTransformImpl = {

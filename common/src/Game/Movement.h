@@ -57,7 +57,7 @@ uint32 CharacterMove(uint32 Previous, uint8 Key, bool Pressed);
 ////////////////////////////////////////////////////////////
 /// Obtain entity spatial properties from movement type
 ////////////////////////////////////////////////////////////
-void CharacterMoveApply(uint32 Status, struct Vector3f * Velocity,
+void CharacterMoveApply(uint32 State, struct Vector3f * Velocity,
 						struct Vector3f * Orientation, struct Vector3f * Rotation);
 
 #endif // GAME_MOVEMENT_H

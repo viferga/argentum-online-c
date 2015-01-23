@@ -73,11 +73,6 @@ void EntityCollisionBoxDestroy(struct EntityType * Entity);
 void EntityCollisionBoxUpdate(struct EntityType * Entity, float ElapsedTime);
 
 ////////////////////////////////////////////////////////////
-/// Check collision of a bounding box component
-////////////////////////////////////////////////////////////
-bool EntityCollisionBoxCollide(struct EntityType * Entity, struct EntityType * Target);
-
-////////////////////////////////////////////////////////////
 /// Create a bounding sphere component
 ////////////////////////////////////////////////////////////
 struct EntityType * EntityCollisionSphereCreate(struct EntityType * Entity);
@@ -93,8 +88,13 @@ void EntityCollisionSphereDestroy(struct EntityType * Entity);
 void EntityCollisionSphereUpdate(struct EntityType * Entity, float ElapsedTime);
 
 ////////////////////////////////////////////////////////////
-/// Check collision of a bounding sphere component
+/// Check collision against collider of a bounding volume component
 ////////////////////////////////////////////////////////////
-bool EntityCollisionSphereCollide(struct EntityType * Entity, struct EntityType * Target);
+bool EntityCollisionComponentCollide(struct EntityType * Entity, struct ComponentCollisionData * Collider, uinteger DataType);
+
+////////////////////////////////////////////////////////////
+/// Check collision of a bounding volume component
+////////////////////////////////////////////////////////////
+bool EntityCollisionCollide(struct EntityType * Entity, struct EntityType * Target);
 
 #endif // WORLD_ENTITY_COLLISION_H

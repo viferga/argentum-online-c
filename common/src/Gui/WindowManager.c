@@ -109,7 +109,9 @@ struct GuiWindow * GuiGetWindow(char * WindowID)
 	{
 		if (Iterator->First->Type == GUI_WIDGET_FORM)
 		{
-			if (strncmp(Iterator->First->Name, WindowID, strlen(WindowID)) == 0)
+		    char * Name = Iterator->First->Name;
+
+			if (strncmp(Name, WindowID, strlen(WindowID)) == 0)
 			{
 				return Iterator;
 			}
@@ -378,7 +380,7 @@ void GuiUpdate(struct Event * EventData)
 								if (WindowItr->First->Enabled)
 								{
 									WindowList.Focused = WindowItr;
-									
+
 									// Play sound
 									SoundBufferPlay(GUI_FORM_SOUND_FOCUS, false, 0, 0, 0);
 									return;
@@ -419,7 +421,7 @@ void GuiUpdate(struct Event * EventData)
 					if (EventData->Key.Code == Tab)
 					{
 						struct GuiWidget * Iterator;
-						
+
 						if (WindowList.Focused->FocusWidget->Type == GUI_WIDGET_TEXTBOX)
 						{
 							if (WindowList.Focused->FocusWidget->Next != NULL)
@@ -500,7 +502,7 @@ void GuiUpdate(struct Event * EventData)
 					{
 						struct GuiWidget * Widget = WindowList.Focused->FocusWidget;
 						struct GuiTextBox * TextBox = &Widget->Attributes.TextBox;
-						
+
 						if (EventData->Key.Code == Left)
 						{
 							if (EventData->Key.Shift)

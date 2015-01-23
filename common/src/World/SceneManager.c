@@ -28,8 +28,10 @@
 ////////////////////////////////////////////////////////////
 #include <System/DataTypes/List.h>
 #include <System/DataTypes/Set.h>
+
 #include <Game/Tick.h>
-#include <World/EntityManager.h>
+
+#include <World/SceneManager.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -74,8 +76,29 @@ struct SceneActionQueueType
 };
 
 ////////////////////////////////////////////////////////////
+// Internal data
+////////////////////////////////////////////////////////////
+struct SceneType Scene; // I will improve it, I promise
+
+////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Create a scene in the manager from given index
+////////////////////////////////////////////////////////////
+bool SceneManagerCreate(uint32 Index)
+{
+	return SceneLoad(&Scene, Index);
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy a scene from the manager
+////////////////////////////////////////////////////////////
+void SceneManagerDestroy(uint32 Index)
+{
+	SceneDestroy(&Scene);
+}
 
 struct SceneActionQueueType * SceneManagerActionQueueCreate(uint32 Type)
 {
@@ -146,6 +169,8 @@ void SceneManagerEventAckAttach(struct SceneActionQueueType * ActionQueue,
 
 TickFuncRet SceneActionEventHandler(TickData Data)
 {
+	// TODO
+	/*
 	struct SceneActionQueueType * ActionQueue = (struct SceneActionQueueType *)Data;
 
 	ListIterator ActionIterator;
@@ -201,6 +226,8 @@ TickFuncRet SceneActionEventHandler(TickData Data)
 	
 	// Destroy lists
 	ListDestroy(UpdateEntityList);
+
+	*/
 
 	return NULL;
 }

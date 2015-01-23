@@ -241,33 +241,33 @@ uint32 CharacterMove(uint32 Previous, uint8 Key, bool Pressed)
 ////////////////////////////////////////////////////////////
 /// Obtain entity spatial properties from movement type
 ////////////////////////////////////////////////////////////
-void CharacterMoveApply(uint32 Status, struct Vector3f * Velocity,
+void CharacterMoveApply(uint32 State, struct Vector3f * Velocity,
 						struct Vector3f * Orientation, struct Vector3f * Rotation)
 {
 	float Forward, Heading, Pitch;
 
 	Forward = Heading = Pitch = 0.0f;
 
-	if (!CharacterMovementIs(Status, MoveNot))
+	if (!CharacterMovementIs(State, MoveNot))
 	{
-		if (CharacterMovementCheck(Status, MoveUp))
+		if (CharacterMovementCheck(State, MoveUp))
 		{
 			Forward = MOVEMENT_FORWARD_SPEED;
 			Pitch = -MOVEMENT_ROLLING_SPEED;
 		}
 
-		if (CharacterMovementCheck(Status, MoveRight))
+		if (CharacterMovementCheck(State, MoveRight))
 		{
 			Heading = -MOVEMENT_HEADING_SPEED;
 		}
 
-		if (CharacterMovementCheck(Status, MoveDown))
+		if (CharacterMovementCheck(State, MoveDown))
 		{
 			Forward = -MOVEMENT_FORWARD_SPEED;
 			Pitch = MOVEMENT_ROLLING_SPEED;
 		}
 
-		if (CharacterMovementCheck(Status, MoveLeft))
+		if (CharacterMovementCheck(State, MoveLeft))
 		{
 			Heading = MOVEMENT_HEADING_SPEED;
 		}

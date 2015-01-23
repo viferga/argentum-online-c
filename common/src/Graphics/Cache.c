@@ -75,7 +75,7 @@ void CacheInitialize(struct CacheType * Cache, uinteger Size)
 {
 	if (Cache->Fast && Cache->FastBase)
 	{
-		DeviceExt()->wglFreeMemoryNV(Cache->FastBase);
+		DeviceGetExt()->wglFreeMemoryNV(Cache->FastBase);
 	}
 
 	if (Cache->Base)
@@ -104,7 +104,7 @@ void CacheInitialize(struct CacheType * Cache, uinteger Size)
 
 			if (Cache->Fast && DeviceGetInfo()->Support.VARFence)
 			{
-				Cache->FastBase = (uint8*)DeviceExt()->wglAllocateMemoryNV(Size, 0.0f, 0.0f, 1.0f);
+				Cache->FastBase = (uint8*)DeviceGetExt()->wglAllocateMemoryNV(Size, 0.0f, 0.0f, 1.0f);
 
 				if (!Cache->FastBase)
 				{
@@ -132,12 +132,12 @@ void CacheClear(struct CacheType * Cache)
 		{
 			if (Cache->Fast)
 			{
-				if (!DeviceExt()->glTestFenceNV(Object->Fence))
+				if (!DeviceGetExt()->glTestFenceNV(Object->Fence))
 				{
-					DeviceExt()->glFinishFenceNV(Object->Fence);
+					DeviceGetExt()->glFinishFenceNV(Object->Fence);
 				}
 
-				DeviceExt()->glDeleteFencesNV(1, &Object->Fence);
+				DeviceGetExt()->glDeleteFencesNV(1, &Object->Fence);
 			}
 
 			if (Object->Owner)
@@ -195,12 +195,12 @@ struct CacheObjectType * CacheAllocateImpl(struct CacheType * Cache, uinteger Si
 
 	if (Cache->Fast)
 	{
-		if (!DeviceExt()->glTestFenceNV(Cache->Rover->Fence))
+		if (!DeviceGetExt()->glTestFenceNV(Cache->Rover->Fence))
 		{
-			DeviceExt()->glFinishFenceNV(Cache->Rover->Fence);
+			DeviceGetExt()->glFinishFenceNV(Cache->Rover->Fence);
 		}
 
-		DeviceExt()->glDeleteFencesNV(1, &Cache->Rover->Fence);
+		DeviceGetExt()->glDeleteFencesNV(1, &Cache->Rover->Fence);
 	}
 
 	if (Cache->Rover->Owner)
@@ -214,12 +214,12 @@ struct CacheObjectType * CacheAllocateImpl(struct CacheType * Cache, uinteger Si
 
 		if (Cache->Fast)
 		{
-			if (!DeviceExt()->glTestFenceNV(Cache->Rover->Fence))
+			if (!DeviceGetExt()->glTestFenceNV(Cache->Rover->Fence))
 			{
-				DeviceExt()->glFinishFenceNV(Cache->Rover->Fence);
+				DeviceGetExt()->glFinishFenceNV(Cache->Rover->Fence);
 			}
 
-			DeviceExt()->glDeleteFencesNV(1, &Cache->Rover->Fence);
+			DeviceGetExt()->glDeleteFencesNV(1, &Cache->Rover->Fence);
 		}
 
 		if (Cache->Rover->Owner)
@@ -250,7 +250,7 @@ struct CacheObjectType * CacheAllocateImpl(struct CacheType * Cache, uinteger Si
 
 	if (Cache->Fast)
 	{
-		DeviceExt()->glGenFencesNV(1, &Object->Fence);
+		DeviceGetExt()->glGenFencesNV(1, &Object->Fence);
 	}
 
 	if (Cache->Wrapped)
@@ -325,7 +325,7 @@ void CacheDestroy(struct CacheType * Cache)
 {
 	if (Cache->Fast && Cache->FastBase)
 	{
-		DeviceExt()->wglFreeMemoryNV(Cache->FastBase);
+		DeviceGetExt()->wglFreeMemoryNV(Cache->FastBase);
 	}
 
 	if (Cache->Base)

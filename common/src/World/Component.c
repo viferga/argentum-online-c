@@ -43,6 +43,7 @@ struct ComponentDataTypeInfo
 		{ COMPONENT_TYPE_COLLISION },				//< COMPONENT_DATA_COLLISION
 		{ COMPONENT_TYPE_COLLISION },				//< COMPONENT_DATA_COLLISION_BOX
 		{ COMPONENT_TYPE_COLLISION },				//< COMPONENT_DATA_COLLISION_SPHERE
+		{ COMPONENT_TYPE_COLLISION },				//< COMPONENT_DATA_COLLISION_FRUSTUM
 		{ COMPONENT_TYPE_ANIMATION },				//< COMPONENT_DATA_ANIMATION
 		{ COMPONENT_TYPE_PHYSICS },					//< COMPONENT_DATA_PHYSICS
 		{ COMPONENT_TYPE_RENDER },					//< COMPONENT_DATA_RENDER
@@ -59,6 +60,7 @@ static uinteger ComponentDataSize[COMPONENT_DATA_SIZE] = {
 	sizeof(struct ComponentCollisionData) - 1,
 	sizeof(struct ComponentCollisionBoxData),
 	sizeof(struct ComponentCollisionSphereData),
+	sizeof(struct ComponentCollisionFrustumData),
 	sizeof(struct ComponentAnimationData) - 1,
 	sizeof(struct ComponentPhysicsData) - 1,
 	sizeof(struct ComponentRenderData) - 1,
@@ -103,6 +105,7 @@ struct ComponentTypesImpl
 		{ &ComponentCollisionImpl },				//< Generic collision component type
 		{ &ComponentCollisionBoxImpl },				//< Bounding box component type
 		{ &ComponentCollisionSphereImpl },			//< Bounding sphere component type
+		{ NULL },									//< Bounding frustum has not component type implementation
 		{ /*&ComponentAnimationImpl*/ NULL },		//< Animation component type
 		{ &ComponentPhysicsImpl },					//< Physics component type
 		{ /*&ComponentRenderImpl*/ NULL },			//< Render component type

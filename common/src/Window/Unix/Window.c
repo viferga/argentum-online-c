@@ -26,9 +26,12 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <System/Mutex.h>
+#include <System/Memory/General.h>
+
+#include <Graphics/Device.h>
+
 #include <Window/Window.h>
-#include <X11/keysym.h>
-#include <X11/extensions/Xrandr.h>
 
 ////////////////////////////////////////////////////////////
 /// Filter the events received by windows
@@ -43,27 +46,29 @@ static Bool CheckEvent(Display * Disp, XEvent * Event, XPointer UserData)
 ////////////////////////////////////////////////////////////
 // Static member data
 ////////////////////////////////////////////////////////////
-static int     WindowAttributeList[]  = { GLX_RGBA, GLX_DOUBLEBUFFER,
+static int WindowAttributeList[] = {
+    GLX_RGBA, GLX_DOUBLEBUFFER,
     GLX_RED_SIZE, 4,
     GLX_GREEN_SIZE, 4,
     GLX_BLUE_SIZE, 4,
-    GLX_DEPTH_SIZE, 24, /* TODO: so, check the sizes of the depth, r, g, b, and doublebuff, rgba, (etc..) and set it during the initialization */
-    None };
+    GLX_DEPTH_SIZE, 24, // TODO: so, check the sizes of the depth, r, g, b, and doublebuffer, rgba, (etc..) and set it during the initialization
+    0 };
+
 Window         WindowX11              = 0;      ///< X11 structure defining our window
-GLXContext     WindowGLContext        = NULL;   ///< OpenGL context attached to the window
+//GLXContext     WindowGLContext        = NULL;   ///< OpenGL context attached to the window
 Atom           WindowAtomClose        = 0;      ///< Atom used to identify the close event
 int            WindowOldVideoMode     = -1;     ///< Video mode in use before we switch to fullscreen
 Cursor         WindowHiddenCursor     = 0;      ///< As X11 doesn't provide cursor hidding, we must create a transparent one
-XIC            WindowInputContext     = NULL;   ///< Input context used to get unicode input in our window
+//XIC            WindowInputContext     = NULL;   ///< Input context used to get unicode input in our window
 bool           WindowKeyRepeat        = 0;      ///< Is the KeyRepeat feature enabled ?
 XEvent         WindowLastKeyReleaseEvent;       ///< Last key release event we received (needed for discarding repeated key events)
 bool           WindowFullscreen       = false;  ///< Show if the window is in fullscreen mode currently
 struct Event   WindowEvent			  = {{0}};	///< Window input
 Mutex          WindowEventMutex;                ///< Event input mutex
 bool           EventUpdated           = false;  ///< Check if the event was updated
-Display *      WindowDisp             = NULL;
-int            WindowScreen           = 0;
-XIM            WindowInputMethod      = NULL;
+//Display *      WindowDisp             = NULL;
+//int            WindowScreen           = 0;
+//XIM            WindowInputMethod      = NULL;
 unsigned long  WindowEventMask        = FocusChangeMask | ButtonPressMask | ButtonReleaseMask | ButtonMotionMask |
                                         PointerMotionMask | KeyPressMask | KeyReleaseMask | StructureNotifyMask |
                                         EnterWindowMask | LeaveWindowMask;
@@ -91,14 +96,14 @@ bool WindowCreate(struct VideoMode * Mode, char * Title, unsigned long WindowSty
     // Initialize the event mutex
     MutexInitialize(&WindowEventMutex);
 
-    WindowDisp = XOpenDisplay(NULL);
+    DeviceGet()->Context = XOpenDisplay(NULL);
 
-    if (WindowDisp)
+    if (DeviceGet()->Context)
     {
-        WindowScreen = DefaultScreen(WindowDisp);
+        DeviceGet()->Impl.Screen = DefaultScreen(DeviceGet()->Context);
 
         // Get the input method (XIM) object
-        WindowInputMethod = XOpenIM(WindowDisp, NULL, NULL, NULL);
+        DeviceGet()->Impl.InputMethod = XOpenIM(DeviceGet()->Context, NULL, NULL, NULL);
     }
     else
     {
@@ -109,8 +114,8 @@ bool WindowCreate(struct VideoMode * Mode, char * Title, unsigned long WindowSty
     // Compute position and size
     if (!bFullscreen)
     {
-        Left = (DisplayWidth(WindowDisp, WindowScreen)  - Mode->Width)  / 2;
-        Top  = (DisplayHeight(WindowDisp, WindowScreen) - Mode->Height) / 2;
+        Left = (DisplayWidth(DeviceGet()->Context, DeviceGet()->Impl.Screen)  - Mode->Width)  / 2;
+        Top  = (DisplayHeight(DeviceGet()->Context, DeviceGet()->Impl.Screen) - Mode->Height) / 2;
     }
     else
     {
@@ -126,16 +131,16 @@ bool WindowCreate(struct VideoMode * Mode, char * Title, unsigned long WindowSty
         SwitchToFullscreen(Mode);
 
     // Create the rendering context
-    Visual = glXChooseVisual(WindowDisp, DefaultScreen(WindowDisp), WindowAttributeList);
+    Visual = glXChooseVisual(DeviceGet()->Context, DefaultScreen(DeviceGet()->Context), WindowAttributeList);
 
     // Get the GLX version
-    glXQueryVersion(WindowDisp, &glxMajor, &glxMinor);
+    glXQueryVersion(DeviceGet()->Context, &glxMajor, &glxMinor);
     printf("GLX Version:    %d.%d\n", glxMajor, glxMinor);
 
     // Create the OpenGL context
-    WindowGLContext = glXCreateContext(WindowDisp, Visual, glXGetCurrentContext(), True);
+    DeviceGet()->GLContext = glXCreateContext(DeviceGet()->Context, Visual, glXGetCurrentContext(), True);
 
-    if (WindowGLContext == NULL)
+    if (DeviceGet()->GLContext == NULL)
     {
         MessageError("CreateContext", "Failed to create an OpenGL context for this window");
         return false;
@@ -146,13 +151,13 @@ bool WindowCreate(struct VideoMode * Mode, char * Title, unsigned long WindowSty
 
     // Define the window attributes
     Attributes.event_mask        = WindowEventMask;
-    Attributes.colormap          = XCreateColormap(WindowDisp, RootWindow(WindowDisp, Visual->screen), Visual->visual, AllocNone);
+    Attributes.colormap          = XCreateColormap(DeviceGet()->Context, RootWindow(DeviceGet()->Context, Visual->screen), Visual->visual, AllocNone);
     Attributes.border_pixel      = 0;
     Attributes.override_redirect = bFullscreen;
 
     // Create the window
-    WindowX11 = XCreateWindow(WindowDisp,
-                             RootWindow(WindowDisp, WindowScreen),
+    WindowX11 = XCreateWindow(DeviceGet()->Context,
+                             RootWindow(DeviceGet()->Context, DeviceGet()->Impl.Screen),
                              Left, Top,
                              WindowWidth, WindowHeight,
                              0,
@@ -167,12 +172,12 @@ bool WindowCreate(struct VideoMode * Mode, char * Title, unsigned long WindowSty
     }
 
     // Set the window's name
-    XStoreName(WindowDisp, WindowX11, Title);
+    XStoreName(DeviceGet()->Context, WindowX11, Title);
 
     // Set the window's style (tell the windows manager to change our window's decorations and functions according to the requested style)
     if (!bFullscreen)
     {
-        Atom WMHintsAtom = XInternAtom(WindowDisp, "_MOTIF_WM_HINTS", False);
+        Atom WMHintsAtom = XInternAtom(DeviceGet()->Context, "_MOTIF_WM_HINTS", False);
 
         if (WMHintsAtom)
         {
@@ -222,7 +227,7 @@ bool WindowCreate(struct VideoMode * Mode, char * Title, unsigned long WindowSty
                 Hints.Functions   |= MWM_FUNC_CLOSE;
             }
 
-            XChangeProperty(WindowDisp, WindowX11, WMHintsAtom, WMHintsAtom, 32, PropModeReplace, (const unsigned char*)(&Hints), 5);
+            XChangeProperty(DeviceGet()->Context, WindowX11, WMHintsAtom, WMHintsAtom, 32, PropModeReplace, (const unsigned char*)(&Hints), 5);
         }
 
         // This is a hack to force some windows managers to disable resizing
@@ -232,7 +237,7 @@ bool WindowCreate(struct VideoMode * Mode, char * Title, unsigned long WindowSty
             XSizeHints.flags      = PMinSize | PMaxSize;
             XSizeHints.min_width  = XSizeHints.max_width  = WindowWidth;
             XSizeHints.min_height = XSizeHints.max_height = WindowHeight;
-            XSetWMNormalHints(WindowDisp, WindowX11, &XSizeHints);
+            XSetWMNormalHints(DeviceGet()->Context, WindowX11, &XSizeHints);
         }
     }
 
@@ -240,25 +245,25 @@ bool WindowCreate(struct VideoMode * Mode, char * Title, unsigned long WindowSty
     WindowLastKeyReleaseEvent.type = -1;
 
     // Get the atom defining the close event
-    WindowAtomClose = XInternAtom(WindowDisp, "WM_DELETE_WINDOW", False);
-    XSetWMProtocols(WindowDisp, WindowX11, &WindowAtomClose, 1);
+    WindowAtomClose = XInternAtom(DeviceGet()->Context, "WM_DELETE_WINDOW", False);
+    XSetWMProtocols(DeviceGet()->Context, WindowX11, &WindowAtomClose, 1);
 
     // Create the input context
-    if (WindowInputMethod)
+    if (DeviceGet()->Impl.InputMethod)
     {
-        WindowInputContext = XCreateIC(WindowInputMethod,
+        DeviceGet()->Impl.InputContext = XCreateIC(DeviceGet()->Impl.InputMethod,
                                        XNClientWindow,  WindowX11,
                                        XNFocusWindow,   WindowX11,
                                        XNInputStyle,    XIMPreeditNothing  | XIMStatusNothing,
                                        NULL);
 
-        if (!WindowInputContext)
+        if (!DeviceGet()->Impl.InputContext)
             MessageError("WindowCreate", "Failed to create input context for window. TextEntered event won't be able to return unicode");
     }
 
     // Show the window
-    XMapWindow(WindowDisp, WindowX11);
-    XFlush(WindowDisp);
+    XMapWindow(DeviceGet()->Context, WindowX11);
+    XFlush(DeviceGet()->Context);
 
     // Create the hiden cursor
     CreateHiddenCursor();
@@ -266,20 +271,28 @@ bool WindowCreate(struct VideoMode * Mode, char * Title, unsigned long WindowSty
     WindowSetActive(true);
 
     // Check if it has direct rendering support
-    if (glXIsDirect(WindowDisp, WindowGLContext) == True)
+    if (glXIsDirect(DeviceGet()->Context, DeviceGet()->GLContext) == True)
         printf("DRI:            Direct rendering is enabled\n");
     else
         printf("DRI:            No Direct rendering available\n");
 
     // Flush the commands queue
-     XFlush(WindowDisp);
+     XFlush(DeviceGet()->Context);
 
     // In fullscreen mode, we must grab keyboard and mouse inputs
     if (bFullscreen)
     {
-        XGrabPointer(WindowDisp, WindowX11, true, 0, GrabModeAsync, GrabModeAsync, WindowX11, None, CurrentTime);
-        XGrabKeyboard(WindowDisp, WindowX11, true, GrabModeAsync, GrabModeAsync, CurrentTime);
+        XGrabPointer(DeviceGet()->Context, WindowX11, true, 0, GrabModeAsync, GrabModeAsync, WindowX11, None, CurrentTime);
+        XGrabKeyboard(DeviceGet()->Context, WindowX11, true, GrabModeAsync, GrabModeAsync, CurrentTime);
     }
+
+	// TODO: Refactorize the whole function
+
+	// Update video mode
+	DeviceGet()->VideoModePtr = Mode;
+
+	// Initialize device
+	DeviceInitialize(DeviceGet());
 
     return true;
 }
@@ -297,24 +310,24 @@ void WindowClose()
     CleanUp();
 
     // Destroy the input context
-    if (WindowInputContext)
+    if (DeviceGet()->Impl.InputContext)
     {
-        XDestroyIC(WindowInputContext);
+        XDestroyIC(DeviceGet()->Impl.InputContext);
     }
 
     // Destroy the window
     if (WindowX11)
     {
-        XDestroyWindow(WindowDisp, WindowX11);
-        XFlush(WindowDisp);
+        XDestroyWindow(DeviceGet()->Context, WindowX11);
+        XFlush(DeviceGet()->Context);
     }
 
     // Close the input method object
-    if (WindowInputMethod)
-        XCloseIM(WindowInputMethod);
+    if (DeviceGet()->Impl.InputMethod)
+        XCloseIM(DeviceGet()->Impl.InputMethod);
 
-    XCloseDisplay(WindowDisp);
-    WindowDisp = NULL;
+    XCloseDisplay(DeviceGet()->Context);
+    DeviceGet()->Context = NULL;
 }
 
 
@@ -342,10 +355,10 @@ void WindowProcessEvents()
 
     // If we don't do the XSync, the drawing and the
 	// registration of keyboard events will typically start lagging behind seriously
-    XSync(WindowDisp, False);
+    XSync(DeviceGet()->Context, False);
 
     // Process any event in the queue matching our window
-    while (XCheckIfEvent(WindowDisp, &Event, &CheckEvent, (XPointer)WindowX11))
+    while (XCheckIfEvent(DeviceGet()->Context, &Event, &CheckEvent, (XPointer)WindowX11))
     {
         // Detect repeated key events
         if ((Event.type == KeyPress) || (Event.type == KeyRelease))
@@ -357,13 +370,13 @@ void WindowProcessEvents()
                 // - KeyPress events are a little bit harder to handle: they depend on the EnableKeyRepeat state,
                 //   and we need to properly forward the first one.
                 char Keys[32];
-                XQueryKeymap(WindowDisp, Keys);
+                XQueryKeymap(DeviceGet()->Context, Keys);
                 if (Keys[Event.xkey.keycode >> 3] & (1 << (Event.xkey.keycode % 8)))
                 {
                     // KeyRelease event + key down = repeated event --> discard
                     if (Event.type == KeyRelease)
                     {
-                        memcpy(&WindowLastKeyReleaseEvent, &Event, sizeof(XEvent));
+                        MemoryCopy(&WindowLastKeyReleaseEvent, &Event, sizeof(XEvent));
                         continue;
                     }
 
@@ -411,8 +424,8 @@ void ProcessEvent(XEvent * WinEvent)
         case FocusIn :
         {
             // Update the input context
-            if (WindowInputContext)
-                XSetICFocus(WindowInputContext);
+            if (DeviceGet()->Impl.InputContext)
+                XSetICFocus(DeviceGet()->Impl.InputContext);
 
             MutexLock(&WindowEventMutex);
             WindowEvent.Type = GainedFocus;
@@ -425,8 +438,8 @@ void ProcessEvent(XEvent * WinEvent)
         case FocusOut :
         {
             // Update the input context
-            if (WindowInputContext)
-                XUnsetICFocus(WindowInputContext);
+            if (DeviceGet()->Impl.InputContext)
+                XUnsetICFocus(DeviceGet()->Impl.InputContext);
 
             MutexLock(&WindowEventMutex);
             WindowEvent.Type = LostFocus;
@@ -491,7 +504,7 @@ void ProcessEvent(XEvent * WinEvent)
                 if (XLookupString(&WinEvent->xkey, KeyBuffer, sizeof(KeyBuffer), NULL, &ComposeStatus))
                 {
                     WindowEvent.Type         = TextEntered;
-                    WindowEvent.Text.Unicode = (UInt32)KeyBuffer[0];
+                    WindowEvent.Text.Unicode = (uint32)KeyBuffer[0];
                 }
             }
 
@@ -617,8 +630,8 @@ void ProcessEvent(XEvent * WinEvent)
 ////////////////////////////////////////////////////////////
 void WindowDisplay()
 {
-    if (WindowX11 && WindowGLContext)
-        glXSwapBuffers(WindowDisp, WindowX11);
+    if (WindowX11 && DeviceGet()->GLContext)
+        glXSwapBuffers(DeviceGet()->Context, WindowX11);
 }
 
 ////////////////////////////////////////////////////////////
@@ -629,13 +642,13 @@ void WindowSetActive(bool Active)
 {
     if (Active)
     {
-        if (WindowX11 && WindowGLContext && (glXGetCurrentContext() != WindowGLContext))
-            glXMakeCurrent(WindowDisp, WindowX11, WindowGLContext);
+        if (WindowX11 && DeviceGet()->GLContext && (glXGetCurrentContext() != DeviceGet()->GLContext))
+            glXMakeCurrent(DeviceGet()->Context, WindowX11, DeviceGet()->GLContext);
     }
     else
     {
-        if (glXGetCurrentContext() == WindowGLContext)
-            glXMakeCurrent(WindowDisp, None, NULL);
+        if (glXGetCurrentContext() == DeviceGet()->GLContext)
+            glXMakeCurrent(DeviceGet()->Context, None, NULL);
     }
 }
 
@@ -655,35 +668,35 @@ void WindowUseVerticalSync(bool Enabled)
 ////////////////////////////////////////////////////////////
 void WindowShowMouseCursor(bool Show)
 {
-    XDefineCursor(WindowDisp, WindowX11, Show ? None : WindowHiddenCursor);
-    XFlush(WindowDisp);
+    XDefineCursor(DeviceGet()->Context, WindowX11, Show ? None : WindowHiddenCursor);
+    XFlush(DeviceGet()->Context);
 }
 
 ////////////////////////////////////////////////////////////
 /// Change the position of the mouse cursor
 ////////////////////////////////////////////////////////////
-void WindowSetCursorPosition(UInt32 Left, UInt32 Top)
+void WindowSetCursorPosition(uint32 Left, uint32 Top)
 {
-    XWarpPointer(WindowDisp, None, WindowX11, 0, 0, 0, 0, Left, Top);
-    XFlush(WindowDisp);
+    XWarpPointer(DeviceGet()->Context, None, WindowX11, 0, 0, 0, 0, Left, Top);
+    XFlush(DeviceGet()->Context);
 }
 
 ////////////////////////////////////////////////////////////
 /// Change the position of the window on screen
 ////////////////////////////////////////////////////////////
-void WindowSetPosition(Int32 Left, Int32 Top)
+void WindowSetPosition(int32 Left, int32 Top)
 {
-    XMoveWindow(WindowDisp, WindowX11, Left, Top);
-    XFlush(WindowDisp);
+    XMoveWindow(DeviceGet()->Context, WindowX11, Left, Top);
+    XFlush(DeviceGet()->Context);
 }
 
 ////////////////////////////////////////////////////////////
 /// Change the size of the window
 ////////////////////////////////////////////////////////////
-void WindowSetSize(UInt32 Width, UInt32 Height)
+void WindowSetSize(uint32 Width, uint32 Height)
 {
-    XResizeWindow(WindowDisp, WindowX11, Width, Height);
-    XFlush(WindowDisp);
+    XResizeWindow(DeviceGet()->Context, WindowX11, Width, Height);
+    XFlush(DeviceGet()->Context);
 }
 
 ////////////////////////////////////////////////////////////
@@ -692,28 +705,28 @@ void WindowSetSize(UInt32 Width, UInt32 Height)
 void WindowShow(bool State)
 {
     if (State)
-        XMapWindow(WindowDisp, WindowX11);
+        XMapWindow(DeviceGet()->Context, WindowX11);
     else
-        XUnmapWindow(WindowDisp, WindowX11);
+        XUnmapWindow(DeviceGet()->Context, WindowX11);
 
-    XFlush(WindowDisp);
+    XFlush(DeviceGet()->Context);
 }
 
 ////////////////////////////////////////////////////////////
 /// Change the window's icon
 ////////////////////////////////////////////////////////////
-void WindowSetIcon(UInt32 Width, UInt32 Height, UInt8 * Pixels)
+void WindowSetIcon(uint32 Width, uint32 Height, uint8 * Pixels)
 {
-    Int32 i, j, k;
-    UInt8 * IconPixels = (UInt8*)malloc(Width * Height * 4);
+    int32 i, j, k;
+    uint8 * IconPixels = (uint8*)MemoryAllocate(Width * Height * 4);
     Visual * DefVisual;
     unsigned int DefDepth;
     XImage * IconImage;
     Pixmap IconPixmap;
     XGCValues Values;
     GC IconGC;
-    Int32 Pitch;
-    static UInt8 * MaskPixels;
+    int32 Pitch;
+    static uint8 * MaskPixels;
     XWMHints * Hints;
     Pixmap MaskPixmap;
 
@@ -728,25 +741,25 @@ void WindowSetIcon(UInt32 Width, UInt32 Height, UInt8 * Pixels)
     }
 
     // Create the icon pixmap
-    DefVisual = DefaultVisual(WindowDisp, WindowScreen);
-    DefDepth  = DefaultDepth(WindowDisp, WindowScreen);
-    IconImage = XCreateImage(WindowDisp, DefVisual, DefDepth, ZPixmap, 0, (char*)IconPixels, Width, Height, 32, 0);
+    DefVisual = DefaultVisual(DeviceGet()->Context, DeviceGet()->Impl.Screen);
+    DefDepth  = DefaultDepth(DeviceGet()->Context, DeviceGet()->Impl.Screen);
+    IconImage = XCreateImage(DeviceGet()->Context, DefVisual, DefDepth, ZPixmap, 0, (char*)IconPixels, Width, Height, 32, 0);
     if (!IconImage)
     {
-        Delete(IconPixels);
+        MemoryDeallocate(IconPixels);
         MessageError("WindowSetIcon", "Failed to set the window's icon");
         return;
     }
 
-    IconPixmap = XCreatePixmap(WindowDisp, RootWindow(WindowDisp, WindowScreen), Width, Height, DefDepth);
-    IconGC = XCreateGC(WindowDisp, IconPixmap, 0, &Values);
-    XPutImage(WindowDisp, IconPixmap, IconGC, IconImage, 0, 0, 0, 0, Width, Height);
-    XFreeGC(WindowDisp, IconGC);
+    IconPixmap = XCreatePixmap(DeviceGet()->Context, RootWindow(DeviceGet()->Context, DeviceGet()->Impl.Screen), Width, Height, DefDepth);
+    IconGC = XCreateGC(DeviceGet()->Context, IconPixmap, 0, &Values);
+    XPutImage(DeviceGet()->Context, IconPixmap, IconGC, IconImage, 0, 0, 0, 0, Width, Height);
+    XFreeGC(DeviceGet()->Context, IconGC);
     XDestroyImage(IconImage);
 
     // Create the mask pixmap (must have 1 bit depth)
     Pitch = (Width + 7) / 8;
-    MaskPixels = (UInt8*)malloc(Pitch * Height);
+    MaskPixels = (uint8*)MemoryAllocate(Pitch * Height);
 
     for (j = 0; j < Height; ++j)
     {
@@ -756,27 +769,27 @@ void WindowSetIcon(UInt32 Width, UInt32 Height, UInt8 * Pixels)
             {
                 if (i * 8 + k < Width)
                 {
-                    UInt8 Opacity = (Pixels[(i * 8 + k + j * Width) * 4 + 3] > 0) ? 1 : 0;
+                    uint8 Opacity = (Pixels[(i * 8 + k + j * Width) * 4 + 3] > 0) ? 1 : 0;
                     MaskPixels[i + j * Pitch] |= (Opacity << k);
                 }
             }
         }
     }
 
-    MaskPixmap = XCreatePixmapFromBitmapData(WindowDisp, WindowX11, (char*)&MaskPixels[0], Width, Height, 1, 0, 1);
+    MaskPixmap = XCreatePixmapFromBitmapData(DeviceGet()->Context, WindowX11, (char*)&MaskPixels[0], Width, Height, 1, 0, 1);
 
     // Send our new icon to the window through the WMHints
     Hints = XAllocWMHints();
     Hints->flags       = IconPixmapHint | IconMaskHint;
     Hints->icon_pixmap = IconPixmap;
     Hints->icon_mask   = MaskPixmap;
-    XSetWMHints(WindowDisp, WindowX11, Hints);
+    XSetWMHints(DeviceGet()->Context, WindowX11, Hints);
     XFree(Hints);
 
-    XFlush(WindowDisp);
+    XFlush(DeviceGet()->Context);
 
-    Delete(IconPixels);
-    Delete(MaskPixels);
+    MemoryDeallocate(IconPixels);
+    MemoryDeallocate(MaskPixels);
 }
 
 ////////////////////////////////////////////////////////////
@@ -785,12 +798,12 @@ void WindowSetIcon(UInt32 Width, UInt32 Height, UInt8 * Pixels)
 void SwitchToFullscreen(struct VideoMode * Mode)
 {
     // Check if the XRandR extension is present
-    int Version;
+    int32 Version;
 
-    if (XQueryExtension(WindowDisp, "RANDR", &Version, &Version, &Version))
+    if (XQueryExtension(DeviceGet()->Context, "RANDR", &Version, &Version, &Version))
     {
         // Get the current configuration
-        XRRScreenConfiguration * Config = XRRGetScreenInfo(WindowDisp, RootWindow(WindowDisp, WindowScreen));
+        XRRScreenConfiguration * Config = XRRGetScreenInfo(DeviceGet()->Context, RootWindow(DeviceGet()->Context, DeviceGet()->Impl.Screen));
 
         if (Config)
         {
@@ -799,20 +812,20 @@ void SwitchToFullscreen(struct VideoMode * Mode)
             WindowOldVideoMode = XRRConfigCurrentConfiguration(Config, &CurrentRotation);
 
             // Get the available screen sizes
-            int NbSizes;
-            XRRScreenSize* Sizes = XRRConfigSizes(Config, &NbSizes);
+            int32 NbSizes;
+            XRRScreenSize * Sizes = XRRConfigSizes(Config, &NbSizes);
 
             if (Sizes && (NbSizes > 0))
             {
                 // Search a matching size
-                Int32 i;
+                int32 i;
 
                 for (i = 0; i < NbSizes; ++i)
                 {
                     if ((Sizes[i].width == (int)Mode->Width) && (Sizes[i].height == (int)Mode->Height))
                     {
                         // Switch to fullscreen mode
-                        XRRSetScreenConfig(WindowDisp, Config, RootWindow(WindowDisp, WindowScreen), i, CurrentRotation, CurrentTime);
+                        XRRSetScreenConfig(DeviceGet()->Context, Config, RootWindow(DeviceGet()->Context, DeviceGet()->Impl.Screen), i, CurrentRotation, CurrentTime);
 
                         // Set the fullscreen value
                         WindowFullscreen = true;
@@ -843,17 +856,17 @@ void SwitchToFullscreen(struct VideoMode * Mode)
 void CreateHiddenCursor()
 {
     // Create the cursor's pixmap (1x1 pixels)
-	Pixmap CursorPixmap = XCreatePixmap(WindowDisp, WindowX11, 1, 1, 1);
-    GC GraphicsContext = XCreateGC(WindowDisp, CursorPixmap, 0, NULL);
+	Pixmap CursorPixmap = XCreatePixmap(DeviceGet()->Context, WindowX11, 1, 1, 1);
+    GC GraphicsContext = XCreateGC(DeviceGet()->Context, CursorPixmap, 0, NULL);
     XColor Color = { 0, 0, 0, 0, DoRed | DoGreen | DoBlue, 0 };
-    XDrawPoint(WindowDisp, CursorPixmap, GraphicsContext, 0, 0);
-    XFreeGC(WindowDisp, GraphicsContext);
+    XDrawPoint(DeviceGet()->Context, CursorPixmap, GraphicsContext, 0, 0);
+    XFreeGC(DeviceGet()->Context, GraphicsContext);
 
     // Create the cursor, using the pixmap as both the shape and the mask of the cursor
-    WindowHiddenCursor = XCreatePixmapCursor(WindowDisp, CursorPixmap, CursorPixmap, &Color, &Color, 0, 0);
+    WindowHiddenCursor = XCreatePixmapCursor(DeviceGet()->Context, CursorPixmap, CursorPixmap, &Color, &Color, 0, 0);
 
     // We don't need the pixmap any longer, free it
-	XFreePixmap(WindowDisp, CursorPixmap);
+	XFreePixmap(DeviceGet()->Context, CursorPixmap);
 }
 
 
@@ -866,7 +879,7 @@ void CleanUp()
     if (WindowFullscreen)
     {
         // Get current screen info
-        XRRScreenConfiguration * Config = XRRGetScreenInfo(WindowDisp, RootWindow(WindowDisp, WindowScreen));
+        XRRScreenConfiguration * Config = XRRGetScreenInfo(DeviceGet()->Context, RootWindow(DeviceGet()->Context, DeviceGet()->Impl.Screen));
 
         if (Config)
         {
@@ -875,7 +888,7 @@ void CleanUp()
             XRRConfigCurrentConfiguration(Config, &CurrentRotation);
 
             // Reset the video mode
-            XRRSetScreenConfig(WindowDisp, Config, RootWindow(WindowDisp, WindowScreen), WindowOldVideoMode, CurrentRotation, CurrentTime);
+            XRRSetScreenConfig(DeviceGet()->Context, Config, RootWindow(DeviceGet()->Context, DeviceGet()->Impl.Screen), WindowOldVideoMode, CurrentRotation, CurrentTime);
 
             // Free the configuration instance
             XRRFreeScreenConfigInfo(Config);
@@ -889,10 +902,10 @@ void CleanUp()
     WindowShowMouseCursor(true);
 
     // Destroy the OpenGL context
-    if (WindowGLContext)
+    if (DeviceGet()->GLContext)
     {
-        glXDestroyContext(WindowDisp, WindowGLContext);
-        WindowGLContext = NULL;
+        glXDestroyContext(DeviceGet()->Context, DeviceGet()->GLContext);
+        DeviceGet()->GLContext = NULL;
     }
 }
 
@@ -1019,17 +1032,31 @@ enum KeyCode VirtualKeysym(KeySym Sym)
 ////////////////////////////////////////////////////////////
 void WindowGetEvent(struct Event * Copy)
 {
-    // NOTE: (see on Window/Win32/Window.c line: 1105)
     if (EventUpdated)
     {
         MutexLock(&WindowEventMutex);
 
-        memcpy(Copy, &WindowEvent, sizeof(struct Event));
+        MemoryCopy(Copy, &WindowEvent, sizeof(struct Event));
 
-        // memset(&WindowEvent, 0, sizeof(struct Event));
+        MutexUnlock(&WindowEventMutex);
+    }
+}
+
+////////////////////////////////////////////////////////////
+/// Clear the event struct from the window
+////////////////////////////////////////////////////////////
+void WindowClearEvent()
+{
+    if (EventUpdated)
+    {
+        MutexLock(&WindowEventMutex);
+
+        MemorySet(&WindowEvent, 0, sizeof(struct Event));
 
         MutexUnlock(&WindowEventMutex);
 
         EventUpdated = false;
     }
+
+    KeyboardClearEvents();
 }

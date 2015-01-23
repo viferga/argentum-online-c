@@ -42,17 +42,20 @@
 #define COMPONENT_DATA_COLLISION				0x02
 #define COMPONENT_DATA_COLLISION_BOX			0x03
 #define COMPONENT_DATA_COLLISION_SPHERE			0x04
-#define COMPONENT_DATA_ANIMATION				0x05
-#define COMPONENT_DATA_PHYSICS					0x06
-#define COMPONENT_DATA_RENDER					0x07
-#define COMPONENT_DATA_OCCLUSION				0x08
-#define COMPONENT_DATA_SOUND					0x09
+#define COMPONENT_DATA_COLLISION_FRUSTUM		0x05
+#define COMPONENT_DATA_ANIMATION				0x06
+#define COMPONENT_DATA_PHYSICS					0x07
+#define COMPONENT_DATA_RENDER					0x08
+#define COMPONENT_DATA_OCCLUSION				0x09
+#define COMPONENT_DATA_SOUND					0x0A
 
-#define COMPONENT_DATA_SIZE						0x0A
+#define COMPONENT_DATA_SIZE						0x0B
 
 #define COMPONENT_TYPE_COLLISION_IMPL_BOX		0x00
 #define COMPONENT_TYPE_COLLISION_IMPL_SPHERE	0x01
-#define COMPONENT_TYPE_COLLISION_IMPL_SIZE		0x02
+#define COMPONENT_TYPE_COLLISION_IMPL_FRUSTUM	0x02
+
+#define COMPONENT_TYPE_COLLISION_IMPL_SIZE		0x03
 
 static struct ComponentDataTypeInfo					//< Map between component data type id and its type id
 {
@@ -142,12 +145,17 @@ struct ComponentCollisionData
 
 struct ComponentCollisionBoxData
 {
-	struct BoundingBox			Box;
+	struct BoundingBox *		Box;
 };
 
 struct ComponentCollisionSphereData
 {
-	struct BoundingSphere		Sphere;
+	struct BoundingSphere *		Sphere;
+};
+
+struct ComponentCollisionFrustumData
+{
+	struct FrustumType *		Frustum;
 };
 
 struct ComponentAnimationData
@@ -460,6 +468,7 @@ struct ComponentType
 
 #	define ComponentDataCollisionBox(Component)		ComponentDataImplDecl(Component, Collision, Box)
 #	define ComponentDataCollisionSphere(Component)	ComponentDataImplDecl(Component, Collision, Sphere)
+#	define ComponentDataCollisionFrustum(Component)	ComponentDataImplDecl(Component, Collision, Frustum)
 
 ////////////////////////////////////////////////////////////
 // Methods

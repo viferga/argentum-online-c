@@ -83,7 +83,7 @@ void EntityTransformScale(struct EntityType * Entity, float x, float y, float z)
 ////////////////////////////////////////////////////////////
 /// Set world matrix of the entity
 ////////////////////////////////////////////////////////////
-void EntityTransfromWorldMatrix(struct EntityType * Entity, struct Matrix4f * WorldMatrix);
+void EntityTransformWorldMatrix(struct EntityType * Entity, struct Matrix4f * WorldMatrix);
 
 ////////////////////////////////////////////////////////////
 /// Update an entity

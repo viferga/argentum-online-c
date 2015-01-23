@@ -43,14 +43,11 @@ void OctreeRender(struct OctreeType * Octree, struct CameraType * Camera, bool D
 
 			ListForEach(Octree->EntityRefList, Iterator)
 			{
-				uint32 Result = FrustumCheckBoundingBox(&Camera->Frustum,
-										ListItData(Iterator, struct EntityType *)->Box,
-										FRUSTUM_OVERLAP_RIGHT | FRUSTUM_OVERLAP_LEFT |
-										FRUSTUM_OVERLAP_NEAR | FRUSTUM_OVERLAP_FAR);
+				struct EntityType * EntityRef = ListItData(Iterator, struct EntityType *);
 
-				if (Result == FRUSTUM_INSIDE || Result == FRUSTUM_OVERLAP)
+				if (EntityCollisionComponentCollide(EntityRef, (struct ComponentCollisionData *)(&Camera->Frustum), COMPONENT_DATA_COLLISION_FRUSTUM))
 				{
-					EntityRender(ListItData(Iterator, struct EntityType *));
+					EntityRender(EntityRef);
 				}
 			}
 		}

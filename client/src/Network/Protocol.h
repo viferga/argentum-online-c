@@ -62,7 +62,7 @@ struct ConnectionData
 	union IncomingPacketData	Incoming;			///< Incoming packet data
 	union OutgoingPacketData	Outgoing;			///< Outgoing packet data
 	struct SocketData			Socket;				///< Socket data
-	uint32						Status;				///< Connection status controller
+	uint32						State;				///< Connection status controller
 	Thread						SocketThread;		///< Protocol thread proc
 	Mutex						SocketMutexData;	///< Mutex for the socket proc
 

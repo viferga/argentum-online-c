@@ -26,13 +26,13 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-
-#include <Gui/Console.h>
-#include <Gui/TextBox.h>
-#include <Graphics/TextureRender.h>
-#include <Graphics/Font.h>
-#include <System/IOHelper.h>
 #include <System/Memory/General.h>
+#include <System/IOHelper.h>
+
+#include <Graphics/Font.h>
+#include <Graphics/TextureRender.h>
+
+#include <Gui/Widget.h>
 
 ////////////////////////////////////////////////////////////
 /// Create a console
