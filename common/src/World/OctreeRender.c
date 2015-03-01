@@ -31,64 +31,8 @@
 #include <Graphics/Device.h>
 
 ////////////////////////////////////////////////////////////
-/// Render octree from a specified camera point of view
+// Methods
 ////////////////////////////////////////////////////////////
-void OctreeRender(struct OctreeType * Octree, struct CameraType * Camera, bool Debug)
-{
-	if (Octree && Camera)
-	{
-		if (!OctreeHasChildren(Octree))
-		{
-			ListIterator Iterator;
-
-			ListForEach(Octree->EntityRefList, Iterator)
-			{
-				struct EntityType * EntityRef = ListItData(Iterator, struct EntityType *);
-
-				if (EntityCollisionComponentCollide(EntityRef, (struct ComponentCollisionData *)(&Camera->Frustum), COMPONENT_DATA_COLLISION_FRUSTUM))
-				{
-					EntityRender(EntityRef);
-				}
-			}
-		}
-		else
-		{
-			double Distance = 0.0f;
-
-			BoundingBoxLongestAxis(Octree->Box, &Distance);
-
-			if (FrustumCheckCube(&Camera->Frustum, &Octree->Box->Center, (float)Distance))
-			{
-				uint32 i;
-
-				for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
-				{
-					if (Octree->Child[i])
-					{
-						OctreeRender(Octree->Child[i], Camera, Debug);
-					}
-				}
-
-				if (Debug)
-				{
-					if (Octree->EntityRefList && !ListEmpty(Octree->EntityRefList))
-					{
-						// Render with red color
-						glColor3f(1.0f, 0.0f, 0.0f);
-					}
-					else
-					{
-						// Render with white color
-						glColor3f(1.0f, 1.0f, 1.0f);
-					}
-
-					OctreeRenderDebug(&Octree->Box->Center, (float)Distance * 0.5f);
-				}
-			}
-
-		}
-	}
-}
 
 ////////////////////////////////////////////////////////////
 /// Render bounding box of a octree
@@ -97,51 +41,124 @@ void OctreeRenderDebug(struct Vector3f * Center, float Radius)
 {
 	glLineWidth(2.0f);
 
-    glTranslatef(-Center->x, -Center->y, -Center->z);
+	glTranslatef(-Center->x, -Center->y, -Center->z);
 
 	glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
 	// Back
 	glBegin(GL_POLYGON);
-		glVertex3f(  Radius, -Radius, Radius );
-		glVertex3f(  Radius,  Radius, Radius );
-		glVertex3f( -Radius,  Radius, Radius );
-		glVertex3f( -Radius, -Radius, Radius );
+	glVertex3f(Radius, -Radius, Radius);
+	glVertex3f(Radius, Radius, Radius);
+	glVertex3f(-Radius, Radius, Radius);
+	glVertex3f(-Radius, -Radius, Radius);
 	glEnd();
-	 
+
 	// Right
 	glBegin(GL_POLYGON);
-		glVertex3f( Radius, -Radius, -Radius );
-		glVertex3f( Radius,  Radius, -Radius );
-		glVertex3f( Radius,  Radius,  Radius );
-		glVertex3f( Radius, -Radius,  Radius );
+	glVertex3f(Radius, -Radius, -Radius);
+	glVertex3f(Radius, Radius, -Radius);
+	glVertex3f(Radius, Radius, Radius);
+	glVertex3f(Radius, -Radius, Radius);
 	glEnd();
-	 
+
 	// Left
 	glBegin(GL_POLYGON);
-		glVertex3f( -Radius, -Radius,  Radius );
-		glVertex3f( -Radius,  Radius,  Radius );
-		glVertex3f( -Radius,  Radius, -Radius );
-		glVertex3f( -Radius, -Radius, -Radius );
+	glVertex3f(-Radius, -Radius, Radius);
+	glVertex3f(-Radius, Radius, Radius);
+	glVertex3f(-Radius, Radius, -Radius);
+	glVertex3f(-Radius, -Radius, -Radius);
 	glEnd();
-	 
+
 	// Top
 	glBegin(GL_POLYGON);
-		glVertex3f(  Radius,  Radius,  Radius );
-		glVertex3f(  Radius,  Radius, -Radius );
-		glVertex3f( -Radius,  Radius, -Radius );
-		glVertex3f( -Radius,  Radius,  Radius );
+	glVertex3f(Radius, Radius, Radius);
+	glVertex3f(Radius, Radius, -Radius);
+	glVertex3f(-Radius, Radius, -Radius);
+	glVertex3f(-Radius, Radius, Radius);
 	glEnd();
-	 
+
 	// Bottom
 	glBegin(GL_POLYGON);
-		glVertex3f(  Radius, -Radius, -Radius );
-		glVertex3f(  Radius, -Radius,  Radius );
-		glVertex3f( -Radius, -Radius,  Radius );
-		glVertex3f( -Radius, -Radius, -Radius );
+	glVertex3f(Radius, -Radius, -Radius);
+	glVertex3f(Radius, -Radius, Radius);
+	glVertex3f(-Radius, -Radius, Radius);
+	glVertex3f(-Radius, -Radius, -Radius);
 	glEnd();
 
 	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
-    glTranslatef(Center->x, Center->y, Center->z);
+	glTranslatef(Center->x, Center->y, Center->z);
 }
+
+////////////////////////////////////////////////////////////
+/// Render octree from a specified camera point of view
+////////////////////////////////////////////////////////////
+void OctreeRender(struct OctreeType * Octree, struct CameraType * Camera)
+{
+	if (Octree && Camera)
+	{
+		struct FrustumType Frustum;
+		
+		CameraGetFrustum(Camera, &Frustum);
+
+		if (!OctreeHasChildren(Octree))
+		{
+			ListIterator Iterator;
+
+			ListForEach(Octree->EntityIdRefList, Iterator)
+			{
+				struct EntityIdPairType * EntityPairRef = ListItDataPtr(Iterator, struct EntityIdPairType);
+
+				struct EntityType * EntityRef = EntityGet(EntityPairRef->Type, EntityPairRef->Id);
+
+				if (EntityCollisionComponentCollide(EntityRef, (struct ComponentCollisionData *)&Frustum, COMPONENT_DATA_COLLISION_FRUSTUM))
+				{
+					EntityRender(EntityRef);
+				}
+			}
+		}
+		else
+		{
+			uint32 Result = FrustumCheckBoundingBox(&Frustum, Octree->Box,
+				FRUSTUM_OVERLAP_TOP | FRUSTUM_OVERLAP_BOTTOM | FRUSTUM_OVERLAP_RIGHT |
+				FRUSTUM_OVERLAP_LEFT | FRUSTUM_OVERLAP_NEAR | FRUSTUM_OVERLAP_FAR);
+
+			// todo: check this
+			// if (Result & FRUSTUM_INSIDE || Result & FRUSTUM_OVERLAP)
+			{
+				uint32 i;
+
+				for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
+				{
+					if (Octree->Child[i])
+					{
+						OctreeRender(Octree->Child[i], Camera);
+					}
+				}
+
+				#if COMPILE_TYPE == DEBUG_MODE
+				{
+					double Radius = 0.0;
+					
+					BoundingBoxLongestAxis(Octree->Box, &Radius);
+
+					if (Octree->EntityIdRefList && !ListEmpty(Octree->EntityIdRefList))
+					{
+						// Render with red color if contains entities
+						glColor3f(1.0f, 0.0f, 0.0f);
+					}
+					else
+					{
+						// Render with white color if not
+						glColor3f(1.0f, 1.0f, 1.0f);
+					}
+
+					OctreeRenderDebug(&Octree->Box->Center, (float)Radius * 0.5f);
+				}
+				#endif
+			}
+
+		}
+	}
+}
+

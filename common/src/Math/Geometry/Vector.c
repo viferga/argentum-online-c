@@ -141,6 +141,16 @@ void Vector3fAdd(struct Vector3f * Dest, struct Vector3f * Src)
 	}
 }
 
+void Vector3fAddEx(struct Vector3f * Dest, struct Vector3f * Left, struct Vector3f * Right)
+{
+	if (Dest && Left && Right)
+	{
+		Dest->x = Left->x + Right->x;
+		Dest->y = Left->y + Right->y;
+		Dest->z = Left->z + Right->z;
+	}
+}
+
 void Vector3fSubtract(struct Vector3f * Dest, struct Vector3f * Src)
 {
 	if (Dest && Src)
@@ -215,9 +225,21 @@ void Vector3fOpposite(struct Vector3f * Dest, struct Vector3f * Src)
 {
 	if (Dest && Src)
 	{
-		Dest->x = -Src->x;
-		Dest->y = -Src->y;
-		Dest->z = -Src->z;
+		// Avoid -0.0f
+		if (Dest->x != 0.0f)
+		{
+			Dest->x = -Src->x;
+		}
+
+		if (Dest->x != 0.0f)
+		{
+			Dest->y = -Src->y;
+		}
+
+		if (Dest->x != 0.0f)
+		{
+			Dest->z = -Src->z;
+		}
 	}
 }
 
@@ -246,7 +268,15 @@ void Vector3fNormalize(struct Vector3f * Vector)
 	if (Vector)
 	{
 		float Length = Vector3fLength(Vector);
-		Vector3fDivide(Vector, Length);
+
+		// Protect zero division
+		if (Length > 0.0f)
+		{
+			// Normalize it
+			float InverseLength = 1.0f / (float)Length;
+
+			Vector3fMultiply(Vector, InverseLength);
+		}
 	}
 }
 

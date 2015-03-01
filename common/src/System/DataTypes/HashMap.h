@@ -143,6 +143,11 @@ bool HashMapIteratorEnd(struct HashMapIterator * Iterator);
 ////////////////////////////////////////////////////////////
 /// Retreive data of an iterator
 ////////////////////////////////////////////////////////////
-struct HashMapPairType * HashMapIteratorData(struct HashMapIterator * Iterator);
+void * HashMapIteratorData(struct HashMapIterator * Iterator);
+
+////////////////////////////////////////////////////////////
+/// Retreive key of an iterator
+////////////////////////////////////////////////////////////
+void * HashMapIteratorKey(struct HashMapIterator * Iterator);
 
 #endif // SYSTEM_DATATYPES_HASH_MAP_H

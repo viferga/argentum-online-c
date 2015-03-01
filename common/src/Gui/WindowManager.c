@@ -234,7 +234,7 @@ void GuiRender()
 		}
 
 		// Render focused window
-		if (WindowList.Focused)
+		if (WindowList.Focused && WindowList.Focused->hStatus == GUI_WINDOW_OPENED)
 			GuiWindowRender(WindowList.Focused, true);
 	}
 }
@@ -248,7 +248,7 @@ void GuiUpdate(struct Event * EventData)
 	bool EventComputed = false;
 
 	// If there are any window
-	if (WindowList.First && WindowList.Focused)
+	if (WindowList.First && WindowList.Focused && WindowList.Focused->hStatus == GUI_WINDOW_OPENED)
 	{
 		// Check events
 		if (EventData->Type)

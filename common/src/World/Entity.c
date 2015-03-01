@@ -46,7 +46,8 @@ struct EntityFactoryType EntityTerrainFactory = {
 	TypeInit(Create, /*&EntityTerrainCreate*/ NULL),
 	TypeInit(Destroy, /*&EntityTerrainDestroy*/ NULL),
 	NULL,
-	NULL
+	NULL,
+	0
 };
 
 struct EntityFactoryType EntityTriggerFactory = {
@@ -54,7 +55,8 @@ struct EntityFactoryType EntityTriggerFactory = {
 	TypeInit(Create, /*&EntityTriggerCreate*/ NULL),
 	TypeInit(Create, /*&EntityTriggerDestroy*/ NULL),
 	NULL,
-	NULL
+	NULL,
+	0
 };
 
 struct EntityFactoryType EntityLightFactory = {
@@ -62,7 +64,8 @@ struct EntityFactoryType EntityLightFactory = {
 	TypeInit(Create, /*&EntityLightCreate*/ NULL),
 	TypeInit(Destroy, /*&EntityLightDestroy*/ NULL),
 	NULL,
-	NULL
+	NULL,
+	0
 };
 
 struct EntityFactoryType EntityModelFactory = {
@@ -70,7 +73,8 @@ struct EntityFactoryType EntityModelFactory = {
 	TypeInit(Create, /*&EntityModelCreate*/ NULL),
 	TypeInit(Destroy, /*&EntityModelDestroy*/ NULL),
 	NULL,
-	NULL
+	NULL,
+	0
 };
 
 struct EntityFactoryType EntityParticleFactory = {
@@ -78,7 +82,8 @@ struct EntityFactoryType EntityParticleFactory = {
 	TypeInit(Create, /*&EntityParticleCreate*/ NULL),
 	TypeInit(Destroy, /*&EntityParticleDestroy*/ NULL),
 	NULL,
-	NULL
+	NULL,
+	0
 };
 
 struct EntityFactoryType *
@@ -96,12 +101,23 @@ struct EntityFactoryType *
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
+/// Get hash from index of an entity
+////////////////////////////////////////////////////////////
+SetHashType EntityGetHash(void * EntityPtr)
+{
+	SetHashType Value = ((struct EntityType *)(EntityPtr))->Index;
+
+	return Value;
+}
+
+////////////////////////////////////////////////////////////
 /// Initialize all factories
 ////////////////////////////////////////////////////////////
 void EntitySystemInitialize()
 {
 	uinteger i;
 
+	// Initialize all factories
 	for (i = 0; i < ENTITY_TYPE_COUNT; ++i)
 	{
 		EntityFactoryInitialize(EntityFactoryList[i]);
@@ -115,6 +131,7 @@ void EntitySystemDestroy()
 {
 	uinteger i;
 
+	// Destroy all factories
 	for (i = 0; i < ENTITY_TYPE_COUNT; ++i)
 	{
 		EntityFactoryDestroy(EntityFactoryList[i]);
@@ -126,21 +143,27 @@ void EntitySystemDestroy()
 ////////////////////////////////////////////////////////////
 void EntityFactoryInitialize(struct EntityFactoryType * EntityFactory)
 {
-	if (EntityFactory)
+	if (EntityFactory && EntityFactory->InitializeImpl)
 	{
-		if (EntityFactory->EntityList == NULL)
-		{
-			EntityFactory->EntityList = VectorNew(sizeof(struct EntityType));
-		}
+		// Create entity pool
+		EntityFactory->EntityPool = SetCreateHashOnly(sizeof(struct EntityType), &EntityGetHash);
 
-		if (EntityFactory->ComponentMap == NULL)
+		if (EntityFactory->EntityPool)
 		{
-			EntityFactory->ComponentMap = HashMapCreate();
-		}
+			// Create entity free ids list
+			EntityFactory->EntityFreeIds = ListNew(sizeof(EntityIdType));
 
-		if (!EntityFactory->InitializeImpl())
-		{
-			// Error: Invalid factory initialization
+			// Create map of component pools
+			if (EntityFactory->ComponentMap == NULL)
+			{
+				EntityFactory->ComponentMap = HashMapCreate();
+			}
+
+			// Initialize factory
+			if (!EntityFactory->InitializeImpl())
+			{
+				// Error: Invalid factory initialization
+			}
 		}
 	}
 }
@@ -153,12 +176,21 @@ void EntityFactoryDestroy(struct EntityFactoryType * EntityFactory)
 	if (EntityFactory)
 	{
 		// Destroy factory impl
-		EntityFactory->DestroyImpl();
-
-		// Destroy entity list
-		if (EntityFactory->EntityList)
+		if (EntityFactory->DestroyImpl)
 		{
-			VectorDestroy(EntityFactory->EntityList);
+			EntityFactory->DestroyImpl();
+		}
+
+		// Destroy entity pool
+		if (EntityFactory->EntityPool)
+		{
+			SetDestroy(EntityFactory->EntityPool);
+		}
+
+		// Destroy entity free ids list
+		if (EntityFactory->EntityFreeIds)
+		{
+			ListDestroy(EntityFactory->EntityFreeIds);
 		}
 
 		// Destroy map (assume vectors are already deleted)
@@ -176,22 +208,98 @@ bool EntityFactoryCreateComponents(struct EntityFactoryType * EntityFactory, uin
 {
 	if (EntityFactory && EntityFactory->ComponentMap)
 	{
-		Vector Components = (Vector)HashMapGet(EntityFactory->ComponentMap, (void *)DataType);
+		// Check if vector component already exists
+		struct ComponentPoolType * ComponentPool = (struct ComponentPoolType *)HashMapGet(EntityFactory->ComponentMap, (void *)DataType);
 
-		if (Components == NULL)
+		// Create if not exists
+		if (ComponentPool == NULL)
 		{
-			Components = VectorNew(ComponentGetSize(DataType, DerivedSize));
-
-			if (Components)
+			// Create the component
+			ComponentPool = (struct ComponentPoolType *)MemoryAllocate(sizeof(struct ComponentPoolType));
+			
+			if (ComponentPool)
 			{
-				HashMapInsert(EntityFactory->ComponentMap, (void *)DataType, (void *)Components);
+				// Allocate vector with component + derived data size
+				ComponentPool->Components = VectorNew(ComponentGetSize(DataType, DerivedSize));
+
+				// Allocate vector for the index table
+				ComponentPool->Table = VectorNew(sizeof(ComponentIdType));
+
+				// Allocate list for the free ids in the index table (static ones)
+				ComponentPool->FreeIds = ListNew(sizeof(ComponentIdType));
+
+				// If valid allocation
+				if (ComponentPool->Components && ComponentPool->Table && ComponentPool->FreeIds)
+				{
+					// Insert into the map if successful
+					HashMapInsert(EntityFactory->ComponentMap, (void *)DataType, (void *)ComponentPool);
+
+					return true;
+				}
+				else
+				{
+					// Clear components
+					VectorDestroy(ComponentPool->Components);
+
+					// Clear index table
+					VectorDestroy(ComponentPool->Table);
+
+					// Clear free id list
+					ListDestroy(ComponentPool->FreeIds);
+
+					// Clear the pool
+					MemoryDeallocate(ComponentPool);
+				}
 			}
 		}
-
-		return (Components != NULL);
 	}
 
 	return false;
+}
+
+////////////////////////////////////////////////////////////
+/// Link entity component map to each factory components
+////////////////////////////////////////////////////////////
+void EntityFactoryBindComponents(struct EntityFactoryType * EntityFactory, struct EntityType * Entity)
+{
+	uint32 DataType;
+
+	for (DataType = 0; DataType < COMPONENT_DATA_SIZE; ++DataType)
+	{
+		if (EntityFactoryComponentDataGet(EntityFactory->ComponentDataMask, DataType))
+		{
+			// Create component
+			ComponentIdType ComponentId = EntityCreateComponent(Entity, DataType);
+
+			// ...
+
+		}
+	}
+
+
+}
+
+////////////////////////////////////////////////////////////
+/// Get component from entity factory
+////////////////////////////////////////////////////////////
+struct ComponentType * EntityFactoryGetComponent(struct EntityFactoryType * EntityFactory, uint32 DataType, ComponentIdType ComponentId)
+{
+	if (EntityFactory && ComponentId != COMPONENT_ID_INVALID)
+	{
+		// Get pool of desired data type
+		struct ComponentPoolType * ComponentPool = (struct ComponentPoolType *)HashMapGet(EntityFactory->ComponentMap, (void *)DataType);
+
+		if (ComponentPool)
+		{
+			// Get dynamic id refering to component vector id
+			ComponentIdType * DynamicComponentId = (ComponentIdType *)VectorAt(ComponentPool->Table, ComponentId);
+
+			// Get the component
+			return (struct ComponentType *)VectorAt(ComponentPool->Components, *DynamicComponentId);
+		}
+	}
+
+	return NULL;
 }
 
 ////////////////////////////////////////////////////////////
@@ -201,11 +309,22 @@ void EntityFactoryDestroyComponents(struct EntityFactoryType * EntityFactory, ui
 {
 	if (EntityFactory && EntityFactory->ComponentMap)
 	{
-		Vector Components = (Vector)HashMapGet(EntityFactory->ComponentMap, (void *)DataType);
+		// Get component pool 
+		struct ComponentPoolType * ComponentPool = (struct ComponentPoolType *)HashMapGet(EntityFactory->ComponentMap, (void *)DataType);
 
-		if (Components != NULL)
+		if (ComponentPool)
 		{
-			VectorDestroy(Components);
+			// Clear components
+			VectorDestroy(ComponentPool->Components);
+
+			// Clear index table
+			VectorDestroy(ComponentPool->Table);
+
+			// Clear free id list
+			ListDestroy(ComponentPool->FreeIds);
+
+			// Clear the pool
+			MemoryDeallocate(ComponentPool);
 		}
 	}
 }
@@ -215,23 +334,53 @@ void EntityFactoryDestroyComponents(struct EntityFactoryType * EntityFactory, ui
 ////////////////////////////////////////////////////////////
 struct EntityType * EntityFactoryCreateEntity(struct EntityFactoryType * EntityFactory)
 {
-	if (EntityFactory)
+	struct EntityType EmptyEntity;
+
+	if (EntityFactory && EntityFactory->EntityPool && EntityFactory->EntityFreeIds)
 	{
-		struct EntityType * Entity;
+		bool ClearFreeId;
 
-		VectorPushBackEmpty(EntityFactory->EntityList);
-
-		Entity = (struct EntityType *)VectorBack(EntityFactory->EntityList);
-
-		if (Entity != NULL)
+		// Get free entry
+		if (!ListEmpty(EntityFactory->EntityFreeIds))
 		{
-			Entity->Factory = EntityFactory;
+			// Get first free entry in the set
+			EmptyEntity.Index = (EntityIdType)ListFront(EntityFactory->EntityFreeIds);
 
-			return Entity;
+			// Set clear flag
+			ClearFreeId = true;
+		}
+		else
+		{
+			// Get index from new entry in the set
+			EmptyEntity.Index = (EntityIdType)SetGetSize(EntityFactory->EntityPool);
+
+			// Set clear flag
+			ClearFreeId = false;
+		}
+
+		// Insert new entity
+		if (SetInsert(EntityFactory->EntityPool, (void *)&EmptyEntity))
+		{
+			struct EntityType * Entity;
+
+			if (ClearFreeId)
+			{
+				// Clear the free id from list
+				ListPopFront(EntityFactory->EntityFreeIds);
+			}
+
+			// Link entity to the factory
+			Entity = SetGetValueByHash(EntityFactory->EntityPool, EmptyEntity.Index);
+
+			if (Entity != NULL)
+			{
+				Entity->Factory = EntityFactory;
+
+				return Entity;
+			}
 		}
 	}
 
-	
 	return NULL;
 }
 
@@ -242,45 +391,35 @@ bool EntityFactoryDestroyEntity(struct EntityType * Entity)
 {
 	if (Entity && Entity->Factory)
 	{
-		uinteger i;
+		EntityIdType EntityId = Entity->Index;
+		
+		struct HashMapIterator ComponentsIterator;
 
-		// Find entity on the factory list
-		for (i = 0; i < VectorSize(Entity->Factory->EntityList); ++i)
+		// Remove components of the entity from factory
+		if (HashMapIteratorBegin(&ComponentsIterator, Entity->Components))
 		{
-			struct EntityType * EntityIterator = VectorAt(Entity->Factory->EntityList, i);
-
-			// Entity found
-			if (EntityIterator->Index == Entity->Index)
+			do
 			{
-				struct HashMapIterator ComponentsIterator;
+				uint32 DataType = (uint32)HashMapIteratorKey(&ComponentsIterator);
 
-				// Remove components of the entity from factory
-				if (HashMapIteratorBegin(&ComponentsIterator, Entity->Components))
+				ComponentIdType ComponentId = (ComponentIdType)HashMapIteratorData(&ComponentsIterator);
+
+				// Remove component
+				if (!EntityDestroyComponent(Entity, DataType, ComponentId))
 				{
-					do
-					{
-						struct ComponentType * Component =
-							(struct ComponentType *)HashMapIteratorData(&ComponentsIterator);
-
-						// Remove component
-						if (Component)
-						{
-							if (!EntityDestroyComponent(Entity, Component))
-							{
-								// Error: Invalid component
-								return false;
-							}
-						}
-
-					} while (!HashMapIteratorEnd(&ComponentsIterator) && HashMapIteratorNext(&ComponentsIterator));
+					// Error: Invalid component
+					return false;
 				}
-
-				// Remove entity from factory
-				VectorErase(Entity->Factory->EntityList, i);
-
-				return true;
-			}
+			} while (!HashMapIteratorEnd(&ComponentsIterator) && HashMapIteratorNext(&ComponentsIterator));
 		}
+
+		// Remove entity by its hash from the pool
+		SetRemoveByHash(Entity->Factory->EntityPool, EntityGetHash(Entity));
+
+		// Append to free ids list the current removed entity id
+		ListPushBack(Entity->Factory->EntityFreeIds, (void *)&EntityId);
+
+		return true;
 	}
 
 	// Error: Invalid entity or entity factory
@@ -290,57 +429,49 @@ bool EntityFactoryDestroyEntity(struct EntityType * Entity)
 ////////////////////////////////////////////////////////////
 /// Create an entity
 ////////////////////////////////////////////////////////////
-struct EntityType * EntityCreate(uint32 Index, uint32 Type)
+EntityIdType EntityCreate(uint32 Type)
 {
-	struct EntityType * Entity = NULL;
-	
 	if (Type < ENTITY_TYPE_COUNT && EntityFactoryList[Type] != NULL)
 	{
-		Entity = EntityFactoryCreateEntity(EntityFactoryList[Type]);
+		struct EntityType * Entity = EntityFactoryCreateEntity(EntityFactoryList[Type]);
 
 		if (Entity)
 		{
-			Entity->Index		= Index;
+			Entity->Components = HashMapCreate();
 
-			Entity->Components	= HashMapCreate();
+			EntityFactoryBindComponents(EntityFactoryList[Type], Entity);
 
-			Entity->DataType	= BitSetCreate(COMPONENT_DATA_SIZE);
+			Entity = Entity->Factory->Create(Entity);
 
-			Entity				= Entity->Factory->Create(Entity);
-		}
-		else
-		{
-			return NULL;
+			return Entity->Index;
 		}
 	}
-	else
+
+	return ENTITY_INDEX_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Get entity from factory
+////////////////////////////////////////////////////////////
+struct EntityType * EntityGet(uint32 Type, EntityIdType EntityId)
+{
+	if (Type < ENTITY_TYPE_COUNT && EntityFactoryList[Type] != NULL)
 	{
-		Entity = (struct EntityType*)MemoryAllocate(sizeof(struct EntityType));
+		struct EntityType * Entity = SetGetValueByHash(EntityFactoryList[Type]->EntityPool, EntityId);
 
-		if (Entity)
-		{
-			Entity->Index		= Index;
-
-			Entity->Components	= HashMapCreate();
-
-			Entity->DataType	= BitSetCreate(COMPONENT_DATA_SIZE);
-
-			Entity->Factory		= NULL;
-		}
-		else
-		{
-			return NULL;
-		}
+		return Entity;
 	}
 
-	return Entity;
+	return NULL;
 }
 
 ////////////////////////////////////////////////////////////
 /// Destroy an entity
 ////////////////////////////////////////////////////////////
-void EntityDestroy(struct EntityType * Entity)
+void EntityDestroy(uint32 Type, EntityIdType EntityId)
 {
+	struct EntityType * Entity = EntityGet(Type, EntityId);
+
 	if (Entity)
 	{
 		if (Entity->Factory)
@@ -349,8 +480,6 @@ void EntityDestroy(struct EntityType * Entity)
 		}
 
 		HashMapDestroy(Entity->Components);
-
-		BitSetDestroy(Entity->DataType);
 
 		if (Entity->Factory)
 		{
@@ -369,40 +498,134 @@ void EntityDestroy(struct EntityType * Entity)
 ////////////////////////////////////////////////////////////
 /// Creates a component in the factory
 ////////////////////////////////////////////////////////////
-struct ComponentType * EntityCreateComponent(struct EntityType * Entity, uint32 DataType)
+ComponentIdType EntityCreateComponent(struct EntityType * Entity, uint32 DataType)
 {
+	ComponentIdType ComponentId = COMPONENT_ID_INVALID;
+
 	if (Entity->Factory)
 	{
-		Vector Components = (Vector)HashMapGet(Entity->Factory->ComponentMap, (void *)DataType);
-		
-		VectorPushBackEmpty(Components);
-		
-		return (struct ComponentType *)VectorBack(Components);
+		// Get pool of desired data type
+		struct ComponentPoolType * ComponentPool = (struct ComponentPoolType *)HashMapGet(Entity->Factory->ComponentMap, (void *)DataType);
+
+		if (ComponentPool)
+		{
+			bool ClearFreeId;
+
+			// Check if there are free ids
+			if (!ListEmpty(ComponentPool->FreeIds))
+			{
+				// Get first free entry in the set
+				ComponentId = (ComponentIdType)ListFront(ComponentPool->FreeIds);
+
+				// Set clear flag
+				ClearFreeId = true;
+			}
+			else
+			{
+				// Get index from new entry in the set
+				ComponentId = (ComponentIdType)VectorSize(ComponentPool->Table);
+
+				// Reserve a slot in the table
+				VectorPushBackEmpty(ComponentPool->Table);
+
+				// Set clear flag
+				ClearFreeId = false;
+			}
+
+			if (ComponentId != COMPONENT_ID_INVALID)
+			{
+				struct ComponentType * Component;
+
+				// Get dynamic id refering to component vector id
+				ComponentIdType * DynamicComponentId = (ComponentIdType *)VectorAt(ComponentPool->Table, ComponentId);
+
+				// Insert the new component in the pool and update its dynamic id reference
+				*DynamicComponentId = VectorSize(ComponentPool->Components);
+
+				// Push the new component in the vector
+				VectorPushBackEmpty(ComponentPool->Components);
+
+				// Get the component
+				Component = (struct ComponentType *)VectorBack(ComponentPool->Components);
+
+				// Auto-reference with the static id
+				Component->Index = ComponentId;
+
+				// Link data to component data type holder
+				Component->DataImpl.Type = DataType;
+				Component->DataImpl.Size = VectorTypeSize(ComponentPool->Components);
+				Component->DataImpl.Attributes = ComponentGetDataImpl(Component);
+
+				// Link data type to component and component to entity
+				Component = ComponentInitialize(Component, Entity, &Component->DataImpl, NULL);
+
+				// If successful creation
+				if (Component)
+				{
+					if (ClearFreeId)
+					{
+						// Clear index from free list
+						ListPopFront(ComponentPool->FreeIds);
+					}
+
+					// Return static reference (to table)
+					return Component->Index;
+				}
+			}
+		}
 	}
 
-	return NULL;
+	return COMPONENT_ID_INVALID;
 }
 
 ////////////////////////////////////////////////////////////
 /// Destroy a component of the factory
 ////////////////////////////////////////////////////////////
-bool EntityDestroyComponent(struct EntityType * Entity, struct ComponentType * Component)
+bool EntityDestroyComponent(struct EntityType * Entity, uint32 DataType, ComponentIdType ComponentId)
 {
 	if (Entity->Factory)
 	{
-		// Obtain component vector containing it
-		Vector Components = (Vector)HashMapGet(Entity->Factory->ComponentMap, (void *)Component->DataImpl.Type);
+		// Get pool of desired data type
+		struct ComponentPoolType * ComponentPool = (struct ComponentPoolType *)HashMapGet(Entity->Factory->ComponentMap, (void *)DataType);
 
-		uinteger i;
-
-		for (i = 0; i < VectorSize(Components); ++i)
+		if (ComponentPool)
 		{
-			if (VectorAt(Components, i) == Component)
-			{
-				VectorErase(Components, i);
+			struct ComponentType * Component = EntityFactoryGetComponent(Entity->Factory, DataType, ComponentId);
 
-				return true;
+			if (Component)
+			{
+				// Get dynamic id refering to component vector id
+				ComponentIdType * DynamicComponentId = (ComponentIdType *)VectorAt(ComponentPool->Table, ComponentId);
+
+				// Delete component
+				ComponentDestroy(Component);
+
+				if (DynamicComponentId && *DynamicComponentId != COMPONENT_ID_INVALID)
+				{
+					uinteger Id;
+
+					// Remove from component pool
+					VectorErase(ComponentPool->Components, *DynamicComponentId);
+					
+					// Reindex table of dynamic ids
+					for (Id = *DynamicComponentId; Id < VectorSize(ComponentPool->Components); ++Id)
+					{
+						struct ComponentType * Component = (struct ComponentType *)VectorAt(ComponentPool->Components, Id);
+						
+						ComponentIdType * Iterator = (ComponentIdType *)VectorAt(ComponentPool->Table, Component->Index);
+
+						*Iterator = Id;
+					}
+
+					// Insert static id into free id list
+					ListPushBack(ComponentPool->FreeIds, (void *)ComponentId);
+
+					// Set component id to invalid
+					*DynamicComponentId = COMPONENT_ID_INVALID;
+				}
 			}
+
+
 		}
 	}
 
@@ -415,14 +638,22 @@ bool EntityDestroyComponent(struct EntityType * Entity, struct ComponentType * C
 ////////////////////////////////////////////////////////////
 void EntityAttachComponent(struct EntityType * Entity, struct ComponentType * Component)
 {
-	// Set entity reference
-	Component->Entity = Entity;
+	if (Entity && Component)
+	{
+		// Set entity reference
+		Component->Entity = Entity;
 
-	// Append to component map
-	HashMapInsert(Entity->Components, (void *)Component->DataImpl.Type, (void *)Component);
-
-	// Set bitset flag
-	BitSetAdd(Entity->DataType, Component->DataImpl.Type);
+		if (Component->Managed)
+		{
+			// Append to component map
+			HashMapInsert(Entity->Components, (void *)Component->DataImpl.Type, (void *)Component->Index);
+		}
+		else
+		{
+			// Append to map the pointer directly
+			HashMapInsert(Entity->Components, (void *)Component->DataImpl.Type, (void *)Component);
+		}
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -430,9 +661,6 @@ void EntityAttachComponent(struct EntityType * Entity, struct ComponentType * Co
 ////////////////////////////////////////////////////////////
 void EntityDetachComponent(struct EntityType * Entity, struct ComponentType * Component)
 {
-	// Set bitset flag
-	BitSetClear(Entity->DataType, Component->DataImpl.Type);
-
 	if (Component->Entity)
 	{
 		// Remove from component map

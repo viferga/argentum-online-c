@@ -40,7 +40,6 @@
 #define GAME_ACCOUNT		3
 #define GAME_RUN			4
 #define GAME_DESTROY		5
-#define GAME_TEST			6
 
 ////////////////////////////////////////////////////////////
 /// Initialize the application

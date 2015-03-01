@@ -39,8 +39,16 @@ struct SceneType
 {
 	uint32						Index;			//< Scene world index
 	struct OctreeType *			Octree;			//< Octree for holding collision (and render)
-	struct EntityManagerType	EntityManager;	//< Manager of entities contained in this scene
+	struct EntityManagerType *	EntityManager;	//< Manager of entities contained in this scene
 };
+
+#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
+#	include <World/SceneRender.h>
+#endif
+
+#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
+#	include <World/SceneCollision.h>
+#endif
 
 ////////////////////////////////////////////////////////////
 // Methods

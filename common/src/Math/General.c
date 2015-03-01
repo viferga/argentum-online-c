@@ -57,7 +57,7 @@ float SinCosAngleTable[ANGLE_CIRCLE_SIZE]; ///< Fast sinus and cosinus table
 ////////////////////////////////////////////////////////////
 /// Square root SSE function
 ////////////////////////////////////////////////////////////
-inline float MathSqrtSSE(float Value)
+float MathSqrtSSE(float Value)
 {
 #   if (ASM_SYNTAX_TYPE == ASM_SYNTAX_INTEL)
     __asm
@@ -68,6 +68,22 @@ inline float MathSqrtSSE(float Value)
         movss Value, xmm0
     }
 #   elif (ASM_SYNTAX_TYPE == ASM_SYNTAX_ATANDT)
+    union
+    {
+        int32   IntegerValue;
+        float32 FloatValue;
+    } Data;
+
+    Data.FloatValue = Value;
+
+    Data.IntegerValue = (1 << 29) + (Data.IntegerValue >> 1) - (1 << 22);
+
+    // Two Babylonian Steps
+    Data.FloatValue += Value / Data.FloatValue;
+
+    Data.FloatValue = 0.25f * Data.FloatValue + Value / Data.FloatValue;
+
+    return Data.FloatValue;
 
 #   endif
 
@@ -77,7 +93,7 @@ inline float MathSqrtSSE(float Value)
 ////////////////////////////////////////////////////////////
 /// Converts a float to int (by NVidia web site)
 ////////////////////////////////////////////////////////////
-inline void ftoi(int * intptr, float f)
+void ftoi(int * intptr, float f)
 {
 #   if (ASM_SYNTAX_TYPE == ASM_SYNTAX_INTEL)
     __asm
@@ -88,7 +104,7 @@ inline void ftoi(int * intptr, float f)
 		fistp dword ptr [edx];
 	}
 #   elif (ASM_SYNTAX_TYPE == ASM_SYNTAX_ATANDT)
-
+    *intptr = lrintf(f);
 #   endif
 }
 

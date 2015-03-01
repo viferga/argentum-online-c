@@ -42,8 +42,8 @@
 #define OCTREE_NODE_TYPE_LEAF			0x03	///< Leaf node (without children)
 
 #define OCTREE_MIN_ENTITY_SIZE			0x03
-#define OCTREE_MAX_ENTITY_SIZE			0x06
-#define OCTREE_MAX_DEPTH				0x06
+#define OCTREE_MAX_ENTITY_SIZE			0x0C
+#define OCTREE_MAX_DEPTH				0x20
 
 #define OCTREE_TOP_LEFT_FRONT			0x00
 #define OCTREE_TOP_LEFT_BACK			0x01
@@ -68,7 +68,7 @@ struct OctreeType
 {
 	struct OctreeType *		Parent;
 	struct OctreeType *		Child[OCTREE_CHILD_COUNT];
-	List					EntityRefList;
+	List					EntityIdRefList;
 	struct BoundingBox *	Box;
 	uinteger				Depth;
 	uinteger				Type;
@@ -124,7 +124,7 @@ void OctreeSpawnEntity(struct OctreeType * Octree);
 ////////////////////////////////////////////////////////////
 /// Collect all entities of an octree
 ////////////////////////////////////////////////////////////
-void OctreeCollectEntity(struct OctreeType * Octree, List EntityRefList);
+void OctreeCollectEntity(struct OctreeType * Octree, List EntityIdRefList);
 
 ////////////////////////////////////////////////////////////
 /// Count all entities of an octree
@@ -144,16 +144,16 @@ void OctreeDestroyChildren(struct OctreeType * Octree);
 ////////////////////////////////////////////////////////////
 /// Add entity into an octree
 ////////////////////////////////////////////////////////////
-void OctreeAddEntity(struct OctreeType * Octree, struct EntityType * Entity);
+void OctreeAddEntity(struct OctreeType * Octree, struct EntityIdPairType * EntityIdPair);
 
 ////////////////////////////////////////////////////////////
 /// Remove entity from an octree
 ////////////////////////////////////////////////////////////
-void OctreeRemoveEntity(struct OctreeType * Octree, struct EntityType * Entity);
+void OctreeRemoveEntity(struct OctreeType * Octree, struct EntityIdPairType * EntityIdPair);
 
 ////////////////////////////////////////////////////////////
 /// Get potential collisions related to entity in octree
 ////////////////////////////////////////////////////////////
-void OctreeGetPotentialCollisions(struct OctreeType * Octree, List EntityRefList, struct EntityType * Entity);
+void OctreeGetPotentialCollisions(struct OctreeType * Octree, List EntityIdRefList, struct EntityIdPairType * EntityIdPair);
 
 #endif // WORLD_OCTREE_H

@@ -44,7 +44,9 @@ struct PlaneType
 		};
 		struct Vector3f v;
 	};
+
 	float d;
+
 	uint8 SignBits;
 };
 
@@ -104,6 +106,8 @@ struct PlaneType
 //  The same argument applies to the y and z components.
 //
 ////////////////////////////////////////////////////////////////////////////////
+
+void PlaneCopy(struct PlaneType * Dest, struct PlaneType * Src);
 
 void PlaneSetSignBits(struct PlaneType * Plane);
 

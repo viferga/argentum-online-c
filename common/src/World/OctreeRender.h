@@ -36,12 +36,6 @@
 /// Render octree from a specified camera point of view
 ///
 ////////////////////////////////////////////////////////////
-void OctreeRender(struct OctreeType * Octree, struct CameraType * Camera, bool Debug);
-
-////////////////////////////////////////////////////////////
-/// Render bounding box of a octree
-///
-////////////////////////////////////////////////////////////
-void OctreeRenderDebug(struct Vector3f * Center, float Radius);
+void OctreeRender(struct OctreeType * Octree, struct CameraType * Camera);
 
 #endif // WORLD_OCTREE_RENDER_H

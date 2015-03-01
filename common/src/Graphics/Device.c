@@ -744,9 +744,6 @@ void DeviceSetState(struct DeviceType * Device, uint32 Mode)
 {
 	if (Mode & DEVICE_RENDERING_2D)
 	{
-		GLfloat Viewport[4];
-		struct Matrix4f OrthoMatrix;
-
 		// Set states
 		StatesManagerSet(&Device->StatesManager, STATES_LIGHTING_MODE,	STATES_LIGHTING_DISABLED);
 		StatesManagerSet(&Device->StatesManager, STATES_DEPTH_MODE, STATES_DEPTH_DISABLED);
@@ -769,21 +766,6 @@ void DeviceSetState(struct DeviceType * Device, uint32 Mode)
 
 		// Apply states
 		StatesManagerApply(&Device->StatesManager);
-
-		// Get view port
-		glGetFloatv(GL_VIEWPORT, Viewport);
-
-		// Apply projection
-		StackPush(Device->MatrixRenderStack);
-
-		// Calculate the projection	from viewport
-		Matrix4fLoadOrtho(&OrthoMatrix, Viewport[0], Viewport[0] + Viewport[2], Viewport[1] + Viewport[3], Viewport[1], -1.0f, 1.0f);
-
-		// Apply orthographic projection
-		StackLoadMatrix(Device->MatrixRenderStack, &OrthoMatrix);
-
-		// Enable stack for model view
-		StackPush(Device->MatrixRenderStack);
 	}
 	else if (Mode & DEVICE_RENDERING_3D)
 	{
@@ -814,8 +796,46 @@ void DeviceSetState(struct DeviceType * Device, uint32 Mode)
 	}
 }
 
+////////////////////////////////////////////////////////////
+/// Set current matrix
+////////////////////////////////////////////////////////////
+void DeviceSetMatrix(struct DeviceType * Device, struct Matrix4f * Matrix)
+{
+	// Set current matrix
+	StackLoadMatrix(Device->MatrixRenderStack, Matrix);
+}
+
+////////////////////////////////////////////////////////////
+/// Set current matrix to orthogonal ones
+////////////////////////////////////////////////////////////
+void DeviceSetMatrixOrthogonal(struct DeviceType * Device)
+{
+	struct Matrix4f OrthoMatrix;
+	GLfloat Viewport[4];
+
+	// Get view port
+	glGetFloatv(GL_VIEWPORT, Viewport);
+
+	// Calculate the projection	from viewport
+	Matrix4fLoadOrtho(&OrthoMatrix, Viewport[0], Viewport[0] + Viewport[2], Viewport[1] + Viewport[3], Viewport[1], -1.0f, 1.0f);
+
+	// Apply orthographic projection
+	StackLoadMatrix(Device->MatrixRenderStack, &OrthoMatrix);
+}
+
+////////////////////////////////////////////////////////////
+/// Apply current matrix
+////////////////////////////////////////////////////////////
+//void DeviceApplyMatrix(struct DeviceType * Device)
+//{
+//	// Apply the current matrix
+//	glLoadMatrixf((GLfloat*)&StackGetMatrix(Device->MatrixRenderStack)->v[0]);
+//}
+
 void DeviceBegin(struct DeviceType * Device)
 {
+	GLfloat * GLViewProjMatrix = (GLfloat*)&StackGetMatrix(Device->MatrixRenderStack)->v[0];
+
 	// Save OpenGL render states
 	glPushAttrib(GL_ALL_ATTRIB_BITS);
 
@@ -826,7 +846,9 @@ void DeviceBegin(struct DeviceType * Device)
     glMatrixMode(GL_PROJECTION);
 	glPushMatrix();
 
-	glLoadMatrixf((GLfloat*)&StackGetMatrix(Device->MatrixRenderStack)->v[0]);
+	glLoadMatrixf(GLViewProjMatrix);
+
+	StackPush(Device->MatrixRenderStack);
 
 	// Enable modelview to OpenGL
 	glMatrixMode(GL_MODELVIEW);
@@ -852,4 +874,7 @@ void DeviceEnd(struct DeviceType * Device)
 	// Restore projection
 	glMatrixMode(GL_PROJECTION);
 	glPopMatrix();
+
+	// Restore projection in the stack
+	StackPop(Device->MatrixRenderStack);
 }

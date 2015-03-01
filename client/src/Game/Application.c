@@ -64,7 +64,10 @@
 
 #include <World/SceneManager.h>		///< World includes
 
-struct Timer AppTimer;
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define GAME_RUN_UPDATE_TIME 16.6f
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -72,6 +75,10 @@ struct Timer AppTimer;
 uint32	GameStatus		= GAME_DESTROY;	///< Game status controller
 Mutex   GameStatusMutex;                ///< Game status mutex
 Thread  GameEventsThread;               ///< Game event update thread
+
+struct Timer		AppTimer;
+struct CameraType *	Camera;
+Mutex				CameraMutex;
 
 ////////////////////////////////////////////////////////////
 /// Initialize the application
@@ -89,6 +96,9 @@ bool GameInitialize()
 	// Initialize the game status mutex
 	MutexInitialize(&GameStatusMutex);
 
+	// Initialize the camera mutex
+	MutexInitialize(&CameraMutex);
+
 	// Set status of the game
 	GameSetStatus(GAME_INITIALIZE);
 
@@ -104,8 +114,10 @@ bool GameInitialize()
 	CPUInitialize();
 
 	// Create the window handle
-	DefaultMode.Width = 1024;
-	DefaultMode.Height = 768;
+	//DefaultMode.Width = 1024;
+	//DefaultMode.Height = 768;
+	DefaultMode.Width = 1152;
+	DefaultMode.Height = 864;
 	DefaultMode.BitsPerPixel = ConfigGet()->BitsPerPixel;
 
 	Settings.DepthBits = 24;
@@ -115,7 +127,7 @@ bool GameInitialize()
 	if (!WindowCreate(&DefaultMode,
 					  APPLICATION_NAME,
 					  #if COMPILE_TYPE == DEBUG_MODE
-						NonStyle,
+						Resize,
 					  #else
 						ConfigGet()->WindowStyle,
 					  #endif
@@ -176,19 +188,38 @@ bool GameInitialize()
 		MainMenuInitialize();
 	}
 
+	// World initialization block
+	{
+		EntitySystemInitialize();
+	}
+
 	// Set status to intro
 	#if COMPILE_TYPE == RELEASE_MODE
 		GameSetStatus(GAME_INTRO);
 	#else
 		//GameSetStatus(GAME_LOGIN);
-		//GameSetStatus(GAME_RUN);
-
+		
+		GameSetStatus(GAME_RUN);
 		{
-			GameSetStatus(GAME_TEST);
+			struct Vector3f Target = { 0.0f, 400.0f, 400.0f };
+			struct Vector3f Eye = { 0.0f, 0.0f, 0.0f };
+			struct Vector3f Up = { 0.0f, 1.0f, 0.0f };
+
+			// Create camera
+			Camera = CameraCreate();
 
 			// Initialize scene
-			if (!SceneManagerCreate(0))
+			if (!Camera || !SceneManagerCreate(0))
 				return false;
+
+			// Reset camera
+			CameraPerspective(Camera, CAMERA_DEFAULT_FOVX, (float)(WindowWidth) / (float)(WindowHeight), CAMERA_DEFAULT_ZNEAR, CAMERA_DEFAULT_ZFAR);
+
+			// CameraLookAtTarget(Camera, &Target);
+
+			CameraLookAt(Camera, &Eye, &Target, &Up);
+
+			CameraUpdateFrustum(Camera);
 		}
 
 	#endif
@@ -235,11 +266,6 @@ void GameEvents()
 				if (Evt.Key.Code == Esc)
 					GameSetStatus(GAME_DESTROY);
 
-				#if COMPILE_TYPE == DEBUG_MODE
-					if (GuiKeyboardAvailable() && Evt.Key.Code == T)
-						GameSetStatus(GAME_TEST);
-				#endif
-
 				break;
 			}
 
@@ -260,25 +286,40 @@ void GameEvents()
 					GameSetStatus(GAME_ACCOUNT);
 				}
 
-				if (GuiKeyboardAvailable() && ElapsedTime > 16.6f)
+				if (GuiKeyboardAvailable() && ElapsedTime > GAME_RUN_UPDATE_TIME)
 				{
-					// SceneManagerUpdate(Scene, ElapsedTime * 0.0018f);
-
 					InputUpdateMovement();
+
+					MutexLock(&CameraMutex);
+
+					CameraUpdate(Camera, ElapsedTime * 0.22f);
+
+					MutexUnlock(&CameraMutex);
+
+					SceneUpdate(SceneManagerGet(0), ElapsedTime);
 
 					TimerReset(&AppTimer);
 				}
 
+				if (Evt.Key.Code == Y)
+				{
+					MutexLock(&CameraMutex);
+
+					CameraRotate(Camera, 6.01f, 0.0f);
+
+					MutexUnlock(&CameraMutex);
+				}
+				else
+				{
+					MutexLock(&CameraMutex);
+
+					CameraRotate(Camera, 0.0f, 0.0f);
+
+					MutexUnlock(&CameraMutex);
+				}
+
 				if (Evt.Key.Code == F1)
 					TextureScreenShot(WindowWidth, WindowHeight);
-
-				break;
-			}
-
-			case GAME_TEST :
-			{
-				if (Evt.Key.Code == Esc)
-					GameSetStatus(GAME_DESTROY);
 
 				break;
 			}
@@ -316,6 +357,9 @@ void GameRun()
 		{
 			case GAME_INTRO :
 			{
+				// Set orthogonal projection
+				DeviceSetMatrixOrthogonal(DeviceGet());
+
 				DeviceBegin(DeviceGet());
 					DeviceSetState(DeviceGet(), DEVICE_RENDERING_2D);
 
@@ -328,6 +372,9 @@ void GameRun()
 
 			case GAME_LOGIN :
 			{
+				// Set orthogonal projection
+				DeviceSetMatrixOrthogonal(DeviceGet());
+
 				DeviceBegin(DeviceGet());
 					DeviceSetState(DeviceGet(), DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
 
@@ -340,6 +387,9 @@ void GameRun()
 
 			case GAME_ACCOUNT :
 			{
+				// Set orthogonal projection
+				DeviceSetMatrixOrthogonal(DeviceGet());
+
 				DeviceBegin(DeviceGet());
 					DeviceSetState(DeviceGet(), DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
 
@@ -352,32 +402,27 @@ void GameRun()
 
 			case GAME_RUN :
 			{
+				// Set up camera view projection
+				MutexLock(&CameraMutex);
+
+				CameraMatrixApplyMatrix(Camera);
+
+				MutexUnlock(&CameraMutex);
+
 				DeviceBegin(DeviceGet());
 					DeviceSetState(DeviceGet(), DEVICE_RENDERING_3D);
 
 					// Render scene
-					//SceneManagerRender(Scene);
-
-					// ...
-
-				DeviceEnd(DeviceGet());
-
-				break;
-			}
-
-			case GAME_TEST :
-			{
-				DeviceBegin(DeviceGet());
-					DeviceSetState(DeviceGet(), DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
-
-					// Render GUI Test
-					// GuiTestRender();
+					SceneRender(SceneManagerGet(0), Camera);
 
 				DeviceEnd(DeviceGet());
 
 				break;
 			}
 		}
+
+		// Set orthogonal projection
+		DeviceSetMatrixOrthogonal(DeviceGet());
 
 		DeviceBegin(DeviceGet());
 			DeviceSetState(DeviceGet(), DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
@@ -429,11 +474,26 @@ bool GameDestroy()
 	// Destroy GUI
 	GuiDestroy();
 
+	// World destruction block
+	{
+
+		// Destroy camera
+		CameraDestroy(Camera);
+
+		// Destroy camera mutex
+		MutexDestroy(&CameraMutex);
+
+		// Destroy entity system
+		EntitySystemDestroy();
+
+		// ...
+
+		// Destroy scene
+		//SceneManagerDestroy(Scene);
+	}
+
 	// Destroy Fonts
 	FontDestroy();
-
-	// Destroy scene
-	//SceneManagerDestroy(Scene);
 
 	// Destroy textures
 	TextureManagerDestroy();
@@ -455,6 +515,9 @@ bool GameDestroy()
 
 	// Destroy cpu queries
 	CPUDestroy();
+
+	// Destroy game mutex
+	MutexDestroy(&GameStatusMutex);
 
 	return true;
 }
@@ -486,8 +549,6 @@ void GameSetStatus(uint32 StatusController)
 		case GAME_RUN :
 			// Open main menu
 			MainMenuOpen();
-
-			// Terrain test
 
 			break;
 

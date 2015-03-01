@@ -29,6 +29,13 @@
 #include <World/Scene.h>
 
 ////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define SCENE_RANDOM_ENTITIES_SIZE		0x20
+#define SCENE_DEFAULT_SIZE				1024.0f
+#define SCENE_DEFAULT_SIZE_HALF			SCENE_DEFAULT_SIZE / 2.0f
+
+////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
@@ -37,6 +44,55 @@
 ////////////////////////////////////////////////////////////
 bool SceneLoad(struct SceneType * Scene, uint32 Index)
 {
+	struct BoundingBox OctreeBounds;
+	struct Vector3f OctreeMinBound, OctreeMaxBound;
+
+	// Copy index
+	Scene->Index = Index;
+
+	// Initialize octree
+	Scene->Octree = OctreeCreate();
+
+	// Initialize octree bounds
+	Vector3fSet(&OctreeMinBound, -SCENE_DEFAULT_SIZE_HALF, -SCENE_DEFAULT_SIZE_HALF, -SCENE_DEFAULT_SIZE_HALF);
+	Vector3fSet(&OctreeMaxBound, SCENE_DEFAULT_SIZE_HALF, SCENE_DEFAULT_SIZE_HALF, SCENE_DEFAULT_SIZE_HALF);
+
+	BoundingBoxSet(&OctreeBounds, &OctreeMinBound, &OctreeMaxBound);
+
+	if (OctreeInitialize(Scene->Octree, NULL, &OctreeBounds, 0, OCTREE_NODE_TYPE_ROOT))
+	{
+		uint32 i;
+
+		// Initialize entity manager
+		Scene->EntityManager = EntityManagerCreate();
+
+		// Copy entities to the scene
+		for (i = 0; i < SCENE_RANDOM_ENTITIES_SIZE; ++i)
+		{
+			EntityIdType EntityId = EntityCreate(ENTITY_TYPE_POINT);
+
+			// uint32 Id = EntityManagerInsert(Scene->EntityManager, Entity);
+
+			if (EntityId != ENTITY_INDEX_INVALID)
+			{
+				struct EntityIdPairType EntityIdPair;
+
+				// Insert pair to identify the entity easily in octree
+				EntityIdPair.Type = ENTITY_TYPE_POINT;
+				EntityIdPair.Id = EntityId;
+
+				// Add entity to the octree
+				OctreeAddEntity(Scene->Octree, &EntityIdPair);
+			}
+			else
+			{
+				// Error
+			}
+		}
+
+		return true;
+	}
+
 	return false;
 }
 
@@ -45,5 +101,9 @@ bool SceneLoad(struct SceneType * Scene, uint32 Index)
 ////////////////////////////////////////////////////////////
 void SceneDestroy(struct SceneType * Scene)
 {
+	// Destroy entity manager
+	EntityManagerDestroy(Scene->EntityManager);
 
+	// Destroy the octree
+	OctreeDestroy(Scene->Octree);
 }

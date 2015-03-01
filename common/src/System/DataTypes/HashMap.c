@@ -400,7 +400,15 @@ bool HashMapIteratorEnd(struct HashMapIterator * Iterator)
 ////////////////////////////////////////////////////////////
 /// Retreive data of an iterator
 ////////////////////////////////////////////////////////////
-struct HashMapPairType * HashMapIteratorData(struct HashMapIterator * Iterator)
+void * HashMapIteratorData(struct HashMapIterator * Iterator)
 {
-	return &Iterator->Node->Pair;
+	return Iterator->Node->Pair.Data;
+}
+
+////////////////////////////////////////////////////////////
+/// Retreive key of an iterator
+////////////////////////////////////////////////////////////
+void * HashMapIteratorKey(struct HashMapIterator * Iterator)
+{
+	return Iterator->Node->Pair.Key;
 }

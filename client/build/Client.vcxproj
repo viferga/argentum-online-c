@@ -191,6 +191,9 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="..\..\common\src\System\DataTypes\QueueFixed.c" />
+    <ClCompile Include="..\..\common\src\System\DataTypes\VectorType.c" />
+    <ClCompile Include="..\..\common\src\World\SceneCollision.c" />
+    <ClCompile Include="..\..\common\src\World\SceneRender.c" />
     <ClCompile Include="..\src\main.c" />
     <ClCompile Include="..\..\common\src\Audio\OpenALHelper.c" />
     <ClCompile Include="..\..\common\src\Audio\Sound.c" />
@@ -324,6 +327,8 @@
     <ClCompile Include="..\..\common\src\World\Trigger.c" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\..\common\src\World\SceneCollision.h" />
+    <ClInclude Include="..\..\common\src\World\SceneRender.h" />
     <ClInclude Include="..\src\Config.h" />
     <ClInclude Include="..\..\common\src\Debug.h" />
     <ClInclude Include="..\..\common\src\Platform.h" />

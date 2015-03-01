@@ -118,6 +118,8 @@ struct Vector3f * Vector3fGet(float x, float y, float z);
 
 void Vector3fAdd(struct Vector3f * Dest, struct Vector3f * Src);
 
+void Vector3fAddEx(struct Vector3f * Dest, struct Vector3f * Left, struct Vector3f * Right);
+
 void Vector3fSubtract(struct Vector3f * Dest, struct Vector3f * Src);
 
 void Vector3fSubtractEx(struct Vector3f * Dest, struct Vector3f * Left, struct Vector3f * Right);

@@ -210,6 +210,10 @@
 #	if !defined(inline)
 #		define inline __inline
 #	endif
+#elif COMPILER_TYPE == COMPILER_GNUC
+#   if !__GNUC_STDC_INLINE__
+#       define inline extern inline
+#   endif
 #elif __STDC_VERSION__ < 199901L
 #   if !defined(inline)
 #	    define inline static

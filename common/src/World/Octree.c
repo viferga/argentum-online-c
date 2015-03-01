@@ -55,7 +55,7 @@ struct OctreeType * OctreeCreate()
 		}
 
 		// Set to null the reference list
-		Octree->EntityRefList = NULL;
+		Octree->EntityIdRefList = NULL;
 		
 		return OctreeReset(Octree);
 	}
@@ -83,9 +83,9 @@ struct OctreeType * OctreeReset(struct OctreeType * Octree)
 
 	BoundingBoxSetNull(Octree->Box);
 	
-	if (Octree->EntityRefList != NULL)
+	if (Octree->EntityIdRefList != NULL)
 	{
-		ListClear(Octree->EntityRefList);
+		ListClear(Octree->EntityIdRefList);
 	}
 
 	return Octree;
@@ -107,18 +107,19 @@ struct OctreeType * OctreeInitialize(struct OctreeType * Octree, struct OctreeTy
 
 	if (Type == OCTREE_NODE_TYPE_LEAF || Type == OCTREE_NODE_TYPE_ROOT)
 	{
-		if (!Octree->EntityRefList)
+		if (!Octree->EntityIdRefList)
 		{
-			Octree->EntityRefList = ListNew(sizeof(struct EntityType *));
+			Octree->EntityIdRefList = ListNew(sizeof(struct EntityIdPairType));
 
-			if (!Octree->EntityRefList)
+			if (!Octree->EntityIdRefList)
 			{
 				OctreeDestroy(Octree);
+
 				return NULL;
 			}
 		}
 
-		ListClear(Octree->EntityRefList);
+		ListClear(Octree->EntityIdRefList);
 	}
 
 	return Octree;
@@ -141,7 +142,7 @@ void OctreeDestroy(struct OctreeType * Octree)
 
 	BoundingBoxDestroy(Octree->Box);
 
-	ListDestroy(Octree->EntityRefList);
+	ListDestroy(Octree->EntityIdRefList);
 
 	MemoryDeallocate(Octree);
 }
@@ -165,18 +166,16 @@ void OctreeUpdate(struct OctreeType * Octree, float ElapsedTime)
 	}
 
 	// Update entities
-	if (Octree->EntityRefList)
+	if (Octree->EntityIdRefList)
 	{
 		ListIterator Iterator;
-		struct EntityType * EntityRef;
-		struct ComponentType * Collision;
-		struct ComponentCollisionType * CollisionType;
 
-		ListForEach(Octree->EntityRefList, Iterator)
+		ListForEach(Octree->EntityIdRefList, Iterator)
 		{
-			EntityRef = ListItData(Iterator, struct EntityType *);
-			Collision = EntityComponentCollision(EntityRef);
-			CollisionType = ComponentTypeCollision(Collision);
+			struct EntityIdPairType * EntityPairRef = ListItDataPtr(Iterator, struct EntityIdPairType);
+			struct EntityType * EntityRef = EntityGet(EntityPairRef->Type, EntityPairRef->Id);
+			struct ComponentType * Collision = EntityComponentCollision(EntityRef);
+			struct ComponentCollisionType * CollisionType = ComponentTypeCollision(Collision);
 
 			CollisionType->Update(EntityRef, ElapsedTime);
 		}
@@ -203,31 +202,35 @@ void OctreeSpawnEntity(struct OctreeType * Octree)
 	{
 		ListIterator Iterator;
 
-		ListForEach(Octree->EntityRefList, Iterator)
+		ListForEach(Octree->EntityIdRefList, Iterator)
 		{
+			struct EntityIdPairType * EntityPairRef = ListItDataPtr(Iterator, struct EntityIdPairType);
+			struct EntityType * EntityRef = EntityGet(EntityPairRef->Type, EntityPairRef->Id);
 			uint32 i;
-			struct EntityType * EntityRef = ListItData(Iterator, struct EntityType *);
 
 			for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
 			{
-				if (EntityCollisionComponentCollide(EntityRef, (struct ComponentCollisionData *)Octree->Child[i]->Box, COMPONENT_DATA_COLLISION_BOX))
+				if (EntityRef)
 				{
-					ListPushBack(Octree->Child[i]->EntityRefList, EntityRef);
-					break;
+					if (EntityCollisionComponentCollide(EntityRef, (struct ComponentCollisionData *)Octree->Child[i]->Box, COMPONENT_DATA_COLLISION_BOX))
+					{
+						ListPushBack(Octree->Child[i]->EntityIdRefList, (void *)EntityPairRef);
+						break;
+					}
 				}
 			}
 		}
 
-		ListDestroy(Octree->EntityRefList);
+		ListDestroy(Octree->EntityIdRefList);
 	}
 }
 
 ////////////////////////////////////////////////////////////
 /// Collect all entities of an octree
 ////////////////////////////////////////////////////////////
-void OctreeCollectEntity(struct OctreeType * Octree, List EntityRefList)
+void OctreeCollectEntity(struct OctreeType * Octree, List EntityIdRefList)
 {
-	if (Octree && EntityRefList)
+	if (Octree && EntityIdRefList)
 	{
 		if (OctreeHasChildren(Octree))
 		{
@@ -235,21 +238,23 @@ void OctreeCollectEntity(struct OctreeType * Octree, List EntityRefList)
 
 			for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
 			{
-				OctreeCollectEntity(Octree->Child[i], EntityRefList);
+				OctreeCollectEntity(Octree->Child[i], EntityIdRefList);
 			}
 		}
 		else
 		{
-			if (Octree->EntityRefList)
+			if (Octree->EntityIdRefList)
 			{
 				ListIterator Iterator;
 
-				ListForEach(Octree->EntityRefList, Iterator)
+				ListForEach(Octree->EntityIdRefList, Iterator)
 				{
-					ListPushBack(EntityRefList, ListItData(Iterator, struct EntityType *));
+					struct EntityIdPairType * EntityPairRef = ListItDataPtr(Iterator, struct EntityIdPairType);
+
+					ListPushBack(EntityIdRefList, (void *)EntityPairRef);
 				}
 
-				ListClear(Octree->EntityRefList);
+				ListClear(Octree->EntityIdRefList);
 			}
 		}
 	}
@@ -273,9 +278,9 @@ uint32 OctreeCountEntity(struct OctreeType * Octree, uint32 Count)
 		}
 		else
 		{
-			if (Octree->EntityRefList)
+			if (Octree->EntityIdRefList)
 			{
-				return ListSize(Octree->EntityRefList);
+				return ListSize(Octree->EntityIdRefList);
 			}
 			else
 			{
@@ -332,17 +337,17 @@ void OctreeDestroyChildren(struct OctreeType * Octree)
 	{
 		uint32 i;
 
-		if (!Octree->EntityRefList)
+		if (!Octree->EntityIdRefList)
 		{
-			Octree->EntityRefList = ListNew(sizeof(struct EntityType *));
+			Octree->EntityIdRefList = ListNew(sizeof(struct EntityIdPairType));
 
-			if (!Octree->EntityRefList)
+			if (!Octree->EntityIdRefList)
 			{
 				return;
 			}
 		}
 
-		OctreeCollectEntity(Octree, Octree->EntityRefList);
+		OctreeCollectEntity(Octree, Octree->EntityIdRefList);
 
 		for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
 		{
@@ -359,40 +364,47 @@ void OctreeDestroyChildren(struct OctreeType * Octree)
 ////////////////////////////////////////////////////////////
 /// Add entity into an octree
 ////////////////////////////////////////////////////////////
-void OctreeAddEntity(struct OctreeType * Octree, struct EntityType * Entity)
+void OctreeAddEntity(struct OctreeType * Octree, struct EntityIdPairType * EntityIdPair)
 {
 	if (!OctreeHasChildren(Octree) &&
-		 Octree->Depth < OCTREE_MAX_DEPTH &&
-		 ListSize(Octree->EntityRefList) > OCTREE_MAX_ENTITY_SIZE)
+		Octree->Depth < OCTREE_MAX_DEPTH &&
+		ListSize(Octree->EntityIdRefList) > OCTREE_MAX_ENTITY_SIZE)
 	{
 		OctreeCreateChildren(Octree);
 	}
 
 	if (OctreeHasChildren(Octree))
 	{
+		struct EntityType * Entity = EntityGet(EntityIdPair->Type, EntityIdPair->Id);
+
 		uint32 i;
 
 		for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
 		{
-			if (EntityCollisionComponentCollide(Entity, (struct ComponentCollisionData *)Octree->Child[i]->Box, COMPONENT_DATA_COLLISION_BOX))
+			if (Entity)
 			{
-				OctreeAddEntity(Octree->Child[i], Entity);
-				break;
+				if (EntityCollisionComponentCollide(Entity, (struct ComponentCollisionData *)Octree->Child[i]->Box, COMPONENT_DATA_COLLISION_BOX))
+				{
+					OctreeAddEntity(Octree->Child[i], EntityIdPair);
+					break;
+				}
 			}
 		}
 	}
 	else
 	{
 		// Add entity
-		ListPushBack(Octree->EntityRefList, (void*)Entity);
+		ListPushBack(Octree->EntityIdRefList, (void *)EntityIdPair);
 	}
 }
 
 ////////////////////////////////////////////////////////////
 /// Remove entity from an octree
 ////////////////////////////////////////////////////////////
-void OctreeRemoveEntity(struct OctreeType * Octree, struct EntityType * Entity)
+void OctreeRemoveEntity(struct OctreeType * Octree, struct EntityIdPairType * EntityIdPair)
 {
+	struct EntityType * Entity = EntityGet(EntityIdPair->Type, EntityIdPair->Id);
+
 	if (OctreeHasChildren(Octree))
 	{
 		uint32 i;
@@ -401,22 +413,25 @@ void OctreeRemoveEntity(struct OctreeType * Octree, struct EntityType * Entity)
 		{
 			if (EntityCollisionComponentCollide(Entity, (struct ComponentCollisionData *)Octree->Child[i]->Box, COMPONENT_DATA_COLLISION_BOX))
 			{
-				OctreeRemoveEntity(Octree->Child[i], Entity);
+				OctreeRemoveEntity(Octree->Child[i], EntityIdPair);
 				break;
 			}
 		}
 	}
 	else
 	{
-		if (Octree->EntityRefList)
+		if (Octree->EntityIdRefList)
 		{
 			ListIterator Iterator;
 
-			ListForEach(Octree->EntityRefList, Iterator)
+			ListForEach(Octree->EntityIdRefList, Iterator)
 			{
-				if (ListItData(Iterator, struct EntityType *)->Index == Entity->Index)
+				struct EntityIdPairType * IteratorEntityPairRef = ListItDataPtr(Iterator, struct EntityIdPairType);
+				struct EntityType * IteratorEntityRef = EntityGet(IteratorEntityPairRef->Type, IteratorEntityPairRef->Id);
+
+				if (IteratorEntityRef && IteratorEntityRef->Index == Entity->Index && IteratorEntityRef->Factory->Type == IteratorEntityPairRef->Type)
 				{
-					ListEraseIt(Octree->EntityRefList, Iterator);
+					ListEraseIt(Octree->EntityIdRefList, Iterator);
 
 					if (Octree->Type != OCTREE_NODE_TYPE_ROOT)
 					{
@@ -438,42 +453,49 @@ void OctreeRemoveEntity(struct OctreeType * Octree, struct EntityType * Entity)
 ////////////////////////////////////////////////////////////
 /// Get potential collisions related to entity in octree
 ////////////////////////////////////////////////////////////
-void OctreeGetPotentialCollisions(struct OctreeType * Octree, List EntityRefList, struct EntityType * Entity)
+void OctreeGetPotentialCollisions(struct OctreeType * Octree, List EntityIdRefList, struct EntityIdPairType * EntityIdPair)
 {
-	if (Octree && EntityRefList && Entity)
+	if (Octree && EntityIdRefList)
 	{
-		if (OctreeHasChildren(Octree))
+		struct EntityType * Entity = EntityGet(EntityIdPair->Type, EntityIdPair->Id);
+
+		if (Entity)
 		{
-			uint32 i;
-
-			struct ComponentTransformData * Transform = ComponentDataTransform(EntityComponentTransform(Entity));
-
-			for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
+			if (OctreeHasChildren(Octree))
 			{
-				struct BoundingSphere Sphere;
+				uint32 i;
 
-				// Copy radius
-				Sphere.Radius = BOUNDING_AREA_VIEW_RADIUS;
+				struct ComponentTransformData * Transform = ComponentDataTransform(EntityComponentTransform(Entity));
 
-				// Copy center
-				Vector3fCopy(&Sphere.Center, &Transform->Position);
-
-				// Check collision
-				if (EntityCollisionComponentCollide(Entity, (struct ComponentCollisionData *)(&Sphere), COMPONENT_DATA_COLLISION_SPHERE))
+				for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
 				{
-					OctreeGetPotentialCollisions(Octree->Child[i], EntityRefList, Entity);
+					struct BoundingSphere Sphere;
+
+					// Copy radius
+					Sphere.Radius = BOUNDING_AREA_VIEW_RADIUS;
+
+					// Copy center
+					Vector3fCopy(&Sphere.Center, &Transform->Position);
+
+					// Check collision
+					if (EntityCollisionComponentCollide(Entity, (struct ComponentCollisionData *)(&Sphere), COMPONENT_DATA_COLLISION_SPHERE))
+					{
+						OctreeGetPotentialCollisions(Octree->Child[i], EntityIdRefList, EntityIdPair);
+					}
 				}
 			}
-		}
-		else
-		{
-			if (Octree->EntityRefList)
+			else
 			{
-				ListIterator Iterator;
-
-				ListForEach(Octree->EntityRefList, Iterator)
+				if (Octree->EntityIdRefList)
 				{
-					ListPushBack(EntityRefList, ListItData(Iterator, struct EntityType *));
+					ListIterator Iterator;
+
+					ListForEach(Octree->EntityIdRefList, Iterator)
+					{
+						struct EntityIdPairType * IteratorEntityPairRef = ListItDataPtr(Iterator, struct EntityIdPairType);
+
+						ListPushBack(EntityIdRefList, (void *)IteratorEntityPairRef);
+					}
 				}
 			}
 		}

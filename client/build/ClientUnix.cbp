@@ -325,6 +325,9 @@
 		</Unit>
 		<Unit filename="../../common/src/System/DataTypes/Set.h" />
 		<Unit filename="../../common/src/System/DataTypes/Vector.h" />
+		<Unit filename="../../common/src/System/DataTypes/VectorType.c">
+			<Option compilerVar="CC" />
+		</Unit>
 		<Unit filename="../../common/src/System/Dictionary.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -415,6 +418,148 @@
 		</Unit>
 		<Unit filename="../../common/src/Window/VideoModeSupport.h" />
 		<Unit filename="../../common/src/Window/Window.h" />
+		<Unit filename="../../common/src/World/Build.h" />
+		<Unit filename="../../common/src/World/Camera.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/Camera.h" />
+		<Unit filename="../../common/src/World/Component.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/Component.h" />
+		<Unit filename="../../common/src/World/Entity.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/Entity.h" />
+		<Unit filename="../../common/src/World/EntityCollision.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/EntityCollision.h" />
+		<Unit filename="../../common/src/World/EntityManager.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/EntityManager.h" />
+		<Unit filename="../../common/src/World/EntityPhysics.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/EntityPhysics.h" />
+		<Unit filename="../../common/src/World/EntityRender.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/EntityRender.h" />
+		<Unit filename="../../common/src/World/EntityTransform.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/EntityTransform.h" />
+		<Unit filename="../../common/src/World/General.h" />
+		<Unit filename="../../common/src/World/Light.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/Light.h" />
+		<Unit filename="../../common/src/World/LightManager.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/LightManager.h" />
+		<Unit filename="../../common/src/World/LightRender.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/LightRender.h" />
+		<Unit filename="../../common/src/World/Model.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/Model.h" />
+		<Unit filename="../../common/src/World/ModelCollision.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/ModelCollision.h" />
+		<Unit filename="../../common/src/World/ModelManager.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/ModelManager.h" />
+		<Unit filename="../../common/src/World/ModelRender.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/ModelRender.h" />
+		<Unit filename="../../common/src/World/Octree.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/Octree.h" />
+		<Unit filename="../../common/src/World/OctreeRender.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/OctreeRender.h" />
+		<Unit filename="../../common/src/World/Particle.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/Particle.h" />
+		<Unit filename="../../common/src/World/ParticleEmitter.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/ParticleEmitter.h" />
+		<Unit filename="../../common/src/World/Patch.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/Patch.h" />
+		<Unit filename="../../common/src/World/Point.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/Point.h" />
+		<Unit filename="../../common/src/World/PointRender.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/PointRender.h" />
+		<Unit filename="../../common/src/World/Scene.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/Scene.h" />
+		<Unit filename="../../common/src/World/SceneCollision.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/SceneCollision.h" />
+		<Unit filename="../../common/src/World/SceneLoader.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/SceneLoader.h" />
+		<Unit filename="../../common/src/World/SceneManager.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/SceneManager.h" />
+		<Unit filename="../../common/src/World/SceneRender.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/SceneRender.h" />
+		<Unit filename="../../common/src/World/Terrain.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/Terrain.h" />
+		<Unit filename="../../common/src/World/TerrainCollision.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/TerrainCollision.h" />
+		<Unit filename="../../common/src/World/TerrainLoader.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/TerrainLoader.h" />
+		<Unit filename="../../common/src/World/TerrainManager.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/TerrainManager.h" />
+		<Unit filename="../../common/src/World/TerrainOcclusion.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/TerrainOcclusion.h" />
+		<Unit filename="../../common/src/World/TerrainPhysics.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/TerrainPhysics.h" />
+		<Unit filename="../../common/src/World/TerrainRender.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/TerrainRender.h" />
+		<Unit filename="../../common/src/World/Trigger.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/Trigger.h" />
 		<Unit filename="../src/Config.h" />
 		<Unit filename="../src/Game/Account.c">
 			<Option compilerVar="CC" />

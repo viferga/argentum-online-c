@@ -26,6 +26,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <World/Entity.h>
 #include <World/EntityTransform.h>
 
 ////////////////////////////////////////////////////////////
@@ -46,9 +47,9 @@ const struct ComponentImplType ComponentTransformImpl = {
 	UnionInit(Attributes, Transform, &ComponentTransformAttr)
 };
 
-#define FloatRoundUp(Float) (Float > 360.0f ? Float -= 360.0f : 0)
-#define FloatRoundDown(Float) (Float < -360.0f ? Float += 360.0f : 0)
-#define FloatRound(Float) FloatRoundUp(Float) && FloatRoundDown(Float)
+#define FloatAngleRoundUp(Float) (Float > 360.0f ? Float -= 360.0f : 0)
+#define FloatAngleRoundDown(Float) (Float < -360.0f ? Float += 360.0f : 0)
+#define FloatAngleRound(Float) FloatAngleRoundUp(Float) && FloatAngleRoundDown(Float)
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -105,7 +106,7 @@ struct EntityType * EntityTransformCreate(struct EntityType * Entity)
 
 		Vector3fSetNull(&Transform->EulerRotate);
 
-		Transform->ConstrainedToWorldYAxis = false;
+		Transform->ConstrainedToWorldYAxis = true;
 	}
 
 	return Entity;
@@ -138,9 +139,9 @@ void EntityTransformOrient(struct EntityType * Entity, float Heading, float Pitc
 
 	Vector3fIncrement(&Transform->EulerOrient, Pitch, Heading, Roll);
 	
-	FloatRound(Transform->EulerOrient.x);
-	FloatRound(Transform->EulerOrient.y);
-	FloatRound(Transform->EulerOrient.z);
+	FloatAngleRound(Transform->EulerOrient.x);
+	FloatAngleRound(Transform->EulerOrient.y);
+	FloatAngleRound(Transform->EulerOrient.z);
 }
 
 ////////////////////////////////////////////////////////////
@@ -152,9 +153,9 @@ void EntityTransformRotate(struct EntityType * Entity, float Heading, float Pitc
 
 	Vector3fIncrement(&Transform->EulerRotate, Pitch, Heading, Roll);
 	
-	FloatRound(Transform->EulerRotate.x);
-	FloatRound(Transform->EulerRotate.y);
-	FloatRound(Transform->EulerRotate.z);
+	FloatAngleRound(Transform->EulerRotate.x);
+	FloatAngleRound(Transform->EulerRotate.y);
+	FloatAngleRound(Transform->EulerRotate.z);
 }
 
 ////////////////////////////////////////////////////////////

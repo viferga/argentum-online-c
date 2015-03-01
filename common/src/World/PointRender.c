@@ -27,8 +27,20 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <World/Point.h>
-#include <World/PointRender.h>
 #include <Graphics/Device.h>
+
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
+const struct ComponentRenderType ComponentPointRenderAttr = {
+	TypeInit(Draw, &PointRender)
+};
+
+const struct ComponentImplType ComponentPointRenderImpl = {
+	ExprInit(Base, TypeInit(Create, &PointRenderCreate), TypeInit(Destroy, &PointRenderDestroy)),
+	TypeInit(Type, COMPONENT_TYPE_RENDER),
+	UnionInit(Attributtes, Render, &ComponentPointRenderAttr)
+};
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -65,12 +77,8 @@ struct EntityType * PointRenderCreate(struct EntityType * Entity)
 {
 	if (Entity)
 	{
-		// Create render component and obtain data reference
-		struct ComponentType * Render = EntityCreateComponent(Entity, COMPONENT_DATA_RENDER);
-		struct PointComponentRenderData * RenderData = ComponentDataRender(Render, struct PointComponentRenderData);
-
-		// Attach render component
-		EntityAttachComponent(Entity, Render);
+		// Obtain render component data reference
+		struct PointComponentRenderData * RenderData = ComponentDataRender(EntityComponentRender(Entity), struct PointComponentRenderData);
 
 		// Set default render color
 		Color4ubSet(&RenderData->Color, POINT_RENDER_COLOR_DEFAULT);
@@ -115,14 +123,7 @@ void PointRenderDestroy(struct EntityType * Entity)
 		// Get render component
 		struct ComponentType * Render = EntityComponentRender(Entity);
 
-		// Detach render component
-		EntityDetachComponent(Entity, Render);
-
-		// Destroy render component
-		if (!EntityDestroyComponent(Entity, Render))
-		{
-			// Error: Invalid destruction of render component
-		}
+		// ..
 	}
 }
 

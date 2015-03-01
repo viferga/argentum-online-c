@@ -29,198 +29,319 @@
 #include <System/DataTypes/Set.h>
 
 ////////////////////////////////////////////////////////////
-//  If is sure that the hash function cant't return the same
-//  value for two different objects, the CompareFunc
-//  argument can be set to NULL. In this case the hash value
-//  will be used to compare if two objects are the same.
-//  
-//  If a CompareFunc is passed it will be used for final
-//  compare if two object are equal. Only the operator
-//  OPERATOR_EQUAL needs to be implemented by CompareFunc.
+// Definitions
+////////////////////////////////////////////////////////////
+#define SET_MAX_LOAD_FACTOR		0.75
+#define SET_MID_LOAD_FACTOR		0.40
+#define SET_MIN_LOAD_FACTOR		0.0
+#define SET_MIN_BUCKETS_SIZE	128
+#define SET_VALUE_INVALID		0xFF
+
+////////////////////////////////////////////////////////////
+// Macros
+////////////////////////////////////////////////////////////
+//#define SetGetNodeSize(SetData)	\
+//	(sizeof(struct SetNodeType) - 1 + SetData->TypeSize)
+
+#define SetGetNodeSize(SetData)	\
+	(OffsetOf(struct SetNodeType, Value) + SetData->TypeSize)
+
+#define SetGetBucketImpl(Buckets, Index, NodeSize) \
+	(SetNode)(((uint8 *)(Buckets)) + (NodeSize * Index))
+
+#define SetGetBucket(SetData, Index) \
+	SetGetBucketImpl(SetData->Buckets, Index, SetGetNodeSize(SetData))
+
+#define SetGetBucketValuePtr(Node) \
+	(void *)(&Node->Value[0])
+
+#define SetIsNodeValid(Node) \
+	(Node->Hash != SET_HASH_INVALID && Node->Value[0] != SET_VALUE_INVALID)
+
+#define SetIsNodeNotValid(Node) \
+	(Node->Hash == SET_HASH_INVALID && Node->Value[0] == SET_VALUE_INVALID)
+
+////////////////////////////////////////////////////////////
+// Data structure
+////////////////////////////////////////////////////////////
+struct SetNodeType
+{
+	SetHashType		Hash;			///< Hash node key
+	uint8			Value[1];		///< Value node holds (contiguously allocated)
+};
+
+struct SetType
+{
+	uinteger		Size;			///< Current number of buckets used
+	uinteger		TypeSize;		///< Size of data type that holds the set
+	uinteger		BucketsSize;	///< Number of buckets set can hold
+	SetNode			Buckets;		///< Array of buckets
+	SetHashCallback	HashFunc;		///< Hash function pointer
+	CompareCallback	CompareFunc;	///< Compare function pointer
+};
+
+struct SetIteratorType
+{
+	Set				SetData;		///< Pointer to the set
+	uinteger		Bucket;			///< Id of the bucket
+	SetNode			Node;			///< Pointer to node of set
+};
+
+////////////////////////////////////////////////////////////
+///  If is sure that the hash function cant't return the same
+///  value for two different objects, the CompareFunc
+///  argument can be set to NULL. In this case the hash value
+///  will be used to compare if two objects are the same.
+///  
+///  If a CompareFunc is passed it will be used for final
+///  compare if two object are equal. Only the operator
+///  OPERATOR_EQUAL needs to be implemented by CompareFunc.
 ////////////////////////////////////////////////////////////
 
-struct SetNodeType * SetFindNode(struct SetType * Set, void * Value, uint32 Hash)
+SetNode SetFindNode(Set SetData, void * Value, SetHashType Hash)
 {
-    struct SetNodeType * Node;
+    SetNode Node;
 
-    if (Set->CompareFunc)
-    {
-        for (Node = Set->Buckets[Hash % Set->BucketsSize]; Node != NULL; Node = Node->Next)
-        {
-            if (Node->Hash == Hash && (Set->CompareFunc(Node->Value, Value) & OPERATOR_EQUAL))
-            {
-                return Node;
-            }
-        }
-    }
-    else
-    {
-        for (Node = Set->Buckets[Hash % Set->BucketsSize]; Node != NULL; Node = Node->Next)
-        {
-            if (Node->Hash == Hash)
-            {
-                return Node;
-            }
-        }
-    }
+	uinteger Bucket = Hash % SetData->BucketsSize;
+
+	if (SetData->CompareFunc && Value)
+	{
+		Node = SetGetBucket(SetData, Bucket);
+
+		if (Node->Hash == Hash && (SetData->CompareFunc(SetGetBucketValuePtr(Node), Value)))
+		{
+			return Node;
+		}
+	}
+	else
+	{
+		Node = SetGetBucket(SetData, Bucket);
+
+		if (Node->Hash == Hash)
+		{
+			return Node;
+		}
+	}
 
     return NULL;
 }
 
-bool SetCreate(struct SetType * Set, SetHashCallback HashFunc, CompareCallback CompareFunc)
+Set SetCreate(uinteger TypeSize, SetHashCallback HashFunc, CompareCallback CompareFunc)
 {
-    if (Set && HashFunc)
+	if (HashFunc)
+	{
+		Set SetData = (struct SetType *)MemoryAllocate(sizeof(struct SetType));
+
+		if (SetData)
+		{
+			uinteger BucketsMemSize;
+
+			SetData->TypeSize = TypeSize;
+
+			BucketsMemSize = SetGetNodeSize(SetData) * SET_MIN_BUCKETS_SIZE;
+
+			SetData->BucketsSize = SET_MIN_BUCKETS_SIZE;
+
+			SetData->Buckets = (SetNode)MemoryAllocate(BucketsMemSize);
+
+			if (SetData->Buckets)
+			{
+				uinteger i;
+
+				for (i = 0; i < SetData->BucketsSize; ++i)
+				{
+					SetNode Bucket = SetGetBucket(SetData, i);
+
+					Bucket->Hash = SET_HASH_INVALID;
+					Bucket->Value[0] = SET_VALUE_INVALID;
+				}
+
+				SetData->Size = 0;
+				SetData->HashFunc = HashFunc;
+				SetData->CompareFunc = CompareFunc;
+
+				return SetData;
+			}
+			else
+			{
+				MemoryDeallocate(SetData);
+			}
+		}
+	}
+
+    return NULL;
+}
+
+Set SetCreateHashOnly(uinteger TypeSize, SetHashCallback HashFunc)
+{
+    return SetCreate(TypeSize, HashFunc, NULL);
+}
+
+void SetDestroy(Set SetData)
+{
+    if (SetData)
     {
-        uinteger BucketsMemSize = sizeof(struct SetNodeType *) * SET_MIN_BUCKETS_SIZE;
+        SetClear(SetData);
 
-        Set->BucketsSize = SET_MIN_BUCKETS_SIZE;
-        Set->Buckets = (struct SetNodeType **)MemoryAllocate(BucketsMemSize);
-        MemorySet(Set->Buckets, 0, BucketsMemSize);
+        MemoryDeallocate(SetData->Buckets);
 
-        Set->Size = 0;
-        Set->HashFunc = HashFunc;
-        Set->CompareFunc = CompareFunc;
-
-        return true;
-    }
-
-    return false;
-}
-
-bool SetCreateHashOnly(struct SetType * Set, SetHashCallback HashFunc)
-{
-    return SetCreate(Set, HashFunc, NULL);
-}
-
-void SetDestroy(struct SetType * Set)
-{
-    if (Set)
-    {
-        SetClear(Set);
-        MemoryDeallocate(Set->Buckets);
+		MemoryDeallocate(SetData);
     }
 }
 
-bool SetInsert(struct SetType * Set, void * Value)
+uinteger SetGetSize(Set SetData)
 {
-    uint32 Hash = Set->HashFunc(Value);
-    uint32 Bucket = Hash % Set->BucketsSize;
+	return SetData->Size;
+}
 
-    struct SetNodeType * Node = SetFindNode(Set, Value, Hash);
+bool SetInsert(Set SetData, void * Value)
+{
+    SetHashType Hash = SetData->HashFunc(Value);
+    
+	uinteger Bucket = Hash % SetData->BucketsSize;
+
+    SetNode Node = SetFindNode(SetData, Value, Hash);
 
     if (Node != NULL)
     {
         return false;
     }
 
-    Node = (struct SetNodeType *)MemoryAllocate(sizeof(struct SetNodeType));
+	Node = SetGetBucket(SetData, Bucket);
 
-    Node->Value = Value;
-    Node->Hash = Hash;
-    Node->Next = Set->Buckets[Bucket];
+	Node->Hash = Hash;
+    
+	MemoryCopy(SetGetBucketValuePtr(Node), Value, SetData->TypeSize);
 
-    Set->Buckets[Bucket] = Node;
-    ++Set->Size;
+    ++SetData->Size;
 
-    SetRehash(Set);
+    SetRehash(SetData);
 
     return true;
 }
 
-void SetClear(struct SetType * Set)
+void SetRemoveByHash(Set SetData, SetHashType Hash)
 {
-    struct SetNodeType * Node;
-    struct SetNodeType * NextNode;
-    uint32 Bucket;
+	uinteger Bucket = Hash % SetData->BucketsSize;
 
-    for (Bucket = 0; Bucket < Set->BucketsSize; ++Bucket)
-    {
-        Node = Set->Buckets[Bucket];
+	SetNode Node = SetFindNode(SetData, NULL, Hash);
 
-        while (Node != NULL)
-        {
-            NextNode = Node->Next;
+	if (Node != NULL)
+	{
+		Node->Hash = SET_HASH_INVALID;
+		Node->Value[0] = SET_VALUE_INVALID;
+	}
 
-            MemoryDeallocate(Node);
+	--SetData->Size;
 
-            Node = NextNode;
-        }
-
-        Set->Buckets[Bucket] = NULL;
-    }
-
-    Set->Size = 0;
-
-    SetRehash(Set);
+	SetRehash(SetData);
 }
 
-bool SetHasValue(struct SetType * Set, void * Value)
+void SetClear(Set SetData)
 {
-    uint32 Hash = Set->HashFunc(Value);
-    uint32 Bucket = Hash % Set->BucketsSize;
+	uinteger i;
 
-    struct SetNodeType * Node = SetFindNode(Set, Value, Hash);
+	for (i = 0; i < SetData->BucketsSize; ++i)
+	{
+		SetNode Bucket = SetGetBucket(SetData, i);
 
-    return Node != NULL;
+		Bucket->Hash = SET_HASH_INVALID;
+		Bucket->Value[0] = SET_VALUE_INVALID;
+	}
+
+    SetData->Size = 0;
+
+    SetRehash(SetData);
 }
 
-void SetRehash(struct SetType * Set)
+bool SetHasValue(Set SetData, void * Value)
 {
-    double LoadFactor = (double)Set->Size / (double)Set->BucketsSize;
+    SetHashType Hash = SetData->HashFunc(Value);
+	
+	uinteger Bucket = Hash % SetData->BucketsSize;
+
+    SetNode Node = SetFindNode(SetData, Value, Hash);
+
+    return (Node != NULL);
+}
+
+void * SetGetValueByHash(Set SetData, SetHashType Hash)
+{
+	SetNode Node = SetFindNode(SetData, NULL, Hash);
+
+	if (Node)
+	{
+		return SetGetBucketValuePtr(Node);
+	}
+
+	return NULL;
+}
+
+void SetRehash(Set SetData)
+{
+    double LoadFactor = (double)SetData->Size / (double)SetData->BucketsSize;
 
     if (LoadFactor > SET_MAX_LOAD_FACTOR || LoadFactor < SET_MIN_LOAD_FACTOR)
     {
-        uint32 NewBucketsSize = (uint32)(Set->Size / SET_MID_LOAD_FACTOR);
+        uinteger NewBucketsSize = (uinteger)(SetData->Size / SET_MID_LOAD_FACTOR);
 
         if (NewBucketsSize < SET_MIN_BUCKETS_SIZE)
         {
             NewBucketsSize = SET_MIN_BUCKETS_SIZE;
         }
 
-        if (NewBucketsSize != Set->BucketsSize)
+        if (NewBucketsSize != SetData->BucketsSize)
         {
-            size_t NewBucketsMemSize = sizeof(struct SetNodeType *) * NewBucketsSize;
-            struct SetNodeType * Node;
-            struct SetNodeType * NextNode;
-            uint32 Bucket;
-            uint32 NewBucket;
+			uinteger NewBucketsMemSize = SetGetNodeSize(SetData) * NewBucketsSize;
+			SetNode Node, NewNode;
+            uinteger Bucket, NewBucket;
 
-            struct SetNodeType ** NewBuckets = (struct SetNodeType **)MemoryAllocate(NewBucketsMemSize);
-            MemorySet(NewBuckets, 0, NewBucketsMemSize);
+            SetNode NewBuckets = (SetNode)MemoryAllocate(NewBucketsMemSize);
 
-            for (Bucket = 0; Bucket < Set->BucketsSize; ++Bucket)
-            {
-                Node = Set->Buckets[Bucket];
+			if (NewBuckets)
+			{
+				uinteger i;
 
-                while (Node != NULL)
-                {
-                    NextNode = Node->Next;
+				for (i = 0; i < NewBucketsSize; ++i)
+				{
+					SetNode Bucket = SetGetBucketImpl(NewBuckets, i, SetGetNodeSize(SetData));
 
-                    NewBucket = Node->Hash % NewBucketsSize;
-                    Node->Next = NewBuckets[NewBucket];
-                    NewBuckets[NewBucket] = Node;
+					Bucket->Hash = SET_HASH_INVALID;
+					Bucket->Value[0] = SET_VALUE_INVALID;
+				}
 
-                    Node = NextNode;
-                }
-            }
+				for (Bucket = 0; Bucket < SetData->BucketsSize; ++Bucket)
+				{
+					Node = SetGetBucket(SetData, Bucket);
 
-            MemoryDeallocate(Set->Buckets);
+					if (SetIsNodeValid(Node))
+					{
+						NewBucket = Node->Hash % NewBucketsSize;
 
-            Set->BucketsSize = NewBucketsSize;
-            Set->Buckets = NewBuckets;
+						NewNode = SetGetBucketImpl(NewBuckets, NewBucket, SetGetNodeSize(SetData));
+
+						NewNode->Hash = Node->Hash;
+
+						MemoryCopy(SetGetBucketValuePtr(NewNode), SetGetBucketValuePtr(Node), SetData->TypeSize);
+					}
+				}
+
+				MemoryDeallocate(SetData->Buckets);
+
+				SetData->BucketsSize = NewBucketsSize;
+				SetData->Buckets = NewBuckets;
+			}
         }
     }
 }
 
-bool SetIteratorBegin(struct SetIterator * Iterator, struct SetType * Set)
+bool SetIteratorBegin(Set SetData, SetIterator Iterator)
 {
-    if (Iterator && Set)
+    if (Iterator && SetData)
     {
-        Iterator->Set = Set;
-        Iterator->Bucket = -1;
-        Iterator->Node = NULL;
-
-        SetIteratorNext(Iterator);
+        Iterator->SetData = SetData;
+        Iterator->Bucket = 0;
+		Iterator->Node = SetGetBucket(Iterator->SetData, Iterator->Bucket);
 
         return true;
     }
@@ -228,39 +349,31 @@ bool SetIteratorBegin(struct SetIterator * Iterator, struct SetType * Set)
     return false;
 }
 
-bool SetIteratorNext(struct SetIterator * Iterator)
+bool SetIteratorNext(SetIterator Iterator)
 {
-    if (Iterator->Node == NULL)
-    {
-        while (Iterator->Bucket + 1 < Iterator->Set->BucketsSize && Iterator->Node == NULL)
-        {
-            ++Iterator->Bucket;
-            Iterator->Node = Iterator->Set->Buckets[Iterator->Bucket];
-        }
-    }
-    else
-    {
-        Iterator->Node = Iterator->Node->Next;
+	if (Iterator->Bucket < Iterator->SetData->BucketsSize)
+	{
+		do
+		{
+			Iterator->Node = SetGetBucket(Iterator->SetData, ++Iterator->Bucket);
+		} while (SetIsNodeNotValid(Iterator->Node) && Iterator->Bucket < Iterator->SetData->BucketsSize);
 
-        if (Iterator->Node == NULL)
-        {
-            SetIteratorNext(Iterator);
-        }
-    }
+		return SetIsNodeValid(Iterator->Node);
+	}
 
-    return Iterator->Node == NULL;
+    return false;
 }
 
-bool SetIteratorEnd(struct SetIterator * Iterator)
+bool SetIteratorEnd(SetIterator Iterator)
 {
     return (Iterator->Node == NULL);
 }
 
-void * SetIteratorValue(struct SetIterator * Iterator)
+void * SetIteratorValue(SetIterator Iterator)
 {
-    if (Iterator->Node)
+	if (Iterator->Node && SetIsNodeValid(Iterator->Node))
     {
-        return Iterator->Node->Value;
+		return SetGetBucketValuePtr(Iterator->Node);
     }
 
     return NULL;

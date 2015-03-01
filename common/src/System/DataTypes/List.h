@@ -114,6 +114,9 @@ bool ListItDone(ListIterator li);
 #define ListItData(li, Type) \
     (*((Type*) li))
 
+#define ListItDataPtr(ListData, Type) \
+	((Type *)ListData)
+
 #define ListForEach(l, Iterator) \
 	if (!ListEmpty(l)) \
 		for (Iterator = ListBegin(l); !ListItDone(Iterator); Iterator = ListItNext(Iterator))

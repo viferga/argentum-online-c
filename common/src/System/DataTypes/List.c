@@ -210,7 +210,7 @@ void ListPopFront(List l)
 }
 
 // Adds an object to the end of the list
-void ListPushBack(List l, void *Element) 
+void ListPushBack(List l, void * Element) 
 {
     ListNode ln = ListNodeAlloc(l);
 

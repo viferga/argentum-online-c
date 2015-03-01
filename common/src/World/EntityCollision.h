@@ -54,8 +54,19 @@ extern const struct ComponentCollisionType	ComponentCollisionSphereAttr;
 extern const struct ComponentImplType		ComponentCollisionSphereImpl;
 
 ////////////////////////////////////////////////////////////
+/// Bounding frustum collision type definition
+////////////////////////////////////////////////////////////
+extern const struct ComponentCollisionType	ComponentCollisionFrustumAttr;
+extern const struct ComponentImplType		ComponentCollisionFrustumImpl;
+
+////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Check if entity collides with a collision data impl
+////////////////////////////////////////////////////////////
+bool EntityCollisionComponentCollide(struct EntityType * Entity, struct ComponentCollisionData * Collider, uint32 DataType);
 
 ////////////////////////////////////////////////////////////
 /// Create a bounding box component
@@ -73,6 +84,26 @@ void EntityCollisionBoxDestroy(struct EntityType * Entity);
 void EntityCollisionBoxUpdate(struct EntityType * Entity, float ElapsedTime);
 
 ////////////////////////////////////////////////////////////
+/// Check collision of a bounding box component
+////////////////////////////////////////////////////////////
+bool ComponentCollideBoxImpl(struct ComponentType * Collider, struct ComponentType * Target);
+
+////////////////////////////////////////////////////////////
+/// Implementation of box to box collision between entities
+////////////////////////////////////////////////////////////
+bool CollisionBoxCollideImplBox(struct ComponentType * Collider, struct ComponentCollisionData * Target);
+
+////////////////////////////////////////////////////////////
+/// Implementation of box to sphere collision between entities
+////////////////////////////////////////////////////////////
+bool CollisionBoxCollideImplSphere(struct ComponentType * Collider, struct ComponentCollisionData * Target);
+
+////////////////////////////////////////////////////////////
+/// Implementation of box to frustum collision between entities
+////////////////////////////////////////////////////////////
+bool CollisionBoxCollideImplFrustum(struct ComponentType * Collider, struct ComponentCollisionData * Target);
+
+////////////////////////////////////////////////////////////
 /// Create a bounding sphere component
 ////////////////////////////////////////////////////////////
 struct EntityType * EntityCollisionSphereCreate(struct EntityType * Entity);
@@ -88,13 +119,53 @@ void EntityCollisionSphereDestroy(struct EntityType * Entity);
 void EntityCollisionSphereUpdate(struct EntityType * Entity, float ElapsedTime);
 
 ////////////////////////////////////////////////////////////
-/// Check collision against collider of a bounding volume component
+/// Check collision of a bounding sphere component
 ////////////////////////////////////////////////////////////
-bool EntityCollisionComponentCollide(struct EntityType * Entity, struct ComponentCollisionData * Collider, uinteger DataType);
+bool ComponentCollideSphereImpl(struct ComponentType * Collider, struct ComponentType * Target);
 
 ////////////////////////////////////////////////////////////
-/// Check collision of a bounding volume component
+/// Implementation of sphere to box collision between entities
 ////////////////////////////////////////////////////////////
-bool EntityCollisionCollide(struct EntityType * Entity, struct EntityType * Target);
+bool CollisionSphereCollideImplBox(struct ComponentType * Collider, struct ComponentCollisionData * Target);
+
+////////////////////////////////////////////////////////////
+/// Implementation of sphere to sphere collision between entities
+////////////////////////////////////////////////////////////
+bool CollisionSphereCollideImplSphere(struct ComponentType * Collider, struct ComponentCollisionData * Target);
+
+////////////////////////////////////////////////////////////
+/// Implementation of sphere to frustum collision between entities
+////////////////////////////////////////////////////////////
+bool CollisionSphereCollideImplFrustum(struct ComponentType * Collider, struct ComponentCollisionData * Target);
+
+////////////////////////////////////////////////////////////
+/// Create a frustum component
+////////////////////////////////////////////////////////////
+struct EntityType * EntityCollisionFrustumCreate(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Destroy a frustum component
+////////////////////////////////////////////////////////////
+void EntityCollisionFrustumDestroy(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Update a frustum component
+////////////////////////////////////////////////////////////
+void EntityCollisionFrustumUpdate(struct EntityType * Entity, float ElapsedTime);
+
+////////////////////////////////////////////////////////////
+/// Check collision of a view frustum volume component
+////////////////////////////////////////////////////////////
+bool ComponentCollideFrustumImpl(struct ComponentType * Collider, struct ComponentType * Target);
+
+////////////////////////////////////////////////////////////
+/// Implementation of frustum to box collision between entities
+////////////////////////////////////////////////////////////
+bool CollisionFrustumCollideImplBox(struct ComponentType * Collider, struct ComponentCollisionData * Target);
+
+////////////////////////////////////////////////////////////
+/// Implementation of frustum to sphere collision between entities
+////////////////////////////////////////////////////////////
+bool CollisionFrustumCollideImplSphere(struct ComponentType * Collider, struct ComponentCollisionData * Target);
 
 #endif // WORLD_ENTITY_COLLISION_H

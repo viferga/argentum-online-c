@@ -36,56 +36,49 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define SET_MAX_LOAD_FACTOR 0.75
-#define SET_MID_LOAD_FACTOR 0.40
-#define SET_MIN_LOAD_FACTOR 0.0
-#define SET_MIN_BUCKETS_SIZE 128
-
-typedef uint32(*SetHashCallback)(void *);
+#define SET_HASH_INVALID	0xFFFFFFFF
 
 ////////////////////////////////////////////////////////////
-// Data structure
+// Forward declarations
 ////////////////////////////////////////////////////////////
-struct SetNodeType
-{
-    void               * Value;
-    uint32               Hash;
-    struct SetNodeType * Next;
-};
 
-struct SetType
-{
-    uint32                 Size;
-    uint32                 BucketsSize;
-    struct SetNodeType  ** Buckets;
-    SetHashCallback        HashFunc;
-    CompareCallback        CompareFunc;
-};
+typedef uint32 SetHashType;
+typedef SetHashType (*SetHashCallback)(void *);
 
-struct SetIterator
-{
-	struct SetType     * Set;
-	uint32               Bucket;
-	struct SetNodeType * Node;
-};
+typedef struct SetNodeType * SetNode;
+typedef struct SetType * Set;
+typedef struct SetIteratorType * SetIterator;
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
-bool SetCreate(struct SetType * Set, SetHashCallback HashFunc, CompareCallback CompareFunc);
-bool SetCreateHashOnly(struct SetType * Set, SetHashCallback HashFunc);
-void SetDestroy(struct SetType * Set);
+Set SetCreate(uinteger TypeSize, SetHashCallback HashFunc, CompareCallback CompareFunc);
 
-bool SetInsert(struct SetType * Set, void * Value);
-void SetClear(struct SetType * Set);
-bool SetHasValue(struct SetType * Set, void * Value);
+Set SetCreateHashOnly(uinteger TypeSize, SetHashCallback HashFunc);
 
-void SetRehash(struct SetType * Set);
+void SetDestroy(Set SetData);
 
-bool SetIteratorBegin(struct SetIterator * Iterator, struct SetType * Set);
-bool SetIteratorNext(struct SetIterator * Iterator);
-bool SetIteratorEnd(struct SetIterator * Iterator);
-void * SetIteratorValue(struct SetIterator * Iterator);
+uinteger SetGetSize(Set SetData);
+
+bool SetInsert(Set SetData, void * Value);
+
+void SetRemoveByHash(Set SetData, SetHashType Hash);
+
+void SetClear(Set SetData);
+
+bool SetHasValue(Set SetData, void * Value);
+
+void * SetGetValueByHash(Set SetData, SetHashType Hash);
+
+void SetRehash(Set SetData);
+
+bool SetIteratorBegin(Set SetData, SetIterator Iterator);
+
+bool SetIteratorNext(SetIterator Iterator);
+
+bool SetIteratorEnd(SetIterator Iterator);
+
+void * SetIteratorValue(SetIterator Iterator);
 
 #endif // SYSTEM_DATATYPES_SET_H

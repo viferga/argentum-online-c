@@ -26,9 +26,54 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <World/Camera.h>
-#include <Math/General.h>
 #include <System/Memory/General.h>
+#include <System/Mutex.h>
+
+#include <Graphics/Device.h> // todo: remove
+
+#include <Math/General.h>
+
+#include <World/Camera.h>
+
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
+struct CameraType
+{
+	struct Vector3f			AxisX;
+	struct Vector3f			AxisY;
+	struct Vector3f			AxisZ;
+
+	struct Vector3f			ViewDirection;
+
+	bool 					EnableSpring;
+	float 					SpringConstant;
+	float 					DampingConstant;
+
+	float 					OffsetDistance;
+	float 					Heading;
+	float 					Pitch;
+
+	float 					FovX;
+	float 					Near;
+	float 					Far;
+
+	struct Vector3f			Eye;
+	struct Vector3f			Target;
+	struct Vector3f			TargetAxisY;
+
+	struct Vector3f			Velocity;
+	
+	struct Matrix4f			ViewMatrix;
+	struct Matrix4f			ProjectionMatrix;
+	struct Matrix4f			ViewProjectionMatrix;
+	Mutex					MatrixMutex;
+
+	struct Quaternion		Orientation;
+	
+	struct FrustumType *	Frustum;
+	Mutex					FrustumMutex;
+};
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -39,39 +84,62 @@
 ////////////////////////////////////////////////////////////
 struct CameraType * CameraCreate()
 {
-	struct CameraType * Camera = (struct CameraType*)(MemoryAllocate(sizeof(struct CameraType)));
+	struct CameraType * Camera = (struct CameraType*)MemoryAllocate(sizeof(struct CameraType));
 
-	if (Camera == NULL)
-		return NULL;
+	if (Camera != NULL)
+	{
+		// Initialize axis
+		Vector3fSet(&Camera->AxisX, 1.0f, 0.0f, 0.0f);
+		Vector3fSet(&Camera->AxisY, 0.0f, 1.0f, 0.0f);
+		Vector3fSet(&Camera->AxisZ, 0.0f, 0.0f, 1.0f);
 
-	Camera->EnableSpring = true;
-    Camera->SpringConstant = CAMERA_DEFAULT_SPRING;
-    Camera->DampingConstant = CAMERA_DEFAULT_DAMPING;
+		// Initialize view direction
+		Vector3fSet(&Camera->ViewDirection, 0.0f, 0.0f, -1.0f);
 
-    Camera->OffsetDistance = 0.0f;
-    Camera->Heading = 0.0f;
-    Camera->Pitch = 0.0f;
+		// Initialize default constants
+		Camera->EnableSpring = true;
+		Camera->SpringConstant = CAMERA_DEFAULT_SPRING;
+		Camera->DampingConstant = CAMERA_DEFAULT_DAMPING;
 
-	Camera->Fovx = CAMERA_DEFAULT_FOVX;
-	Camera->ZNear = CAMERA_DEFAULT_ZNEAR;
-	Camera->ZFar = CAMERA_DEFAULT_ZFAR;
+		// Initialize rotation properties
+		Camera->OffsetDistance = 0.0f;
+		Camera->Heading = 0.0f;
+		Camera->Pitch = 0.0f;
 
-	Vector3fSetNull(&Camera->Eye);
-	Vector3fSetNull(&Camera->Target);
-	Vector3fSet(&Camera->TargetYAxis, 0.0f, 1.0f, 0.0f);
+		// Initialize perspective properties
+		Camera->FovX = CAMERA_DEFAULT_FOVX;
+		Camera->Near = CAMERA_DEFAULT_ZNEAR;
+		Camera->Far = CAMERA_DEFAULT_ZFAR;
 
-	Vector3fSet(&Camera->XAxis, 1.0f, 0.0f, 0.0f);
-	Vector3fSet(&Camera->YAxis, 0.0f, 1.0f, 0.0f);
-	Vector3fSet(&Camera->ZAxis, 0.0f, 0.0f, 1.0f);
-	Vector3fSet(&Camera->ViewDir, 0.0f, 0.0f, -1.0f);
+		// Initialize target related vectors
+		Vector3fSetNull(&Camera->Eye);
+		Vector3fSetNull(&Camera->Target);
+		Vector3fSet(&Camera->TargetAxisY, 0.0f, 1.0f, 0.0f);
 
-	Vector3fSetNull(&Camera->Velocity);
+		// Initialize velocity (todo: integration with component system?)
+		Vector3fSetNull(&Camera->Velocity);
 
-	Matrix4fIdentity(&Camera->ViewMatrix);
-	Matrix4fIdentity(&Camera->ProjMatrix);
-	QuaternionIdentity(&Camera->Orientation);
+		// Initialize matrix
+		Matrix4fIdentity(&Camera->ViewMatrix);
+		Matrix4fIdentity(&Camera->ProjectionMatrix);
+		Matrix4fIdentity(&Camera->ViewProjectionMatrix);
 
-	return Camera;
+		// Initialize orientation
+		QuaternionIdentity(&Camera->Orientation);
+
+		// Create view frustum culling
+		Camera->Frustum = FrustumCreate();
+
+		// Initialize matrix mutex
+		MutexInitialize(&Camera->MatrixMutex);
+
+		// Initialize frustum mutex
+		MutexInitialize(&Camera->FrustumMutex);
+
+		return Camera;
+	}
+
+	return NULL;
 }
 
 ////////////////////////////////////////////////////////////
@@ -79,13 +147,41 @@ struct CameraType * CameraCreate()
 ////////////////////////////////////////////////////////////
 void CameraDestroy(struct CameraType * Camera)
 {
-	MemoryDeallocate(Camera);
+	if (Camera)
+	{
+		// Destroy frustum
+		FrustumDestroy(Camera->Frustum);
+
+		// Destroy matrix mutex
+		MutexInitialize(&Camera->MatrixMutex);
+
+		// Destroy frustum mutex
+		MutexInitialize(&Camera->FrustumMutex);
+
+		// Clear camera memory
+		MemoryDeallocate(Camera);
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Get frustum from camera
+////////////////////////////////////////////////////////////
+void CameraGetFrustum(struct CameraType * Camera, struct FrustumType * Frustum)
+{
+	if (Camera)
+	{
+		MutexLock(&Camera->FrustumMutex);
+
+		FrustumCopy(Frustum, Camera->Frustum);
+
+		MutexUnlock(&Camera->FrustumMutex);
+	}
 }
 
 ////////////////////////////////////////////////////////////
 /// Look camera at a target
 ////////////////////////////////////////////////////////////
-void CameraLookAt(struct CameraType * Camera, struct Vector3f * Target)
+void CameraLookAtTarget(struct CameraType * Camera, struct Vector3f * Target)
 {
 	Vector3fCopy(&Camera->Target, Target);
 }
@@ -93,83 +189,91 @@ void CameraLookAt(struct CameraType * Camera, struct Vector3f * Target)
 ////////////////////////////////////////////////////////////
 /// Look camera at a target with eye and up vectors
 ////////////////////////////////////////////////////////////
-void CameraLookAtEx(struct CameraType * Camera, struct Vector3f * Eye, struct Vector3f * Target, struct Vector3f * Up)
+void CameraLookAt(struct CameraType * Camera, struct Vector3f * Eye, struct Vector3f * Target, struct Vector3f * Up)
 {
 	struct Vector3f Offset;
 
+	// Get eye, target and target y axis
 	Vector3fCopy(&Camera->Eye, Eye);
 	Vector3fCopy(&Camera->Target, Target);
-	Vector3fCopy(&Camera->TargetYAxis, Up);
+	Vector3fCopy(&Camera->TargetAxisY, Up);
 
-	Vector3fCopy(&Camera->ZAxis, Eye);
-	Vector3fSubtract(&Camera->ZAxis, Target);
-	Vector3fNormalize(&Camera->ZAxis);
+	// Calculate z axis from eye minus target
+	Vector3fSubtractEx(&Camera->AxisZ, Eye, Target);
+	Vector3fNormalize(&Camera->AxisZ);
 
-	Vector3fOpposite(&Camera->ViewDir, &Camera->ZAxis);
+	// Get view direction, oposite to z axis
+	Vector3fOpposite(&Camera->ViewDirection, &Camera->AxisZ);
 
-	Vector3fCross(Up, &Camera->ZAxis, &Camera->XAxis);
-    Vector3fNormalize(&Camera->XAxis);
+	// Calculate x axis from up and z axis cross product
+	Vector3fCross(Up, &Camera->AxisZ, &Camera->AxisX);
+    Vector3fNormalize(&Camera->AxisX);
 
-	Vector3fCross(&Camera->ZAxis, &Camera->XAxis, &Camera->YAxis);
-	Vector3fNormalize(&Camera->YAxis);
-	Vector3fNormalize(&Camera->XAxis);
+	// Calculate y axis from z and x axis cross product
+	Vector3fCross(&Camera->AxisZ, &Camera->AxisX, &Camera->AxisY);
+	Vector3fNormalize(&Camera->AxisY);
+	Vector3fNormalize(&Camera->AxisX);
 
-	Camera->ViewMatrix.m[0][0] = Camera->XAxis.x;
-    Camera->ViewMatrix.m[1][0] = Camera->XAxis.y;
-    Camera->ViewMatrix.m[2][0] = Camera->XAxis.z;
-    Camera->ViewMatrix.m[3][0] = -Vector3fDot(&Camera->XAxis, Eye);
+	// Update view matrix
+	Camera->ViewMatrix.m[0][0] = Camera->AxisX.x;
+    Camera->ViewMatrix.m[1][0] = Camera->AxisX.y;
+    Camera->ViewMatrix.m[2][0] = Camera->AxisX.z;
+    Camera->ViewMatrix.m[3][0] = -Vector3fDot(&Camera->AxisX, Eye);
 
-    Camera->ViewMatrix.m[0][1] = Camera->YAxis.x;
-    Camera->ViewMatrix.m[1][1] = Camera->YAxis.y;
-    Camera->ViewMatrix.m[2][1] = Camera->YAxis.z;
-    Camera->ViewMatrix.m[3][1] = -Vector3fDot(&Camera->YAxis, Eye);
+    Camera->ViewMatrix.m[0][1] = Camera->AxisY.x;
+    Camera->ViewMatrix.m[1][1] = Camera->AxisY.y;
+    Camera->ViewMatrix.m[2][1] = Camera->AxisY.z;
+    Camera->ViewMatrix.m[3][1] = -Vector3fDot(&Camera->AxisY, Eye);
 
-    Camera->ViewMatrix.m[0][2] = Camera->ZAxis.x;
-    Camera->ViewMatrix.m[1][2] = Camera->ZAxis.y;
-    Camera->ViewMatrix.m[2][2] = Camera->ZAxis.z;    
-    Camera->ViewMatrix.m[3][2] = -Vector3fDot(&Camera->ZAxis, Eye);
+    Camera->ViewMatrix.m[0][2] = Camera->AxisZ.x;
+    Camera->ViewMatrix.m[1][2] = Camera->AxisZ.y;
+    Camera->ViewMatrix.m[2][2] = Camera->AxisZ.z;    
+    Camera->ViewMatrix.m[3][2] = -Vector3fDot(&Camera->AxisZ, Eye);
 
+	// Get orientation from view matrix
 	QuaternionFromMatrix(&Camera->Orientation, &Camera->ViewMatrix);
 
-	Vector3fCopy(&Offset, &Camera->Target);
-	Vector3fSubtract(&Offset, &Camera->Eye);
+	// Calculate offset distance
+	Vector3fSubtractEx(&Offset, Target, Eye);
 	Camera->OffsetDistance = Vector3fLength(&Offset);
 }
 
 ////////////////////////////////////////////////////////////
 /// Set camera perspective
 ////////////////////////////////////////////////////////////
-void CameraPerspective(struct CameraType * Camera, float Fovx, float Aspect, float zNear, float zFar)
+void CameraPerspective(struct CameraType * Camera, float FovX, float Aspect, float Near, float Far)
 {
-    double e = 1.0f / tan(degtorad(Fovx) / 2.0f);
-    double aspectInv = 1.0f / Aspect;
-    double fovy = 2.0f * atan(aspectInv / e);
-    double xScale = 1.0f / tan(0.5f * fovy);
-    double yScale = xScale / aspectInv;
+	// Calculate fov y and scale
+	float AspectInv = 1.0f / Aspect;
+	float FovY = 2.0f * atanf(AspectInv / (1.0f / tanf(degtorad(FovX) / 2.0f)));
+	float ScaleX = 1.0f / tanf(0.5f * FovY);
+	float ScaleY = ScaleX / AspectInv;
 
-    Camera->ProjMatrix.m[0][0] = (float)xScale;
-    Camera->ProjMatrix.m[0][1] = 0.0f;
-    Camera->ProjMatrix.m[0][2] = 0.0f;
-    Camera->ProjMatrix.m[0][3] = 0.0f;
+	// Calculate projection matrix
+    Camera->ProjectionMatrix.m[0][0] = ScaleX;
+    Camera->ProjectionMatrix.m[0][1] = 0.0f;
+    Camera->ProjectionMatrix.m[0][2] = 0.0f;
+    Camera->ProjectionMatrix.m[0][3] = 0.0f;
 
-    Camera->ProjMatrix.m[1][0] = 0.0f;
-    Camera->ProjMatrix.m[1][1] = (float)yScale;
-    Camera->ProjMatrix.m[1][2] = 0.0f;
-    Camera->ProjMatrix.m[1][3] = 0.0f;
+    Camera->ProjectionMatrix.m[1][0] = 0.0f;
+    Camera->ProjectionMatrix.m[1][1] = ScaleY;
+    Camera->ProjectionMatrix.m[1][2] = 0.0f;
+    Camera->ProjectionMatrix.m[1][3] = 0.0f;
 
-    Camera->ProjMatrix.m[2][0] = 0.0f;
-    Camera->ProjMatrix.m[2][1] = 0.0f;
-    Camera->ProjMatrix.m[2][2] = (zFar + zNear) / (zNear - zFar);
-    Camera->ProjMatrix.m[2][3] = -1.0f;
+    Camera->ProjectionMatrix.m[2][0] = 0.0f;
+    Camera->ProjectionMatrix.m[2][1] = 0.0f;
+    Camera->ProjectionMatrix.m[2][2] = (Far + Near) / (Near - Far);
+    Camera->ProjectionMatrix.m[2][3] = -1.0f;
 
-    Camera->ProjMatrix.m[3][0] = 0.0f;
-    Camera->ProjMatrix.m[3][1] = 0.0f;
-    Camera->ProjMatrix.m[3][2] = (2.0f * zFar * zNear) / (zNear - zFar);
-    Camera->ProjMatrix.m[3][3] = 0.0f;
+    Camera->ProjectionMatrix.m[3][0] = 0.0f;
+    Camera->ProjectionMatrix.m[3][1] = 0.0f;
+    Camera->ProjectionMatrix.m[3][2] = (2.0f * Far * Near) / (Near - Far);
+    Camera->ProjectionMatrix.m[3][3] = 0.0f;
 
-    Camera->Fovx = Fovx;
-    Camera->ZNear = zNear;
-    Camera->ZFar = zFar;
+	// Update perspective properties
+    Camera->FovX = FovX;
+    Camera->Near = Near;
+    Camera->Far = Far;
 }
 
 ////////////////////////////////////////////////////////////
@@ -208,9 +312,9 @@ void CameraUpdate(struct CameraType * Camera, float ElapsedTime)
     //    CameraUpdateViewMatrixEx(Camera, ElapsedTime);
 	//}
     //else
-	{
+	//{
 		CameraUpdateViewMatrix(Camera);
-	}
+	//}
 
 	CameraUpdateFrustum(Camera);
 }
@@ -222,11 +326,17 @@ void CameraUpdateFrustum(struct CameraType * Camera)
 {
 	struct Matrix4f ViewProjection;
 
-	Matrix4fMultiply(&ViewProjection, &Camera->ViewMatrix, &Camera->ProjMatrix);
+	// Obtain view projection matrix
+	Matrix4fMultiply(&ViewProjection, &Camera->ViewMatrix, &Camera->ProjectionMatrix);
 
-	FrustumUpdate(&Camera->Frustum, &ViewProjection, Camera->ZFar);
+	// Update frustum planes
+	MutexLock(&Camera->FrustumMutex);
 
-	//FrustumUpdateEx(&Camera->Frustum, &Camera->ViewMatrix, &Camera->ProjMatrix, &ViewProjection, Camera->ZFar);
+	FrustumUpdate(Camera->Frustum, &ViewProjection, Camera->Far);
+
+	//FrustumUpdateEx(Camera->Frustum, &Camera->ViewMatrix, &Camera->ProjectionMatrix, &ViewProjection, Camera->ZFar);
+
+	MutexUnlock(&Camera->FrustumMutex);
 }
 
 ////////////////////////////////////////////////////////////
@@ -243,7 +353,7 @@ void CameraUpdateOrientation(struct CameraType * Camera, float ElapsedTime)
 
     if (Camera->Heading != 0.0f)
     {
-		QuaternionFromAxisAngle(&Rotation, &Camera->TargetYAxis, Camera->Heading);
+		QuaternionFromAxisAngle(&Rotation, &Camera->TargetAxisY, Camera->Heading);
 		QuaternionMultQuaternion(&Rotation, &Camera->Orientation, &Camera->Orientation);
     }
 
@@ -259,20 +369,27 @@ void CameraUpdateOrientation(struct CameraType * Camera, float ElapsedTime)
 ////////////////////////////////////////////////////////////
 void CameraUpdateViewMatrix(struct CameraType * Camera)
 {
+	struct Vector3f ScaledAxisZ;
+
+	// Get view matrix from orientation
 	QuaternionToMatrix(&Camera->Orientation, &Camera->ViewMatrix);
 
-    Vector3fSet(&Camera->XAxis, Camera->ViewMatrix.m[0][0], Camera->ViewMatrix.m[1][0], Camera->ViewMatrix.m[2][0]);
-    Vector3fSet(&Camera->YAxis, Camera->ViewMatrix.m[0][1], Camera->ViewMatrix.m[1][1], Camera->ViewMatrix.m[2][1]);
-    Vector3fSet(&Camera->ZAxis, Camera->ViewMatrix.m[0][2], Camera->ViewMatrix.m[1][2], Camera->ViewMatrix.m[2][2]);
-	Vector3fOpposite(&Camera->ViewDir, &Camera->ZAxis);
+	// Get axis from view matrix
+    Vector3fSet(&Camera->AxisX, Camera->ViewMatrix.m[0][0], Camera->ViewMatrix.m[1][0], Camera->ViewMatrix.m[2][0]);
+    Vector3fSet(&Camera->AxisY, Camera->ViewMatrix.m[0][1], Camera->ViewMatrix.m[1][1], Camera->ViewMatrix.m[2][1]);
+    Vector3fSet(&Camera->AxisZ, Camera->ViewMatrix.m[0][2], Camera->ViewMatrix.m[1][2], Camera->ViewMatrix.m[2][2]);
 
-	Vector3fCopy(&Camera->Eye, &Camera->ZAxis);
-	Vector3fMultiply(&Camera->Eye, Camera->OffsetDistance);
-	Vector3fAdd(&Camera->Eye, &Camera->Target);
+	// Calculate view direction
+	Vector3fOpposite(&Camera->ViewDirection, &Camera->AxisZ);
 
-    Camera->ViewMatrix.m[3][0] = -Vector3fDot(&Camera->XAxis, &Camera->Eye);
-    Camera->ViewMatrix.m[3][1] = -Vector3fDot(&Camera->YAxis, &Camera->Eye);
-    Camera->ViewMatrix.m[3][2] = -Vector3fDot(&Camera->ZAxis, &Camera->Eye);
+	// Calculate eye vector
+	Vector3fMultiplyEx(&ScaledAxisZ, &Camera->AxisZ, Camera->OffsetDistance);
+	Vector3fAddEx(&Camera->Eye, &Camera->Target, &ScaledAxisZ);
+
+	// Update view matrix
+    Camera->ViewMatrix.m[3][0] = -Vector3fDot(&Camera->AxisX, &Camera->Eye);
+    Camera->ViewMatrix.m[3][1] = -Vector3fDot(&Camera->AxisY, &Camera->Eye);
+    Camera->ViewMatrix.m[3][2] = -Vector3fDot(&Camera->AxisZ, &Camera->Eye);
 }
 
 ////////////////////////////////////////////////////////////
@@ -284,9 +401,9 @@ void CameraUpdateViewMatrixEx(struct CameraType * Camera, float ElapsedTime)
 
 	QuaternionToMatrix(&Camera->Orientation, &Camera->ViewMatrix);
 
-    Vector3fSet(&Camera->XAxis, Camera->ViewMatrix.m[0][0], Camera->ViewMatrix.m[1][0], Camera->ViewMatrix.m[2][0]);
-    Vector3fSet(&Camera->YAxis, Camera->ViewMatrix.m[0][1], Camera->ViewMatrix.m[1][1], Camera->ViewMatrix.m[2][1]);
-    Vector3fSet(&Camera->ZAxis, Camera->ViewMatrix.m[0][2], Camera->ViewMatrix.m[1][2], Camera->ViewMatrix.m[2][2]);
+    Vector3fSet(&Camera->AxisX, Camera->ViewMatrix.m[0][0], Camera->ViewMatrix.m[1][0], Camera->ViewMatrix.m[2][0]);
+    Vector3fSet(&Camera->AxisY, Camera->ViewMatrix.m[0][1], Camera->ViewMatrix.m[1][1], Camera->ViewMatrix.m[2][1]);
+    Vector3fSet(&Camera->AxisZ, Camera->ViewMatrix.m[0][2], Camera->ViewMatrix.m[1][2], Camera->ViewMatrix.m[2][2]);
 
     // Calculate the new camera position. The 'IdealPosition' is where the
     // camera should be position. The camera should be positioned directly
@@ -299,7 +416,7 @@ void CameraUpdateViewMatrixEx(struct CameraType * Camera, float ElapsedTime)
     //   Stone, Jonathan, "Third-Person Camera Navigation," Game Programming
     //     Gems 4, Andrew Kirmse, Editor, Charles River Media, Inc., 2004.
 
-	Vector3fCopy(&IdealPosition, &Camera->ZAxis);
+	Vector3fCopy(&IdealPosition, &Camera->AxisZ);
 	Vector3fMultiply(&IdealPosition, Camera->OffsetDistance);
 	Vector3fAdd(&IdealPosition, &Camera->Target);
 
@@ -324,32 +441,44 @@ void CameraUpdateViewMatrixEx(struct CameraType * Camera, float ElapsedTime)
     // to recompute these axes so that they're relative to 'Eye'. Once
     // that's done we can use those axes to reconstruct the view matrix.
 
-	Vector3fCopy(&Camera->ZAxis, &Camera->Eye);
-	Vector3fSubtract(&Camera->ZAxis, &Camera->Target);
-	Vector3fNormalize(&Camera->ZAxis);
+	Vector3fCopy(&Camera->AxisZ, &Camera->Eye);
+	Vector3fSubtract(&Camera->AxisZ, &Camera->Target);
+	Vector3fNormalize(&Camera->AxisZ);
 
-	Vector3fCross(&Camera->TargetYAxis, &Camera->ZAxis, &Camera->XAxis);
-	Vector3fNormalize(&Camera->XAxis);
+	Vector3fCross(&Camera->TargetAxisY, &Camera->AxisZ, &Camera->AxisX);
+	Vector3fNormalize(&Camera->AxisX);
 
-	Vector3fCross(&Camera->ZAxis, &Camera->XAxis, &Camera->YAxis);
-	Vector3fNormalize(&Camera->YAxis);
+	Vector3fCross(&Camera->AxisZ, &Camera->AxisX, &Camera->AxisY);
+	Vector3fNormalize(&Camera->AxisY);
 
 	Matrix4fIdentity(&Camera->ViewMatrix);
 
-    Camera->ViewMatrix.m[0][0] = Camera->XAxis.x;
-    Camera->ViewMatrix.m[1][0] = Camera->XAxis.y;
-    Camera->ViewMatrix.m[2][0] = Camera->XAxis.z;
-    Camera->ViewMatrix.m[3][0] = -Vector3fDot(&Camera->XAxis, &Camera->Eye);
+    Camera->ViewMatrix.m[0][0] = Camera->AxisX.x;
+    Camera->ViewMatrix.m[1][0] = Camera->AxisX.y;
+    Camera->ViewMatrix.m[2][0] = Camera->AxisX.z;
+    Camera->ViewMatrix.m[3][0] = -Vector3fDot(&Camera->AxisX, &Camera->Eye);
 
-    Camera->ViewMatrix.m[0][1] = Camera->YAxis.x;
-    Camera->ViewMatrix.m[1][1] = Camera->YAxis.y;
-    Camera->ViewMatrix.m[2][1] = Camera->YAxis.z;
-    Camera->ViewMatrix.m[3][1] = -Vector3fDot(&Camera->YAxis, &Camera->Eye);
+    Camera->ViewMatrix.m[0][1] = Camera->AxisY.x;
+    Camera->ViewMatrix.m[1][1] = Camera->AxisY.y;
+    Camera->ViewMatrix.m[2][1] = Camera->AxisY.z;
+    Camera->ViewMatrix.m[3][1] = -Vector3fDot(&Camera->AxisY, &Camera->Eye);
 
-    Camera->ViewMatrix.m[0][2] = Camera->ZAxis.x;
-    Camera->ViewMatrix.m[1][2] = Camera->ZAxis.y;
-    Camera->ViewMatrix.m[2][2] = Camera->ZAxis.z;   
-    Camera->ViewMatrix.m[3][2] = -Vector3fDot(&Camera->ZAxis, &Camera->Eye);
+    Camera->ViewMatrix.m[0][2] = Camera->AxisZ.x;
+    Camera->ViewMatrix.m[1][2] = Camera->AxisZ.y;
+    Camera->ViewMatrix.m[2][2] = Camera->AxisZ.z;   
+    Camera->ViewMatrix.m[3][2] = -Vector3fDot(&Camera->AxisZ, &Camera->Eye);
 
-	Vector3fOpposite(&Camera->ViewDir, &Camera->ZAxis);
+	Vector3fOpposite(&Camera->ViewDirection, &Camera->AxisZ);
+}
+
+////////////////////////////////////////////////////////////
+/// Apply view projection matrix to the matrix stack
+////////////////////////////////////////////////////////////
+void CameraMatrixApplyMatrix(struct CameraType * Camera)
+{
+	struct Matrix4f ViewProjectionMatrix;
+
+	Matrix4fMultiply(&ViewProjectionMatrix, &Camera->ProjectionMatrix, &Camera->ViewMatrix);
+
+	DeviceSetMatrix(DeviceGet(), &ViewProjectionMatrix);
 }

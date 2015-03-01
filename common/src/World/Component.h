@@ -29,8 +29,14 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <Math/Geometry/Bounding/Box.h>
+#include <Math/Geometry/Bounding/Sphere.h>
+#include <Math/Geometry/Bounding/Frustum.h>
+#include <Math/Geometry/Matrix.h>
+#include <Math/Geometry/Vector.h>
+#include <Math/Geometry/Quaternion.h>
+
 #include <World/Build.h>
-#include <World/Entity.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -57,6 +63,8 @@
 
 #define COMPONENT_TYPE_COLLISION_IMPL_SIZE		0x03
 
+#define ComponentTypeGetImpl(DataType)			DataType - COMPONENT_DATA_COLLISION - 1
+
 static struct ComponentDataTypeInfo					//< Map between component data type id and its type id
 {
 	uint32								Type;		//< Type associated to data component
@@ -78,10 +86,16 @@ static struct ComponentTagType						//< Map between component type and its tag
 	char								Name[0x60];	//< Tag descriptor
 } ComponentTags[COMPONENT_TYPE_SIZE];
 
-static struct ComponentTypesImpl					//< Table of component types
+typedef struct ComponentTypesImplElement
 {
 	const struct ComponentImplType *	Impl;		//< Component type implementation
-} ComponentTypes[COMPONENT_DATA_SIZE];
+} ComponentTypesImpl[COMPONENT_DATA_SIZE];
+
+static ComponentTypesImpl ComponentTypesDefault;	//< Table of component types by default
+
+#define COMPONENT_ID_INVALID	0xFFFFFFFF			//< Component invalid id for holding free ids in the table
+
+typedef uint32					ComponentIdType;	//< Component id type for indexing
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -145,17 +159,17 @@ struct ComponentCollisionData
 
 struct ComponentCollisionBoxData
 {
-	struct BoundingBox *		Box;
+	struct BoundingBox			Box;
 };
 
 struct ComponentCollisionSphereData
 {
-	struct BoundingSphere *		Sphere;
+	struct BoundingSphere 		Sphere;
 };
 
 struct ComponentCollisionFrustumData
 {
-	struct FrustumType *		Frustum;
+	struct FrustumType			Frustum;
 };
 
 struct ComponentAnimationData
@@ -202,6 +216,11 @@ union ComponentAttributesData
 };
 
 ////////////////////////////////////////////////////////////
+// Entity forward declaration
+////////////////////////////////////////////////////////////
+struct EntityType;
+
+////////////////////////////////////////////////////////////
 /// Component type interfaces (callbacks or handlers)
 ///
 ///	These are the function virtual types. There are some
@@ -246,12 +265,14 @@ struct ComponentCollisionType
 	//< Update collision data of an entity
 	void (*Update)(struct EntityType * Entity, float ElapsedTime);
 
-	//< Check if collides with another entity
-	bool (*Collide)(struct EntityType * Entity, struct EntityType * Target);
-
 	//< Check if collides with another component
-	bool (*CollideImpl[COMPONENT_TYPE_COLLISION_IMPL_SIZE])
-		(struct ComponentCollisionData * Collider, struct ComponentCollisionData * Target);
+	bool (*Collide)(struct ComponentType * Collider, struct ComponentType * Target);
+
+	struct ComponentCollisionVisitorType
+	{
+		//< Check if collides with another component
+		bool (*Collide[COMPONENT_TYPE_COLLISION_IMPL_SIZE])(struct ComponentType * Collider, struct ComponentCollisionData * Target);
+	} Impl;
 };
 
 struct ComponentAnimationType
@@ -336,7 +357,7 @@ struct ComponentImplType
 ////////////////////////////////////////////////////////////
 struct ComponentType
 {
-	uint32								Index;		//< Index if need in managed way
+	ComponentIdType						Index;		//< Index if need in managed way
 	struct EntityType *					Entity;		//< Entity which component is attached
 	struct ComponentImplData			DataImpl;	//< Component data implementation
 	const struct ComponentImplType *	TypeImpl;	//< Component type implementation
@@ -357,12 +378,19 @@ struct ComponentType
 ////////////////////////////////////////////////////////////
 /// Obtains the implementation component
 ////////////////////////////////////////////////////////////
-#define ComponentTypeImpl(Component, Type) ((Type *)(&(Component)->TypeImpl->Attributes))
+#define ComponentTypeDecl(Name)				struct Component ## Name ## Type
+
+#define ComponentTypeImpl(Component, Name)	((ComponentTypeDecl(Name) *)((Component)->TypeImpl->Attributes.Name))
 
 ////////////////////////////////////////////////////////////
 /// Obtains the base component data
 ////////////////////////////////////////////////////////////
 #define ComponentDataImplBase(Component, DataType) ((DataType *)((Component)->DataImpl.Attributes))
+
+////////////////////////////////////////////////////////////
+/// Obtains the pointer to the data implementation
+////////////////////////////////////////////////////////////
+#define ComponentGetDataImpl(Component) (union ComponentAttributesData *) (((uint8 *)(Component)) + sizeof(struct ComponentType))
 
 ////////////////////////////////////////////////////////////
 /// Obtains the derived component data (contiguous allocation)
@@ -373,9 +401,7 @@ struct ComponentType
 ////////////////////////////////////////////////////////////
 /// Declare easy access for component type implementations
 ////////////////////////////////////////////////////////////
-#define ComponentTypeDecl(Name)						struct Component ## Name ## Type
-
-#define ComponentTypeImplDecl(Component, Name)		ComponentTypeImpl(Component, ComponentTypeDecl(Name))
+#define ComponentTypeImplDecl(Component, Name)		ComponentTypeImpl(Component, Name)
 
 #	define ComponentTypeBase(Component)				ComponentTypeImplDecl(Component, Base)
 #	define ComponentTypeTransform(Component)		ComponentTypeImplDecl(Component, Transform)
@@ -509,13 +535,20 @@ struct ComponentType * ComponentCreate(	struct EntityType * Entity,
 										struct ComponentImplData * DataImpl,
 										struct ComponentImplType * TypeImpl);
 
+
 ////////////////////////////////////////////////////////////
-///	The same as before but with the component allocated
-/// previously with data contigous (remember, update the doc!)
+/// Initialize a component previously created
 ////////////////////////////////////////////////////////////
 struct ComponentType * ComponentInitialize(	struct ComponentType * Component,
 											struct EntityType * Entity,
 											struct ComponentImplData * DataImpl,
+											struct ComponentImplType * TypeImpl);
+
+////////////////////////////////////////////////////////////
+/// Create type of component with data previously initialized
+////////////////////////////////////////////////////////////
+struct ComponentType * ComponentCreateType(	struct ComponentType * Component,
+											struct EntityType * Entity,
 											struct ComponentImplType * TypeImpl);
 
 ////////////////////////////////////////////////////////////

@@ -29,6 +29,18 @@
 #include <Math/Geometry/Plane.h>
 #include <Math/Geometry/Matrix.h>
 
+void PlaneCopy(struct PlaneType * Dest, struct PlaneType * Src)
+{
+	if (Dest && Src)
+	{
+		Vector3fCopy(&Dest->v, &Src->v);
+
+		Dest->d = Src->d;
+
+		Dest->SignBits = Src->SignBits;
+	}
+}
+
 void PlaneSetSignBits(struct PlaneType * Plane)
 {
 	float InvLen = 1.0f / Vector3fLength(&Plane->v);

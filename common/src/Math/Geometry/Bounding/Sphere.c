@@ -48,6 +48,19 @@ struct BoundingSphere * BoundingSphereCreate()
 }
 
 ////////////////////////////////////////////////////////////
+/// Initialize a bounding sphere
+////////////////////////////////////////////////////////////
+struct BoundingSphere * BoundingSphereInitialize(struct BoundingSphere * Sphere)
+{
+	if (Sphere)
+	{
+		BoundingSphereSetNull(Sphere);
+	}
+
+	return Sphere;
+}
+
+////////////////////////////////////////////////////////////
 /// Destroy a bounding sphere
 ////////////////////////////////////////////////////////////
 void BoundingSphereDestroy(struct BoundingSphere * Sphere)
@@ -102,7 +115,20 @@ bool BoundingSphereCollision(struct BoundingSphere * Sphere, struct BoundingSphe
 ////////////////////////////////////////////////////////////
 uint32 BoundingSphereCollisionBox(struct BoundingSphere * Sphere, struct BoundingBox * Box)
 {
-	return BoundingBoxCollisionSphere(Box, &Sphere->Center, Sphere->Radius);
+	uint32 Result = BoundingBoxCollisionSphere(Box, &Sphere->Center, Sphere->Radius);
+
+	if (Result == BOUNDING_BOX_INSIDE)
+	{
+		return BOUNDING_SPHERE_INSIDE;
+	}
+	else if (Result == BOUNDING_BOX_OVERLAP)
+	{
+		return BOUNDING_SPHERE_OVERLAP;
+	}
+	else
+	{
+		return BOUNDING_SPHERE_OUTSIDE;
+	}
 }
 
 ////////////////////////////////////////////////////////////

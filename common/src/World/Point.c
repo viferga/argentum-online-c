@@ -27,20 +27,92 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <System/Memory/General.h>
+#include <System/IOHelper.h>
+
 #include <World/Point.h>
-#include <stdio.h> // For sprintf
 
 ////////////////////////////////////////////////////////////
-// Definitions
+// Member data
 ////////////////////////////////////////////////////////////
+const struct ComponentImplType ComponentPointBaseImpl = {
+	ExprInit(Base, TypeInit(Create, &PointBaseCreate), TypeInit(Destroy, &PointBaseDestroy)),
+	TypeInit(Type, COMPONENT_TYPE_BASE),
+	UnionInit(Attributes, Base, &(ComponentPointBaseImpl.Base))
+};
+
+const struct ComponentImplType ComponentPointTransformImpl = {
+	ExprInit(Base, TypeInit(Create, &PointTransformCreate), TypeInit(Destroy, &PointTransformDestroy)),
+	TypeInit(Type, COMPONENT_TYPE_TRANSFORM),
+	UnionInit(Attributes, Collision, &ComponentTransformAttr)
+};
+
+const struct ComponentImplType ComponentPointCollisionSphereImpl = {
+	ExprInit(Base, TypeInit(Create, &PointCollisionSphereCreate), TypeInit(Destroy, &PointCollisionSphereDestroy)),
+	TypeInit(Type, COMPONENT_TYPE_COLLISION),
+	UnionInit(Attributes, Collision, &ComponentCollisionSphereAttr)
+};
+
+const struct ComponentImplType ComponentPointPhysicsImpl = {
+	ExprInit(Base, TypeInit(Create, &PointPhysicsCreate), TypeInit(Destroy, &PointPhysicsDestroy)),
+	TypeInit(Type, COMPONENT_TYPE_PHYSICS),
+	UnionInit(Attributes, Physics, &ComponentPhysicsAttr)
+};
+
 struct EntityFactoryType EntityPointFactory = {
 	ENTITY_TYPE_POINT,
 	TypeInit(Create, &PointCreate),
 	TypeInit(Destroy, &PointDestroy),
 	TypeInit(InitializeImpl, &PointFactoryInitialize),
 	TypeInit(DestroyImpl, &PointFactoryDestroy),
-	NULL,
-	NULL
+	TypeInit(EntityPool, NULL),
+	TypeInit(EntityFreeIds, NULL),
+	TypeInit(ComponentMap, NULL),
+
+
+#	if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
+		TypeInit(ComponentDataMask,
+			EntityFactoryComponentDataSet(COMPONENT_DATA_BASE) |
+			EntityFactoryComponentDataSet(COMPONENT_DATA_TRANSFORM) |
+			EntityFactoryComponentDataSet(COMPONENT_DATA_COLLISION_SPHERE) |
+			EntityFactoryComponentDataSet(COMPONENT_DATA_PHYSICS) |
+			EntityFactoryComponentDataSet(COMPONENT_DATA_RENDER)
+		),
+
+		ExprInit(ComponentTypes,
+			{ &ComponentPointBaseImpl },
+			{ &ComponentPointTransformImpl },
+			{ NULL },
+			{ NULL },
+			{ &ComponentPointCollisionSphereImpl },
+			{ NULL },
+			{ NULL },
+			{ &ComponentPointPhysicsImpl },
+			{ &ComponentPointRenderImpl },
+			{ NULL },
+			{ NULL }
+		)
+#	else
+		TypeInit(ComponentDataMask,
+			EntityFactoryComponentDataSet(COMPONENT_DATA_BASE) |
+			EntityFactoryComponentDataSet(COMPONENT_DATA_TRANSFORM) |
+			EntityFactoryComponentDataSet(COMPONENT_DATA_COLLISION_SPHERE) |
+			EntityFactoryComponentDataSet(COMPONENT_DATA_PHYSICS)
+		),
+
+		ExprInit(ComponentTypes,
+			{ &ComponentPointBaseImpl },
+			{ &ComponentPointTransformImpl },
+			{ NULL },
+			{ NULL },
+			{ &ComponentPointCollisionSphereImpl },
+			{ NULL },
+			{ NULL },
+			{ &ComponentPointPhysicsImpl },
+			{ NULL },
+			{ NULL },
+			{ NULL }
+		)
+#	endif
 };
 
 ////////////////////////////////////////////////////////////
@@ -126,36 +198,22 @@ struct EntityType * PointCreate(struct EntityType * Entity)
 {
 	if (Entity)
 	{
-		// Create components
 
-		// Create base component and obtain data reference
-		struct ComponentType * Base = EntityCreateComponent(Entity, COMPONENT_DATA_BASE);
-		struct PointComponentBaseData * BaseData = (struct PointComponentBaseData *)ComponentDataBase(Base);
+		return Entity;
+	}
 
-		// Create transform component and obtain data reference
-		struct ComponentType * Transform = EntityCreateComponent(Entity, COMPONENT_DATA_TRANSFORM);
-		struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
+	return NULL;
+}
 
-		// Create collision component and obtain data reference
-		struct ComponentType * Collision = EntityCreateComponent(Entity, COMPONENT_DATA_COLLISION_SPHERE);
-		struct ComponentCollisionSphereData * CollisionData = ComponentDataCollisionSphere(Collision);
-
-		// Create physics component and obtain data reference
-		struct ComponentType * Physics = EntityCreateComponent(Entity, COMPONENT_DATA_PHYSICS);
-
-		// Attach components
-
-		// Attach base component
-		EntityAttachComponent(Entity, Base);
-
-		// Attach transform component
-		EntityAttachComponent(Entity, Transform);
-
-		// Attach collision component
-		EntityAttachComponent(Entity, Collision);
-
-		// Attach physics component
-		EntityAttachComponent(Entity, Physics);
+////////////////////////////////////////////////////////////
+/// Create a base component of a point
+////////////////////////////////////////////////////////////
+struct EntityType * PointBaseCreate(struct EntityType * Entity)
+{
+	if (Entity)
+	{
+		// Obtain base component data reference
+		struct PointComponentBaseData * BaseData = (struct PointComponentBaseData *)ComponentDataBase(EntityComponentBase(Entity));
 
 		// Initialize components
 
@@ -165,16 +223,77 @@ struct EntityType * PointCreate(struct EntityType * Entity)
 		// Set default base size for point
 		BaseData->Size = POINT_SIZE_DEFAULT;
 
+		return Entity;
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Create a transform component of a point
+////////////////////////////////////////////////////////////
+struct EntityType * PointTransformCreate(struct EntityType * Entity)
+{
+	if (Entity)
+	{
+		// Default range
+		const float DefaultRange = 512.0f;
+
+		// Obtain base component data reference
+		struct ComponentTransformData * TransformData = ComponentDataTransform(EntityComponentTransform(Entity));
+
+		// Randomize position
+		#define FloatRandom(Range)	((float)rand() / (float)(RAND_MAX)) * Range
+
+		TransformData->Position.x = FloatRandom(DefaultRange);
+		TransformData->Position.y = FloatRandom(DefaultRange);
+		TransformData->Position.z = FloatRandom(DefaultRange);
+
+		#undef FloatRandom
+
+		return Entity;
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Create a collision shapere component of a point
+////////////////////////////////////////////////////////////
+struct EntityType * PointCollisionSphereCreate(struct EntityType * Entity)
+{
+	if (Entity)
+	{
+		// Create transform component data reference
+		struct ComponentTransformData * TransformData = ComponentDataTransform(EntityComponentTransform(Entity));
+
+		// Create collision component data reference
+		struct ComponentCollisionSphereData * CollisionData = ComponentDataCollisionSphere(EntityComponentCollisionSphere(Entity));
+
 		// Set default bounding sphere size
-		CollisionData->Sphere->Radius = POINT_SIZE_DEFAULT;
+		CollisionData->Sphere.Radius = POINT_SIZE_DEFAULT;
 
 		// Set default bounding sphere position
-		Vector3fCopy(&CollisionData->Sphere->Center, &TransformData->Position);
+		Vector3fCopy(&CollisionData->Sphere.Center, &TransformData->Position);
 
-		// Create render component
-		#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
-			Entity = PointRenderCreate(Entity);
-		#endif
+		return Entity;
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Create a physics component of a point
+////////////////////////////////////////////////////////////
+struct EntityType * PointPhysicsCreate(struct EntityType * Entity)
+{
+	if (Entity)
+	{
+		// Create physics component data reference
+		struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(EntityComponentPhysics(Entity));
+
+		// Set defaut physics values
+		PhysicsData->Mass = POINT_MASS_DEFAULT;
 
 		return Entity;
 	}
@@ -226,64 +345,63 @@ void PointDestroy(struct EntityType * Entity)
 {
 	if (Entity)
 	{
-		// Get components
+		// ..
+	}
+}
 
+////////////////////////////////////////////////////////////
+/// Destroy a point base component
+////////////////////////////////////////////////////////////
+void PointBaseDestroy(struct EntityType * Entity)
+{
+	if (Entity)
+	{
 		// Get base component
 		struct ComponentType * Base = EntityComponentBase(Entity);
 
+		// ..
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy a point transform component
+////////////////////////////////////////////////////////////
+void PointTransformDestroy(struct EntityType * Entity)
+{
+	if (Entity)
+	{
 		// Get transform component
 		struct ComponentType * Transform = EntityComponentTransform(Entity);
 
-		// Get collision component
-		struct ComponentType * Collision = EntityComponentCollision(Entity);
+		// ..
+	}
+}
 
+////////////////////////////////////////////////////////////
+/// Destroy a point collision sphere component
+////////////////////////////////////////////////////////////
+void PointCollisionSphereDestroy(struct EntityType * Entity)
+{
+	if (Entity)
+	{
+		// Get collision component
+		struct ComponentType * Collision = EntityComponentCollisionSphere(Entity);
+
+		// ..
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy a point physics component
+////////////////////////////////////////////////////////////
+void PointPhysicsDestroy(struct EntityType * Entity)
+{
+	if (Entity)
+	{
 		// Get physics component
 		struct ComponentType * Physics = EntityComponentPhysics(Entity);
 
-		// Detach components
-
-		// Detach base component
-		EntityDetachComponent(Entity, Base);
-
-		// Detach transform component
-		EntityDetachComponent(Entity, Transform);
-
-		// Detach collision component
-		EntityDetachComponent(Entity, Collision);
-
-		// Detach physics component
-		EntityDetachComponent(Entity, Physics);
-
-		// Destroy components
-
-		// Destroy base component
-		if (!EntityDestroyComponent(Entity, Base))
-		{
-			// Error: Invalid destruction of base component
-		}
-
-		// Destroy transform component
-		if (!EntityDestroyComponent(Entity, Transform))
-		{
-			// Error: Invalid destruction of transform component
-		}
-
-		// Destroy collision component
-		if (!EntityDestroyComponent(Entity, Collision))
-		{
-			// Error: Invalid destruction of collision component
-		}
-
-		// Destroy physics component
-		if (!EntityDestroyComponent(Entity, Physics))
-		{
-			// Error: Invalid destruction of physics component
-		}
-
-		// Destroy render component
-		#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
-			PointRenderDestroy(Entity);
-		#endif
+		// ..
 	}
 }
 

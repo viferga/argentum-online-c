@@ -40,6 +40,10 @@
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
+const struct ComponentRenderType ComponentPointRenderAttr;
+
+const struct ComponentImplType ComponentPointRenderImpl;
+
 struct PointComponentRenderData
 {
 	struct Color4ub	Color;
