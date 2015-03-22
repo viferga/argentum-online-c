@@ -33,17 +33,20 @@
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct User	UserData;	///< User global data
+struct UserType	UserData;	///< User global data
 
 ////////////////////////////////////////////////////////////
 /// User initialize
 ////////////////////////////////////////////////////////////
 void UserReset()
 {
-	// todo
+	// todo: do it properly
 
-	//UserGetData()->Logged = false;
-	//UserGetData()->PlayersSize = 0;
+	UserGetData()->Account.Logged = false;
+	UserGetData()->Account.Count = 0;
+
+
+	UserGetData()->Character.Movement = MoveInvalid;
 }
 
 
@@ -59,7 +62,7 @@ void UserDestroy()
 ////////////////////////////////////////////////////////////
 /// Return user global data
 ////////////////////////////////////////////////////////////
-struct User * UserGetData()
+struct UserType * UserGetData()
 {
 	return &UserData;
 }
@@ -87,30 +90,20 @@ void UserAccountOpen()
 ////////////////////////////////////////////////////////////
 /// Move the character of user
 ////////////////////////////////////////////////////////////
-bool UserCharacterMove(struct User * UserData, uint8 Key, bool Pressed)
+bool UserCharacterMove(struct UserType * User, uint8 Key, bool Pressed, bool * Updated)
 {
-	uint32 NextMovement = CharacterMove(UserData->Character->Movement, Key, Pressed);
+	uint32 PreviousMovement = User->Character.Movement;
+	uint32 NextMovement = CharacterMove(PreviousMovement, Key, Pressed);
+
+	// Get update flag
+	*Updated = (NextMovement != PreviousMovement);
 
 	if (NextMovement != MoveInvalid)
 	{
-		// Apply movement
-		if (NextMovement != UserData->Character->Movement)
-		{
-			// todo:
+		// Update next movement
+		User->Character.Movement = NextMovement;
 
-			//SceneManagerMove(Self)
-			//{
-				// CharacterMoveApply(NextMovement, , , );
-
-				// Update forward with elapsed time
-
-				// Clip position to terrain
-
-				// Apply movement to user entity
-			//}
-
-			return true;
-		}
+		return (NextMovement != MoveNot);
 	}
 
 	return false;

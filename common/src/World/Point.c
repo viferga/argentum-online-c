@@ -213,7 +213,8 @@ struct EntityType * PointBaseCreate(struct EntityType * Entity)
 	if (Entity)
 	{
 		// Obtain base component data reference
-		struct PointComponentBaseData * BaseData = (struct PointComponentBaseData *)ComponentDataBase(EntityComponentBase(Entity));
+		struct ComponentType * Base = EntityComponentBase(Entity);
+		struct PointComponentBaseData * BaseData = ComponentDataBase(Base, struct PointComponentBaseData);
 
 		// Initialize components
 
@@ -310,7 +311,7 @@ struct EntityType * PointInitialize(struct EntityType * Entity, char * Name, flo
 	{
 		// Get base component and obtain data reference
 		struct ComponentType * Base = EntityComponentBase(Entity);
-		struct PointComponentBaseData * BaseData = (struct PointComponentBaseData *)ComponentDataBase(Base);
+		struct PointComponentBaseData * BaseData = ComponentDataBase(Base, struct PointComponentBaseData);
 
 		// Set base name for point
 		if (Name)

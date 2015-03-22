@@ -242,39 +242,46 @@ uint32 CharacterMove(uint32 Previous, uint8 Key, bool Pressed)
 /// Obtain entity spatial properties from movement type
 ////////////////////////////////////////////////////////////
 void CharacterMoveApply(uint32 State, struct Vector3f * Velocity,
-						struct Vector3f * Orientation, struct Vector3f * Rotation)
+						struct Quaternion * Orientation, struct Quaternion * Rotation)
 {
-	float Forward, Heading, Pitch;
+	float ForwardSpeed, HeadingSpeed; //, Heading, Pitch;
 
-	Forward = Heading = Pitch = 0.0f;
+	ForwardSpeed = HeadingSpeed = 0.0f; //Heading = Pitch = 0.0f;
 
 	if (!CharacterMovementIs(State, MoveNot))
 	{
+		// Apply speed
 		if (CharacterMovementCheck(State, MoveUp))
 		{
-			Forward = MOVEMENT_FORWARD_SPEED;
-			Pitch = -MOVEMENT_ROLLING_SPEED;
+			ForwardSpeed = MOVEMENT_FORWARD_SPEED;
 		}
 
 		if (CharacterMovementCheck(State, MoveRight))
 		{
-			Heading = -MOVEMENT_HEADING_SPEED;
+			HeadingSpeed = MOVEMENT_HEADING_SPEED;
 		}
 
 		if (CharacterMovementCheck(State, MoveDown))
 		{
-			Forward = -MOVEMENT_FORWARD_SPEED;
-			Pitch = MOVEMENT_ROLLING_SPEED;
+			ForwardSpeed = -MOVEMENT_FORWARD_SPEED;
 		}
 
 		if (CharacterMovementCheck(State, MoveLeft))
 		{
-			Heading = MOVEMENT_HEADING_SPEED;
+			HeadingSpeed = -MOVEMENT_HEADING_SPEED;
 		}
+
+		// Apply rotation
+		// ..
+		// if / else if / else if (height directions begining by diagonals)
+		//Pitch = -MOVEMENT_ROLLING_SPEED;
+		//Pitch = MOVEMENT_ROLLING_SPEED;
+
+		// review orientation (heading)
 	}
 
-	Vector3fSet(Velocity, 0.0f, 0.0f, Forward);
-	Vector3fSet(Orientation, Heading, 0.0f, 0.0f);
-	Vector3fSet(Rotation, 0.0f, Pitch, 0.0f);
+	Vector3fSet(Velocity, HeadingSpeed, 0.0f, ForwardSpeed);
+	// Vector3fSet(Orientation, Heading, 0.0f, 0.0f);
+	// Vector3fSet(Rotation, 0.0f, Pitch, 0.0f);
 }
 

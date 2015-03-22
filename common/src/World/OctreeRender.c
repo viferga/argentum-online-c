@@ -93,14 +93,10 @@ void OctreeRenderDebug(struct Vector3f * Center, float Radius)
 ////////////////////////////////////////////////////////////
 /// Render octree from a specified camera point of view
 ////////////////////////////////////////////////////////////
-void OctreeRender(struct OctreeType * Octree, struct CameraType * Camera)
+void OctreeRender(struct OctreeType * Octree, struct FrustumType * Frustum)
 {
-	if (Octree && Camera)
+	if (Octree && Frustum)
 	{
-		struct FrustumType Frustum;
-		
-		CameraGetFrustum(Camera, &Frustum);
-
 		if (!OctreeHasChildren(Octree))
 		{
 			ListIterator Iterator;
@@ -111,7 +107,7 @@ void OctreeRender(struct OctreeType * Octree, struct CameraType * Camera)
 
 				struct EntityType * EntityRef = EntityGet(EntityPairRef->Type, EntityPairRef->Id);
 
-				if (EntityCollisionComponentCollide(EntityRef, (struct ComponentCollisionData *)&Frustum, COMPONENT_DATA_COLLISION_FRUSTUM))
+				if (EntityCollisionComponentCollide(EntityRef, (struct ComponentCollisionData *)Frustum, COMPONENT_DATA_COLLISION_FRUSTUM))
 				{
 					EntityRender(EntityRef);
 				}
@@ -119,12 +115,11 @@ void OctreeRender(struct OctreeType * Octree, struct CameraType * Camera)
 		}
 		else
 		{
-			uint32 Result = FrustumCheckBoundingBox(&Frustum, Octree->Box,
+			uint32 Result = FrustumCheckBoundingBox(Frustum, Octree->Box,
 				FRUSTUM_OVERLAP_TOP | FRUSTUM_OVERLAP_BOTTOM | FRUSTUM_OVERLAP_RIGHT |
 				FRUSTUM_OVERLAP_LEFT | FRUSTUM_OVERLAP_NEAR | FRUSTUM_OVERLAP_FAR);
 
-			// todo: check this
-			// if (Result & FRUSTUM_INSIDE || Result & FRUSTUM_OVERLAP)
+			if (FrustumInside(Result) || FrustumOverlap(Result))
 			{
 				uint32 i;
 
@@ -132,7 +127,7 @@ void OctreeRender(struct OctreeType * Octree, struct CameraType * Camera)
 				{
 					if (Octree->Child[i])
 					{
-						OctreeRender(Octree->Child[i], Camera);
+						OctreeRender(Octree->Child[i], Frustum);
 					}
 				}
 

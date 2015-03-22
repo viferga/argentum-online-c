@@ -31,9 +31,11 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define SCENE_RANDOM_ENTITIES_SIZE		0x20
+#define SCENE_RANDOM_ENTITIES_SIZE		0x200 // 0x20
 #define SCENE_DEFAULT_SIZE				1024.0f
 #define SCENE_DEFAULT_SIZE_HALF			SCENE_DEFAULT_SIZE / 2.0f
+
+cassert((OCTREE_MAX_ENTITY_SIZE >= (SCENE_RANDOM_ENTITIES_SIZE / 2)));
 
 ////////////////////////////////////////////////////////////
 // Methods

@@ -45,16 +45,20 @@
 
 #define FRUSTUM_PLANES_SIZE		0x06
 
-#define FRUSTUM_OUTSIDE			0x00
-#define FRUSTUM_INSIDE			0x01
-#define FRUSTUM_OVERLAP			0x02
-
+#define FRUSTUM_INSIDE			0x00
+#define FRUSTUM_OUTSIDE			0x01
 #define FRUSTUM_OVERLAP_TOP		0x02
 #define FRUSTUM_OVERLAP_BOTTOM	0x04
 #define FRUSTUM_OVERLAP_RIGHT	0x08
 #define FRUSTUM_OVERLAP_LEFT	0x10
 #define FRUSTUM_OVERLAP_NEAR	0x20
 #define FRUSTUM_OVERLAP_FAR		0x40
+#define FRUSTUM_OVERLAP			FRUSTUM_OVERLAP_TOP | FRUSTUM_OVERLAP_BOTTOM | FRUSTUM_OVERLAP_RIGHT | \
+								FRUSTUM_OVERLAP_LEFT | FRUSTUM_OVERLAP_NEAR | FRUSTUM_OVERLAP_FAR
+
+#define FrustumInside(Flags)	(Flags == FRUSTUM_INSIDE)
+#define FrustumOutside(Flags)	(Flags == FRUSTUM_OUTSIDE)
+#define FrustumOverlap(Flags)	(Flags & FRUSTUM_OVERLAP)
 
 ////////////////////////////////////////////////////////////
 // Member data

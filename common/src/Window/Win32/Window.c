@@ -1010,5 +1010,5 @@ void WindowClearEvent()
 		EventUpdated = false;
 	}
 
-	KeyboardClearEvents();
+	// KeyboardClearEvents();
 }

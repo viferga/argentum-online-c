@@ -78,7 +78,8 @@ struct EntityType * PointRenderCreate(struct EntityType * Entity)
 	if (Entity)
 	{
 		// Obtain render component data reference
-		struct PointComponentRenderData * RenderData = ComponentDataRender(EntityComponentRender(Entity), struct PointComponentRenderData);
+		struct ComponentType * Render = EntityComponentRender(Entity);
+		struct PointComponentRenderData * RenderData = ComponentDataRender(Render, struct PointComponentRenderData);
 
 		// Set default render color
 		Color4ubSet(&RenderData->Color, POINT_RENDER_COLOR_DEFAULT);
@@ -136,17 +137,24 @@ void PointRender(struct EntityType * Entity)
 	{
 		// Get base component and obtain data reference
 		struct ComponentType * Base = EntityComponentBase(Entity);
-		struct PointComponentBaseData * BaseData = (struct PointComponentBaseData *)ComponentDataBase(Base);
+		struct PointComponentBaseData * BaseData = (struct PointComponentBaseData *)ComponentDataBase(Base, struct PointComponentBaseData);
 
 		// Get render component and obtain data reference
 		struct ComponentType * Render = EntityComponentRender(Entity);
-		struct PointComponentRenderData * RenderData = ComponentDataRender(Base, struct PointComponentRenderData);
+		struct PointComponentRenderData * RenderData = ComponentDataRender(Render, struct PointComponentRenderData);
+
+		// Get transform component and obtain data reference
+		struct ComponentType * Transform = EntityComponentTransform(Entity);
+		struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
+
+		// Render color declaration
+		GLubyte Color[4] = { RenderData->Color.r, RenderData->Color.g, RenderData->Color.b, RenderData->Color.a };
 
 		glPointSize(BaseData->Size);
 
 		glBegin(GL_POINTS);
-			glColor4ubv((GLubyte*)&RenderData->Color);
-			glVertex3f(0.0f, 0.0f, 0.0f);
+			glColor4ubv((GLubyte*)Color);
+			glVertex3fv((GLfloat*)&TransformData->Position.v[0]);
 		glEnd();
 	}
 }

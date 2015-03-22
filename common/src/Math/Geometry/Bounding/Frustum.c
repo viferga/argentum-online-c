@@ -445,7 +445,7 @@ uint32 FrustumCheckBoundingBox(struct FrustumType * Frustum, struct BoundingBox 
 		return ClipFlags;
 	}
 
-	return 0;
+	return FRUSTUM_OUTSIDE;
 }
 ////////////////////////////////////////////////////////////
 /// Update frustum using a view projection matrix

@@ -42,7 +42,7 @@
 #define OCTREE_NODE_TYPE_LEAF			0x03	///< Leaf node (without children)
 
 #define OCTREE_MIN_ENTITY_SIZE			0x03
-#define OCTREE_MAX_ENTITY_SIZE			0x0C
+#define OCTREE_MAX_ENTITY_SIZE			0x100 // 0x10
 #define OCTREE_MAX_DEPTH				0x20
 
 #define OCTREE_TOP_LEFT_FRONT			0x00

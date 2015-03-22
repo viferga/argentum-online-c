@@ -27,7 +27,6 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <World/Scene.h>
-#include <World/OctreeRender.h>
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -36,10 +35,10 @@
 ////////////////////////////////////////////////////////////
 /// Render a scene
 ////////////////////////////////////////////////////////////
-void SceneRender(struct SceneType * Scene, struct CameraType * Camera)
+void SceneRender(struct SceneType * Scene, struct FrustumType * Frustum)
 {
 	// Render octree
-	OctreeRender(Scene->Octree, Camera);
+	OctreeRender(Scene->Octree, Frustum);
 
 	// ...
 }

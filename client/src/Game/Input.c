@@ -36,69 +36,92 @@
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
-/// Update movement from user input
+/// Update user input keys
 ////////////////////////////////////////////////////////////
-void InputUpdateMovement()
+uint32 InputUpdateKey(bool * Pressed)
 {
-	uint32	Key = MOVEMENT_KEY_NONE;
-	bool	Pressed;
+	uint32 Key = MOVEMENT_KEY_NONE;
 
 	// Pressed
 	if (KeyboardOnKeyPressed(W) || KeyboardOnKeyPressed(Up))
 	{
-		Key		= MOVEMENT_KEY_UP;
-		Pressed	= true;
+		Key = MOVEMENT_KEY_UP;
+		*Pressed = true;
 	}
 
 	if (KeyboardOnKeyPressed(D) || KeyboardOnKeyPressed(Right))
 	{
-		Key		= MOVEMENT_KEY_RIGHT;
-		Pressed	= true;
+		Key = MOVEMENT_KEY_RIGHT;
+		*Pressed = true;
 	}
 
 	if (KeyboardOnKeyPressed(S) || KeyboardOnKeyPressed(Down))
 	{
-		Key		= MOVEMENT_KEY_DOWN;
-		Pressed	= true;
+		Key = MOVEMENT_KEY_DOWN;
+		*Pressed = true;
 	}
 
 	if (KeyboardOnKeyPressed(A) || KeyboardOnKeyPressed(Left))
 	{
-		Key		= MOVEMENT_KEY_LEFT;
-		Pressed	= true;
+		Key = MOVEMENT_KEY_LEFT;
+		*Pressed = true;
 	}
 
 	// Released
 	if (KeyboardOnKeyReleased(W) || KeyboardOnKeyReleased(Up))
 	{
-		Key		= MOVEMENT_KEY_UP;
-		Pressed	= false;
+		Key = MOVEMENT_KEY_UP;
+		*Pressed = false;
 	}
 
 	if (KeyboardOnKeyReleased(D) || KeyboardOnKeyReleased(Right))
 	{
-		Key		= MOVEMENT_KEY_RIGHT;
-		Pressed	= false;
+		Key = MOVEMENT_KEY_RIGHT;
+		*Pressed = false;
 	}
 
 	if (KeyboardOnKeyReleased(S) || KeyboardOnKeyReleased(Down))
 	{
-		Key		= MOVEMENT_KEY_DOWN;
-		Pressed	= false;
+		Key = MOVEMENT_KEY_DOWN;
+		*Pressed = false;
 	}
 
 	if (KeyboardOnKeyReleased(A) || KeyboardOnKeyReleased(Left))
 	{
-		Key		= MOVEMENT_KEY_LEFT;
-		Pressed	= false;
+		Key = MOVEMENT_KEY_LEFT;
+		*Pressed = false;
 	}
 
-	if (Key != MOVEMENT_KEY_NONE)
-	{
-		if (UserCharacterMove(UserGetData(), Key, Pressed))
+	return Key;
+}
+
+////////////////////////////////////////////////////////////
+/// Update movement from user input
+////////////////////////////////////////////////////////////
+bool InputUpdateMovement()
+{
+
+	struct UserType *	User = UserGetData();
+	bool				Pressed;
+	uint32				Key = InputUpdateKey(&Pressed);
+	bool				Updated;
+
+	// Update and send movement if need
+	//if (Key != MOVEMENT_KEY_NONE || (Key == MOVEMENT_KEY_NONE && User->Character.Movement != MoveNot))
+	//{
+		if (UserCharacterMove(User, Key, Pressed, &Updated))
 		{
-			// Send to the server
-			PacketSendMovementWalk(Key, Pressed);
+			if (Updated)
+			{
+				// Send to the server
+				PacketSendMovementWalk(Key, Pressed);
+			}
+
+			return true;
 		}
-	}
+
+		//return true;
+	//}
+
+	return false;
 }

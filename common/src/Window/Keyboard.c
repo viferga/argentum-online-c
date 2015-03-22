@@ -54,6 +54,8 @@ void KeyboardClearEvents()
 
 	for (Code = 0; Code < KeyCodeCount; ++Code)
 	{
+		KeyRegisterArray[Code].Current = KEY_EVENT_NONE;
+
 		KeyboardClearEventRegister(Code);
 	}
 }
@@ -100,8 +102,15 @@ bool KeyboardIsKeyReleased(uint32 Code)
 ////////////////////////////////////////////////////////////
 bool KeyboardOnKeyPressed(uint32 Code)
 {
-	return (KeyRegisterArray[Code].Previous == KEY_EVENT_RELEASED &&
-			KeyRegisterArray[Code].Current == KEY_EVENT_PRESSED);
+	if ((KeyRegisterArray[Code].Previous == KEY_EVENT_RELEASED && KeyRegisterArray[Code].Current == KEY_EVENT_PRESSED))
+	{
+		// Clears the event (only can be fired one time)
+		KeyboardClearEventRegister(Code);
+
+		return true;
+	}
+
+	return false;
 }
 
 ////////////////////////////////////////////////////////////
@@ -109,7 +118,13 @@ bool KeyboardOnKeyPressed(uint32 Code)
 ////////////////////////////////////////////////////////////
 bool KeyboardOnKeyReleased(uint32 Code)
 {
+	if ((KeyRegisterArray[Code].Previous == KEY_EVENT_PRESSED && KeyRegisterArray[Code].Current == KEY_EVENT_RELEASED))
+	{
+		// Clears the event (only can be fired one time)
+		KeyboardClearEventRegister(Code);
 
-	return (KeyRegisterArray[Code].Previous == KEY_EVENT_PRESSED &&
-			KeyRegisterArray[Code].Current == KEY_EVENT_RELEASED);
+		return true;
+	}
+
+	return false;
 }

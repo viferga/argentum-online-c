@@ -28,6 +28,9 @@
 ////////////////////////////////////////////////////////////
 #include <Game/MainMenu.h>
 #include <Game/Chat.h>
+//#include <Game/InventoryMenu.h>
+
+#include <Gui/WindowManager.h>
 #include <Gui/EventHandler.h>
 
 ////////////////////////////////////////////////////////////
@@ -60,6 +63,8 @@ void MainMenuOpen()
 {
 	ChatOpen();
 	// InventoryOpen();
+
+	GuiLostFocusAll();
 }
 
 ////////////////////////////////////////////////////////////

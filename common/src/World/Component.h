@@ -245,16 +245,16 @@ struct ComponentTransformType
 	void (*Update)(struct EntityType * Entity, float ElapsedTime);
 
 	//< Change position of a component
-	void (*Move)(struct EntityType * Entity, float x, float y, float z);
+	void (*Move)(struct EntityType * Entity, struct Vector3f * Position);
 
 	//< Change scale of a component
-	void (*Scale)(struct EntityType * Entity, float x, float y, float z);
+	void (*Scale)(struct EntityType * Entity, struct Vector3f * Scale);
 
-	//< Change orientation of a component
-	void (*Orient)(struct EntityType * Entity, float Heading, float Pitch, float Roll);
+	//< Change orientation of a component (heading, pitch, roll)
+	void (*Orient)(struct EntityType * Entity, struct Vector3f * Orientation);
 
-	//< Change rotation of a component
-	void (*Rotate)(struct EntityType * Entity, float Heading, float Pitch, float Roll);
+	//< Change rotation of a component (heading, pitch, roll)
+	void (*Rotate)(struct EntityType * Entity, struct Vector3f * Rotation);
 
 	//< Modify world matrix of a component
 	void (*Matrix)(struct EntityType * Entity, struct Matrix4f * WorldMatrix);
@@ -287,7 +287,7 @@ struct ComponentPhysicsType
 	void (*Generate)(struct EntityType * Entity, float ElapsedTime);
 
 	//< Change velocity
-	void (*Velocity)(struct EntityType * Entity, float x, float y, float z);
+	void (*Velocity)(struct EntityType * Entity, struct Vector3f * Velocity);
 };
 
 struct ComponentRenderType
@@ -317,7 +317,7 @@ struct ComponentSoundType
 	void (*Stream)(struct EntityType * Entity, uinteger Index);
 
 	//< Set origin of sound component
-	void (*Origin)(struct EntityType * Entity, float x, float y, float z);
+	void (*Origin)(struct EntityType * Entity, struct Vector3f * Position);
 };
 
 union ComponentAttributesType
@@ -473,12 +473,15 @@ struct ComponentType
 
 #define ComponentDataDecl(Component, Name)			ComponentDataImplBase(Component, ComponentDataTypeDecl(Name))
 
-#	define ComponentDataBase(Component)				ComponentDataDecl(Component, Base)
+//#	define ComponentDataBase(Component)				ComponentDataDecl(Component, Base)
+//#	define ComponentDataBase(Component, Derived)	ComponentDataImplDerived((Component), struct ComponentBaseData, Derived)
+#	define ComponentDataBase(Component, Derived)	(Derived *)ComponentGetDataImpl(Component)
 #	define ComponentDataTransform(Component)		ComponentDataDecl(Component, Transform)
 #	define ComponentDataCollision(Component)		ComponentDataDecl(Component, Collision)
 #	define ComponentDataAnimation(Component)		ComponentDataDecl(Component, Animation)
 #	define ComponentDataPhysics(Component)			ComponentDataDecl(Component, Physics)
-#	define ComponentDataRender(Component, Derived)	ComponentDataImplDerived(Component, struct ComponentRenderData, Derived)
+//#	define ComponentDataRender(Component, Derived)	ComponentDataImplDerived((Component), struct ComponentRenderData, Derived)
+#	define ComponentDataRender(Component, Derived)	(Derived *)ComponentGetDataImpl(Component)
 #	define ComponentDataSound(Component)			ComponentDataDecl(Component, Sound)
 
 ////////////////////////////////////////////////////////////
@@ -495,6 +498,18 @@ struct ComponentType
 #	define ComponentDataCollisionBox(Component)		ComponentDataImplDecl(Component, Collision, Box)
 #	define ComponentDataCollisionSphere(Component)	ComponentDataImplDecl(Component, Collision, Sphere)
 #	define ComponentDataCollisionFrustum(Component)	ComponentDataImplDecl(Component, Collision, Frustum)
+
+/*
+#define ComponentDerivedDataTypeDeclEntity(Name, EntityTypeName)	struct EntityTypeName ## Component ## Name ## Data
+
+#define ComponentDataImplDeclEntity(Component, Name, EntityTypeName)	\
+						ComponentDataImplDerivedEntity(	(Component), \
+														ComponentDataTypeDecl(Name), \
+														ComponentDerivedDataTypeDecl(Name, EntityTypeName) \
+												)
+
+#define ComponentDataBase(Component, EntityTypeName)	ComponentDataImplDecl(Component, Base, EntityTypeName)
+*/
 
 ////////////////////////////////////////////////////////////
 // Methods

@@ -87,14 +87,15 @@ enum CharacterMovement
 	MoveInvalid		= MoveUpDown | MoveLeftRight
 };
 
-#define CharacterMovementValid(Movement)			((bool)!( \
-													(Movement & MoveUpDown) || \
-													(Movement & MoveLeftRight) || \
-													(Movement & MoveInvalid) ))
 
-#define CharacterMovementCheck(Status, Movement)	((bool)(Status & Movement) || (Status == MoveNot))
+#define CharacterMovementValid(Movement)			((bool)( \
+													((Movement & MoveUpDown) == MoveUpDown) || \
+													((Movement & MoveLeftRight) == MoveLeftRight) || \
+													((Movement & MoveInvalid) == MoveInvalid) ))
 
-#define CharacterMovementIs(Status, Movement)		((bool)((Status ^ Movement) == 0))
+#define CharacterMovementCheck(Status, Movement)	((bool)(((Status & Movement) == Movement) || ((Status | MoveNot) == MoveNot)))
+
+#define CharacterMovementIs(Status, Movement)		((bool)(Status == Movement))
 
 struct CharacterData
 {

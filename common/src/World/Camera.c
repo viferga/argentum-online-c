@@ -29,10 +29,6 @@
 #include <System/Memory/General.h>
 #include <System/Mutex.h>
 
-#include <Graphics/Device.h> // todo: remove
-
-#include <Math/General.h>
-
 #include <World/Camera.h>
 
 ////////////////////////////////////////////////////////////
@@ -68,6 +64,7 @@ struct CameraType
 	struct Matrix4f			ProjectionMatrix;
 	struct Matrix4f			ViewProjectionMatrix;
 	Mutex					MatrixMutex;
+	bool					UpdateMatrix;
 
 	struct Quaternion		Orientation;
 	
@@ -123,6 +120,8 @@ struct CameraType * CameraCreate()
 		Matrix4fIdentity(&Camera->ViewMatrix);
 		Matrix4fIdentity(&Camera->ProjectionMatrix);
 		Matrix4fIdentity(&Camera->ViewProjectionMatrix);
+
+		Camera->UpdateMatrix = false;
 
 		// Initialize orientation
 		QuaternionIdentity(&Camera->Orientation);
@@ -184,6 +183,8 @@ void CameraGetFrustum(struct CameraType * Camera, struct FrustumType * Frustum)
 void CameraLookAtTarget(struct CameraType * Camera, struct Vector3f * Target)
 {
 	Vector3fCopy(&Camera->Target, Target);
+
+	Camera->UpdateMatrix = true;
 }
 
 ////////////////////////////////////////////////////////////
@@ -236,6 +237,8 @@ void CameraLookAt(struct CameraType * Camera, struct Vector3f * Eye, struct Vect
 	// Calculate offset distance
 	Vector3fSubtractEx(&Offset, Target, Eye);
 	Camera->OffsetDistance = Vector3fLength(&Offset);
+
+	Camera->UpdateMatrix = true;
 }
 
 ////////////////////////////////////////////////////////////
@@ -274,6 +277,8 @@ void CameraPerspective(struct CameraType * Camera, float FovX, float Aspect, flo
     Camera->FovX = FovX;
     Camera->Near = Near;
     Camera->Far = Far;
+
+	Camera->UpdateMatrix = true;
 }
 
 ////////////////////////////////////////////////////////////
@@ -304,19 +309,24 @@ void CameraSpringConstant(struct CameraType * Camera, float SpringConstant)
 ////////////////////////////////////////////////////////////
 void CameraUpdate(struct CameraType * Camera, float ElapsedTime)
 {
-    CameraUpdateOrientation(Camera, ElapsedTime);
+	CameraUpdateOrientation(Camera, ElapsedTime);
 
-	// todo: UpdateViewMatrixEx doesn't works properly
-    //if (Camera->EnableSpring)
-	//{
-    //    CameraUpdateViewMatrixEx(Camera, ElapsedTime);
-	//}
-    //else
-	//{
+	//if (Camera->UpdateMatrix == true)
+	{
+		// todo: UpdateViewMatrixEx doesn't works properly
+		//if (Camera->EnableSpring)
+		//{
+		//    CameraUpdateViewMatrixEx(Camera, ElapsedTime);
+		//}
+		//else
+		//{
 		CameraUpdateViewMatrix(Camera);
-	//}
+		//}
 
-	CameraUpdateFrustum(Camera);
+		CameraUpdateFrustum(Camera);
+
+		Camera->UpdateMatrix = false;
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -324,17 +334,17 @@ void CameraUpdate(struct CameraType * Camera, float ElapsedTime)
 ////////////////////////////////////////////////////////////
 void CameraUpdateFrustum(struct CameraType * Camera)
 {
-	struct Matrix4f ViewProjection;
-
-	// Obtain view projection matrix
-	Matrix4fMultiply(&ViewProjection, &Camera->ViewMatrix, &Camera->ProjectionMatrix);
+	struct FrustumType Frustum;
 
 	// Update frustum planes
+	FrustumUpdate(&Frustum, &Camera->ViewProjectionMatrix, Camera->Far);
+
+	//FrustumUpdateEx(&Frustum, &Camera->ViewMatrix, &Camera->ProjectionMatrix, &Camera->ViewProjectionMatrix, Camera->ZFar);
+
+	// Copy frustum
 	MutexLock(&Camera->FrustumMutex);
 
-	FrustumUpdate(Camera->Frustum, &ViewProjection, Camera->Far);
-
-	//FrustumUpdateEx(Camera->Frustum, &Camera->ViewMatrix, &Camera->ProjectionMatrix, &ViewProjection, Camera->ZFar);
+	FrustumCopy(Camera->Frustum, &Frustum);
 
 	MutexUnlock(&Camera->FrustumMutex);
 }
@@ -355,12 +365,16 @@ void CameraUpdateOrientation(struct CameraType * Camera, float ElapsedTime)
     {
 		QuaternionFromAxisAngle(&Rotation, &Camera->TargetAxisY, Camera->Heading);
 		QuaternionMultQuaternion(&Rotation, &Camera->Orientation, &Camera->Orientation);
+
+		Camera->UpdateMatrix = true;
     }
 
     if (Camera->Pitch != 0.0f)
     {
 		QuaternionFromAxisAngle(&Rotation, &Vector3fAxisX, Camera->Pitch); 
 		QuaternionMultQuaternion(&Camera->Orientation, &Rotation, &Camera->Orientation);
+
+		Camera->UpdateMatrix = true;
     }
 }
 
@@ -390,6 +404,13 @@ void CameraUpdateViewMatrix(struct CameraType * Camera)
     Camera->ViewMatrix.m[3][0] = -Vector3fDot(&Camera->AxisX, &Camera->Eye);
     Camera->ViewMatrix.m[3][1] = -Vector3fDot(&Camera->AxisY, &Camera->Eye);
     Camera->ViewMatrix.m[3][2] = -Vector3fDot(&Camera->AxisZ, &Camera->Eye);
+
+	// Obtain view projection matrix
+	MutexLock(&Camera->MatrixMutex);
+
+	Matrix4fMultiply(&Camera->ViewProjectionMatrix, &Camera->ViewMatrix, &Camera->ProjectionMatrix);
+
+	MutexUnlock(&Camera->MatrixMutex);
 }
 
 ////////////////////////////////////////////////////////////
@@ -469,16 +490,23 @@ void CameraUpdateViewMatrixEx(struct CameraType * Camera, float ElapsedTime)
     Camera->ViewMatrix.m[3][2] = -Vector3fDot(&Camera->AxisZ, &Camera->Eye);
 
 	Vector3fOpposite(&Camera->ViewDirection, &Camera->AxisZ);
+
+	// Obtain view projection matrix
+	MutexLock(&Camera->MatrixMutex);
+
+	Matrix4fMultiply(&Camera->ViewProjectionMatrix, &Camera->ViewMatrix, &Camera->ProjectionMatrix);
+
+	MutexUnlock(&Camera->MatrixMutex);
 }
 
 ////////////////////////////////////////////////////////////
 /// Apply view projection matrix to the matrix stack
 ////////////////////////////////////////////////////////////
-void CameraMatrixApplyMatrix(struct CameraType * Camera)
+void CameraGetMatrix(struct CameraType * Camera, struct Matrix4f * ViewProjectionMatrix)
 {
-	struct Matrix4f ViewProjectionMatrix;
+	MutexLock(&Camera->MatrixMutex);
 
-	Matrix4fMultiply(&ViewProjectionMatrix, &Camera->ProjectionMatrix, &Camera->ViewMatrix);
+	Matrix4fCopy(ViewProjectionMatrix, &Camera->ViewProjectionMatrix);
 
-	DeviceSetMatrix(DeviceGet(), &ViewProjectionMatrix);
+	MutexUnlock(&Camera->MatrixMutex);
 }

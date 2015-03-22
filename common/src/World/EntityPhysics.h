@@ -64,6 +64,6 @@ void EntityPhysicsGenerate(struct EntityType * Entity, float ElapsedTime);
 ////////////////////////////////////////////////////////////
 /// Set velocity of the entity
 ////////////////////////////////////////////////////////////
-void EntityPhysicsVelocity(struct EntityType * Entity, float x, float y, float z);
+void EntityPhysicsVelocity(struct EntityType * Entity, struct Vector3f * Velocity);
 
 #endif // WORLD_ENTITY_PHYSICS_H

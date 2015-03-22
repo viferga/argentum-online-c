@@ -30,12 +30,12 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <World/Octree.h>
-#include <World/Camera.h>
+#include <Math/Geometry/Bounding/Frustum.h>
 
 ////////////////////////////////////////////////////////////
 /// Render octree from a specified camera point of view
 ///
 ////////////////////////////////////////////////////////////
-void OctreeRender(struct OctreeType * Octree, struct CameraType * Camera);
+void OctreeRender(struct OctreeType * Octree, struct FrustumType * Frustum);
 
 #endif // WORLD_OCTREE_RENDER_H

@@ -82,31 +82,32 @@ void EntityUpdateWorldMatrix(struct EntityType * Entity);
 ////////////////////////////////////////////////////////////
 struct EntityType * EntityTransformCreate(struct EntityType * Entity)
 {
-	struct ComponentTransformData * Transform = ComponentDataTransform(EntityComponentTransform(Entity));
+	struct ComponentType * Transform = EntityComponentTransform(Entity);
+	struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
 	
-	if (Transform != NULL)
+	if (TransformData != NULL)
 	{
-		Matrix4fIdentity(&Transform->WorldMatrix);
+		Matrix4fIdentity(&TransformData->WorldMatrix);
 
-		QuaternionIdentity(&Transform->Orientation);
+		QuaternionIdentity(&TransformData->Orientation);
 
-		QuaternionIdentity(&Transform->Rotation);
+		QuaternionIdentity(&TransformData->Rotation);
 
-		Vector3fSet(&Transform->Scale, 1.0f, 1.0f, 1.0f);
+		Vector3fSet(&TransformData->Scale, 1.0f, 1.0f, 1.0f);
 
-		Vector3fSet(&Transform->Right, 1.0f, 0.0f, 0.0f);
+		Vector3fSet(&TransformData->Right, 1.0f, 0.0f, 0.0f);
 
-		Vector3fSet(&Transform->Up, 0.0f, 1.0f, 0.0f);
+		Vector3fSet(&TransformData->Up, 0.0f, 1.0f, 0.0f);
 
-		Vector3fSet(&Transform->Forward, 0.0f, 0.0f, -1.0f);
+		Vector3fSet(&TransformData->Forward, 0.0f, 0.0f, -1.0f);
 
-		Vector3fSetNull(&Transform->Position);
+		Vector3fSetNull(&TransformData->Position);
 
-		Vector3fSetNull(&Transform->EulerOrient);
+		Vector3fSetNull(&TransformData->EulerOrient);
 
-		Vector3fSetNull(&Transform->EulerRotate);
+		Vector3fSetNull(&TransformData->EulerRotate);
 
-		Transform->ConstrainedToWorldYAxis = true;
+		TransformData->ConstrainedToWorldYAxis = true;
 	}
 
 	return Entity;
@@ -123,49 +124,53 @@ void EntityTransformDestroy(struct EntityType * Entity)
 ////////////////////////////////////////////////////////////
 /// Set position of the entity
 ////////////////////////////////////////////////////////////
-void EntityTransformPosition(struct EntityType * Entity, float x, float y, float z)
+void EntityTransformPosition(struct EntityType * Entity, struct Vector3f * Position)
 {
-	struct ComponentTransformData * Transform = ComponentDataTransform(EntityComponentTransform(Entity));
+	struct ComponentType * Transform = EntityComponentTransform(Entity);
+	struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
 
-	Vector3fSet(&Transform->Position, x, y, z);
+	Vector3fCopy(&TransformData->Position, Position);
 }
 
 ////////////////////////////////////////////////////////////
 /// Set direction of entity
 ////////////////////////////////////////////////////////////
-void EntityTransformOrient(struct EntityType * Entity, float Heading, float Pitch, float Roll)
+void EntityTransformOrient(struct EntityType * Entity, struct Vector3f * Orientation)
 {
-	struct ComponentTransformData * Transform = ComponentDataTransform(EntityComponentTransform(Entity));
+	struct ComponentType * Transform = EntityComponentTransform(Entity);
+	struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
 
-	Vector3fIncrement(&Transform->EulerOrient, Pitch, Heading, Roll);
+	Vector3fAdd(&TransformData->EulerOrient, Orientation);
 	
-	FloatAngleRound(Transform->EulerOrient.x);
-	FloatAngleRound(Transform->EulerOrient.y);
-	FloatAngleRound(Transform->EulerOrient.z);
+	FloatAngleRound(TransformData->EulerOrient.x);
+	FloatAngleRound(TransformData->EulerOrient.y);
+	FloatAngleRound(TransformData->EulerOrient.z);
 }
 
 ////////////////////////////////////////////////////////////
 /// Set rotation of entity
 ////////////////////////////////////////////////////////////
-void EntityTransformRotate(struct EntityType * Entity, float Heading, float Pitch, float Roll)
+void EntityTransformRotate(struct EntityType * Entity, struct Vector3f * Rotation)
 {
-	struct ComponentTransformData * Transform = ComponentDataTransform(EntityComponentTransform(Entity));
+	struct ComponentType * Transform = EntityComponentTransform(Entity);
+	struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
 
-	Vector3fIncrement(&Transform->EulerRotate, Pitch, Heading, Roll);
+	Vector3fAdd(&TransformData->EulerRotate, Rotation);
 	
-	FloatAngleRound(Transform->EulerRotate.x);
-	FloatAngleRound(Transform->EulerRotate.y);
-	FloatAngleRound(Transform->EulerRotate.z);
+	FloatAngleRound(TransformData->EulerRotate.x);
+	FloatAngleRound(TransformData->EulerRotate.y);
+	FloatAngleRound(TransformData->EulerRotate.z);
 }
 
 ////////////////////////////////////////////////////////////
 /// Set scale vector of entity
 ////////////////////////////////////////////////////////////
-void EntityTransformScale(struct EntityType * Entity, float x, float y, float z)
+void EntityTransformScale(struct EntityType * Entity, struct Vector3f * Scale)
 {
-	struct ComponentTransformData * Transform = ComponentDataTransform(EntityComponentTransform(Entity));
+	struct ComponentType * Transform = EntityComponentTransform(Entity);
+	struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
 
-	Vector3fSet(&Transform->Scale, x, y, z);
+	Vector3fCopy(&TransformData->Scale, Scale);
 }
 
 ////////////////////////////////////////////////////////////
@@ -173,19 +178,21 @@ void EntityTransformScale(struct EntityType * Entity, float x, float y, float z)
 ////////////////////////////////////////////////////////////
 void EntityExtractAxes(struct EntityType * Entity)
 {
-	struct ComponentTransformData * Transform = ComponentDataTransform(EntityComponentTransform(Entity));
+	struct ComponentType * Transform = EntityComponentTransform(Entity);
+	struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
+
 	struct Matrix4f Matrix;
 	
-	QuaternionToMatrix(&Transform->Orientation, &Matrix);
+	QuaternionToMatrix(&TransformData->Orientation, &Matrix);
 
-	Vector3fSet(&Transform->Right, Matrix.m[0][0], Matrix.m[0][1], Matrix.m[0][2]);
-	Vector3fNormalize(&Transform->Right);
+	Vector3fSet(&TransformData->Right, Matrix.m[0][0], Matrix.m[0][1], Matrix.m[0][2]);
+	Vector3fNormalize(&TransformData->Right);
 
-    Vector3fSet(&Transform->Up, Matrix.m[1][0], Matrix.m[1][1], Matrix.m[1][2]);
-    Vector3fNormalize(&Transform->Up);
+	Vector3fSet(&TransformData->Up, Matrix.m[1][0], Matrix.m[1][1], Matrix.m[1][2]);
+	Vector3fNormalize(&TransformData->Up);
 
-	Vector3fSet(&Transform->Forward, -Matrix.m[2][0], -Matrix.m[2][1], -Matrix.m[2][2]);
-    Vector3fNormalize(&Transform->Forward);
+	Vector3fSet(&TransformData->Forward, -Matrix.m[2][0], -Matrix.m[2][1], -Matrix.m[2][2]);
+	Vector3fNormalize(&TransformData->Forward);
 }
 
 ////////////////////////////////////////////////////////////
@@ -193,33 +200,36 @@ void EntityExtractAxes(struct EntityType * Entity)
 ////////////////////////////////////////////////////////////
 void EntityUpdatePosition(struct EntityType * Entity, struct Vector3f * EulerRotateElapsed, struct Vector3f * Heading, float ElapsedTime)
 {
-	struct ComponentTransformData * Transform = ComponentDataTransform(EntityComponentTransform(Entity));
-	struct ComponentPhysicsData * Physics = ComponentDataPhysics(EntityComponentPhysics(Entity));
+	struct ComponentType * Transform = EntityComponentTransform(Entity);
+	struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
+
+	struct ComponentType * Physics = EntityComponentPhysics(Entity);
+	struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(Physics);
 
     struct Vector3f VelocityElapsed, EulerOrientElapsed;
     struct Vector3f PreviousPosition;
 
-	Vector3fMultiplyEx(&VelocityElapsed,	&Physics->Velocity,			ElapsedTime);
-	Vector3fMultiplyEx(&EulerOrientElapsed,	&Transform->EulerOrient,	ElapsedTime);
-	Vector3fMultiplyEx(EulerRotateElapsed,	&Transform->EulerRotate,	ElapsedTime);
+	Vector3fMultiplyEx(&VelocityElapsed,	&PhysicsData->Velocity,			ElapsedTime);
+	Vector3fMultiplyEx(&EulerOrientElapsed, &TransformData->EulerOrient, ElapsedTime);
+	Vector3fMultiplyEx(EulerRotateElapsed, &TransformData->EulerRotate, ElapsedTime);
 
     EntityExtractAxes(Entity);
 
-	Vector3fCopy(&PreviousPosition, &Transform->Position);
+	Vector3fCopy(&PreviousPosition, &TransformData->Position);
 
-	Vector3fIncrement(&Transform->Position,	Transform->Right.x * VelocityElapsed.x,
-											Transform->Right.y * VelocityElapsed.x,
-											Transform->Right.z * VelocityElapsed.x);
+	Vector3fIncrement(&TransformData->Position, TransformData->Right.x * VelocityElapsed.x,
+											TransformData->Right.y * VelocityElapsed.x,
+											TransformData->Right.z * VelocityElapsed.x);
 
-	Vector3fIncrement(&Transform->Position,	Transform->Up.x	* VelocityElapsed.y,
-											Transform->Up.y * VelocityElapsed.y,
-											Transform->Up.z	* VelocityElapsed.y);
+	Vector3fIncrement(&TransformData->Position, TransformData->Up.x	* VelocityElapsed.y,
+											TransformData->Up.y * VelocityElapsed.y,
+											TransformData->Up.z	* VelocityElapsed.y);
 
-	Vector3fIncrement(&Transform->Position,	Transform->Forward.x * VelocityElapsed.z,
-											Transform->Forward.y * VelocityElapsed.z,
-											Transform->Forward.z * VelocityElapsed.z);
+	Vector3fIncrement(&TransformData->Position, TransformData->Forward.x * VelocityElapsed.z,
+											TransformData->Forward.y * VelocityElapsed.z,
+											TransformData->Forward.z * VelocityElapsed.z);
 
-	Vector3fSubtractEx(Heading, &Transform->Position, &PreviousPosition);
+	Vector3fSubtractEx(Heading, &TransformData->Position, &PreviousPosition);
 
 	Vector3fNormalize(Heading);
 }
@@ -229,35 +239,40 @@ void EntityUpdatePosition(struct EntityType * Entity, struct Vector3f * EulerRot
 ////////////////////////////////////////////////////////////
 void EntityUpdateRotation(struct EntityType * Entity, struct Vector3f * EulerRotateElapsed, struct Vector3f * Heading)
 {
-	struct ComponentTransformData * Transform = ComponentDataTransform(EntityComponentTransform(Entity));
-    struct Quaternion Quat;
+	struct ComponentType * Transform = EntityComponentTransform(Entity);
+	struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
+
+	struct ComponentType * Physics = EntityComponentPhysics(Entity);
+	struct ComponentPhysicsType * PhysicsType = ComponentTypePhysics(Physics);
+
+	struct Quaternion Quat;
 	struct Matrix4f Matrix;
 
-	QuaternionToMatrix(&Transform->Orientation, &Matrix);
-	QuaternionFromEulerEx(&Quat, &Matrix, EulerRotateElapsed, Transform->ConstrainedToWorldYAxis);
+	QuaternionToMatrix(&TransformData->Orientation, &Matrix);
+	QuaternionFromEulerEx(&Quat, &Matrix, EulerRotateElapsed, TransformData->ConstrainedToWorldYAxis);
 
     // When moving backwards invert rotations to match direction of travel
-	if (Vector3fDot(Heading, &Transform->Forward) < 0.0f)
+	if (Vector3fDot(Heading, &TransformData->Forward) < 0.0f)
 	{
 		QuaternionInverse(&Quat);
 	}
 
-	QuaternionMultQuaternion(&Transform->Orientation, &Quat, &Transform->Orientation);
-	QuaternionNormalize(&Transform->Orientation);
+	QuaternionMultQuaternion(&TransformData->Orientation, &Quat, &TransformData->Orientation);
+	QuaternionNormalize(&TransformData->Orientation);
 
     // Update the entity's deallocate rotation
-	QuaternionToMatrix(&Transform->Rotation, &Matrix);
-	QuaternionFromEulerEx(&Quat, &Matrix, EulerRotateElapsed, Transform->ConstrainedToWorldYAxis);
+	QuaternionToMatrix(&TransformData->Rotation, &Matrix);
+	QuaternionFromEulerEx(&Quat, &Matrix, EulerRotateElapsed, TransformData->ConstrainedToWorldYAxis);
 
-	QuaternionMultQuaternion(&Transform->Rotation, &Quat, &Transform->Rotation);
-	QuaternionNormalize(&Transform->Rotation);
+	QuaternionMultQuaternion(&TransformData->Rotation, &Quat, &TransformData->Rotation);
+	QuaternionNormalize(&TransformData->Rotation);
 
     // Clear the entity's cached euler rotations for this frame
-	Vector3fSetNull(&Transform->EulerOrient);
-	Vector3fSetNull(&Transform->EulerRotate);
+	Vector3fSetNull(&TransformData->EulerOrient);
+	Vector3fSetNull(&TransformData->EulerRotate);
 
 	// Clear velocity for this frame
-	ComponentTypePhysics(EntityComponentTransform(Entity))->Velocity(Entity, 0.0f, 0.0f, 0.0f);
+	PhysicsType->Velocity(Entity, &Vector3fNull);
 }
 
 ////////////////////////////////////////////////////////////
@@ -265,13 +280,14 @@ void EntityUpdateRotation(struct EntityType * Entity, struct Vector3f * EulerRot
 ////////////////////////////////////////////////////////////
 void EntityTransformWorldMatrix(struct EntityType * Entity, struct Matrix4f * WorldMatrix)
 {
-	struct ComponentTransformData * Transform = ComponentDataTransform(EntityComponentTransform(Entity));
+	struct ComponentType * Transform = EntityComponentTransform(Entity);
+	struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
 
-	Matrix4fCopy(&Transform->WorldMatrix, WorldMatrix);
+	Matrix4fCopy(&TransformData->WorldMatrix, WorldMatrix);
 
-	QuaternionFromMatrix(&Transform->Orientation, WorldMatrix);
+	QuaternionFromMatrix(&TransformData->Orientation, WorldMatrix);
 
-	Vector3fSet(&Transform->Position, WorldMatrix->m[3][0], WorldMatrix->m[3][1], WorldMatrix->m[3][2]);
+	Vector3fSet(&TransformData->Position, WorldMatrix->m[3][0], WorldMatrix->m[3][1], WorldMatrix->m[3][2]);
 
     EntityExtractAxes(Entity);
 }
@@ -282,18 +298,20 @@ void EntityTransformWorldMatrix(struct EntityType * Entity, struct Matrix4f * Wo
 ////////////////////////////////////////////////////////////
 void EntityUpdateWorldMatrix(struct EntityType * Entity)
 {
-	struct ComponentTransformData * Transform = ComponentDataTransform(EntityComponentTransform(Entity));
+	struct ComponentType * Transform = EntityComponentTransform(Entity);
+	struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
+
     struct Quaternion Quat;
 
-	QuaternionMultQuaternion(&Transform->Rotation, &Transform->Orientation, &Quat);
+	QuaternionMultQuaternion(&TransformData->Rotation, &TransformData->Orientation, &Quat);
 	
 	QuaternionNormalize(&Quat);
 
-	QuaternionToMatrix(&Quat, &Transform->WorldMatrix);
+	QuaternionToMatrix(&Quat, &TransformData->WorldMatrix);
 
-    Transform->WorldMatrix.m[3][0] = Transform->Position.x;
-    Transform->WorldMatrix.m[3][1] = Transform->Position.y;
-    Transform->WorldMatrix.m[3][2] = Transform->Position.z;
+	TransformData->WorldMatrix.m[3][0] = TransformData->Position.x;
+	TransformData->WorldMatrix.m[3][1] = TransformData->Position.y;
+	TransformData->WorldMatrix.m[3][2] = TransformData->Position.z;
 }
 
 ////////////////////////////////////////////////////////////

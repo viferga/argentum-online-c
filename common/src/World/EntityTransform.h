@@ -55,7 +55,7 @@ void EntityTransformDestroy(struct EntityType * Entity);
 ////////////////////////////////////////////////////////////
 /// Set position of the entity
 ////////////////////////////////////////////////////////////
-void EntityTransformPosition(struct EntityType * Entity, float x, float y, float z);
+void EntityTransformPosition(struct EntityType * Entity, struct Vector3f * Position);
 
 ////////////////////////////////////////////////////////////
 /// Changes the direction the entity is facing. This directly
@@ -63,7 +63,7 @@ void EntityTransformPosition(struct EntityType * Entity, float x, float y, float
 /// This is usually called in response to the user's input if the entity
 /// is able to be moved by the user.
 ////////////////////////////////////////////////////////////
-void EntityTransformOrient(struct EntityType * Entity, float Heading, float Pitch, float Roll);
+void EntityTransformOrient(struct EntityType * Entity, struct Vector3f * Orientation);
 
 ////////////////////////////////////////////////////////////
 /// EntityRotate does not change the direction the entity is facing. This method
@@ -73,12 +73,12 @@ void EntityTransformOrient(struct EntityType * Entity, float Heading, float Pitc
 /// entity is an asteroid, then EntityRotate() is used to tumble the asteroid as
 /// it moves in space.
 ////////////////////////////////////////////////////////////
-void EntityTransformRotate(struct EntityType * Entity, float Heading, float Pitch, float Roll);
+void EntityTransformRotate(struct EntityType * Entity, struct Vector3f * Rotation);
 
 ////////////////////////////////////////////////////////////
 /// Set scale vector of entity
 ////////////////////////////////////////////////////////////
-void EntityTransformScale(struct EntityType * Entity, float x, float y, float z);
+void EntityTransformScale(struct EntityType * Entity, struct Vector3f * Scale);
 
 ////////////////////////////////////////////////////////////
 /// Set world matrix of the entity

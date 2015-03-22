@@ -29,6 +29,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <Math/General.h>
 #include <Math/Geometry/Vector.h>
 #include <Math/Geometry/Matrix.h>
 #include <Math/Geometry/Quaternion.h>
@@ -120,6 +121,6 @@ void CameraUpdateViewMatrixEx(struct CameraType * Camera, float ElapsedTime);
 ////////////////////////////////////////////////////////////
 /// Apply view projection matrix to the matrix stack
 ////////////////////////////////////////////////////////////
-void CameraMatrixApplyMatrix(struct CameraType * Camera);
+void CameraGetMatrix(struct CameraType * Camera, struct Matrix4f * ViewProjectionMatrix);
 
 #endif // WORLD_CAMERA_H

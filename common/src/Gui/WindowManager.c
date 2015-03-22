@@ -57,7 +57,7 @@ void GuiInitialize(uint32 Template)
 ////////////////////////////////////////////////////////////
 bool GuiKeyboardAvailable()
 {
-	return !GuiKeyboardBlock;
+	return (GuiKeyboardBlock == false) && (WindowList.Focused == NULL);
 }
 
 ////////////////////////////////////////////////////////////
@@ -188,24 +188,42 @@ void GuiCloseWindow(struct GuiWindow * Window)
 					Window->First->Close();
 			}
 
-			if (Window == WindowList.Focused)
-			{
-				struct GuiWindow * Iterator;
-
-				// Set window focused
-				for (Iterator = WindowList.First; Iterator != NULL; Iterator = Iterator->Next)
-				{
-					if (Iterator->hStatus == GUI_WINDOW_OPENED && Iterator != WindowList.Focused)
-					{
-						WindowList.Focused = Iterator;
-						return;
-					}
-				}
-
-				WindowList.Focused = NULL;
-			}
+			// Unfocus the window
+			GuiLostFocusWindow(Window);
 		}
 	}
+}
+
+////////////////////////////////////////////////////////////
+/// Lost focus of a window
+////////////////////////////////////////////////////////////
+void GuiLostFocusWindow(struct GuiWindow * Window)
+{
+	if (Window == WindowList.Focused)
+	{
+		struct GuiWindow * Iterator;
+
+		// Set window focused
+		for (Iterator = WindowList.First; Iterator != NULL; Iterator = Iterator->Next)
+		{
+			if (Iterator->hStatus == GUI_WINDOW_OPENED && Iterator != WindowList.Focused)
+			{
+				WindowList.Focused = Iterator;
+				return;
+			}
+		}
+
+		GuiLostFocusAll();
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Lost focus of all window
+////////////////////////////////////////////////////////////
+void GuiLostFocusAll()
+{
+	WindowList.Focused = NULL;
+	GuiKeyboardBlock = false;
 }
 
 

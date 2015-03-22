@@ -63,11 +63,14 @@
 #include <Gui/WindowParser.h>
 
 #include <World/SceneManager.h>		///< World includes
+#include <World/Camera.h>
+#include <World/PointRender.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define GAME_RUN_UPDATE_TIME 16.6f
+#define GAME_RUN_UPDATE_TIME	16.6f
+#define GAME_RUN_UPDATE_FACTOR	0.01f
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -78,7 +81,6 @@ Thread  GameEventsThread;               ///< Game event update thread
 
 struct Timer		AppTimer;
 struct CameraType *	Camera;
-Mutex				CameraMutex;
 
 ////////////////////////////////////////////////////////////
 /// Initialize the application
@@ -95,9 +97,6 @@ bool GameInitialize()
 
 	// Initialize the game status mutex
 	MutexInitialize(&GameStatusMutex);
-
-	// Initialize the camera mutex
-	MutexInitialize(&CameraMutex);
 
 	// Set status of the game
 	GameSetStatus(GAME_INITIALIZE);
@@ -201,8 +200,8 @@ bool GameInitialize()
 		
 		GameSetStatus(GAME_RUN);
 		{
-			struct Vector3f Target = { 0.0f, 400.0f, 400.0f };
-			struct Vector3f Eye = { 0.0f, 0.0f, 0.0f };
+			struct Vector3f Target = { 0.0f, 0.0f, 0.0f };
+			struct Vector3f Eye = { 0.0f, 400.0f, 400.0f };
 			struct Vector3f Up = { 0.0f, 1.0f, 0.0f };
 
 			// Create camera
@@ -211,15 +210,34 @@ bool GameInitialize()
 			// Initialize scene
 			if (!Camera || !SceneManagerCreate(0))
 				return false;
+			
+			// Initialize user entity (todo: temporary, must go on packet entity creation)
+			UserGetData()->Entity = 0;
+			{
+				struct EntityType * Entity = EntityGet(ENTITY_TYPE_POINT, UserGetData()->Entity);
+
+				struct ComponentType * Transform = EntityComponentTransform(Entity);
+				struct ComponentTransformType * TransformType = ComponentTypeTransform(Transform);
+
+				struct Vector3f Position = { 0.0f, 1.0f + 20.f, 0.0f };
+				struct Color4ub Color;
+
+				// Set initial position
+				TransformType->Move(Entity, &Target);
+
+				// Set custom color
+				Color4ubSet(&Color, 0, 255, 255, 255);
+
+				// Initialize point render component
+				Entity = PointRenderInitialize(Entity, &Color);
+			}
 
 			// Reset camera
 			CameraPerspective(Camera, CAMERA_DEFAULT_FOVX, (float)(WindowWidth) / (float)(WindowHeight), CAMERA_DEFAULT_ZNEAR, CAMERA_DEFAULT_ZFAR);
 
-			// CameraLookAtTarget(Camera, &Target);
-
 			CameraLookAt(Camera, &Eye, &Target, &Up);
 
-			CameraUpdateFrustum(Camera);
+			CameraUpdate(Camera, 1.0f);
 		}
 
 	#endif
@@ -255,7 +273,7 @@ void GameEvents()
 				if (Evt.Key.Code == Return)
 					GameSetStatus(GAME_LOGIN);
 
-				if (Evt.Key.Code == Esc)
+				if (Evt.Key.Code == F12)
 					GameSetStatus(GAME_DESTROY);
 
 				break;
@@ -263,7 +281,7 @@ void GameEvents()
 
 			case GAME_LOGIN :
 			{
-				if (Evt.Key.Code == Esc)
+				if (Evt.Key.Code == F12)
 					GameSetStatus(GAME_DESTROY);
 
 				break;
@@ -271,7 +289,7 @@ void GameEvents()
 
 			case GAME_ACCOUNT :
 			{
-				if (Evt.Key.Code == Esc)
+				if (Evt.Key.Code == F12)
 					GameSetStatus(GAME_LOGIN);
 
 				break;
@@ -281,41 +299,62 @@ void GameEvents()
 			{
 				float ElapsedTime = TimerGetTime(&AppTimer);
 
-				if (Evt.Key.Code == Esc)
+				if (Evt.Key.Code == F12)
 				{
 					GameSetStatus(GAME_ACCOUNT);
 				}
 
-				if (GuiKeyboardAvailable() && ElapsedTime > GAME_RUN_UPDATE_TIME)
+				if (ElapsedTime > GAME_RUN_UPDATE_TIME)
 				{
-					InputUpdateMovement();
+					if (GuiKeyboardAvailable() && InputUpdateMovement())
+					{
+						// ...
+					}
 
-					MutexLock(&CameraMutex);
+					if (UserGetData()->Character.Movement != MoveNot)
+					{
+						// Get entity (use entity point by now)
+						struct EntityType * Entity = EntityGet(ENTITY_TYPE_POINT, UserGetData()->Entity);
 
-					CameraUpdate(Camera, ElapsedTime * 0.22f);
+						struct ComponentType * Transform = EntityComponentTransform(Entity);
+						struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
+						struct ComponentTransformType * TransformType = ComponentTypeTransform(Transform);
 
-					MutexUnlock(&CameraMutex);
+						struct ComponentType * Physics = EntityComponentPhysics(Entity);
+						struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(Physics);
+						struct ComponentPhysicsType * PhysicsType = ComponentTypePhysics(Physics);
 
-					SceneUpdate(SceneManagerGet(0), ElapsedTime);
+						struct Vector3f Velocity;
+						struct Quaternion Orientation;
+						struct Quaternion Rotation;
+
+						ElapsedTime *= GAME_RUN_UPDATE_FACTOR;
+
+						// Apply movement
+						CharacterMoveApply(UserGetData()->Character.Movement, &Velocity, &Orientation, &Rotation);
+
+						// Apply velocity to the component
+						PhysicsType->Velocity(Entity, &Velocity);
+
+						// ...
+
+						// Update phyisics velocity with elapsed time
+						PhysicsType->Generate(Entity, ElapsedTime);
+
+						// Update transform position with elapsed time
+						TransformType->Update(Entity, ElapsedTime);
+
+						// Look at new target
+						CameraLookAtTarget(Camera, &TransformData->Position);
+
+						// Update camera
+						CameraUpdate(Camera, ElapsedTime);
+
+						// Update scene
+						SceneUpdate(SceneManagerGet(0), ElapsedTime);
+					}
 
 					TimerReset(&AppTimer);
-				}
-
-				if (Evt.Key.Code == Y)
-				{
-					MutexLock(&CameraMutex);
-
-					CameraRotate(Camera, 6.01f, 0.0f);
-
-					MutexUnlock(&CameraMutex);
-				}
-				else
-				{
-					MutexLock(&CameraMutex);
-
-					CameraRotate(Camera, 0.0f, 0.0f);
-
-					MutexUnlock(&CameraMutex);
 				}
 
 				if (Evt.Key.Code == F1)
@@ -324,6 +363,14 @@ void GameEvents()
 				break;
 			}
 		}
+
+		// Abort key in debug mode
+		#if COMPILE_TYPE == DEBUG_MODE
+			if (Evt.Key.Code == Esc)
+			{
+				GameSetStatus(GAME_DESTROY);
+			}
+		#endif
 
         // Compute the user interface
         GuiUpdate(&Evt);
@@ -402,18 +449,23 @@ void GameRun()
 
 			case GAME_RUN :
 			{
-				// Set up camera view projection
-				MutexLock(&CameraMutex);
+				struct Matrix4f ViewProjectionMatrix;
+				struct FrustumType Frustum;
 
-				CameraMatrixApplyMatrix(Camera);
+				// Get camera view projection
+				CameraGetMatrix(Camera, &ViewProjectionMatrix);
 
-				MutexUnlock(&CameraMutex);
+				// Get camera frustum
+				CameraGetFrustum(Camera, &Frustum);
+
+				// Apply matrix
+				DeviceSetMatrix(DeviceGet(), &ViewProjectionMatrix);
 
 				DeviceBegin(DeviceGet());
 					DeviceSetState(DeviceGet(), DEVICE_RENDERING_3D);
 
 					// Render scene
-					SceneRender(SceneManagerGet(0), Camera);
+					SceneRender(SceneManagerGet(0), &Frustum);
 
 				DeviceEnd(DeviceGet());
 
@@ -479,9 +531,6 @@ bool GameDestroy()
 
 		// Destroy camera
 		CameraDestroy(Camera);
-
-		// Destroy camera mutex
-		MutexDestroy(&CameraMutex);
 
 		// Destroy entity system
 		EntitySystemDestroy();

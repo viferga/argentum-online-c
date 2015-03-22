@@ -119,6 +119,8 @@ void ChatOpen()
 	{
 		// Open Chat
 		GuiOpenWindow(ChatWindow);
+
+	
 	}
 }
 
