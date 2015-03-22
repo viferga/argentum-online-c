@@ -26,21 +26,37 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Network/Protocol.h>	//< Network includes
+#include <Network/Protocol.h>		//< Network includes
 
-#include <System/MD5.h>			//< System includes
+#include <System/Memory/General.h>	//< System includes
+#include <System/MD5.h>
 
-#include <Game/Login.h>			// todo: remove
-#include <Game/User.h>			//< Game includes
+#include <Game/Login.h>				//< Game includes
+#include <Game/Chat.h>
+#include <Game/User.h>
 
 ////////////////////////////////////////////////////////////
 /// Packets handlers
 ////////////////////////////////////////////////////////////
 bool PacketHandleLoginRequestAck();
+
 bool PacketHandleLoginAccountAck();
+
 bool PacketHandleLoginPlayerAck();
+
 bool PacketHandleLogoutAccountAck();
+
 bool PacketHandleLogoutPlayerAck();
+
+bool PacketHandleTalkPublicAck();
+
+bool PacketHandleWorldLoad();
+
+bool PacketHandleWorldCreate();
+
+bool PacketHandleWorldUpdate();
+
+bool PacketHandleWorldDestroy();
 
 ////////////////////////////////////////////////////////////
 /// Create connection
@@ -51,7 +67,7 @@ void ProtocolInitialize()
 	SocketHelperInitialize();
 
 	// Set network status
-	NetworkConnection.Status = NETWORK_STATUS_INITIALIZED;
+	NetworkConnection.State = NETWORK_STATUS_INITIALIZED;
 }
 
 ////////////////////////////////////////////////////////////
@@ -59,7 +75,7 @@ void ProtocolInitialize()
 ////////////////////////////////////////////////////////////
 void ProtocolDestroy()
 {
-	if (NetworkConnection.Status != NETWORK_STATUS_DESTROYED)
+	if (NetworkConnection.State != NETWORK_STATUS_DESTROYED)
 	{
 		// Clean the socket helper from Win32
 		SocketHelperCleanup();
@@ -71,7 +87,7 @@ void ProtocolDestroy()
 ////////////////////////////////////////////////////////////
 uint32 ProtocolGetStatus()
 {
-	return NetworkConnection.Status;
+	return NetworkConnection.State;
 }
 
 ////////////////////////////////////////////////////////////
@@ -79,7 +95,7 @@ uint32 ProtocolGetStatus()
 ////////////////////////////////////////////////////////////
 void ProtocolConnect()
 {
-	if (NetworkConnection.Status != NETWORK_STATUS_CONNECTED)
+	if (NetworkConnection.State != NETWORK_STATUS_CONNECTED)
 	{
 		// Try to connect
 		if (SocketConnect(&NetworkConnection.Socket, NETWORK_CONNECTION_PORT, NETWORK_CONNECTION_IP, 5.0f) == Done)
@@ -91,7 +107,7 @@ void ProtocolConnect()
 			// ...
 
 			// Connected
-			NetworkConnection.Status = NETWORK_STATUS_CONNECTED;
+			NetworkConnection.State = NETWORK_STATUS_CONNECTED;
 
 			// Launch the thread
 			ThreadLaunch(&NetworkConnection.SocketThread, (FuncType)&ProtocolListen, NULL);
@@ -115,7 +131,7 @@ void ProtocolConnect()
 ////////////////////////////////////////////////////////////
 bool ProtocolDisconnect()
 {
-	if (NetworkConnection.Status == NETWORK_STATUS_CONNECTED)
+	if (NetworkConnection.State == NETWORK_STATUS_CONNECTED)
 	{
 		if (SocketClose(&NetworkConnection.Socket) == Done)
 		{
@@ -126,7 +142,7 @@ bool ProtocolDisconnect()
 			ThreadTerminate(&NetworkConnection.SocketThread);
 
 			// Update connection status
-			NetworkConnection.Status = NETWORK_STATUS_DISCONNECTED;
+			NetworkConnection.State = NETWORK_STATUS_DISCONNECTED;
 
 			return true;
 		}
@@ -140,7 +156,7 @@ bool ProtocolDisconnect()
 ////////////////////////////////////////////////////////////
 void ProtocolListen()
 {
-	while (NetworkConnection.Status == NETWORK_STATUS_CONNECTED)
+	while (NetworkConnection.State == NETWORK_STATUS_CONNECTED)
 	{
 		// Socket incoming buffer
 		uint8 Buffer[NETWORK_CONNECTION_SOCKET_MAX_SIZE];
@@ -183,7 +199,7 @@ void ProtocolListen()
 				ProtocolDisconnect();
 
 				// Set error status
-				NetworkConnection.Status = NETWORK_STATUS_ERROR;
+				NetworkConnection.State = NETWORK_STATUS_ERROR;
 				break;
 			}
 		}
@@ -245,6 +261,33 @@ uint32 ProtocolPacketGetSize()
 			break;
 		}
 
+		case NETWORK_TYPE_MOVEMENT :
+		{
+			switch (NetworkConnection.Outgoing.Header.Code)
+			{
+				case NETWORK_CODE_TALK_PUBLIC :
+				{
+					return sizeof(struct PacketMovementWalk);
+				}
+			}
+
+			break;
+		}
+
+		case NETWORK_TYPE_TALK :
+		{
+			switch (NetworkConnection.Outgoing.Header.Code)
+			{
+				case NETWORK_CODE_TALK_PUBLIC :
+				{
+					// Header data size hack
+					return NetworkConnection.Outgoing.Header.DataSize;
+				}
+			}
+
+			break;
+		}
+
 		case NETWORK_TYPE_WORLD :
 		{
 			switch (NetworkConnection.Outgoing.Header.Code)
@@ -258,7 +301,7 @@ uint32 ProtocolPacketGetSize()
 			break;
 		}
 	}
-	
+
 
 	// If invalid type or code
 	return NETWORK_PACKET_INVALID_SIZE;
@@ -303,7 +346,9 @@ bool ProtocolPacketCheckSize()
 
 				case NETWORK_CODE_LOG_IN_PLAYER :
 				{
-					return (Size == sizeof(struct PacketLoginPlayerAck));
+					uint32 MotdLength = strlen((char*)&NetworkConnection.Incoming.Packet.LoginPlayerAck.Motd[0]);
+
+					return (Size == (sizeof(struct PacketLoginPlayerAck) - 1 + MotdLength));
 				}
 			}
 
@@ -322,6 +367,34 @@ bool ProtocolPacketCheckSize()
 				case NETWORK_CODE_LOG_OUT_PLAYER :
 				{
 					return (Size == NETWORK_PACKET_DATA_EMPTY);
+				}
+			}
+
+			break;
+		}
+
+		case NETWORK_TYPE_MOVEMENT :
+		{
+			switch (NetworkConnection.Incoming.Header.Code)
+			{
+				case NETWORK_CODE_TALK_PUBLIC :
+				{
+					return sizeof(struct PacketMovementWalkAck);
+				}
+			}
+
+			break;
+		}
+
+		case NETWORK_TYPE_TALK :
+		{
+			switch (NetworkConnection.Incoming.Header.Code)
+			{
+				case NETWORK_CODE_TALK_PUBLIC :
+				{
+					uint32 Length = strlen((char*)&NetworkConnection.Incoming.Packet.TalkDefault.Text[0]);
+
+					return (Size == (Length + 1));
 				}
 			}
 
@@ -543,7 +616,14 @@ bool ProtocolHandleData()
 				{
 					return PacketHandleLoginAccountAck();
 				}
+
+				case NETWORK_CODE_LOG_IN_PLAYER :
+				{
+					return PacketHandleLoginPlayerAck();
+				}
 			}
+
+			break;
 		}
 
 		// Logout packet
@@ -556,12 +636,80 @@ bool ProtocolHandleData()
 				{
 					return PacketHandleLogoutAccountAck();
 				}
-		
+
 				case NETWORK_CODE_LOG_OUT_PLAYER :
 				{
 					return PacketHandleLogoutPlayerAck();
 				}
 			}
+
+			break;
+		}
+
+		// World packet
+
+		case NETWORK_TYPE_WORLD :
+		{
+			switch (NetworkConnection.Incoming.Header.Code)
+			{
+				// todo: improve packet flow
+
+				// setup:
+				// client	<--->	server
+				//
+				//			<---	check
+				// check_ack --->
+				//			<---	download	: on error
+				// down_ack	 --->
+				//			<---	preload		: on valid
+				// pre_ack	 --->
+				//			<---	load
+				// load_ack	 --->
+				//
+				// run:
+				//			<---	create		: world (entity) initializer
+				//			<---	update		: (entity) update position, rotation
+				//			<---	modify		: (entity) update properties
+				//			<---	destroy		: (entity) destructor
+				//
+
+				case NETWORK_CODE_WORLD_LOAD :
+				{
+					return PacketHandleWorldLoad();
+				}
+
+				case NETWORK_CODE_WORLD_CREATE :
+				{
+					return PacketHandleWorldCreate();
+				}
+
+				case NETWORK_CODE_WORLD_UPDATE :
+				{
+					return PacketHandleWorldUpdate();
+				}
+
+				case NETWORK_CODE_WORLD_DESTROY :
+				{
+					return PacketHandleWorldDestroy();
+				}
+			}
+
+			break;
+		}
+
+		// Talk packet
+
+		case NETWORK_TYPE_TALK :
+		{
+			switch (NetworkConnection.Incoming.Header.Code)
+			{
+				case NETWORK_CODE_TALK_PUBLIC :
+				{
+					return PacketHandleTalkPublicAck();
+				}
+			}
+
+			break;
 		}
 
 		default :
@@ -609,9 +757,14 @@ bool PacketHandleLoginAccountAck()
 
 bool PacketHandleLoginPlayerAck()
 {
-	/*
+	// Unload account
 	AccountUnload();
-	*/
+
+	// NetworkConnection.Incoming.Packet.LoginPlayerAck.Player.Index
+
+	// Write MOTD into console
+	ChatAddLine((char*)&NetworkConnection.Incoming.Packet.LoginPlayerAck.Motd[0]);
+
 	return true;
 }
 
@@ -632,6 +785,53 @@ bool PacketHandleLogoutPlayerAck()
 	return true;
 }
 
+bool PacketHandleWorldLoad()
+{
+	// TODO
+
+	// Load the scene
+	//if (SceneManagerLoad(NetworkConnection.Incoming.Packet.WorldLoad.Index))
+	{
+		// Send ack
+		ProtocolSendData(NETWORK_TYPE_WORLD, NETWORK_CODE_WORLD_LOAD);
+
+		return true;
+	}
+
+	return false;
+}
+
+bool PacketHandleWorldCreate()
+{
+
+	// foreach entity in list
+	//		SceneManagerCreate(Entity);
+
+	return true;
+}
+
+bool PacketHandleWorldUpdate()
+{
+	// foreach entity in list
+	//		SeceneManagerUpdate(Entity);
+	return true;
+}
+
+bool PacketHandleWorldDestroy()
+{
+	// foreach entity in list
+	//		SceneManagerDestroy(Entity);
+	return true;
+}
+
+bool PacketHandleTalkPublicAck()
+{
+	// Write message into console
+	ChatAddLine((char*)&NetworkConnection.Incoming.Packet.TalkDefault.Text[0]);
+
+	return true;
+}
+
 ////////////////////////////////////////////////////////////
 /// Protocol send data procediment
 ////////////////////////////////////////////////////////////
@@ -645,7 +845,7 @@ void ProtocolSendData(uint8 Type, uint8 Code)
 	NetworkConnection.Outgoing.Header.Preamble	= NETWORK_PARSER_PREAMBLE;
 	NetworkConnection.Outgoing.Header.Type		= Type;
 	NetworkConnection.Outgoing.Header.Code		= Code;
-	
+
 	Size = ProtocolPacketGetSize();
 
 	if (Size != NETWORK_PACKET_INVALID_SIZE && Size <= NETWORK_PACKET_DATA_LENGTH)
@@ -668,7 +868,7 @@ void PacketSendRequest()
 {
 	// Get MD5 File
 	#if COMPILE_TYPE == RELEASE_MODE
-        #if PLATFORM_TYPE == PLATFORM_WINDOWS
+        #if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
             MD5File("Client.exe", NetworkConnection.Outgoing.Packet.Request.MD5);
         #else
             MD5File("Client", NetworkConnection.Outgoing.Packet.Request.MD5);
@@ -702,7 +902,7 @@ void PacketSendLoginAccount()
 ///  Protocol packet player login sender
 ////////////////////////////////////////////////////////////
 void PacketSendLoginPlayer()
-{	
+{
 	if (UserGetData()->Account.PlayerLogged < ACCOUNT_PLAYER_MAX_SIZE)
 	{
 		// Set the packet data
@@ -728,4 +928,37 @@ void PacketSendLogoutPlayer()
 {
 	// Send packet
 	ProtocolSendData(NETWORK_TYPE_LOG_OUT, NETWORK_CODE_LOG_OUT_PLAYER);
+}
+
+////////////////////////////////////////////////////////////
+///  Protocol packet chat public sender
+////////////////////////////////////////////////////////////
+void PacketSendChatPublic(char * Text, uint32 Length)
+{
+	if (Length < NETWORK_PACKET_DATA_LENGTH)
+	{
+		// Add null char
+		Text[Length] = NULLCHAR;
+
+		// Packet header hack
+		NetworkConnection.Outgoing.Header.DataSize = Length + 1;
+
+		// Copy data
+		MemoryCopy(&NetworkConnection.Outgoing.Packet.TalkDefault.Text[0], Text, NetworkConnection.Outgoing.Header.DataSize);
+
+		// Send packet
+		ProtocolSendData(NETWORK_TYPE_TALK, NETWORK_CODE_TALK_PUBLIC);
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Protocol packet movement sender
+////////////////////////////////////////////////////////////
+void PacketSendMovementWalk(uint8 Key, bool Pressed)
+{
+	NetworkConnection.Outgoing.Packet.MovementWalk.Key = Key;
+	NetworkConnection.Outgoing.Packet.MovementWalk.Pressed = Pressed;
+
+	// Send packet
+	ProtocolSendData(NETWORK_TYPE_MOVEMENT, NETWORK_CODE_MOVEMENT_WALK);
 }

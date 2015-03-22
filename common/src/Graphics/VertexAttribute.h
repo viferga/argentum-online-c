@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef GRAPHICS_VERTEXATTRIBUTE_H
-#define GRAPHICS_VERTEXATTRIBUTE_H
+#ifndef GRAPHICS_VERTEX_ATTRIBUTE_H
+#define GRAPHICS_VERTEX_ATTRIBUTE_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -55,4 +55,4 @@ struct VertexAttrib
 	uint32	Offset;
 };
 
-#endif // GRAPHICS_VERTEXATTRIBUTE_H
+#endif // GRAPHICS_VERTEX_ATTRIBUTE_H

@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef AUDIO_SOUNDLOADER_H
-#define AUDIO_SOUNDLOADER_H
+#ifndef AUDIO_SOUND_LOADER_H
+#define AUDIO_SOUND_LOADER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -55,4 +55,4 @@ bool SoundFileOpenReadFromFile(struct Sound * SoundData, char * Filename);
 ////////////////////////////////////////////////////////////
 bool SoundFileOpenReadFromMemory(struct Sound * SoundData, void * Data, int32 SizeInBytes);
 
-#endif // AUDIO_SOUNDLOADER_H
+#endif // AUDIO_SOUND_LOADER_H

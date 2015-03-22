@@ -229,7 +229,7 @@ void ConsoleRoutine()
 				break;
 
 			case CONSOLE_CMD_CREDITS :
-				printf("Copyright (C) 2010-2013 Parra Studios\n");
+				printf("Copyright (C) 2010-2014 " APPLICATION_COMPANY "\n");
 				printf(APPLICATION_NAME " - Version " APPLICATION_VERSION "\n");
 				break;
 

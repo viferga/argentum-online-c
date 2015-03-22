@@ -216,6 +216,14 @@ void QueryGetField(void * Row, uint32 Field, uint32 Type, void * Dest)
 			*Boolean = (bool)(atoi(((MYSQL_ROW)Row)[Field]));
 			break;
 		}
+
+		case QUERY_FIELD_TYPE_FLOAT :
+		{
+			float * Float = (float*)Dest;
+
+			*Float = (float)atof(((MYSQL_ROW)Row)[Field]);
+			break;
+		}
 	}
 }
 

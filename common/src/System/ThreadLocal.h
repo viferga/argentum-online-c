@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef SYSTEM_THREADLOCAL_H
-#define SYSTEM_THREADLOCAL_H
+#ifndef SYSTEM_THREAD_LOCAL_H
+#define SYSTEM_THREAD_LOCAL_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -32,7 +32,7 @@
 #include <Types.h>
 #include <System/Mutex.h>
 
-#if PLATFORM_TYPE == PLATFORM_WINDOWS
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 #	include <windows.h>
 #elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_MACOS || PLATFORM_TYPE == PLATFORM_BSD
 #	include <pthread.h>
@@ -41,7 +41,7 @@
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-#if PLATFORM_TYPE == PLATFORM_WINDOWS
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 	typedef DWORD ThreadLocalHandle;
 #elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_MACOS || PLATFORM_TYPE == PLATFORM_BSD
 	typedef pthread_key_t ThreadLocalHandle;
@@ -69,4 +69,4 @@ void * ThreadLocalGetValue(ThreadLocal * Local);
 ////////////////////////////////////////////////////////////
 void ThreadLocalSetValue(ThreadLocal * Local, void * Value);
 
-#endif // SYSTEM_THREADLOCAL_H
+#endif // SYSTEM_THREAD_LOCAL_H

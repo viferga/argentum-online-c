@@ -89,4 +89,9 @@ uint32 GuiWindowStatus(struct GuiWindow * Window);
 ////////////////////////////////////////////////////////////
 struct GuiWidget * GuiWindowGetWidget(struct GuiWindow * Window, char * Name);
 
+////////////////////////////////////////////////////////////
+/// Show a widget of a window (assumed that belongs to it)
+////////////////////////////////////////////////////////////
+void GuiWindowShowWidget(struct GuiWindow * Window,  struct GuiWidget * Widget, bool Show);
+
 #endif // GUI_WINDOW_H

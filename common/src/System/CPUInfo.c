@@ -28,7 +28,7 @@
 ////////////////////////////////////////////////////////////
 #include <System/CPUInfo.h>
 
-#if PLATFORM_TYPE == PLATFORM_WINDOWS
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 #   include <pdh.h>
 #endif
 
@@ -38,7 +38,7 @@
 uint32		CPUFeatures		= 0;		///< CPU features list
 static bool CPUReadEnabled	= false;
 
-#if PLATFORM_TYPE == PLATFORM_WINDOWS
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
     HQUERY		CPUQueryHandle;
     HCOUNTER	CPUCounterHandle;
 #endif
@@ -97,7 +97,7 @@ void CPUDestroy()
 {
 	if (CPUReadEnabled)
 	{
-	    #if PLATFORM_TYPE == PLATFORM_WINDOWS
+	    #if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 		PdhCloseQuery(CPUQueryHandle);
 		#endif
 	}
@@ -124,7 +124,7 @@ uint32 CPUFeatureCheck(uint32 Feature)
 ////////////////////////////////////////////////////////////
 int8 * CPUGetID()
 {
-    #   if (ASM_SYNTAX_TYPE == ASM_SYNTAX_INTEL)
+#   if (ASM_SYNTAX_TYPE == ASM_SYNTAX_INTEL)
 	static int8 ID[13];
 
 	__asm
@@ -167,9 +167,9 @@ CLEARID:
 ////////////////////////////////////////////////////////////
 ///	Return the current usage of the cpu
 ////////////////////////////////////////////////////////////
-uint32 __cdecl CPUGetUsage()
+uint32 CPUGetUsage()
 {
-    #if PLATFORM_TYPE == PLATFORM_WINDOWS
+    #if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 	if (CPUReadEnabled)
 	{
 		PDH_FMT_COUNTERVALUE Value;

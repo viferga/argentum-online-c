@@ -62,7 +62,7 @@ struct ConnectionData
 	union IncomingPacketData	Incoming;			///< Incoming packet data
 	union OutgoingPacketData	Outgoing;			///< Outgoing packet data
 	struct SocketData			Socket;				///< Socket data
-	uint32						Status;				///< Connection status controller
+	uint32						State;				///< Connection status controller
 	Thread						SocketThread;		///< Protocol thread proc
 	Mutex						SocketMutexData;	///< Mutex for the socket proc
 
@@ -141,23 +141,33 @@ void ProtocolSendData(uint8 Type, uint8 Code);
 void PacketSendRequest();
 
 ////////////////////////////////////////////////////////////
-///  Protocol packet account login sender
+/// Protocol packet account login sender
 ////////////////////////////////////////////////////////////
 void PacketSendLoginAccount();
 
 ////////////////////////////////////////////////////////////
-///  Protocol packet player login sender
+/// Protocol packet player login sender
 ////////////////////////////////////////////////////////////
 void PacketSendLoginPlayer();
 
 ////////////////////////////////////////////////////////////
-///  Protocol packet account logout sender
+/// Protocol packet account logout sender
 ////////////////////////////////////////////////////////////
 void PacketSendLogoutAccount();
 
 ////////////////////////////////////////////////////////////
-///  Protocol packet player logout sender
+/// Protocol packet player logout sender
 ////////////////////////////////////////////////////////////
 void PacketSendLogoutPlayer();
+
+////////////////////////////////////////////////////////////
+/// Protocol packet chat public sender
+////////////////////////////////////////////////////////////
+void PacketSendChatPublic(char * Text, uint32 Length);
+
+////////////////////////////////////////////////////////////
+/// Protocol packet movement sender
+////////////////////////////////////////////////////////////
+void PacketSendMovementWalk(uint8 Key, bool Pressed);
 
 #endif // NETWORK_PROTOCOL_H

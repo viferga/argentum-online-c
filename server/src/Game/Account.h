@@ -29,6 +29,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <System/DataTypes/Vector.h>
 #include <Game/AccountDef.h>
 
 ////////////////////////////////////////////////////////////
@@ -36,16 +37,15 @@
 ////////////////////////////////////////////////////////////
 struct AccountData 
 {
-	uint32						Id;									///< Account id
-	char						Name[ACCOUNT_NAME_MAX_SIZE];		///< Account name
-	char						Password[ACCOUNT_PASS_MAX_SIZE];	///< Account password
-	char						Email[ACCOUNT_MAIL_MAX_SIZE];		///< Account email
-	bool						Banned;								///< Account ban status
-	bool						Logged;								///< Check if account is logged in
-	bool						Active;								///< Check if account is activated
-	int32						PlayerLogged;						///< Current player logged in
-	uint32						Count;								///< Players count
-	struct AccountPlayerInfo	Players[ACCOUNT_PLAYER_MAX_SIZE];	///< Players associated to the user
+	uint32		Id;									///< Account id
+	char		Name[ACCOUNT_NAME_MAX_SIZE];		///< Account name
+	char		Password[ACCOUNT_PASS_MAX_SIZE];	///< Account password
+	char		Email[ACCOUNT_MAIL_MAX_SIZE];		///< Account email
+	bool		Banned;								///< Account ban status
+	bool		Logged;								///< Check if account is logged in
+	bool		Active;								///< Check if account is activated
+	uinteger	PlayerLogged;						///< Current player logged in
+	Vector		PlayersReference;					///< Array of references to players in the manager
 };
 
 ////////////////////////////////////////////////////////////
@@ -97,5 +97,10 @@ void AccountGetPlayersInfo(struct AccountData * Account, struct AccountPlayerInf
 ///	Logout a player of an account
 ////////////////////////////////////////////////////////////
 uint32 AccountPlayerLogout(struct AccountData * Account);
+
+////////////////////////////////////////////////////////////
+///	Get data of current logged player
+////////////////////////////////////////////////////////////
+struct CharacterData * AccountGetLoggedPlayerData(struct AccountData * Account);
 
 #endif // GAME_ACCOUNT_H

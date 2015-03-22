@@ -29,36 +29,91 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Game/Character.h>
+#include <Database/Player.h>
+#include <Database/Npc.h>
+#include <System/Memory/General.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
 #define	CHARACTER_TABLE_DEFAULT		"character"
 
+#define DB_PLAYER_OBJECT_TYPE		0x00
+#define DB_NPC_OBJECT_TYPE			0x01
+
+////////////////////////////////////////////////////////////
+// Member Data
+////////////////////////////////////////////////////////////
+struct DBCharacterData
+{
+	uint32						Id;
+	uint32						Algin;
+
+	struct DBCharacterStatus
+	{
+		uint32	Level;
+		uint32	Experience;
+		uint32	Head;
+		uint32	Body;
+		uint32	MaxHp;
+		uint32	MinHp;
+		uint32	MaxMana;
+		uint32	MinMana;
+		uint32	MaxHit;
+		uint32	MinHit;
+		uint32	MaxCombatDefense;
+		uint32	MinCombatDefense;
+		uint32	MaxMagicDefense;
+		uint32	MinMagicDefense;
+		bool	Poisoned;
+		bool	Paralized;
+		bool	Magic; // todo: Remove, can be derived from (MaxMana == 0)
+	}							Status;
+
+	struct DBCharacterEquipedItems
+	{
+		uint32	Helmet;
+		uint32	Armor;
+		uint32	Weapon;
+		uint32	Shield;
+		uint32	Footwear;
+	}							EquipedItems;
+
+	union
+	{
+		struct DBPlayerData		Player;
+		struct DBNpcData		Npc;
+	} Attributes;
+};
+
+////////////////////////////////////////////////////////////
+/// Initialize character database object
+////////////////////////////////////////////////////////////
+#define DBCharacterInitialize(DBCharacter) MemorySet(DBCharacter, 0, sizeof(struct DBCharacterData))
+
 ////////////////////////////////////////////////////////////
 /// Load the character from database
 ////////////////////////////////////////////////////////////
-bool DBCharacterGetDataById(struct CharacterData * Character, uint32 Index);
+bool DBCharacterGetDataById(struct DBCharacterData * Character, uint32 Index);
 
 ////////////////////////////////////////////////////////////
 /// Disconnect the character (store it in database)
 ////////////////////////////////////////////////////////////
-bool DBCharacterStoreData(struct CharacterData * Character);
+bool DBCharacterStoreData(struct DBCharacterData * Character);
 
 ////////////////////////////////////////////////////////////
 /// Check if a character exist in the database
 ////////////////////////////////////////////////////////////
-bool DBCharacterExist(struct CharacterData * Character);
+bool DBCharacterExist(struct DBCharacterData * Character);
 
 ////////////////////////////////////////////////////////////
 /// Create a character in the database
 ////////////////////////////////////////////////////////////
-bool DBCharacterCreate(struct CharacterData * Character);
+bool DBCharacterCreate(struct DBCharacterData * Character);
 
 ////////////////////////////////////////////////////////////
 /// Delete a character from the database
 ////////////////////////////////////////////////////////////
-bool DBCharacterDelete(struct CharacterData * Character);
+bool DBCharacterDelete(struct DBCharacterData * Character);
 
 #endif // DATABASE_CHARACTER_H

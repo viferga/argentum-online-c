@@ -28,6 +28,9 @@
 ////////////////////////////////////////////////////////////
 #include <Network/Protocol.h>
 #include <System/Memory/General.h>
+#include <System/DataTypes/List.h>
+
+#include <World/EntityManager.h>
 
 // todo: HandleOutgoingData
 //			a function executed by a timer of timer manager
@@ -79,6 +82,8 @@ bool PacketHandleLogoutPlayer(struct UserData * User);
 bool PacketHandleLogoutAccount(struct UserData * User);
 
 bool PacketHandleWorldCheck(struct UserData * User);
+
+bool PacketHandleWorldLoad(struct UserData * User);
 
 bool PacketHandleMovementWalk(struct UserData * User);
 
@@ -205,7 +210,9 @@ uint32 ProtocolPacketGetSize(struct UserData * User)
 
 				case NETWORK_CODE_LOG_IN_PLAYER :
 				{
-					return sizeof(struct PacketLoginPlayerAck);
+					uint32 MotdLength = strlen((char*)&User->Connection.Outgoing.Packet.LoginPlayerAck.Motd[0]);
+
+					return (sizeof(struct PacketLoginPlayerAck) - 1 + MotdLength);
 				}
 			}
 
@@ -324,6 +331,65 @@ bool ProtocolPacketCheckSize(struct UserData * User)
 				case NETWORK_CODE_WORLD_CHECK :
 				{
 					return (Size == sizeof(struct PacketWorldCheck));
+				}
+
+				case NETWORK_CODE_WORLD_LOAD :
+				{
+					return (Size == NETWORK_PACKET_DATA_EMPTY);
+				}
+			}
+
+			break;
+		}
+
+		case NETWORK_TYPE_MOVEMENT :
+		{
+			switch (User->Connection.Incoming.Header.Code)
+			{
+				case NETWORK_CODE_MOVEMENT_WALK :
+				{
+					return (Size == sizeof(struct PacketMovementWalk));
+				}
+
+				case NETWORK_CODE_MOVEMENT_RUN :
+				{
+					return false;
+				}
+
+				case NETWORK_CODE_MOVEMENT_JUMP :
+				{
+					return false;
+				}
+
+				case NETWORK_CODE_MOVEMENT_FLY :
+				{
+					return false;
+				}
+
+				case NETWORK_CODE_MOVEMENT_RIDE :
+				{
+					return false;
+				}
+
+				default :
+				{
+					ProtocolSendError(User, NETWORK_CODE_ERR_CODE_INVALID);
+					return false;
+				}
+			}
+
+			break;
+		}
+
+		case NETWORK_TYPE_TALK :
+		{
+			switch (User->Connection.Incoming.Header.Code)
+			{
+				case NETWORK_CODE_TALK_PUBLIC :
+				{
+					uint32 Length = strlen((char*)&User->Connection.Incoming.Packet.TalkDefault.Text[0]);
+
+					return (Size == (Length + 1));
 				}
 			}
 
@@ -552,6 +618,11 @@ bool ProtocolHandleIncomingData(struct UserData * User)
 				case NETWORK_CODE_WORLD_CHECK :
 				{
 					return PacketHandleWorldCheck(User);
+				}
+
+				case NETWORK_CODE_WORLD_LOAD :
+				{
+					return PacketHandleWorldLoad(User);
 				}
 
 				default :
@@ -895,95 +966,22 @@ bool PacketHandleWorldCheck(struct UserData * User)
 }
 
 ////////////////////////////////////////////////////////////
+/// Protocol packet world load ack
+////////////////////////////////////////////////////////////
+bool PacketHandleWorldLoad(struct UserData * User)
+{
+	// Send world create packet
+	PacketSendWorldCreate(User);
+}
+
+////////////////////////////////////////////////////////////
 /// Protocol packet movement walk handler
 ////////////////////////////////////////////////////////////
 bool PacketHandleMovementWalk(struct UserData * User)
 {
-	// todo
-	//uint32 Result = UserMove(User, User->Connection.Incoming.Packet.MovementWalk.Movement);
-
-	// ....
-
-
-	// this switch should be inside of gamelogic method (UserMove)
-	// it's not that exactly one, just an example
-
-	// note: this is the network layer, we only handle packed related functionalities
-
-/*	switch (Result)
-	{
-		case MoveNot :
-		{
-			//he released a button, stop character
-			break;
-		}
-
-		case MoveUp :
-		{
-			//if he can move then upgrade position, return true
-			//else ProtocolSendError(User, NETWORK_CODE_ERR_WALK_INVALID);
-			break;
-		}
-
-		case MoveDown :
-		{
-			//if he can move then upgrade position, return true
-			//else ProtocolSendError(User, NETWORK_CODE_ERR_WALK_INVALID);
-			break;
-		}
-
-		case MoveLeft :
-		{
-			//if he can move then upgrade position,return true;
-			//else ProtocolSendError(User, NETWORK_CODE_ERR_WALK_INVALID);
-			break;
-		}
-
-		case MoveRight :
-		{
-			//if he can move then upgrade position,return true;
-			//else ProtocolSendError(User, NETWORK_CODE_ERR_WALK_INVALID);
-			break;
-		}
-
-		case MoveDownLeft :
-		{
-			//if he can move then upgrade position,return true;
-			//else ProtocolSendError(User, NETWORK_CODE_ERR_WALK_INVALID);
-			break;
-		}
-
-		case MoveDownRight :
-		{
-			//if he can move then upgrade position,return true;
-			//else ProtocolSendError(User, NETWORK_CODE_ERR_WALK_INVALID);
-			break;
-		}
-
-		case MoveUpLeft :
-		{
-			//if he can move then upgrade position,return true;
-			//else ProtocolSendError(User, NETWORK_CODE_ERR_WALK_INVALID);
-			break;
-		}
-
-		case MoveUpRight :
-		{
-			//if he can move then upgrade position, return true;
-			//else ProtocolSendError(User, NETWORK_CODE_ERR_WALK_INVALID);
-			break;
-		}
-
-		// Invalid controls
-		default :
-		{
-			ProtocolSendError(User, NETWORK_CODE_ERR_WALK_INVALID);
-			return false;
-		};
-	}
-*/
-
-	return true;
+	return UserCharacterMove(	User,
+								User->Connection.Incoming.Packet.MovementWalk.Key,
+								User->Connection.Incoming.Packet.MovementWalk.Pressed);
 }
 
 ////////////////////////////////////////////////////////////
@@ -1052,9 +1050,10 @@ bool PacketHandleMovementRide(struct UserData * User)
 ////////////////////////////////////////////////////////////
 bool PacketHandleTalkPublic(struct UserData * User)
 {
-	// todo
+	// Send text to all users
+	UsersBroadcastMessage(&User->Connection.Incoming.Header);
 
-	return false;
+	return true;
 }
 
 ////////////////////////////////////////////////////////////
@@ -1112,20 +1111,226 @@ void PacketSendLoginAccountAck(struct UserData * User)
 }
 
 ////////////////////////////////////////////////////////////
-/// Protocol packet login player ack sender
+/// Protocol packet player stats sender
 ////////////////////////////////////////////////////////////
-void PacketSendLoginPlayerAck(struct UserData * User)
+void PacketSendStatsPlayer(struct UserData * User)
 {
-	// todo
 
+}
+
+////////////////////////////////////////////////////////////
+/// Protocol packet player inventory sender
+////////////////////////////////////////////////////////////
+void PacketSendInventoryPlayer(struct UserData * User)
+{
+
+}
+
+////////////////////////////////////////////////////////////
+/// Protocol packet player spells sender
+////////////////////////////////////////////////////////////
+void PacketSendSpellsPlayer(struct UserData * User)
+{
+
+}
+
+////////////////////////////////////////////////////////////
+/// Protocol packet player equipped items sender
+////////////////////////////////////////////////////////////
+void PacketSendEquippedPlayer(struct UserData * User)
+{
+
+}
+
+////////////////////////////////////////////////////////////
+/// Protocol packet login player ack sender implementation
+////////////////////////////////////////////////////////////
+void PacketSendLoginPlayerAckImpl(struct UserData * User)
+{
 	// Obtain player data from account
-	// AccountGetPlayerData(&User->Account, &User->Connection.Outgoing.Packet.LoginPlayerAck.Player);
+	struct CharacterData * Character = UserGetCharacter(User);
+
+	// Copy data into packet
+	User->Connection.Outgoing.Packet.LoginPlayerAck.Player.Index = Character->Index;
+	strcpy((char*)&User->Connection.Outgoing.Packet.LoginPlayerAck.Motd[0],
+			"Welcome to " APPLICATION_NAME " v" APPLICATION_VERSION);
 
 	// Send player data
 	ProtocolSendData(User, NETWORK_TYPE_LOG_IN, NETWORK_CODE_LOG_IN_PLAYER);
 }
 
+////////////////////////////////////////////////////////////
+/// Protocol packet login player ack sender
+////////////////////////////////////////////////////////////
+void PacketSendLoginPlayerAck(struct UserData * User)
+{
+	// Send world load packet
+	PacketSendPacketWorldLoad(User);
 
+	// Send player stats
+	PacketSendStatsPlayer(User);
+
+	// Send inventory data
+	PacketSendInventoryPlayer(User);
+
+	// Send spells data
+	PacketSendSpellsPlayer(User);
+
+	// Send equipped items
+	PacketSendEquippedPlayer(User);
+
+	// Send player login related data
+	PacketSendLoginPlayerAckImpl(User);
+}
+
+////////////////////////////////////////////////////////////
+/// Protocol packet world load sender
+////////////////////////////////////////////////////////////
+void PacketSendPacketWorldLoad(struct UserData * User)
+{
+	struct CharacterData * Character = UserGetCharacter(User);
+
+	User->Connection.Outgoing.Packet.WorldLoad.Index = Character->World;
+
+	ProtocolSendData(User, NETWORK_TYPE_WORLD, NETWORK_CODE_WORLD_LOAD);
+}
+
+////////////////////////////////////////////////////////////
+/// Protocol packet world create sender
+////////////////////////////////////////////////////////////
+void PacketSendWorldCreate(struct UserData * User)
+{
+	// Send create entity list
+	struct PacketWorldCreate * WorldCreate = &User->Connection.Outgoing.Packet.WorldCreate;
+
+	// Get create list of the entity
+	List EntityList = SceneManagerGetCreateEntityList(EntityBaseCharacter(User->Character));
+
+	ListIterator Iterator;
+
+	// Initialize packet list counter
+	WorldCreate->EntityCount = 0;
+
+	// Iterate in create world entity list
+	ListForEach(EntityList, Iterator)
+	{
+		struct EntityType * Entity = ListItData(Iterator, struct EntityType *);
+
+		// Copy entity index
+		WorldCreate->EntityList[WorldCreate->EntityCount].Index = Entity->Index;
+
+		// ..
+
+		// Increment packet list counter
+		++WorldCreate->EntityCount;
+
+		// Send a portion of the entity list
+		if (WorldCreate->EntityCount == NETWORK_TYPE_WORLD_CREATE_LENGTH)
+		{
+			// Send list
+			ProtocolSendData(User, NETWORK_TYPE_WORLD, NETWORK_CODE_WORLD_CREATE);
+
+			// Restart list counter
+			WorldCreate->EntityCount = 0;
+		}
+	}
+
+	// Clear entity list
+	ListDestroy(EntityList);
+}
+
+////////////////////////////////////////////////////////////
+/// Protocol packet world update sender
+////////////////////////////////////////////////////////////
+void PacketSendWorldUpdate(struct UserData * User)
+{
+	// Send update entity list
+	struct PacketWorldUpdate * WorldUpdate = &User->Connection.Outgoing.Packet.WorldUpdate;
+
+	// Get upate list of the entity
+	List EntityList = SceneManagerGetUpdateEntityList(EntityBaseCharacter(User->Character));
+
+	ListIterator Iterator;
+
+	// Initialize packet list counter
+	WorldUpdate->EntityCount = 0;
+
+	// Iterate in update world entity list
+	ListForEach(EntityList, Iterator)
+	{
+		struct EntityType * Entity = ListItData(Iterator, struct EntityType *);
+
+		// Copy entity index
+		WorldUpdate->EntityList[WorldUpdate->EntityCount].Index = Entity->Index;
+
+		// Copy entity position
+		Vector3fCopy(&WorldUpdate->EntityList[WorldUpdate->EntityCount].Position, &Entity->Position);
+
+		// Copy entity rotation
+		QuaternionCopy(&WorldUpdate->EntityList[WorldUpdate->EntityCount].Rotation, &Entity->Rotation);
+
+		// Increment packet list counter
+		++WorldUpdate->EntityCount;
+
+		// Send a portion of the entity list
+		if (WorldUpdate->EntityCount == NETWORK_TYPE_WORLD_UPDATE_LENGTH)
+		{
+			// Send list
+			ProtocolSendData(User, NETWORK_TYPE_WORLD, NETWORK_CODE_WORLD_UPDATE);
+
+			// Restart list counter
+			WorldUpdate->EntityCount = 0;
+		}
+	}
+}
+
+
+////////////////////////////////////////////////////////////
+/// Protocol packet world modify sender
+////////////////////////////////////////////////////////////
+void PacketSendWorldModify(struct UserData * User)
+{
+
+}
+
+////////////////////////////////////////////////////////////
+/// Protocol packet world destroy sender
+////////////////////////////////////////////////////////////
+void PacketSendWorldDestroy(struct UserData * User)
+{
+	// Send destroy entity list
+	struct PacketWorldDestroy * WorldDestroy = &User->Connection.Outgoing.Packet.WorldDestroy;
+
+	// Get destroy list of the entity
+	List EntityList = SceneManagerGetDestroyEntityList(EntityBaseCharacter(User->Character));
+
+	struct EntityData * Iterator;
+
+	// Initialize packet list counter
+	WorldDestroy->EntityCount = 0;
+
+	// Iterate in destroy world entity list
+	ListForEach(EntityList, Iterator)
+	{
+		struct EntityType * Entity = ListItData(Iterator, struct EntityType *);
+
+		// Copy entity index
+		WorldDestroy->EntityList[WorldDestroy->EntityCount].Index = Entity->Index;
+
+		// Increment packet list counter
+		++WorldDestroy->EntityCount;
+
+		// Send a portion of the entity list
+		if (WorldDestroy->EntityCount == NETWORK_TYPE_WORLD_DESTROY_LENGTH)
+		{
+			// Send list
+			ProtocolSendData(User, NETWORK_TYPE_WORLD, NETWORK_CODE_WORLD_DESTROY);
+
+			// Restart list counter
+			WorldDestroy->EntityCount = 0;
+		}
+	}
+}
 
 ////////////////////////////////////////////////////////////
 /// Protocol packet environment audio sender

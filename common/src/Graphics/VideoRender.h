@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef GRAPHICS_VIDEORENDER_H
-#define GRAPHICS_VIDEORENDER_H
+#ifndef GRAPHICS_VIDEO_RENDER_H
+#define GRAPHICS_VIDEO_RENDER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -35,7 +35,7 @@
 ////////////////////////////////////////////////////////////
 // Default SO includes and declarations
 ////////////////////////////////////////////////////////////
-#if PLATFORM_TYPE == PLATFORM_WINDOWS
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 	#include <windows.h>
 	#include <vfw.h>				///< Header file for video for windows
 
@@ -109,4 +109,4 @@ void VideoDelete(struct Video * VideoData);
 ////////////////////////////////////////////////////////////
 void VideoDestroy();
 
-#endif // GRAPHICS_VIDEORENDER_H
+#endif // GRAPHICS_VIDEO_RENDER_H

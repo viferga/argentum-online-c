@@ -23,18 +23,19 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef NETWORK_SOCKETHELPER_H
-#define NETWORK_SOCKETHELPER_H
+#ifndef NETWORK_SOCKET_HELPER_H
+#define NETWORK_SOCKET_HELPER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Types.h>
 
-
-#if PLATFORM_TYPE == PLATFORM_WINDOWS
-#	define _WINSOCKAPI_
-#	include <winsock2.h>
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
+#	ifndef _WINSOCKAPI_
+#		include <winsock2.h>
+#		define _WINSOCKAPI_
+#	endif
 
 	////////////////////////////////////////////////////////////
 	// Define some socket types
@@ -119,4 +120,4 @@ void SocketHelperSetBlocking(SocketType Socket, bool Block);
 ////////////////////////////////////////////////////////////
 enum SocketStatus SocketHelperGetErrorStatus();
 
-#endif // NETWORK_SOCKETHELPER_H
+#endif // NETWORK_SOCKET_HELPER_H

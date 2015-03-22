@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef GRAPHICS_MATRIXSTACK_H
-#define GRAPHICS_MATRIXSTACK_H
+#ifndef GRAPHICS_MATRIX_STACK_H
+#define GRAPHICS_MATRIX_STACK_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -92,4 +92,4 @@ void StackCopyMatrix(struct MatrixStack * Stack, struct Matrix4f * Matrix);
 
 uint32 StackGetError(struct MatrixStack * Stack);
 
-#endif // GRAPHICS_MATRIXSTACK_H
+#endif // GRAPHICS_MATRIX_STACK_H

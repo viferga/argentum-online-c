@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef GRAPHICS_STATESMANAGER_H
-#define GRAPHICS_STATESMANAGER_H
+#ifndef GRAPHICS_STATES_MANAGER_H
+#define GRAPHICS_STATES_MANAGER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -130,4 +130,4 @@ void StatesManagerSet(struct StatesStack * States, uint32 State, uint8 Value);
 ////////////////////////////////////////////////////////////
 uint8 StatesManagerGet(struct StatesStack * States, uint32 State);
 
-#endif // GRAPHICS_STATESMANAGER_H
+#endif // GRAPHICS_STATES_MANAGER_H

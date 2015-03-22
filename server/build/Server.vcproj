@@ -473,6 +473,10 @@
 						RelativePath="..\..\common\src\System\DataTypes\List.c"
 						>
 					</File>
+					<File
+						RelativePath="..\..\common\src\System\DataTypes\Set.c"
+						>
+					</File>
 				</Filter>
 				<Filter
 					Name="Memory"
@@ -535,11 +539,23 @@
 					>
 				</File>
 				<File
+					RelativePath="..\src\Game\NpcManager.c"
+					>
+				</File>
+				<File
 					RelativePath="..\src\Game\Player.c"
 					>
 				</File>
 				<File
+					RelativePath="..\src\Game\PlayerManager.c"
+					>
+				</File>
+				<File
 					RelativePath="..\..\common\src\Game\RealTime.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Game\Tick.c"
 					>
 				</File>
 				<File
@@ -604,10 +620,70 @@
 				</Filter>
 			</Filter>
 			<Filter
-				Name="Scene"
+				Name="World"
 				>
 				<File
-					RelativePath="..\..\common\src\Scene\SceneFile.c"
+					RelativePath="..\..\common\src\World\Entity.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\EntityManager.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\Model.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\ModelCollision.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\ModelManager.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\Octree.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\Patch.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\Scene.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\SceneLoader.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\SceneManager.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\Terrain.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\TerrainCollision.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\TerrainLoader.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\TerrainManager.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\TerrainPhysics.c"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\Trigger.c"
 					>
 				</File>
 			</Filter>
@@ -768,6 +844,10 @@
 						>
 					</File>
 					<File
+						RelativePath="..\..\common\src\System\DataTypes\Set.h"
+						>
+					</File>
+					<File
 						RelativePath="..\..\common\src\System\DataTypes\Vector.h"
 						>
 					</File>
@@ -853,6 +933,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\src\Game\NpcManager.h"
+					>
+				</File>
+				<File
 					RelativePath="..\src\Game\Player.h"
 					>
 				</File>
@@ -861,7 +945,15 @@
 					>
 				</File>
 				<File
+					RelativePath="..\src\Game\PlayerManager.h"
+					>
+				</File>
+				<File
 					RelativePath="..\..\common\src\Game\RealTime.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\Game\Tick.h"
 					>
 				</File>
 				<File
@@ -930,10 +1022,78 @@
 				</Filter>
 			</Filter>
 			<Filter
-				Name="Scene"
+				Name="World"
 				>
 				<File
-					RelativePath="..\..\common\src\Scene\SceneFile.h"
+					RelativePath="..\..\common\src\World\Build.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\Entity.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\EntityManager.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\General.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\Model.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\ModelCollision.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\ModelManager.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\Octree.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\Patch.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\Scene.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\SceneLoader.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\SceneManager.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\Terrain.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\TerrainCollision.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\TerrainLoader.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\TerrainManager.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\TerrainPhysics.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\common\src\World\Trigger.h"
 					>
 				</File>
 			</Filter>

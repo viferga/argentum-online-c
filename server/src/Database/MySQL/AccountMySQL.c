@@ -27,13 +27,14 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Database/Account.h>
+#include <Game/Account.h>
 #include <Database/Player.h>
 #include <Database/Query.h>
 
 ////////////////////////////////////////////////////////////
 ///	Check if the account exist in the database
 ////////////////////////////////////////////////////////////
-bool DBAccountExist(struct AccountData * Account)
+bool DBAccountExist(struct DBAccountData * Account)
 {
 	void * Result = Query("SELECT id FROM `%s` WHERE name='%s'", DB_ACCOUNT_TABLE_DEFAULT, Account->Name);
 
@@ -51,7 +52,7 @@ bool DBAccountExist(struct AccountData * Account)
 ////////////////////////////////////////////////////////////
 ///	Get data from account
 ////////////////////////////////////////////////////////////
-bool DBAccountGetDataByName(struct AccountData * Account, char * Name)
+bool DBAccountGetDataByName(struct DBAccountData * Account, char * Name)
 {	
 	void * Result = Query("SELECT * FROM `%s` WHERE name='%s'", DB_ACCOUNT_TABLE_DEFAULT, Name);
 
@@ -61,15 +62,16 @@ bool DBAccountGetDataByName(struct AccountData * Account, char * Name)
 
 		if (Row)
 		{
-			// Get account data (ip[5] and codeactive[9] avoided)
+			// Get account data
 			QueryGetField(Row, DB_ACCOUNT_FIELD_ID, QUERY_FIELD_TYPE_UINT32, &Account->Id);
 			QueryGetField(Row, DB_ACCOUNT_FIELD_NAME, QUERY_FIELD_TYPE_STR, Account->Name);
 			QueryGetField(Row, DB_ACCOUNT_FIELD_PASSWORD, QUERY_FIELD_TYPE_STR, Account->Password);
 			QueryGetField(Row, DB_ACCOUNT_FIELD_EMAIL, QUERY_FIELD_TYPE_STR, Account->Email);
-			QueryGetField(Row, DB_ACCOUNT_FIELD_COUNT, QUERY_FIELD_TYPE_UINT32, &Account->Count);
+			QueryGetField(Row, DB_ACCOUNT_FIELD_IP, QUERY_FIELD_TYPE_STR, Account->Ip);
 			QueryGetField(Row, DB_ACCOUNT_FIELD_BAN, QUERY_FIELD_TYPE_BOOL, &Account->Banned);
-			QueryGetField(Row, DB_ACCOUNT_FIELD_ONLINE, QUERY_FIELD_TYPE_BOOL, &Account->Logged);
+			QueryGetField(Row, DB_ACCOUNT_FIELD_ONLINE, QUERY_FIELD_TYPE_BOOL, &Account->Online);
 			QueryGetField(Row, DB_ACCOUNT_FIELD_ACTIVE, QUERY_FIELD_TYPE_BOOL, &Account->Active);
+			QueryGetField(Row, DB_ACCOUNT_FIELD_CODEACTIVE, QUERY_FIELD_TYPE_STR, Account->CodeActive);
 
 			// Release query
 			QueryRelease(Result);
@@ -92,7 +94,7 @@ bool DBAccountGetDataByName(struct AccountData * Account, char * Name)
 ////////////////////////////////////////////////////////////
 ///	Set logged field from account
 ////////////////////////////////////////////////////////////
-bool DBAccountSetLogged(struct AccountData * Account, bool Logged)
+bool DBAccountSetLogged(struct DBAccountData * Account, bool Logged)
 {
 	// Make the query to database
     void * Result = Query("UPDATE `%s` SET online='%d' WHERE id='%d'", DB_ACCOUNT_TABLE_DEFAULT, Logged, Account->Id);
@@ -116,7 +118,7 @@ bool DBAccountSetLogged(struct AccountData * Account, bool Logged)
 ////////////////////////////////////////////////////////////
 ///	Get logged field from account
 ////////////////////////////////////////////////////////////
-bool DBAccountCheckLogged(struct AccountData * Account, bool * Logged)
+bool DBAccountCheckLogged(struct DBAccountData * Account, bool * Logged)
 {
     void * Result = Query("SELECT * FROM `%s` WHERE id='%d'", DB_ACCOUNT_TABLE_DEFAULT, Account->Id);
 
@@ -146,36 +148,61 @@ bool DBAccountCheckLogged(struct AccountData * Account, bool * Logged)
 }
 
 ////////////////////////////////////////////////////////////
-///	Query players basic info of an account
+///	Count the number of players associated to account
 ////////////////////////////////////////////////////////////
-bool DBAccountGetPlayersInfo(struct AccountData * Account)
+uint32 DBAccountGetPlayersSize(struct DBAccountData * Account)
 {
-	void * Result = Query("SELECT * FROM `%s` WHERE account_id='%d'", PLAYER_TABLE_DEFAULT, Account->Id);
+	void * Result = Query("SELECT COUNT(*) FROM `%s` WHERE account_id='%d'", DB_PLAYER_TABLE_DEFAULT, Account->Id);
 
 	if (Result)
 	{
-		uint32 i;
+		void * Row = QueryGetRow(Result);
 
-		// Obtain player data associated to the account (todo: finish all fields)
-		for (i = 0; i < Account->Count; i++)
+		if (Row)
 		{
-			void * Row = QueryGetRow(Result);
+			uint32 Count;
 
-			if (Row)
-			{
-				uint32 MinHP;
+			QueryGetField(Row, 0, QUERY_FIELD_TYPE_UINT32, &Count);
 
-				QueryGetField(Row, DB_PLAYER_FIELD_NAME, QUERY_FIELD_TYPE_STR, Account->Players[i].Name);
-				QueryGetField(Row, DB_PLAYER_FIELD_LEVEL, QUERY_FIELD_TYPE_UINT32, &Account->Players[i].Level);
-				QueryGetField(Row, DB_PLAYER_FIELD_GOLD, QUERY_FIELD_TYPE_UINT32, &Account->Players[i].Gold);
+			QueryRelease(Result);
 
-				QueryGetField(Row, DB_PLAYER_FIELD_MINHP, QUERY_FIELD_TYPE_UINT32, &MinHP);
+			return Count;
+		}
+	}
 
-				Account->Players[i].Dead = (bool)(MinHP == 0);
+	QueryRelease(Result);
 
-				QueryGetField(Row, DB_PLAYER_FIELD_HEAD, QUERY_FIELD_TYPE_UINT32, &Account->Players[i].Aparence.Head);
-				QueryGetField(Row, DB_PLAYER_FIELD_BODY, QUERY_FIELD_TYPE_UINT32, &Account->Players[i].Aparence.Body);
-			}
+	return 0;
+}
+
+////////////////////////////////////////////////////////////
+///	Query players basic info of an account
+////////////////////////////////////////////////////////////
+bool DBAccountGetPlayers(struct DBAccountData * Account, Vector DBPlayerList)
+{
+	void * Result = Query("SELECT * FROM `%s` WHERE account_id='%d'", DB_PLAYER_TABLE_DEFAULT, Account->Id);
+
+	if (Result)
+	{
+		void * Row = QueryGetRow(Result);
+
+		while (Row != NULL)
+		{
+			struct DBCharacterData * DBCharacter;
+
+			// Insert empty field into list
+			VectorPushBackEmpty(DBPlayerList);
+
+			DBCharacter = (struct DBCharacterData*)VectorBack(DBPlayerList);
+
+			// Initialize database object
+			DBCharacterInitialize(DBCharacter);
+
+			// Load player by row
+			DBPlayerLoadByRow(Row, DBCharacter);
+
+			// Go to next row
+			Row = QueryGetRow(Result);
 		}
 
 		// Release query
@@ -190,4 +217,22 @@ bool DBAccountGetPlayersInfo(struct AccountData * Account)
 
 		return false;
 	}
+}
+
+////////////////////////////////////////////////////////////
+///	Convert database account to gamelogic account
+////////////////////////////////////////////////////////////
+void DBAccountToAccount(struct DBAccountData * DBAccount, struct AccountData * Account)
+{
+	Account->Id			= DBAccount->Id;
+	Account->Banned		= DBAccount->Banned;
+	Account->Logged		= DBAccount->Online;
+	Account->Active		= DBAccount->Active;
+
+	strcpy(Account->Name, DBAccount->Name);
+	strcpy(Account->Password, DBAccount->Password);
+	strcpy(Account->Email, DBAccount->Email);
+
+	Account->PlayerLogged = ACCOUNT_PLAYER_NO_LOGGED;
+	Account->PlayersReference = VectorNew(sizeof(uinteger));
 }

@@ -27,10 +27,10 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Window/Window.h>
-#include <Graphics/Device.h>
+#include <System/Memory/General.h>
 #include <System/Mutex.h>
 #include <System/Error.h>
-#include <System/Memory/General.h>
+#include <Graphics/Device.h>
 
 // Old versions of MinGW lack the definition of XBUTTON1 and XBUTTON2
 #ifndef XBUTTON1
@@ -74,11 +74,9 @@ long         WindowCallback			= 0;		///< Stores the original event callback func
 HCURSOR      WindowCursor 			= NULL;		///< The system cursor to display into the window
 HICON        WindowIcon 			= NULL;		///< Custom icon assigned to the window
 bool         WindowIsCursorIn 		= false;	///< Is the mouse cursor in the window's area ?
-HDC          WindowContext			= NULL;		///< HDC associated to the window
 struct Event WindowEvent			= {{0}};	///< Window input
 Mutex        WindowEventMutex;					///< Event input mutex
 bool		 EventUpdated			= false;	///< Check if the event was updated
-bool		 KeyArray[KeyCodeCount] = {{0}};	///< Array to check pressed keys
 
 ////////////////////////////////////////////////////////////
 // Internal methods
@@ -92,7 +90,6 @@ void					CreateContext(struct VideoMode * Mode, struct WindowSettings * Params);
 void					Cleanup();																///< Free all the graphical resources attached to the window
 enum KeyCode			GetShiftState(bool KeyDown);											///< Check the state of the shift keys on a key event, and return the corresponding KeyCode
 enum KeyCode			VirtualKeyCode(WPARAM VirtualKey, LPARAM Flags);						///< Convert a Win32 virtual key code to a KeyCode
-void					SetKeyPressed(uint32 Code, bool Pressed);								///< Set the pressed status of a key
 
 ////////////////////////////////////////////////////////////
 /// Create (or recreate) the window
@@ -237,8 +234,8 @@ void WindowProcessEvents()
 ////////////////////////////////////////////////////////////
 void WindowDisplay()
 {
-    if (WindowContext && DeviceContextValid())
-        SwapBuffers(WindowContext);
+	if (DeviceGet()->Context && DeviceContextValid(DeviceGet()))
+        SwapBuffers(DeviceGet()->Context);
 }
 
 
@@ -248,19 +245,13 @@ void WindowDisplay()
 ////////////////////////////////////////////////////////////
 void WindowSetActive(bool Active)
 {
-	if (Active)
+	if (!Active)
 	{
-		if (WindowContext)
-		{
-			DeviceSetRenderTarget(WindowContext);
-		}
+		DeviceGet()->Context = NULL;
 	}
-	else
-	{
-		DeviceSetRenderTarget(NULL);
-	}
-}
 
+	DeviceSetRenderTarget(DeviceGet());
+}
 
 ////////////////////////////////////////////////////////////
 /// Show or hide the mouse cursor
@@ -439,15 +430,16 @@ void SwitchToFullscreen(struct VideoMode * Mode)
 void CreateContext(struct VideoMode * Mode, struct WindowSettings * Params)
 {
     // Get the device context attached to the window
-    WindowContext = GetDC(WindowhWnd);
-    if (WindowContext == NULL)
+    DeviceGet()->Context = GetDC(WindowhWnd);
+
+	if (DeviceGet()->Context == NULL)
     {
         MessageError("CreateContext", "Failed to get device context of window -- cannot create OpenGL context.");
         return;
     }
 
 	// Create device
-	DeviceCreate(WindowContext, Mode, Params);
+	DeviceCreate(DeviceGet(), Mode, Params);
 }
 
 
@@ -463,24 +455,23 @@ void Cleanup()
     WindowShowMouseCursor(true);
 
     // Destroy the device context
-    if (DeviceContextValid())
+	if (DeviceContextValid(DeviceGet()))
     {
 		// Unbind the context before destroying it
 		WindowSetActive(false);
 
-		DeviceDestroy();
+		DeviceDestroy(DeviceGet());
     }
 
-    if (WindowContext)
+	if (DeviceGet()->Context)
     {
-        ReleaseDC(WindowhWnd, WindowContext);
-        WindowContext = NULL;
+        ReleaseDC(WindowhWnd, DeviceGet()->Context);
+		DeviceGet()->Context = NULL;
     }
 
     // Set window open state to false
     WindowIsOpened = false;
 }
-
 
 ////////////////////////////////////////////////////////////
 /// Process a Win32 event
@@ -598,7 +589,7 @@ void ProcessEvent(UINT Message, WPARAM WParam, LPARAM LParam)
                 }
 
 				// Set the key status
-				SetKeyPressed(WindowEvent.Key.Code, true);
+				KeyboardSetKeyPressed(WindowEvent.Key.Code);
 
 				EventUpdated = true;
 				MutexUnlock(&WindowEventMutex);
@@ -629,7 +620,7 @@ void ProcessEvent(UINT Message, WPARAM WParam, LPARAM LParam)
             }
 
 			// Release the key status
-			SetKeyPressed(WindowEvent.Key.Code, false);
+			KeyboardSetKeyReleased(WindowEvent.Key.Code);
 
 			EventUpdated = true;
 			MutexUnlock(&WindowEventMutex);
@@ -948,7 +939,7 @@ bool HasUnicodeSupport()
     ZeroMemory(&VersionInfo, sizeof(VersionInfo));
     VersionInfo.dwOSVersionInfoSize = sizeof(VersionInfo);
 
-    if (GetVersionEx(&VersionInfo))
+    if (GetVersionEx(&VersionInfo)) // deprecated
     {
         return VersionInfo.dwPlatformId == VER_PLATFORM_WIN32_NT;
     }
@@ -989,25 +980,28 @@ static LRESULT CALLBACK GlobalOnEvent(HWND Handle, UINT Message, WPARAM WParam, 
 }
 
 ////////////////////////////////////////////////////////////
-/// Set the pressed status of a key
-////////////////////////////////////////////////////////////
-void SetKeyPressed(uint32 Code, bool Pressed)
-{
-	KeyArray[Code] = Pressed;
-}
-
-////////////////////////////////////////////////////////////
 /// Get the event struct from the window
 ////////////////////////////////////////////////////////////
 void WindowGetEvent(struct Event * Copy)
 {
-	// NOTE: We only can get the event one time if it was updated
-	//		 In the case that we would need to update from different threads, remove it
 	if (EventUpdated)
 	{
 		MutexLock(&WindowEventMutex);
 
 		MemoryCopy(Copy, &WindowEvent, sizeof(struct Event));
+
+		MutexUnlock(&WindowEventMutex);
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Clear the event struct from the window
+////////////////////////////////////////////////////////////
+void WindowClearEvent()
+{
+	if (EventUpdated)
+	{
+		MutexLock(&WindowEventMutex);
 
 		MemorySet(&WindowEvent, 0, sizeof(struct Event));
 
@@ -1015,12 +1009,6 @@ void WindowGetEvent(struct Event * Copy)
 
 		EventUpdated = false;
 	}
-}
 
-////////////////////////////////////////////////////////////
-/// Get the pressed status of a key
-////////////////////////////////////////////////////////////
-bool WindowIsKeyPressed(uint32 Code)
-{
-	return KeyArray[Code];
+	// KeyboardClearEvents();
 }

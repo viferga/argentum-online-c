@@ -41,31 +41,38 @@
 ////////////////////////////////////////////////////////////
 /// Define a custom assert macro
 ////////////////////////////////////////////////////////////
-#ifndef assert
-#	if COMPILE_TYPE == DEBUG_MODE
-#		define assert_paste(a, b) a##b
-		// Compile time assert
+#if COMPILE_TYPE == DEBUG_MODE
+
+	// Compile time assert
+#	ifndef cassert
+
+#		define cassert_paste(a, b) a##b
+
 #		define cassert_line(predicate, line, file) \
-		typedef char assert_paste(assertion_failed_##file##_, line)[2 * !!(predicate) - 1];
+			typedef char cassert_paste(assertion_failed_##file##_, line)[2 * !!(predicate) - 1]
+
 #		define cassert_file(predicate, file) assert_line(predicate, __LINE__, file)
-#		ifndef cassert
-#			ifdef __FILE__
-#				define cassert(predicate) cassert_line(predicate, __LINE__, __FILE__)
-#			else
-#				define cassert(predicate) cassert_line(predicate, __LINE__, __func__)
-#			endif
+
+#		ifdef __FILE__
+#			define cassert(predicate) cassert_line(predicate, __LINE__, __FILE__)
+#		else
+#			define cassert(predicate) cassert_line(predicate, __LINE__, __func__)
 #		endif
-		// Run time assert
-#		ifndef assert
-#			define assert(predicate) // todo
-#		endif
-#	else
-#		ifndef cassert
-#			define cassert(predicate)
-#		endif
-#		ifndef assert
-#			define assert(predicate) // todo
-#		endif
+#	endif
+
+	// Run time assert
+#	ifndef assert
+#		define assert(predicate) // todo
+#	endif
+
+#else
+
+#	ifndef cassert
+#		define cassert(predicate)
+#	endif
+
+#	ifndef assert
+#		define assert(predicate)
 #	endif
 #endif
 

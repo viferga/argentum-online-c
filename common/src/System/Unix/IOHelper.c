@@ -45,29 +45,50 @@ bool IOHelperOpen(FILE** pFile, const char * filename, const char * mode)
 ////////////////////////////////////////////////////////////
 void IOHelperReadField(char * Destination, char * Source, char Separator, uint32 Position)
 {
-	uint32 Length, Current, Last = 0, CurPos = 0;
+	uint32 SrcCur, DestCur = 0, PosCur = 0;
 
-	Length = strlen(Source);
-
-	for (Current = 0; Current < Length; Current++)
+	for (SrcCur = 0; Source[SrcCur] != NULLCHAR && PosCur <= Position; ++SrcCur)
 	{
-		if (Source[Current] == Separator)
+		if (Source[SrcCur] == Separator)
 		{
-			CurPos++;
-
-			if (CurPos == Position)
-				Last = Current;
-
-			if (CurPos == (Position + 1))
+			++PosCur;
+		}
+		else
+		{
+			if (PosCur == Position)
 			{
-				if (Last)
-					Last++;
+				Destination[DestCur] = Source[SrcCur];
 
-				memcpy(&Destination[0], &Source[Last], (Current - Last));
-				return;
+				++DestCur;
 			}
-
-			Current++;
 		}
 	}
+
+	Destination[DestCur] = NULLCHAR;
+}
+
+uint32 IOHelperReadFieldEx(char * Destination, uint32 DestSize, char * Source, uint32 SrcSize, char Separator, uint32 Position)
+{
+	uint32 SrcCur, DestCur = 0, PosCur = 0;
+
+	for (SrcCur = 0; SrcCur < SrcSize && DestCur < DestSize && PosCur <= Position; ++SrcCur)
+	{
+		if (Source[SrcCur] == Separator)
+		{
+			++PosCur;
+		}
+		else
+		{
+			if (PosCur == Position)
+			{
+				Destination[DestCur] = Source[SrcCur];
+
+				++DestCur;
+			}
+		}
+	}
+
+	Destination[DestCur] = NULLCHAR;
+
+	return (DestCur + 1);
 }

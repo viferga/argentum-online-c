@@ -40,6 +40,7 @@ struct GuiWidget * GuiWidgetCreate(int32 Type, int32 X, int32 Y, uint32 FontSize
 		return NULL;
 
 	Widget->Enabled	= true;
+	Widget->Visible = true;
 	Widget->FontSize = FontSize;
 	Widget->X = X;
 	Widget->Y = Y;
@@ -78,6 +79,7 @@ struct GuiWidget * GuiWidgetCreateDefault(int32 Type)
 		return NULL;
 
 	Widget->Enabled	= true;
+	Widget->Visible = true;
 	Widget->FontSize = 8;
 	Widget->X = GUI_FORM_CENTERED;
 	Widget->Y = GUI_FORM_CENTERED;

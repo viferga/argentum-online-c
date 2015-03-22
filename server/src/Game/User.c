@@ -29,6 +29,10 @@
 #include <Game/User.h>
 #include <System/Memory/General.h>
 
+// todo: poor design, bottleneck
+//			remove thread by user management
+//			and use async i/o (kqueue, i/o completion ports)
+
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
@@ -48,6 +52,9 @@ struct UserData * UserCreate()
 
 		// Set node list pointers
 		User->Next = User->Previous = NULL;
+
+		// Set character pointer
+		User->Character = NULL;
 
 		// Initialize mutex
 		MutexInitialize(&User->MutexData);
@@ -98,6 +105,19 @@ void UserParseData(void * User)
 
 	// Remove it
 	UsersRemove(UserPtr);
+}
+
+////////////////////////////////////////////////////////////
+/// Get character from user
+////////////////////////////////////////////////////////////
+struct CharacterData * UserGetCharacter(struct UserData * User)
+{
+	if (User->Character == NULL)
+	{
+		User->Character = AccountGetLoggedPlayerData(&User->Account);
+	}
+
+	return User->Character;
 }
 
 ////////////////////////////////////////////////////////////
@@ -309,4 +329,66 @@ void UsersWaitUntilRemoved(struct UserData * User)
 	{
 		ThreadWait(&User->ThreadData);
 	}
+}
+
+
+////////////////////////////////////////////////////////////
+/// Broadcast a message to all users
+////////////////////////////////////////////////////////////
+void UsersBroadcastMessage(struct PacketHeader * Packet)
+{
+	if (Packet != NULL)
+	{
+		struct UserData * Iterator;
+
+		MutexLock(&UserList.MutexData);
+
+		Iterator = UserList.First;
+
+		while (Iterator != NULL)
+		{
+			Packet->Checksum = ~Packet->DataSize;
+
+			// Send data to user
+			SocketSend(&Iterator->Connection.Socket,
+					   (uint8*)Packet,
+					   Packet->DataSize + NETWORK_PACKET_HEADER_LENGTH);
+
+			Iterator = Iterator->Next;
+		}
+	
+		MutexUnlock(&UserList.MutexData);
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Move the character of user
+////////////////////////////////////////////////////////////
+bool UserCharacterMove(struct UserData * User, uint8 Key, bool Pressed)
+{
+	uint32 NextMovement = CharacterMove(User->Character->Movement, Key, Pressed);
+
+	if (NextMovement != MoveInvalid)
+	{
+		// Apply movement
+		if (NextMovement != User->Character->Movement)
+		{
+			// todo:
+
+			//SceneManagerMove(Self)
+			//{
+				// CharacterMoveApply(NextMovement, , , );
+
+				// Update forward with elapsed time
+
+				// Clip position to terrain
+
+				// Apply movement to user entity
+			//}
+
+			return true;
+		}
+	}
+
+	return false;
 }

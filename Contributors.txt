@@ -1,0 +1,20 @@
+Argentum Online C
+Copyright (C) 2009 - 2014
+Vicente Eduardo Ferrer García - Parra Studios (vic798@gmail.com)
+
+
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+
+CONTRIBUTORS
+
+	* Maximiliano Duthey (lokomax@gmail.com)
+	* Adrián García Santiago (dev@agaman.me)
+	* José Antonio Dominguez (chamot11@gmail.com)
+	* Nelson Bermudez-Bassett (nelsonbassett13@gmail.com)
+	* Alejandro Juan Pérez (tuketelamodelmon@gmail.com)
+	* Daniel Buide Ortega (daniel_buide@hotmail.com)
+
+
+- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+

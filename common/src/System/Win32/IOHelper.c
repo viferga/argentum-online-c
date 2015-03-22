@@ -29,9 +29,11 @@
 #include <System/IOHelper.h>
 #include <System/Memory/General.h>
 
-#if PLATFORM_TYPE == PLATFORM_WINDOWS && COMPILER_TYPE == COMPILER_MSVC
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT && COMPILER_TYPE == COMPILER_MSVC
 
-#include <System/Win32/vsscanf.win.c>
+#ifndef vsscanf
+//#	include <System/Win32/vsscanf.win.c>
+#endif
 
 ////////////////////////////////////////////////////////////
 // String print helper method
@@ -122,76 +124,50 @@ bool IOHelperOpen(FILE** pFile, const char * filename, const char * mode)
 ////////////////////////////////////////////////////////////
 void IOHelperReadField(char * Destination, char * Source, char Separator, uint32 Position)
 {
-	uint32 Count, Last = 0, Current = 0, SepCount = 0, Length = strlen(Source);
+	uint32 SrcCur, DestCur = 0, PosCur = 0;
 
-	for (Count = 0; Count < Length; Count++)
+	for (SrcCur = 0; Source[SrcCur] != NULLCHAR && PosCur <= Position; ++SrcCur)
 	{
-		if (Source[Count] == Separator)
+		if (Source[SrcCur] == Separator)
 		{
-			SepCount++;
-
-			if (SepCount == Position)
-				Last = Count;
-		}
-
-		if (SepCount == (Position + 1) || Count == (Length - 1))
-		{
-			Current = Count;
-			break;
-		}
-	}
-
-	if (Position == 0)
-	{
-		MemoryCopy(&Destination[0], &Source[Last], Current - Last);
-		Destination[Current - Last] = NULLCHAR;
-	}
-	else
-	{
-		if (Current == (Length - 1))
-		{
-			MemoryCopy(&Destination[0], &Source[Last + 1], Current - Last);
-			Destination[Current - Last] = NULLCHAR;
+			++PosCur;
 		}
 		else
 		{
-			MemoryCopy(&Destination[0], &Source[Last + 1], Current - Last - 1);
-			Destination[Current - Last - 1] = NULLCHAR;
-		}
-	}
-}
+			if (PosCur == Position)
+			{
+				Destination[DestCur] = Source[SrcCur];
 
-// a time after...:
-/*
-bool readfield(char * src, char * dest, char del, unsigned int pos) {
-	unsigned int del_count = 0;
-	unsigned int i, j = 0;
-	bool reading = false;
-
-	// iterate through source string
-	for (i = 0; i < strlen(src); i++) {
-		// delimiter found
-		if (src[i] == del) {
-			del_count++;
-
-			if (del_count == pos) {
-				// position found, read
-				reading = true;
+				++DestCur;
 			}
-
-			if (del_count == (pos + 1)) {
-				// parsing finished, return
-				return true;
-			}
-		}
-
-		if (reading) {
-			// copy word
-			dest[j] = src[i];
-			j++;
 		}
 	}
 
-	return false;
+	Destination[DestCur] = NULLCHAR;
 }
-*/
+
+uint32 IOHelperReadFieldEx(char * Destination, uint32 DestSize, char * Source, uint32 SrcSize, char Separator, uint32 Position)
+{
+	uint32 SrcCur, DestCur = 0, PosCur = 0;
+
+	for (SrcCur = 0; SrcCur < SrcSize && DestCur < DestSize && PosCur <= Position; ++SrcCur)
+	{
+		if (Source[SrcCur] == Separator)
+		{
+			++PosCur;
+		}
+		else
+		{
+			if (PosCur == Position)
+			{
+				Destination[DestCur] = Source[SrcCur];
+
+				++DestCur;
+			}
+		}
+	}
+
+	Destination[DestCur] = NULLCHAR;
+
+	return (DestCur + 1);
+}

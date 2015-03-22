@@ -35,7 +35,7 @@
 ////////////////////////////////////////////////////////////
 // Error handler
 ////////////////////////////////////////////////////////////
-void VideoHandleError(UInt32 Result, char * FilePath)
+void VideoHandleError(uint32 Result, char * FilePath)
 {
 	char Error[0xFF];
 
@@ -61,7 +61,7 @@ void VideoLoad(struct Video * VideoData, char * FilePath)
 ////////////////////////////////////////////////////////////
 // Render a frame of the video
 ////////////////////////////////////////////////////////////
-void VideoRender(struct Video * VideoData, bool Loop, UInt32 X, UInt32 Y, UInt32 Width, UInt32 Height)
+void VideoRender(struct Video * VideoData, bool Loop, uint32 X, uint32 Y, uint32 Width, uint32 Height)
 {
 
 }

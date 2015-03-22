@@ -26,7 +26,10 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <Game/Account.h>
+#include <Game/PlayerManager.h>
 #include <Database/Account.h>
+#include <System/DataTypes/Vector.h>
 #include <System/Memory/General.h>
 #include <string.h> // strcmp
 
@@ -47,18 +50,11 @@ void AccountPlayerInfoInitialize(struct AccountPlayerInfo * PlayerInfo)
 ////////////////////////////////////////////////////////////
 void AccountInitialize(struct AccountData * Account)
 {
-	uint32 i;
-
 	Account->Name[0] = Account->Password[0] = Account->Email[0] = NULLCHAR;
 
 	Account->Banned = Account->Logged = Account->Active = false;
 
-	Account->Count = 0;
-
-	for (i = 0; i < ACCOUNT_PLAYER_MAX_SIZE; i++)
-	{
-		AccountPlayerInfoInitialize(&Account->Players[i]);
-	}
+	Account->PlayersReference = VectorNew(sizeof(uinteger));
 
 	Account->PlayerLogged = ACCOUNT_PLAYER_NO_LOGGED;
 }
@@ -100,9 +96,14 @@ bool AccountCheckLogged(struct AccountData * Account)
 ////////////////////////////////////////////////////////////
 uint32 AccountLogin(struct AccountData * Account, char * Name, char * Password)
 {
+	struct DBAccountData DBAccount;
+
 	// Get account from database
-	if (DBAccountGetDataByName(Account, Name))
+	if (DBAccountGetDataByName(&DBAccount, Name))
 	{
+		// Convert account to database object
+		DBAccountToAccount(&DBAccount, Account);
+
 		// Check password
 		if (!AccountCheckPassword(Account, Password))
 		{
@@ -122,9 +123,18 @@ uint32 AccountLogin(struct AccountData * Account, char * Name, char * Password)
 		}
 
 		// Update basic player data
-		if (Account->Count > 0)
+		if (DBAccountGetPlayersSize(&DBAccount) > 0)
 		{
-			DBAccountGetPlayersInfo(Account);
+			Vector DBPlayerList = VectorNew(sizeof(struct DBCharacterData));
+
+			// Get players from
+			DBAccountGetPlayers(&DBAccount, DBPlayerList);
+
+			// Insert into player manager and obtain the references
+			PlayerManagerAddList(DBPlayerList, Account->PlayersReference);
+
+			// Destroy temporal player list
+			VectorDestroy(DBPlayerList);
 		}
 
 		return ACCOUNT_LOG_IN_ERROR_NONE;
@@ -142,6 +152,7 @@ bool AccountLogout(struct AccountData * Account)
 {
 	// todo
 
+	/*
 	bool LoggedFlag = false;
 
 	// Update logged flag
@@ -167,7 +178,7 @@ bool AccountLogout(struct AccountData * Account)
 
 		return LoggedFlag;
 	}
-	
+	*/
 	return false;
 }
 
@@ -179,12 +190,15 @@ void AccountGetPlayersInfo(struct AccountData * Account, struct AccountPlayerInf
 	uint32 i;
 
 	// Update number of players
-	*Count = Account->Count;
+	*Count = VectorSize(Account->PlayersReference);
 
-	for (i = 0; i < Account->Count; i++)
+	for (i = 0; i < *Count; i++)
 	{
+		uinteger Position = VectorAtT(Account->PlayersReference, i, uinteger);
+		struct CharacterData * Player = PlayerManagerGetByPosition(Position);
+
 		// Copy each information of player
-		AccountPlayerInfoCopy(&PlayerList[i], &Account->Players[i]);
+		AccountPlayerInfoCopyPlayer(&PlayerList[i], Player);
 	}
 }
 
@@ -193,33 +207,31 @@ void AccountGetPlayersInfo(struct AccountData * Account, struct AccountPlayerInf
 ////////////////////////////////////////////////////////////
 uint32 AccountPlayerLogin(struct AccountData * Account, uint32 Index)
 {
-	// todo
-
-	if (Account->PlayerLogged > ACCOUNT_PLAYER_NO_LOGGED)
+	// Check if player is logged
+	if (Account->PlayerLogged != ACCOUNT_PLAYER_NO_LOGGED)
 	{
 		return PLAYER_LOG_IN_ERROR_LOGGED;
 	}
-	//else if (Index > ACCOUNT_PLAYER_NO_LOGGED && Index < Account->Count)
-	//{
-	//	uint32 Result = PlayerLogin(&Account->Player[Index]);
+	else if (Account->PlayerLogged == ACCOUNT_PLAYER_NO_LOGGED && Index < VectorSize(Account->PlayersReference))
+	{
+		struct CharacterData * Player = PlayerManagerGetByPosition(VectorAtT(Account->PlayersReference, Index, uinteger));
 
-	//	if (Result == PLAYER_LOG_IN_ERROR_NONE)
-	//	{
+		uint32 Result = PlayerLogin(Player);
+
+		if (Result == PLAYER_LOG_IN_ERROR_NONE)
+		{
 			// Set the current player
-	//		Account->PlayerLogged = Index;
+			Account->PlayerLogged = Index;
 
-			// Update all information of this player from db
-			//DBPlayerGetDataById(
+			return PLAYER_LOG_IN_ERROR_NONE;
+		}
+		else
+		{
+			Account->PlayerLogged = ACCOUNT_PLAYER_NO_LOGGED;
 
-	//		return PLAYER_LOG_IN_ERROR_NONE;
-	//	}
-	//	else
-	//	{
-	//		Account->PlayerLogged = ACCOUNT_PLAYER_NO_LOGGED;
-
-	//		return Result;
-	//	}
-	//}
+			return Result;
+		}
+	}
 	else
 	{
 		return PLAYER_LOG_IN_ERROR_INVALID;
@@ -242,4 +254,12 @@ uint32 AccountPlayerLogout(struct AccountData * Account)
 	{
 		return PLAYER_LOG_OUT_ERROR_NOT_EXIT;
 	}
+}
+
+////////////////////////////////////////////////////////////
+///	Get data of current logged player
+////////////////////////////////////////////////////////////
+struct CharacterData * AccountGetLoggedPlayerData(struct AccountData * Account)
+{
+	return PlayerManagerGetByPosition(VectorAtT(Account->PlayersReference, Account->PlayerLogged, uinteger));
 }

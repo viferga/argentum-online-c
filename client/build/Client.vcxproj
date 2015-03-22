@@ -1,0 +1,487 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="DebugXP|Win32">
+      <Configuration>DebugXP</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ReleaseXP|Win32">
+      <Configuration>ReleaseXP</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{F0284F72-DB7C-4BC9-8232-514925326A9B}</ProjectGuid>
+    <RootNamespace>Client</RootNamespace>
+    <Keyword>Win32Proj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseXP|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v120</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugXP|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v120</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v120</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v120</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseXP|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='DebugXP|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <_ProjectFileVersion>12.0.21005.1</_ProjectFileVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <OutDir>..\bin\$(Configuration)\</OutDir>
+    <IntDir>..\bin\$(Configuration)\</IntDir>
+    <LinkIncremental>true</LinkIncremental>
+    <IncludePath>..\..\common\include\Win32\FreeType;..\..\common\include\Win32\OpenAL;..\..\common\include\Win32\OpenGL;..\..\common\include\Win32\SNDFile;$(IncludePath)</IncludePath>
+    <LibraryPath>..\..\common\lib\Win32;$(LibraryPath)</LibraryPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <OutDir>..\bin\$(Configuration)\</OutDir>
+    <IntDir>..\bin\$(Configuration)\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+    <IncludePath>..\..\common\include\Win32\FreeType;..\..\common\include\Win32\OpenAL;..\..\common\include\Win32\OpenGL;..\..\common\include\Win32\SNDFile;$(IncludePath)</IncludePath>
+    <LibraryPath>..\..\common\lib\Win32;$(LibraryPath)</LibraryPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='DebugXP|Win32'">
+    <OutDir>..\bin\$(Configuration)\</OutDir>
+    <IntDir>..\bin\$(Configuration)\</IntDir>
+    <LinkIncremental>true</LinkIncremental>
+    <IncludePath>..\..\common\include\Win32\FreeType;..\..\common\include\Win32\OpenAL;..\..\common\include\Win32\OpenGL;..\..\common\include\Win32\SNDFile;$(IncludePath)</IncludePath>
+    <LibraryPath>..\..\common\lib\Win32;$(LibraryPath)</LibraryPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseXP|Win32'">
+    <OutDir>..\bin\$(Configuration)\</OutDir>
+    <IntDir>..\bin\$(Configuration)\</IntDir>
+    <LinkIncremental>false</LinkIncremental>
+    <IncludePath>..\..\common\include\Win32\FreeType;..\..\common\include\Win32\OpenAL;..\..\common\include\Win32\OpenGL;..\..\common\include\Win32\SNDFile;$(IncludePath)</IncludePath>
+    <LibraryPath>..\..\common\lib\Win32;$(LibraryPath)</LibraryPath>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <AdditionalOptions>/I ..\src /I ..\..\common\src %(AdditionalOptions)</AdditionalOptions>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;_CRT_SECURE_NO_DEPRECATE;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>true</MinimalRebuild>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <TreatWChar_tAsBuiltInType>false</TreatWChar_tAsBuiltInType>
+      <PrecompiledHeader />
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <CompileAs>CompileAsC</CompileAs>
+    </ClCompile>
+    <Link>
+      <AdditionalOptions>/NODEFAULTLIB:msvcrt.lib %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalDependencies>OpenGL32.lib;OpenAL32.lib;libsndfile-1.lib;wsock32.lib;freetype244.lib;vfw32.lib;pdh.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Console</SubSystem>
+      <TargetMachine>MachineX86</TargetMachine>
+      <AdditionalLibraryDirectories>..\..\common\lib\Win32;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <AdditionalOptions>/I ..\src /I ..\..\common\src  %(AdditionalOptions)</AdditionalOptions>
+      <Optimization>MaxSpeed</Optimization>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;_CRT_SECURE_NO_DEPRECATE;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <DisableLanguageExtensions>false</DisableLanguageExtensions>
+      <TreatWChar_tAsBuiltInType>false</TreatWChar_tAsBuiltInType>
+      <PrecompiledHeader />
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <CompileAs>CompileAsC</CompileAs>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>OpenGL32.lib;OpenAL32.lib;libsndfile-1.lib;wsock32.lib;freetype244.lib;vfw32.lib;pdh.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Console</SubSystem>
+      <OptimizeReferences>true</OptimizeReferences>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <TargetMachine>MachineX86</TargetMachine>
+      <AdditionalLibraryDirectories>..\..\common\lib\Win32;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='DebugXP|Win32'">
+    <ClCompile>
+      <AdditionalOptions>/I ..\src /I ..\..\common\src /D_WIN32_WINNT=0x0502 %(AdditionalOptions)</AdditionalOptions>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;_CRT_SECURE_NO_DEPRECATE;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <MinimalRebuild>true</MinimalRebuild>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <TreatWChar_tAsBuiltInType>false</TreatWChar_tAsBuiltInType>
+      <PrecompiledHeader />
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <CompileAs>CompileAsC</CompileAs>
+    </ClCompile>
+    <Link>
+      <AdditionalOptions>/NODEFAULTLIB:msvcrt.lib %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalDependencies>OpenGL32.lib;OpenAL32.lib;libsndfile-1.lib;wsock32.lib;freetype244.lib;vfw32.lib;pdh.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Console</SubSystem>
+      <TargetMachine>MachineX86</TargetMachine>
+      <AdditionalLibraryDirectories>..\..\common\lib\Win32;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='ReleaseXP|Win32'">
+    <ClCompile>
+      <AdditionalOptions>/I ..\src /I ..\..\common\src /D_WIN32_WINNT=0x0502  %(AdditionalOptions)</AdditionalOptions>
+      <Optimization>MaxSpeed</Optimization>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;_CRT_SECURE_NO_DEPRECATE;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <DisableLanguageExtensions>false</DisableLanguageExtensions>
+      <TreatWChar_tAsBuiltInType>false</TreatWChar_tAsBuiltInType>
+      <PrecompiledHeader />
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <CompileAs>CompileAsC</CompileAs>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>OpenGL32.lib;OpenAL32.lib;libsndfile-1.lib;wsock32.lib;freetype244.lib;vfw32.lib;pdh.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Console</SubSystem>
+      <OptimizeReferences>true</OptimizeReferences>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <TargetMachine>MachineX86</TargetMachine>
+      <AdditionalLibraryDirectories>..\..\common\lib\Win32;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\common\src\System\DataTypes\QueueFixed.c" />
+    <ClCompile Include="..\..\common\src\System\DataTypes\VectorType.c" />
+    <ClCompile Include="..\..\common\src\World\SceneCollision.c" />
+    <ClCompile Include="..\..\common\src\World\SceneRender.c" />
+    <ClCompile Include="..\src\main.c" />
+    <ClCompile Include="..\..\common\src\Audio\OpenALHelper.c" />
+    <ClCompile Include="..\..\common\src\Audio\Sound.c" />
+    <ClCompile Include="..\..\common\src\Audio\SoundLoader.c" />
+    <ClCompile Include="..\..\common\src\Audio\SoundManager.c" />
+    <ClCompile Include="..\..\common\src\Window\Keyboard.c" />
+    <ClCompile Include="..\..\common\src\Window\Settings.c" />
+    <ClCompile Include="..\..\common\src\Window\Win32\VideoModeSupport.c" />
+    <ClCompile Include="..\..\common\src\Window\Win32\Window.c" />
+    <ClCompile Include="..\..\common\src\System\CPUInfo.c" />
+    <ClCompile Include="..\..\common\src\System\Dictionary.c" />
+    <ClCompile Include="..\..\common\src\System\Error.c" />
+    <ClCompile Include="..\..\common\src\System\MD5.c" />
+    <ClCompile Include="..\..\common\src\System\Pack.c" />
+    <ClCompile Include="..\..\common\src\System\Parser.c" />
+    <ClCompile Include="..\..\common\src\System\Timer.c" />
+    <ClCompile Include="..\..\common\src\System\TimerManager.c" />
+    <ClCompile Include="..\..\common\src\System\Win32\Condition.c" />
+    <ClCompile Include="..\..\common\src\System\Win32\IOHelper.c" />
+    <ClCompile Include="..\..\common\src\System\Win32\Mutex.c" />
+    <ClCompile Include="..\..\common\src\System\Win32\Platform.c" />
+    <ClCompile Include="..\..\common\src\System\Win32\Thread.c" />
+    <ClCompile Include="..\..\common\src\System\Win32\ThreadLocal.c" />
+    <ClCompile Include="..\..\common\src\System\String\bstrlib.c" />
+    <ClCompile Include="..\..\common\src\System\String\Lexer.c" />
+    <ClCompile Include="..\..\common\src\System\String\String.c" />
+    <ClCompile Include="..\..\common\src\System\DataTypes\BinaryTree.c" />
+    <ClCompile Include="..\..\common\src\System\DataTypes\BitSet.c" />
+    <ClCompile Include="..\..\common\src\System\DataTypes\HashMap.c" />
+    <ClCompile Include="..\..\common\src\System\DataTypes\List.c" />
+    <ClCompile Include="..\..\common\src\System\DataTypes\Set.c" />
+    <ClCompile Include="..\..\common\src\System\Memory\Allocator.c" />
+    <ClCompile Include="..\..\common\src\System\Memory\Pool.c" />
+    <ClCompile Include="..\src\Network\Protocol.c" />
+    <ClCompile Include="..\..\common\src\Network\Socket.c" />
+    <ClCompile Include="..\..\common\src\Network\Win32\SocketHelper.c" />
+    <ClCompile Include="..\src\Game\Account.c" />
+    <ClCompile Include="..\src\Game\Application.c" />
+    <ClCompile Include="..\src\Game\Character.c" />
+    <ClCompile Include="..\src\Game\Chat.c" />
+    <ClCompile Include="..\src\Game\Configuration.c" />
+    <ClCompile Include="..\src\Game\Display.c" />
+    <ClCompile Include="..\src\Game\Input.c" />
+    <ClCompile Include="..\src\Game\Intro.c" />
+    <ClCompile Include="..\src\Game\Language.c" />
+    <ClCompile Include="..\src\Game\Login.c" />
+    <ClCompile Include="..\src\Game\MainMenu.c" />
+    <ClCompile Include="..\..\common\src\Game\Movement.c" />
+    <ClCompile Include="..\src\Game\Npc.c" />
+    <ClCompile Include="..\src\Game\Player.c" />
+    <ClCompile Include="..\..\common\src\Game\Tick.c" />
+    <ClCompile Include="..\src\Game\User.c" />
+    <ClCompile Include="..\..\common\src\Math\General.c" />
+    <ClCompile Include="..\..\common\src\Math\Geometry\Matrix.c" />
+    <ClCompile Include="..\..\common\src\Math\Geometry\Plane.c" />
+    <ClCompile Include="..\..\common\src\Math\Geometry\Quaternion.c" />
+    <ClCompile Include="..\..\common\src\Math\Geometry\Ray.c" />
+    <ClCompile Include="..\..\common\src\Math\Geometry\Rect.c" />
+    <ClCompile Include="..\..\common\src\Math\Geometry\Vector.c" />
+    <ClCompile Include="..\..\common\src\Math\Geometry\Bounding\Box.c" />
+    <ClCompile Include="..\..\common\src\Math\Geometry\Bounding\Frustum.c" />
+    <ClCompile Include="..\..\common\src\Math\Geometry\Bounding\Quad.c" />
+    <ClCompile Include="..\..\common\src\Math\Geometry\Bounding\Sphere.c" />
+    <ClCompile Include="..\..\common\src\Gui\Button.c" />
+    <ClCompile Include="..\..\common\src\Gui\Clipboard.c" />
+    <ClCompile Include="..\..\common\src\Gui\Console.c" />
+    <ClCompile Include="..\..\common\src\Gui\EventHandler.c" />
+    <ClCompile Include="..\..\common\src\Gui\Form.c" />
+    <ClCompile Include="..\..\common\src\Gui\Label.c" />
+    <ClCompile Include="..\..\common\src\Gui\ListBox.c" />
+    <ClCompile Include="..\..\common\src\Gui\TextBox.c" />
+    <ClCompile Include="..\..\common\src\Gui\Widget.c" />
+    <ClCompile Include="..\..\common\src\Gui\WindowManager.c" />
+    <ClCompile Include="..\..\common\src\Gui\WindowObj.c" />
+    <ClCompile Include="..\..\common\src\Gui\WindowParser.c" />
+    <ClCompile Include="..\..\common\src\Graphics\Cache.c" />
+    <ClCompile Include="..\..\common\src\Graphics\Color.c" />
+    <ClCompile Include="..\..\common\src\Graphics\Coordinates.c" />
+    <ClCompile Include="..\..\common\src\Graphics\Device.c" />
+    <ClCompile Include="..\..\common\src\Graphics\Fog.c" />
+    <ClCompile Include="..\..\common\src\Graphics\Font.c" />
+    <ClCompile Include="..\..\common\src\Graphics\Index.c" />
+    <ClCompile Include="..\..\common\src\Graphics\IndexBuffer.c" />
+    <ClCompile Include="..\..\common\src\Graphics\MatrixStack.c" />
+    <ClCompile Include="..\..\common\src\Graphics\Shader.c" />
+    <ClCompile Include="..\..\common\src\Graphics\ShaderLoader.c" />
+    <ClCompile Include="..\..\common\src\Graphics\ShaderManager.c" />
+    <ClCompile Include="..\..\common\src\Graphics\StatesManager.c" />
+    <ClCompile Include="..\..\common\src\Graphics\Texture.c" />
+    <ClCompile Include="..\..\common\src\Graphics\TextureHelper.c" />
+    <ClCompile Include="..\..\common\src\Graphics\TextureLoader.c" />
+    <ClCompile Include="..\..\common\src\Graphics\TextureManager.c" />
+    <ClCompile Include="..\..\common\src\Graphics\TextureRender.c" />
+    <ClCompile Include="..\..\common\src\Graphics\VertexBuffer.c" />
+    <ClCompile Include="..\..\common\src\Graphics\VertexFormat.c" />
+    <ClCompile Include="..\..\common\src\Graphics\VertexTypes.c" />
+    <ClCompile Include="..\..\common\src\Graphics\View.c" />
+    <ClCompile Include="..\..\common\src\Graphics\Win32\VideoRender.c" />
+    <ClCompile Include="..\..\common\src\World\Camera.c" />
+    <ClCompile Include="..\..\common\src\World\Component.c" />
+    <ClCompile Include="..\..\common\src\World\Entity.c" />
+    <ClCompile Include="..\..\common\src\World\EntityCollision.c" />
+    <ClCompile Include="..\..\common\src\World\EntityManager.c" />
+    <ClCompile Include="..\..\common\src\World\EntityPhysics.c" />
+    <ClCompile Include="..\..\common\src\World\EntityRender.c" />
+    <ClCompile Include="..\..\common\src\World\EntityTransform.c" />
+    <ClCompile Include="..\..\common\src\World\Light.c" />
+    <ClCompile Include="..\..\common\src\World\LightManager.c" />
+    <ClCompile Include="..\..\common\src\World\LightRender.c" />
+    <ClCompile Include="..\..\common\src\World\Model.c" />
+    <ClCompile Include="..\..\common\src\World\ModelCollision.c" />
+    <ClCompile Include="..\..\common\src\World\ModelManager.c" />
+    <ClCompile Include="..\..\common\src\World\ModelRender.c" />
+    <ClCompile Include="..\..\common\src\World\Octree.c" />
+    <ClCompile Include="..\..\common\src\World\OctreeRender.c" />
+    <ClCompile Include="..\..\common\src\World\Particle.c" />
+    <ClCompile Include="..\..\common\src\World\ParticleEmitter.c" />
+    <ClCompile Include="..\..\common\src\World\Patch.c" />
+    <ClCompile Include="..\..\common\src\World\Point.c" />
+    <ClCompile Include="..\..\common\src\World\PointRender.c" />
+    <ClCompile Include="..\..\common\src\World\Scene.c" />
+    <ClCompile Include="..\..\common\src\World\SceneLoader.c" />
+    <ClCompile Include="..\..\common\src\World\SceneManager.c" />
+    <ClCompile Include="..\..\common\src\World\Terrain.c" />
+    <ClCompile Include="..\..\common\src\World\TerrainCollision.c" />
+    <ClCompile Include="..\..\common\src\World\TerrainLoader.c" />
+    <ClCompile Include="..\..\common\src\World\TerrainManager.c" />
+    <ClCompile Include="..\..\common\src\World\TerrainOcclusion.c" />
+    <ClCompile Include="..\..\common\src\World\TerrainPhysics.c" />
+    <ClCompile Include="..\..\common\src\World\TerrainRender.c" />
+    <ClCompile Include="..\..\common\src\World\Trigger.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\common\src\World\SceneCollision.h" />
+    <ClInclude Include="..\..\common\src\World\SceneRender.h" />
+    <ClInclude Include="..\src\Config.h" />
+    <ClInclude Include="..\..\common\src\Debug.h" />
+    <ClInclude Include="..\..\common\src\Platform.h" />
+    <ClInclude Include="..\..\common\src\Types.h" />
+    <ClInclude Include="..\..\common\src\Audio\OpenALHelper.h" />
+    <ClInclude Include="..\..\common\src\Audio\Sound.h" />
+    <ClInclude Include="..\..\common\src\Audio\SoundLoader.h" />
+    <ClInclude Include="..\..\common\src\Audio\SoundManager.h" />
+    <ClInclude Include="..\..\common\src\Window\Event.h" />
+    <ClInclude Include="..\..\common\src\Window\Keyboard.h" />
+    <ClInclude Include="..\..\common\src\Window\Settings.h" />
+    <ClInclude Include="..\..\common\src\Window\VideoModeSupport.h" />
+    <ClInclude Include="..\..\common\src\Window\Window.h" />
+    <ClInclude Include="..\..\common\src\System\Condition.h" />
+    <ClInclude Include="..\..\common\src\System\CPUInfo.h" />
+    <ClInclude Include="..\..\common\src\System\Dictionary.h" />
+    <ClInclude Include="..\..\common\src\System\Error.h" />
+    <ClInclude Include="..\..\common\src\System\IOHelper.h" />
+    <ClInclude Include="..\..\common\src\System\MD5.h" />
+    <ClInclude Include="..\..\common\src\System\Mutex.h" />
+    <ClInclude Include="..\..\common\src\System\Pack.h" />
+    <ClInclude Include="..\..\common\src\System\Parser.h" />
+    <ClInclude Include="..\..\common\src\System\Platform.h" />
+    <ClInclude Include="..\..\common\src\System\Thread.h" />
+    <ClInclude Include="..\..\common\src\System\ThreadLocal.h" />
+    <ClInclude Include="..\..\common\src\System\Timer.h" />
+    <ClInclude Include="..\..\common\src\System\TimerManager.h" />
+    <ClInclude Include="..\..\common\src\System\String\bstrlib.h" />
+    <ClInclude Include="..\..\common\src\System\String\Lexer.h" />
+    <ClInclude Include="..\..\common\src\System\String\String.h" />
+    <ClInclude Include="..\..\common\src\System\DataTypes\BinaryTree.h" />
+    <ClInclude Include="..\..\common\src\System\DataTypes\BitSet.h" />
+    <ClInclude Include="..\..\common\src\System\DataTypes\HashMap.h" />
+    <ClInclude Include="..\..\common\src\System\DataTypes\List.h" />
+    <ClInclude Include="..\..\common\src\System\DataTypes\Operator.h" />
+    <ClInclude Include="..\..\common\src\System\DataTypes\QueueFixed.h" />
+    <ClInclude Include="..\..\common\src\System\DataTypes\Set.h" />
+    <ClInclude Include="..\..\common\src\System\DataTypes\Vector.h" />
+    <ClInclude Include="..\..\common\src\System\Memory\Alignment.h" />
+    <ClInclude Include="..\..\common\src\System\Memory\Allocator.h" />
+    <ClInclude Include="..\..\common\src\System\Memory\General.h" />
+    <ClInclude Include="..\..\common\src\System\Memory\Pool.h" />
+    <ClInclude Include="..\src\Network\Protocol.h" />
+    <ClInclude Include="..\..\common\src\Network\ProtocolDef.h" />
+    <ClInclude Include="..\..\common\src\Network\Socket.h" />
+    <ClInclude Include="..\..\common\src\Network\SocketHelper.h" />
+    <ClInclude Include="..\src\Game\Account.h" />
+    <ClInclude Include="..\..\common\src\Game\AccountDef.h" />
+    <ClInclude Include="..\src\Game\Application.h" />
+    <ClInclude Include="..\src\Game\Character.h" />
+    <ClInclude Include="..\..\common\src\Game\CharacterDef.h" />
+    <ClInclude Include="..\src\Game\Chat.h" />
+    <ClInclude Include="..\src\Game\Configuration.h" />
+    <ClInclude Include="..\src\Game\Display.h" />
+    <ClInclude Include="..\src\Game\Input.h" />
+    <ClInclude Include="..\src\Game\Intro.h" />
+    <ClInclude Include="..\src\Game\Language.h" />
+    <ClInclude Include="..\src\Game\Login.h" />
+    <ClInclude Include="..\src\Game\MainMenu.h" />
+    <ClInclude Include="..\..\common\src\Game\Movement.h" />
+    <ClInclude Include="..\src\Game\Npc.h" />
+    <ClInclude Include="..\..\common\src\Game\NpcDef.h" />
+    <ClInclude Include="..\src\Game\Player.h" />
+    <ClInclude Include="..\..\common\src\Game\PlayerDef.h" />
+    <ClInclude Include="..\..\common\src\Game\Tick.h" />
+    <ClInclude Include="..\src\Game\User.h" />
+    <ClInclude Include="..\..\common\src\Gui\Button.h" />
+    <ClInclude Include="..\..\common\src\Gui\Clipboard.h" />
+    <ClInclude Include="..\..\common\src\Gui\Console.h" />
+    <ClInclude Include="..\..\common\src\Gui\EventHandler.h" />
+    <ClInclude Include="..\..\common\src\Gui\Form.h" />
+    <ClInclude Include="..\..\common\src\Gui\Label.h" />
+    <ClInclude Include="..\..\common\src\Gui\List.h" />
+    <ClInclude Include="..\..\common\src\Gui\TextBox.h" />
+    <ClInclude Include="..\..\common\src\Gui\Widget.h" />
+    <ClInclude Include="..\..\common\src\Gui\WindowManager.h" />
+    <ClInclude Include="..\..\common\src\Gui\WindowObj.h" />
+    <ClInclude Include="..\..\common\src\Gui\WindowParser.h" />
+    <ClInclude Include="..\..\common\src\Math\General.h" />
+    <ClInclude Include="..\..\common\src\Math\Geometry\Matrix.h" />
+    <ClInclude Include="..\..\common\src\Math\Geometry\Plane.h" />
+    <ClInclude Include="..\..\common\src\Math\Geometry\Quaternion.h" />
+    <ClInclude Include="..\..\common\src\Math\Geometry\Ray.h" />
+    <ClInclude Include="..\..\common\src\Math\Geometry\Rect.h" />
+    <ClInclude Include="..\..\common\src\Math\Geometry\Triangle.h" />
+    <ClInclude Include="..\..\common\src\Math\Geometry\Vector.h" />
+    <ClInclude Include="..\..\common\src\Math\Geometry\Bounding\Box.h" />
+    <ClInclude Include="..\..\common\src\Math\Geometry\Bounding\Frustum.h" />
+    <ClInclude Include="..\..\common\src\Math\Geometry\Bounding\Quad.h" />
+    <ClInclude Include="..\..\common\src\Math\Geometry\Bounding\Sphere.h" />
+    <ClInclude Include="..\..\common\src\Graphics\Cache.h" />
+    <ClInclude Include="..\..\common\src\Graphics\Color.h" />
+    <ClInclude Include="..\..\common\src\Graphics\Coordinates.h" />
+    <ClInclude Include="..\..\common\src\Graphics\Device.h" />
+    <ClInclude Include="..\..\common\src\Graphics\Fog.h" />
+    <ClInclude Include="..\..\common\src\Graphics\Font.h" />
+    <ClInclude Include="..\..\common\src\Graphics\Index.h" />
+    <ClInclude Include="..\..\common\src\Graphics\IndexBuffer.h" />
+    <ClInclude Include="..\..\common\src\Graphics\Material.h" />
+    <ClInclude Include="..\..\common\src\Graphics\MatrixStack.h" />
+    <ClInclude Include="..\..\common\src\Graphics\Primitives.h" />
+    <ClInclude Include="..\..\common\src\Graphics\Shader.h" />
+    <ClInclude Include="..\..\common\src\Graphics\ShaderLoader.h" />
+    <ClInclude Include="..\..\common\src\Graphics\ShaderManager.h" />
+    <ClInclude Include="..\..\common\src\Graphics\StatesManager.h" />
+    <ClInclude Include="..\..\common\src\Graphics\Texture.h" />
+    <ClInclude Include="..\..\common\src\Graphics\TextureHelper.h" />
+    <ClInclude Include="..\..\common\src\Graphics\TextureLoader.h" />
+    <ClInclude Include="..\..\common\src\Graphics\TextureManager.h" />
+    <ClInclude Include="..\..\common\src\Graphics\TextureRender.h" />
+    <ClInclude Include="..\..\common\src\Graphics\VertexAttribute.h" />
+    <ClInclude Include="..\..\common\src\Graphics\VertexBuffer.h" />
+    <ClInclude Include="..\..\common\src\Graphics\VertexFormat.h" />
+    <ClInclude Include="..\..\common\src\Graphics\VertexTypes.h" />
+    <ClInclude Include="..\..\common\src\Graphics\VideoRender.h" />
+    <ClInclude Include="..\..\common\src\Graphics\View.h" />
+    <ClInclude Include="..\..\common\src\World\Build.h" />
+    <ClInclude Include="..\..\common\src\World\Camera.h" />
+    <ClInclude Include="..\..\common\src\World\Component.h" />
+    <ClInclude Include="..\..\common\src\World\Entity.h" />
+    <ClInclude Include="..\..\common\src\World\EntityCollision.h" />
+    <ClInclude Include="..\..\common\src\World\EntityManager.h" />
+    <ClInclude Include="..\..\common\src\World\EntityPhysics.h" />
+    <ClInclude Include="..\..\common\src\World\EntityRender.h" />
+    <ClInclude Include="..\..\common\src\World\EntityTransform.h" />
+    <ClInclude Include="..\..\common\src\World\General.h" />
+    <ClInclude Include="..\..\common\src\World\Light.h" />
+    <ClInclude Include="..\..\common\src\World\LightManager.h" />
+    <ClInclude Include="..\..\common\src\World\LightRender.h" />
+    <ClInclude Include="..\..\common\src\World\Model.h" />
+    <ClInclude Include="..\..\common\src\World\ModelCollision.h" />
+    <ClInclude Include="..\..\common\src\World\ModelManager.h" />
+    <ClInclude Include="..\..\common\src\World\ModelRender.h" />
+    <ClInclude Include="..\..\common\src\World\Octree.h" />
+    <ClInclude Include="..\..\common\src\World\OctreeRender.h" />
+    <ClInclude Include="..\..\common\src\World\Particle.h" />
+    <ClInclude Include="..\..\common\src\World\ParticleEmitter.h" />
+    <ClInclude Include="..\..\common\src\World\Patch.h" />
+    <ClInclude Include="..\..\common\src\World\Point.h" />
+    <ClInclude Include="..\..\common\src\World\PointRender.h" />
+    <ClInclude Include="..\..\common\src\World\Scene.h" />
+    <ClInclude Include="..\..\common\src\World\SceneLoader.h" />
+    <ClInclude Include="..\..\common\src\World\SceneManager.h" />
+    <ClInclude Include="..\..\common\src\World\Terrain.h" />
+    <ClInclude Include="..\..\common\src\World\TerrainCollision.h" />
+    <ClInclude Include="..\..\common\src\World\TerrainLoader.h" />
+    <ClInclude Include="..\..\common\src\World\TerrainManager.h" />
+    <ClInclude Include="..\..\common\src\World\TerrainOcclusion.h" />
+    <ClInclude Include="..\..\common\src\World\TerrainPhysics.h" />
+    <ClInclude Include="..\..\common\src\World\TerrainRender.h" />
+    <ClInclude Include="..\..\common\src\World\Trigger.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

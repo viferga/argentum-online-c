@@ -1,29 +1,33 @@
 
 
 
-#define SIGNAL_EVENT_TYPE_SYNC			0x01 << 0x00
-#define SIGNAL_EVENT_TYPE_ASYNC			0x01 << 0x01
-#define SIGNAL_EVENT_TYPE_TASK			0x01 << 0x02
-#define SIGNAL_EVENT_TYPE_TIMEOUT		0x01 << 0x03
-#define SIGNAL_EVENT_TYPE_TIMER			0x01 << 0x04
-#define SIGNAL_EVENT_TYPE_SYSTEM		0x01 << 0x05
+#define SIGNAL_EVENT_MODE_SYNC			0x01 << 0x00
+#define SIGNAL_EVENT_MODE_ASYNC			0x01 << 0x01
+
+#define SIGNAL_EVENT_TYPE_CALLBACK		0x01 << 0x00
+#define SIGNAL_EVENT_TYPE_TASK			0x01 << 0x01
+#define SIGNAL_EVENT_TYPE_TIMEOUT		0x01 << 0x02
+#define SIGNAL_EVENT_TYPE_TIMER			0x01 << 0x03
+#define SIGNAL_EVENT_TYPE_SYSTEM		0x01 << 0x04
 
 
-
-typedef void (*EventFuncType)(void *);
+typedef void (*EventCallbackFuncType)(void *);
 typedef void (*EventProgressFuncType)(float);
+typedef void (*EventTerminationFuncType)();
 
 struct EventData
 {
-	EventFuncType			Callback;			//< Callback(InputData)
-	EventProgressFuncType	Progress;			//< Progress(CurrentProgress)
-	EventFuncType			Termination;		//< Termination(OutputData)
-	bool					Remove;				//< If true, event data will be auto-removed after dispatch
-	uint32					Type;				//< Event type
+	EventCallbackFuncType		Callback;			//< Callback function
+	EventProgressFuncType		Progress;			//< Progress function
+	EventTerminationFuncType	Termination;		//< Termination function
+	void *						Data;				//< Data attached to the event
+	uint32						Type;				//< Event type
+	uint32						Mode;				//< Event mode
+	uint32						Priority;			//< Event priority
 
 	struct
 	{
-		union			//< Sync/Async data
+		union			//< Related to function call mode
 		{
 			struct
 			{
@@ -35,9 +39,17 @@ struct EventData
 				
 			} Asynchronous;
 		};
+	} Mode;
 
-		union			//< Related to function call mode
+	struct
+	{
+		union			//< Related to function call type
 		{
+			struct
+			{
+
+			} Callback;
+
 			struct
 			{
 
@@ -58,6 +70,6 @@ struct EventData
 			
 			} System;
 		};
-	} Attributes;
+	} Type;
 };
 

@@ -29,53 +29,230 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Game/Character.h>
+#include <System/DataTypes/Vector.h>
+#include <Math/Geometry/Vector.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define	PLAYER_TABLE_DEFAULT			"player"
+#define	DB_PLAYER_TABLE_DEFAULT			"player"
 
-// todo: finish all fields
+// todo: update field ids
 
+// old field ids
 #define DB_PLAYER_FIELD_ID				0x00
 #define DB_PLAYER_FIELD_NAME			0x01
+#define DB_PLAYER_FIELD_ACCOUNT_ID		0x02
+#define DB_PLAYER_FIELD_ACTIVE			0x03
+#define DB_PLAYER_FIELD_BAN				0x04
 
-#define DB_PLAYER_FIELD_HEAD			0x06
-#define DB_PLAYER_FIELD_BODY			0x07
+#define DB_PLAYER_FIELD_CLASS			0x05
+#define DB_PLAYER_FIELD_GENDER			0x06
+#define DB_PLAYER_FIELD_RACE			0x07
+#define DB_PLAYER_FIELD_HOME			0x08
+#define DB_PLAYER_FIELD_ALIGN			0x09
 
-#define DB_PLAYER_FIELD_LEVEL			0x0F
+#define DB_PLAYER_FIELD_HEAD			0x0A
+#define DB_PLAYER_FIELD_BODY			0x0B
 
-#define DB_PLAYER_FIELD_GOLD			0x11
+#define DB_PLAYER_FIELD_STRENGTH		0x0C
+#define DB_PLAYER_FIELD_AGILITY			0x0D
+#define DB_PLAYER_FIELD_INTELIGENCE		0x0E
+#define DB_PLAYER_FIELD_CHARISMA		0x0F
+#define DB_PLAYER_FIELD_CONSTITUTION	0x10
 
-#define DB_PLAYER_FIELD_FOOTWEAR		0x15
+#define DB_PLAYER_FIELD_LEVEL			0x11
+#define DB_PLAYER_FIELD_EXP				0x12
+#define DB_PLAYER_FIELD_GOLD			0x13
 
-#define DB_PLAYER_FIELD_MINHP			0x17
+#define DB_PLAYER_FIELD_WEAPON			0x14
+#define DB_PLAYER_FIELD_SHIELD			0x15
+#define DB_PLAYER_FIELD_HELMET			0x16
+#define DB_PLAYER_FIELD_FOOTWEAR		0x17
+
+#define DB_PLAYER_FIELD_MAXHP			0x18
+#define DB_PLAYER_FIELD_MINHP			0x19
+#define DB_PLAYER_FIELD_MAXSTA			0x1A
+#define DB_PLAYER_FIELD_MINSTA			0x1B
+#define DB_PLAYER_FIELD_MAXMAN			0x1C
+#define DB_PLAYER_FIELD_MINMAN			0x1D
+#define DB_PLAYER_FIELD_MAXHUN			0x1E
+#define DB_PLAYER_FIELD_MINHUM			0x1F
+#define DB_PLAYER_FIELD_MAXTHI			0x20
+#define DB_PLAYER_FIELD_MINTHI			0x21
+
+#define DB_PLAYER_FIELD_WORLD			0x22
+#define DB_PLAYER_FIELD_POS_X			0x23
+#define DB_PLAYER_FIELD_POS_Y			0x24
+#define DB_PLAYER_FIELD_POS_Z			0x25
+
+// new definitions
+#define DB_PLAYER_NAME_MAX_SIZE			0x20
+#define DB_PLAYER_DESC_MAX_SIZE			0x2D
+
+/*
+#define DB_PLAYER_FIELD_ID				0x00
+#define DB_PLAYER_FIELD_NAME			0x01
+#define DB_PLAYER_FIELD_ACCOUNT_ID		0x02
+#define DB_PLAYER_FIELD_ACTIVE			0x03
+
+#define DB_PLAYER_FIELD_CLASS			0x04
+#define DB_PLAYER_FIELD_GENDER			0x05
+#define DB_PLAYER_FIELD_RACE			0x06
+#define DB_PLAYER_FIELD_HOME			0x07
+#define DB_PLAYER_FIELD_ALIGN			0x08
+
+#define DB_PLAYER_FIELD_HEAD			0x09
+#define DB_PLAYER_FIELD_BODY			0x0A
+
+#define DB_PLAYER_FIELD_STRENGTH		0x0B
+#define DB_PLAYER_FIELD_AGILITY			0x0C
+#define DB_PLAYER_FIELD_INTELIGENCE		0x0D
+#define DB_PLAYER_FIELD_CHARISMA		0x0E
+#define DB_PLAYER_FIELD_CONSTITUTION	0x0F
+
+#define DB_PLAYER_FIELD_LEVEL			0x10
+#define DB_PLAYER_FIELD_EXP				0x11
+#define DB_PLAYER_FIELD_GOLD			0x12
+
+#define DB_PLAYER_FIELD_WEAPON			0x13
+#define DB_PLAYER_FIELD_SHIELD			0x14
+#define DB_PLAYER_FIELD_HELMET			0x15
+#define DB_PLAYER_FIELD_FOOTWEAR		0x16
+
+#define DB_PLAYER_FIELD_MAXHP			0x17
+#define DB_PLAYER_FIELD_MINHP			0x18
+#define DB_PLAYER_FIELD_MAXSTA			0x19
+#define DB_PLAYER_FIELD_MINSTA			0x1A
+#define DB_PLAYER_FIELD_MAXMAN			0x1B
+#define DB_PLAYER_FIELD_MINMAN			0x1C
+#define DB_PLAYER_FIELD_MAXHUN			0x1D
+#define DB_PLAYER_FIELD_MINHUM			0x1E
+#define DB_PLAYER_FIELD_MAXTHI			0x1F
+#define DB_PLAYER_FIELD_MINTHI			0x20
+*/
+
+////////////////////////////////////////////////////////////
+// Member Data
+////////////////////////////////////////////////////////////
+struct DBPlayerData
+{
+	uint32	Id;
+	char	Name[DB_PLAYER_NAME_MAX_SIZE];
+	uint32	AccountId;
+	bool	Active;
+	char	Desc[DB_PLAYER_DESC_MAX_SIZE];
+	bool	Ban;
+	
+	// Old table (todo: improve design..)
+	uint32	Class;
+	uint32	Gender;
+	uint32	Race;
+	uint32	Home;
+	uint32	Head;
+	uint32	Body;
+
+	uint32	Strength;
+	uint32	Agility;
+	uint32	Inteligence;
+	uint32	Charisma;
+	uint32	Constitution;
+
+	uint32	Level;
+	uint32	Exp;
+	uint32	Gold;
+
+	uint32	Weapon;
+	uint32	Shield;
+	uint32	Helmet;
+	uint32	Footwear;
+
+	uint32	MaxHp,	MinHp;
+	uint32	MaxSta, MinSta;
+	uint32	MaxMan, MinMan;
+	uint32	MaxHun, MinHun;
+	uint32	MaxThi, MinThi;
+
+	// todo new table
+/*
+	// insert BAN field
+  `id_character` INT NOT NULL,
+  `name` VARCHAR(32) NULL,
+  `id_account` INT NULL,
+  `active` TINYINT NULL,
+  `desc` VARCHAR(45) NULL,
+  `id_class` INT NULL,
+  `id_race` INT NULL,
+  `gender` TINYINT NULL,
+  `id_city` INT NULL,
+  `gold` INT NULL,
+  `max_stamina` INT NULL,
+  `min_stamina` INT NULL,
+  `max_hunger` INT NULL,
+  `min_hunger` INT NULL,
+  `max_thirst` INT NULL,
+  `min_thirst` INT NULL,
+*/
+
+
+	uint32 World;
+	struct Vector3f Position;
+};
+
+////////////////////////////////////////////////////////////
+// Character Includes
+////////////////////////////////////////////////////////////
+#include <Database/Character.h>
+
+////////////////////////////////////////////////////////////
+/// Load all players from database
+////////////////////////////////////////////////////////////
+bool DBPlayerLoadList(Vector DBPlayerList);
+
+////////////////////////////////////////////////////////////
+/// Reload all players from database
+////////////////////////////////////////////////////////////
+bool DBPlayerReloadList(Vector DBPlayerList);
+
+////////////////////////////////////////////////////////////
+/// Store players to database
+////////////////////////////////////////////////////////////
+bool DBPlayerStoreList(Vector DBPlayerList);
 
 ////////////////////////////////////////////////////////////
 /// Load the player from database
 ////////////////////////////////////////////////////////////
-bool DBPlayerGetDataById(struct PlayerData * Player, uint32 Index);
+bool DBPlayerLoadById(struct DBCharacterData * Character, uint32 Index);
+
+////////////////////////////////////////////////////////////
+/// Load the player from row of database
+////////////////////////////////////////////////////////////
+bool DBPlayerLoadByRow(void * Row, struct DBCharacterData * Character);
 
 ////////////////////////////////////////////////////////////
 /// Disconnect the player (store it in database)
 ////////////////////////////////////////////////////////////
-bool DBPlayerStoreData(struct PlayerData * Player);
+bool DBPlayerStore(struct DBCharacterData * Character);
 
 ////////////////////////////////////////////////////////////
-/// Check if a player exist in the database
+/// Set activate flag in database
 ////////////////////////////////////////////////////////////
-bool DBPlayerExist(struct PlayerData * Player);
+void DBPlayerActive(struct DBCharacterData * Character);
+
+////////////////////////////////////////////////////////////
+/// Check if a player exists in the database
+////////////////////////////////////////////////////////////
+bool DBPlayerExist(struct DBCharacterData * Character);
 
 ////////////////////////////////////////////////////////////
 /// Create a player in the database
 ////////////////////////////////////////////////////////////
-bool DBPlayerCreate(struct PlayerData * Player);
+bool DBPlayerCreate(struct DBCharacterData * Character);
 
 ////////////////////////////////////////////////////////////
 /// Delete a player from the database
 ////////////////////////////////////////////////////////////
-bool DBPlayerDelete(struct PlayerData * Player);
+bool DBPlayerDelete(struct DBCharacterData * Character);
 
 #endif // DATABASE_PLAYER_H
 

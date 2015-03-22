@@ -59,44 +59,45 @@ typedef struct VectorType * Vector;
 // Function prototypes
 ////////////////////////////////////////////////////////////
 
-static inline Vector VectorNew(uinteger TypeSize);
-static inline Vector VectorNewReserve(uinteger Size, uinteger TypeSize);
-static inline void VectorDestroy(Vector v);
-static inline void VectorReserve(Vector v, uinteger Capacity);
-static inline void VectorResize(Vector v, uinteger Size);
-static inline void VectorClear(Vector v);
+Vector VectorNew(uinteger TypeSize);
+Vector VectorNewReserve(uinteger Size, uinteger TypeSize);
+void VectorDestroy(Vector v);
+void VectorReserve(Vector v, uinteger Capacity);
+void VectorResize(Vector v, uinteger Size);
+void VectorClear(Vector v);
 //macro: Vector VectorNewT(typename Type);
 //macro: Vector VectorNewReserveT(Size, typename Type);
 
-static inline uinteger VectorCapacity(Vector v);
-static inline uinteger VectorSize(Vector v);
-static inline uinteger VectorEmpty(Vector v);
+uinteger VectorCapacity(Vector v);
+uinteger VectorSize(Vector v);
+uinteger VectorTypeSize(Vector v);
+uinteger VectorEmpty(Vector v);
 
-static inline void * VectorFront(Vector v);
-static inline void * VectorBack(Vector v);
-static inline void * VectorAt(Vector v, uinteger Position);
-static inline void VectorSet(Vector v, uinteger Position, void * Element);
+void * VectorFront(Vector v);
+void * VectorBack(Vector v);
+void * VectorAt(Vector v, uinteger Position);
+void VectorSet(Vector v, uinteger Position, void * Element);
 //macro: Type& VectorFrontT(Vector v, typename Type);
 //macro: Type& VectorBackT(Vector v, typename Type);
 //macro: Type& VectorAtT(Vector v, uinteger Position, typename Type);
 //macro: void VectorSetV(Vector v, uinteger Position, Type Variable);
 //macro: void VectorSetC(Vector v, uinteger Position, const Type Constant, typename Type);
 
-static inline void VectorPushBackEmpty(Vector v);
-static inline void VectorPushBack(Vector v, void * Element);
-static inline void VectorPopBack(Vector v);
+void VectorPushBackEmpty(Vector v);
+void VectorPushBack(Vector v, void * Element);
+void VectorPopBack(Vector v);
 //macro: void VectorPushBackV(Vector v, Type Variable);
 //macro: void VectorPushBackC(Vector v, const Type Constant, typename Type);
 
-static inline void VectorPushFrontEmpty(Vector v);
-static inline void VectorPushFront(Vector v, void * Element);
-static inline void VectorPopFront(Vector v);
+void VectorPushFrontEmpty(Vector v);
+void VectorPushFront(Vector v, void * Element);
+void VectorPopFront(Vector v);
 //macro: void VectorPushFrontV(Vector v, Type Variable);
 //macro: void VectorPushFrontC(Vector v, const Type Constant, typename Type);
 
-static inline void VectorInsertEmpty(Vector v, uinteger Position);
-static inline void VectorInsert(Vector v, uinteger Position, void * Element);
-static inline void VectorErase(Vector v, uinteger Position);
+void VectorInsertEmpty(Vector v, uinteger Position);
+void VectorInsert(Vector v, uinteger Position, void * Element);
+void VectorErase(Vector v, uinteger Position);
 //macro: void VectorInsertV(Vector v, uinteger Position, Type Variable);
 //macro: void VectorInsertC(Vector v, uinteger Position, const Type Constant, typename Type);
 
@@ -149,276 +150,5 @@ static inline void VectorErase(Vector v, uinteger Position);
 #define VectorInsertC(v, Position, Constant, Type) \
     do { Type cnst = Constant; \
         VectorInsert(v, Position, &cnst); } while (0)
-
-////////////////////////////////////////////////////////////
-// Public functions
-////////////////////////////////////////////////////////////
-
-// Creates a vector whose elements have size 'TypeSize'
-static inline Vector VectorNew(uinteger TypeSize) 
-{
-    Vector v = (Vector)MemoryAllocate(sizeof(struct VectorType));
-
-    if (v == NULL) 
-    {
-		// Handle error
-		VectorTypeFatalError("Vector allocation error");
-		return NULL;
-    }
-
-    v->TypeSize = TypeSize;
-    v->Capacity = VECTOR_CAPACITY_MIN;
-    v->Size = 0;
-    v->Data = MemoryAllocate(v->Capacity * v->TypeSize);
-
-    if (v->Data == NULL) 
-    {
-		// Handle error
-		VectorTypeFatalError("Vector allocation error");
-		return NULL;
-    }
-
-    return v;
-}
-
-// Creates a vector with 'Size' elements that have size 'TypeSize'
-static inline Vector VectorNewReserve(uinteger Size, uinteger TypeSize) 
-{
-    Vector v = (Vector) MemoryAllocate(sizeof(struct VectorType));
-
-    if (v == NULL) 
-    {
-		// Handle error
-		VectorTypeFatalError("Vector allocation error");
-		return NULL;
-    }
-
-    v->TypeSize = TypeSize;
-    v->Capacity = (Size < VECTOR_CAPACITY_MIN) ? VECTOR_CAPACITY_MIN : Size;
-    v->Size = Size;
-    v->Data = MemoryAllocate(v->Capacity * v->TypeSize);
-
-    if (v->Data == NULL) 
-    {
-		// Handle error
-
-		return NULL;
-    }
-
-    return v;
-}
-
-// Free all the memory
-//   After that te object is unusable
-//   Ddon't apply the function twice over the same object
-static inline void VectorDestroy(Vector v) 
-{
-    MemoryDeallocate(v->Data);
-    MemoryDeallocate(v);
-}
-
-// Request a change in the capacity
-static inline void VectorReserve(Vector v, uinteger Capacity) 
-{
-    if (Capacity < v->Size) 
-        v->Size = Capacity;
-    if (Capacity < VECTOR_CAPACITY_MIN) 
-        Capacity = VECTOR_CAPACITY_MIN;
-    if (Capacity != v->Capacity) 
-    {
-        register void *newData = MemoryReallocate(v->Data, Capacity * v->TypeSize);
-        if (newData == NULL) 
-        {
-			// Handle error
-			VectorTypeFatalError("Vector allocation error");
-
-			return;
-        }
-        v->Data = newData;
-    }
-    v->Capacity = Capacity;
-}
-
-// Resizes the container so that it contains 'Size' elements
-static inline void VectorResize(Vector v, uinteger Size) 
-{
-    if (v->Capacity < Size) 
-        VectorReserve(v, Size);
-    v->Size = Size;
-    if (v->Size < v->Capacity/VECTOR_CAPACITY_MIN_USED)
-        VectorReserve(v, v->Size * VECTOR_CAPACITY_INCREMENT);
-}
-
-// Deletes all the objects and set size to 0
-//   (Decrements the allocated memory if necesary)
-static inline void VectorClear(Vector v) 
-{
-    VectorResize(v, 0);
-}
-
-// Returns the amount of objects that can store with te actual allocated memory
-static inline uinteger VectorCapacity(Vector v) 
-{
-    return v->Capacity;
-}
-
-// Returns the amount of object in the v
-static inline uinteger VectorSize(Vector v) 
-{
-    return v->Size;
-}
-
-// Returns true if the vector if empty (size is 0)
-static inline uinteger VectorEmpty(Vector v) 
-{
-    return v->Size == 0;
-}
-
-// Returns a pointer to the first object
-static inline void* VectorFront(Vector v) 
-{
-    return v->Data;
-}
-
-// Returns a pointer to the last object
-static inline void* VectorBack(Vector v) 
-{
-    return VectorTypeDataPosbytes(v, (v->Size - 1) * v->TypeSize);
-}
-
-// Return a pointer to the object in the position 'Position'
-//   [ 0 <= Position <= VectorSize(v)-1 ]
-static inline void* VectorAt(Vector v, uinteger Position) {
-    return VectorTypeDataPosbytes(v, Position * v->TypeSize);
-}
-
-// Sets the object in the position 'Position' to the same of the object pointed by 'Element'
-static inline void VectorSet(Vector v, uinteger Position, void * Element) 
-{
-    MemoryCopy(VectorTypeDataPosbytes(v, Position * v->TypeSize), Element, v->TypeSize);
-}
-
-// Adds an object to the end of the vector whithout initializing them
-//   (Increments the allocated memory if necesary)
-//   (The new element could contain garbage)
-static inline void VectorPushBackEmpty(Vector v) 
-{
-    if (v->Size == v->Capacity) 
-        VectorReserve(v, v->Capacity * VECTOR_CAPACITY_INCREMENT);
-    ++v->Size;
-}
-
-// Adds an object to the end of the vector
-//   (Increments the allocated memory if necesary)
-static inline void VectorPushBack(Vector v, void * Element) 
-{
-    if (v->Size == v->Capacity) 
-        VectorReserve(v, v->Capacity * VECTOR_CAPACITY_INCREMENT);
-    MemoryCopy(VectorTypeDataPosbytes(v, v->Size * v->TypeSize), Element, v->TypeSize);
-    ++v->Size;
-}
-
-// Deletes the last object of the vector
-//   (Decrements the allocated memory if necesary)
-static inline void VectorPopBack(Vector v) 
-{
-    if (v->Size > 0)
-    {
-        --v->Size;
-        if (v->Capacity / VECTOR_CAPACITY_MIN_USED < v->Size) 
-            VectorReserve(v, v->Size * VECTOR_CAPACITY_INCREMENT);
-    }
-}
-
-// Adds an object in the first position whithout initializing them
-//   (Increments the allocated memory if necesary)
-//   (The new element could contain garbage)
-static inline void VectorPushFrontEmpty(Vector v) 
-{
-    if (v->Size == v->Capacity) 
-        VectorReserve(v, v->Capacity * VECTOR_CAPACITY_INCREMENT);
-    MemoryMove(VectorTypeDataPosbytes(v, v->TypeSize), v->Data, v->Size * v->TypeSize);
-    ++v->Size;
-}
-
-// Adds an object in the first position
-//   (Increments the allocated memory if necesary)
-static inline void VectorPushFront(Vector v, void * Element) 
-{
-    if (v->Size == v->Capacity) 
-        VectorReserve(v, v->Capacity * VECTOR_CAPACITY_INCREMENT);
-    MemoryMove(VectorTypeDataPosbytes(v, v->TypeSize), v->Data, v->Size * v->TypeSize);
-    MemoryCopy(v->Data, Element, v->TypeSize);
-    ++v->Size;
-}
-
-// Deletes the first object
-//   (Decrements the allocated memory if necesary)
-static inline void VectorPopFront(Vector v) 
-{
-    if (v->Size > 0)
-    {
-        --v->Size;
-        MemoryMove(v->Data, VectorTypeDataPosbytes(v, v->TypeSize), v->Size * v->TypeSize);
-        if (v->Capacity / VECTOR_CAPACITY_MIN_USED < v->Size) 
-            VectorReserve(v, v->Size * VECTOR_CAPACITY_INCREMENT);
-    }
-}
-
-// Adds an object in the position 'Position' whithout initializing them
-//   [ 0 <= pos <= VectorSize(v)-1 ]
-//   The objects in position 'Position' and upper will be moved
-//   (Increments the allocated memory if necesary)
-//   (The new element could contain garbage)
-static inline void VectorInsertEmpty(Vector v, uinteger Position) 
-{
-    if (v->Size == v->Capacity) 
-        VectorReserve(v, v->Capacity * VECTOR_CAPACITY_INCREMENT);
-    if (Position < v->Size)
-    {
-        MemoryMove(VectorTypeDataPosbytes(v, Position * v->TypeSize), 
-                VectorTypeDataPosbytes(v, (Position+1) * v->TypeSize), 
-                (v->Size - Position) * v->TypeSize);
-    }
-    ++v->Size;
-}
-
-// Adds an object in the position 'Position'
-//   [ 0 <= Position <= VectorSize(v)-1 ]
-//   The objects in position 'Position' and upper will be moved
-//   (Increments the allocated memory if necesary)
-static inline void VectorInsert(Vector v, uinteger Position, void * Element) 
-{
-    if (v->Size == v->Capacity) 
-        VectorReserve(v, v->Capacity * VECTOR_CAPACITY_INCREMENT);
-    if (Position >= v->Size)
-    {
-        MemoryCopy(VectorTypeDataPosbytes(v, v->Size * v->TypeSize), Element, v->TypeSize);
-    }
-    else
-    {
-        MemoryMove(VectorTypeDataPosbytes(v, Position * v->TypeSize), 
-                VectorTypeDataPosbytes(v, (Position+1) * v->TypeSize), 
-                (v->Size - Position) * v->TypeSize);
-        MemoryCopy(VectorTypeDataPosbytes(v, Position * v->TypeSize), Element, v->TypeSize);
-    }
-    ++v->Size;
-}
-
-// Deletes an object in the position Position
-//   (Decrements the allocated memory if necesary)
-static inline void VectorErase(Vector v, uinteger Position) 
-{
-    if (Position < v->Size)
-    {
-        if (Position < v->Size - 1)
-            MemoryMove(VectorTypeDataPosbytes(v, Position * v->TypeSize), 
-                    VectorTypeDataPosbytes(v, (Position+1) * v->TypeSize), 
-                    (v->Size - Position - 1) * v->TypeSize);
-        --v->Size;
-        if (v->Capacity / VECTOR_CAPACITY_MIN_USED < v->Size) 
-            VectorReserve(v, v->Size * VECTOR_CAPACITY_INCREMENT);
-    }
-}
 
 #endif // SYSTEM_DATATYPES_VECTOR_H

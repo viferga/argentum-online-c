@@ -26,13 +26,16 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <Game/Character.h>
 #include <Database/Player.h>
 
 ////////////////////////////////////////////////////////////
 /// Initialize the player
 ////////////////////////////////////////////////////////////
-void PlayerInitialize(struct PlayerData * Player)
+void PlayerInitialize(struct CharacterData * Character)
 {
+	struct PlayerData * Player = &Character->Attributes.Player;
+
 	Player->Name[0]		= NULLCHAR;
 	Player->Desc[0]		= NULLCHAR;
 	Player->Active		= false;
@@ -43,48 +46,73 @@ void PlayerInitialize(struct PlayerData * Player)
 ////////////////////////////////////////////////////////////
 /// Destroy the player
 ////////////////////////////////////////////////////////////
-void PlayerDestroy(struct PlayerData * Player)
+void PlayerDestroy(struct CharacterData * Character)
 {
+	struct PlayerData * Player = &Character->Attributes.Player;
 
 }
 
 ////////////////////////////////////////////////////////////
 /// Connect the player
 ////////////////////////////////////////////////////////////
-uint32 PlayerLogin(struct PlayerData * Player)
+uint32 PlayerLogin(struct CharacterData * Character)
 {
-	// todo:
+	struct PlayerData * Player = &Character->Attributes.Player;
 
-	// check if player exist
-	//		send error report
+	if (Player->Ban)
+	{
+		return PLAYER_LOG_IN_ERROR_BAN;
+	}
 
-	// check if player is banned
-	//		send error report
+	if (Player->Active)
+	{
+		return PLAYER_LOG_IN_ERROR_LOGGED;
+	}
 
-	// check if is already logged in
-	//		send error report
+	Player->Active = true;
 
-	// ask to the database about player information
-	//		create the user / assing fetch data
-	//	or (on error)
-	//		send error report
+	// Set active flag into database
+	#if COMPILE_TYPE != DEBUG_MODE
+	{
+		struct DBCharacterData DBCharacter;
+
+		PlayerToDBCharacter(Character, &DBCharacter);
+
+		DBPlayerActive(&DBCharacter);
+	}
+	#endif
+
+	// todo: Insert player into scene
+
+	return PLAYER_LOG_IN_ERROR_NONE;
+}
+
+bool PlayerDisconnect(struct CharacterData * Character)
+{
+	// todo
+	struct DBCharacterData DBCharacter;
+	struct PlayerData * Player = &Character->Attributes.Player;
+
+	// Check if user can exit or not
+	// {
+
+	// Close the player
+	Player->Active = false;
+
+	// Convert character to database object
+	PlayerToDBCharacter(Character, &DBCharacter);
+
+	// Update player into database
+	DBPlayerStore(&DBCharacter);
+
+	// todo: Remove player from scene
+
+	// }
 
 	return true;
 }
 
-bool PlayerDisconnect(struct PlayerData * Player)
-{
-	// todo:
-
-	// closes the player (not the connection), go from game mode to account mode
-
-	// update player into database
-	// DBPlayerStoreData
-
-	return true;
-}
-
-bool PlayerCheckBan(struct PlayerData * Player)
+bool PlayerCheckBan(struct CharacterData * Character)
 {
 	// todo: checks if a player is banned
 

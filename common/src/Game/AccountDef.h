@@ -41,7 +41,7 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define ACCOUNT_PLAYER_NO_LOGGED		-1
+#define ACCOUNT_PLAYER_NO_LOGGED		0xFFFFFFFF
 #define ACCOUNT_NAME_MAX_SIZE			0x40
 #define ACCOUNT_PASS_MAX_SIZE			0x40
 #define ACCOUNT_MAIL_MAX_SIZE			0xFF
@@ -57,7 +57,7 @@
 #define ACCOUNT_LOG_OUT_ERROR_NOT_EXIT	0x01
 
 ////////////////////////////////////////////////////////////
-// Member Data
+// Member data
 ////////////////////////////////////////////////////////////
 struct AccountPlayerInfo
 {
@@ -77,16 +77,28 @@ struct AccountPlayerInfo
 ////////////////////////////////////////////////////////////
 // Macros
 ////////////////////////////////////////////////////////////
-#define AccountPlayerInfoCopy(dest, src)						\
-	do															\
-	{															\
-		strcpy((dest)->Name, (src)->Name);						\
-		(dest)->Level = (src)->Level;							\
-		(dest)->Gold = (src)->Gold;								\
-		(dest)->Dead = (src)->Dead;								\
-		(dest)->Aparence.Head = (src)->Aparence.Head;			\
-		(dest)->Aparence.Body = (src)->Aparence.Body;			\
-		(dest)->Aparence.Footwear = (src)->Aparence.Footwear;	\
+#define AccountPlayerInfoCopy(PlayerInfoDest, PlayerInfoSrc)						\
+	do																				\
+	{																				\
+		strcpy((PlayerInfoDest)->Name, (PlayerInfoSrc)->Name);						\
+		(PlayerInfoDest)->Level = (PlayerInfoSrc)->Level;							\
+		(PlayerInfoDest)->Gold = (PlayerInfoSrc)->Gold;								\
+		(PlayerInfoDest)->Dead = (PlayerInfoSrc)->Dead;								\
+		(PlayerInfoDest)->Aparence.Head = (PlayerInfoSrc)->Aparence.Head;			\
+		(PlayerInfoDest)->Aparence.Body = (PlayerInfoSrc)->Aparence.Body;			\
+		(PlayerInfoDest)->Aparence.Footwear = (PlayerInfoSrc)->Aparence.Footwear;	\
+	} while (0)
+
+#define AccountPlayerInfoCopyPlayer(PlayerInfo, Player)					\
+	do																	\
+	{																	\
+		strcpy((PlayerInfo)->Name, (Player)->Attributes.Player.Name);	\
+		(PlayerInfo)->Level = (Player)->Attributes.Player.Stats.Level;	\
+		(PlayerInfo)->Gold = (Player)->Attributes.Player.Stats.Gold;	\
+		(PlayerInfo)->Dead = (Player)->Attributes.Player.Flags.Dead;	\
+		(PlayerInfo)->Aparence.Head = (Player)->Aparence.Head;			\
+		(PlayerInfo)->Aparence.Body = (Player)->Aparence.Body;			\
+		(PlayerInfo)->Aparence.Footwear = (Player)->Aparence.Footwear;	\
 	} while (0)
 
 #endif // GAME_ACCOUNT_DEFINITIONS_H

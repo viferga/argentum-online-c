@@ -136,60 +136,63 @@ void GuiWindowRender(struct GuiWindow * Window, bool Focused)
 
 	for (Iterator = Window->First; Iterator != NULL; Iterator = Iterator->Next)
 	{
-		// Update color
-		if (!Iterator->Enabled)
+		if (Iterator->Visible)
 		{
-			MemoryCopy(&Color, &ColorDisabled, sizeof(struct Color4ub));
-		}
-		else
-		{
-			MemoryCopy(&Color, &ColorNormal, sizeof(struct Color4ub));
-		}
+			// Update color
+			if (!Iterator->Enabled)
+			{
+				MemoryCopy(&Color, &ColorDisabled, sizeof(struct Color4ub));
+			}
+			else
+			{
+				MemoryCopy(&Color, &ColorNormal, sizeof(struct Color4ub));
+			}
 
-		if (Focused)
-			Color.a = 255;
-		else
-			Color.a = 127;
+			if (Focused)
+				Color.a = 255;
+			else
+				Color.a = 127;
 
-		// Render widget
-		switch (Iterator->Type)
-		{
-			case GUI_WIDGET_FORM :
-				// Render the background repeating the texture
-				GuiFormRender(Iterator, &Color, &ColorBlack);
-				break;
+			// Render widget
+			switch (Iterator->Type)
+			{
+				case GUI_WIDGET_FORM :
+					// Render the background repeating the texture
+					GuiFormRender(Iterator, &Color, &ColorBlack);
+					break;
 
-			case GUI_WIDGET_BUTTON :
-				// Render the texture, render the text centred with color
-				GuiButtonRender(Window->First, Iterator, &Color, &ColorBlack);
-				break;
+				case GUI_WIDGET_BUTTON :
+					// Render the texture, render the text centred with color
+					GuiButtonRender(Window->First, Iterator, &Color, &ColorBlack);
+					break;
 
-			case GUI_WIDGET_TEXTBOX :
-				// Render text
-				GuiTextBoxRender(Window->First, Iterator, &Color, &ColorBlack, (Iterator == Window->FocusWidget));
-				break;
+				case GUI_WIDGET_TEXTBOX :
+					// Render text
+					GuiTextBoxRender(Window->First, Iterator, &Color, &ColorBlack, (Iterator == Window->FocusWidget));
+					break;
 
-			case GUI_WIDGET_CONSOLE :
-				// Render
+				case GUI_WIDGET_CONSOLE :
+					// Render
+					GuiConsoleRender(Window->First, Iterator, &Color, &ColorBlack);
+					break;
 
-				break;
+				case GUI_WIDGET_SCROLL :
+					// Render
 
-			case GUI_WIDGET_SCROLL :
-				// Render
+					break;
 
-				break;
+				case GUI_WIDGET_LABEL :
+					// Render label
+					GuiLabelRender(Window->First, Iterator, &Color, &ColorBlack);
+					break;
 
-			case GUI_WIDGET_LABEL :
-				// Render label
-				GuiLabelRender(Window->First, Iterator, &Color, &ColorBlack);
-				break;
+				case GUI_WIDGET_LIST :
+					// Render the list
+					GuiListRender(Window->First, Iterator, &Color, &ColorBlack);
+					break;
 
-			case GUI_WIDGET_LIST :
-				// Render the list
-				GuiListRender(Window->First, Iterator, &Color, &ColorBlack);
-				break;
-
-			default : break;
+				default : break;
+			}
 		}
 	}
 }
@@ -222,4 +225,21 @@ struct GuiWidget * GuiWindowGetWidget(struct GuiWindow * Window, char * Name)
 	}
 
 	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Show a widget of a window (assumed that belongs to it)
+////////////////////////////////////////////////////////////
+void GuiWindowShowWidget(struct GuiWindow * Window,  struct GuiWidget * Widget, bool Show)
+{
+	Widget->Visible = Show;
+
+	if (Widget->Visible)
+	{
+		Window->FocusWidget = Widget;
+	}
+	else
+	{
+		Window->FocusWidget = Window->First;
+	}
 }

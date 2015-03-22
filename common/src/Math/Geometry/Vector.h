@@ -34,34 +34,31 @@
 ////////////////////////////////////////////////////////////
 // Macro declarations
 //	Some tricky methods to simplify the coding
-//	Thanks to you C
-//
-// todo
-//	Simplify functions with the same procedure
+//	todo: Simplify functions with the same procedure
 ////////////////////////////////////////////////////////////
-#define VectorName(dimension, typename) Vector##dimension##typename
+#define VectorName(Dimension, TypeName) Vector ## Dimension ## TypeName
 
-#define VectorComponents2(type) struct { type x, y; };
-#define VectorComponents3(type) struct { type x, y, z; };
-#define VectorComponents4(type) struct { type x, y, z, w; };
+#define VectorComponents2(Type) struct { Type x, y; };
+#define VectorComponents3(Type) struct { Type x, y, z; };
+#define VectorComponents4(Type) struct { Type x, y, z, w; };
 
-#define VectorComp(dimension, type) VectorComponents##dimension(type)
+#define VectorComp(Dimension, Type) VectorComponents ## Dimension(Type)
 
-#define VectorArray(dimension, type) type v[dimension];
+#define VectorArray(Dimension, Type) Type v[Dimension];
 
-#define VectorDefine(dimension, type, typename) struct VectorName(dimension, typename) {	\
+#define VectorDefine(Dimension, Type, TypeName) struct VectorName(Dimension, TypeName) {	\
                                                     union {                                 \
-                                                        VectorComp(dimension, type)         \
-                                                        VectorArray(dimension, type)        \
+                                                        VectorComp(Dimension, Type)         \
+                                                        VectorArray(Dimension, Type)        \
                                                     };                                      \
                                                 }
 
-#define VectorDefineDim(type, typename) VectorDefine(2, type, typename);	\
-										VectorDefine(3, type, typename);	\
-										VectorDefine(4, type, typename)
+#define VectorDefineDim(Type, TypeName) VectorDefine(2, Type, TypeName);	\
+										VectorDefine(3, Type, TypeName);	\
+										VectorDefine(4, Type, TypeName)
 
 
-#define VectorDeclare(dimension, typename, name) struct Vector##dimension##typename name
+#define VectorDeclare(Dimension, TypeName, Name) struct Vector ## Dimension ## Typename Name
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -89,10 +86,17 @@ VectorDefine(3, uint32, ui);
 VectorDefine(2, int32, i);
 VectorDefine(3, int32, i);
 
+////////////////////////////////////////////////////////////
+// Constants
+////////////////////////////////////////////////////////////
 static struct Vector3f Vector3fAxisX = { 1.0f, 0.0f, 0.0f };
 static struct Vector3f Vector3fAxisY = { 0.0f, 1.0f, 0.0f };
 static struct Vector3f Vector3fAxisZ = { 0.0f, 0.0f, 1.0f };
-static struct Vector3f Vector3fNull	 = { 0.0f, 0.0f, 0.0f };
+static struct Vector3f Vector3fNull = { 0.0f, 0.0f, 0.0f };
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
 
 void Vector2fCopy(struct Vector2f * Dest, struct Vector2f * Src);
 
@@ -117,6 +121,8 @@ struct Vector3f * Vector3fSetImpl(struct Vector3f * Vector, float x, float y, fl
 struct Vector3f * Vector3fGet(float x, float y, float z);
 
 void Vector3fAdd(struct Vector3f * Dest, struct Vector3f * Src);
+
+void Vector3fAddEx(struct Vector3f * Dest, struct Vector3f * Left, struct Vector3f * Right);
 
 void Vector3fSubtract(struct Vector3f * Dest, struct Vector3f * Src);
 
@@ -155,5 +161,17 @@ void Vector3fGetDimensions(struct Vector3f * Vertices, float VertsSize, struct V
 void Vector3fLerp(struct Vector3f * Dest, struct Vector3f * Src, float Factor);
 
 void Vector3fLerpEx(struct Vector3f * Left, struct Vector3f * Right, float Factor, struct Vector3f * Dest);
+
+float Vector3fGetPhi(struct Vector3f * Vector);
+
+float Vector3fGetTheta(struct Vector3f * Vector);
+
+void Vector3fSetPhi(struct Vector3f * Vector, float Phi);
+
+void Vector3fSetTheta(struct Vector3f * Vector, float Theta);
+
+void Vector3fRotateSpherical(struct Vector3f * Vector, float ThetaOffset, float PhiOffset);
+
+void Vector3fRotateAxis(struct Vector3f * Axis, struct Vector3f * Target, float Radians);
 
 #endif // MATH_GEOMETRY_VECTOR_H

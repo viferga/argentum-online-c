@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef GRAPHICS_SHADERLOADER_H
-#define GRAPHICS_SHADERLOADER_H
+#ifndef GRAPHICS_SHADER_LOADER_H
+#define GRAPHICS_SHADER_LOADER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -42,4 +42,4 @@ bool ShaderLoadFromFile(struct ShaderType * Shader, uint32 Type, char * FilePath
 ////////////////////////////////////////////////////////////
 bool ShaderLoadFromMemory(struct ShaderType * Shader, uint32 Type, uint8 * Data, uint32 Size);
 
-#endif // GRAPHICS_SHADERLOADER_H
+#endif // GRAPHICS_SHADER_LOADER_H

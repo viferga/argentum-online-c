@@ -38,9 +38,9 @@
 #define DOUBLE_PRECISION	0x01
 
 #ifndef PRECISION_TYPE
-#	if ARCH_TYPE == ARCHITECTURE_64
+#	if ARCH_FAMILY == ARCHITECTURE_64
 #		define PRECISION_TYPE DOUBLE_PRECISION
-#	elif ARCH_TYPE == ARCHITECTURE_32
+#	elif ARCH_FAMILY == ARCHITECTURE_32
 #		define PRECISION_TYPE SINGLE_PRECISION
 #	endif
 #endif
@@ -113,10 +113,10 @@ cassert(sizeof(int32) == 4 && sizeof(uint32) == 4);
 cassert(sizeof(int64) == 8 && sizeof(uint64) == 8);
 
 // Generic integer types
-#if ARCH_TYPE == ARCHITECTURE_32
+#if ARCH_FAMILY == ARCHITECTURE_32
 	typedef int32	integer;
 	typedef uint32	uinteger;
-#elif ARCH_TYPE == ARCHITECTURE_64
+#elif ARCH_FAMILY == ARCHITECTURE_64
 	typedef int64	integer;
 	typedef uint64	uinteger;
 #else
@@ -165,10 +165,10 @@ cassert(sizeof(float64) == 8);
 // Generic pointer macros
 ////////////////////////////////////////////////////////////
 #ifndef NULL
-#	ifdef __cplusplus
-#		define NULL (0)
-#	else
+#	ifndef __cplusplus
 #		define NULL	((void *)0)
+#	else
+#		define NULL (0)
 #	endif
 #endif
 
@@ -182,23 +182,65 @@ cassert(sizeof(float64) == 8);
 ////////////////////////////////////////////////////////////
 // Generic offset evaluator macro
 ////////////////////////////////////////////////////////////
-#ifndef sizeoffset
-#	if COMPILER_TYPE == COMPILER_GNUC
-#		define sizeoffset(type, member) __builtin_offsetof(type, member)
+#ifndef OffsetOf
+#	if (COMPILER_TYPE == COMPILER_GNUC && COMPILER_VERSION >= 400)
+#		define OffsetOf(Type, Member) __builtin_offsetof(Type, Member)
 #	else
-#		if ARCH_TYPE == ARCHITECTURE_64
-#			define sizeoffset(type, member) ((uint32)((ptrdiff_t)&(((type*)0)->member)))
-#		else
-#			define sizeoffset(type, member) ((uint32)(&((type*)0)->member))
-#		endif
+#		define OffsetOf(Type, Member) ((integer) ((int8 *)&((Type *)0)->Member - (int8 *)((Type *)0)))
+#	endif
+#endif
+
+#ifndef ContainerOf
+#	if (COMPILER_TYPE == COMPILER_GNUC)
+#		define ContainerOf(Ptr, Type, Member) ({ \
+		const typeof(((Type*)0)->Member) * _Ptr = (Ptr); \
+		(Type*)((int8*)_Ptr - OffsetOf(Type, Member)); })
+#	else
+#		define ContainerOf(Ptr, Type, Member) do { /* ... */ } while (0)
 #	endif
 #endif
 
 ////////////////////////////////////////////////////////////
+// Generic bit evaluator macro
+////////////////////////////////////////////////////////////
+#define BitSetCount32Static(Value)		\
+	(((((Value - ((Value >> 1) & 0x55555555)) & 0x33333333) + \
+	(((Value - ((Value >> 1) & 0x55555555)) >> 2) & 0x33333333) + \
+	(((Value - ((Value >> 1) & 0x55555555)) & 0x33333333) + \
+	(((Value - ((Value >> 1) & 0x55555555)) >> 2) & 0x33333333) >> 4)) & \
+	0x0F0F0F0F) * 0x01010101) >> 24
+
+#define BitSetCount32(Value, Result)	\
+	do { \
+		Result = Value - ((Value >> 1) & 0x55555555); \
+		Result = (Result & 0x33333333) + ((Result >> 2) & 0x33333333); \
+		Result = (((Result + (Result >> 4)) & 0x0F0F0F0F) * 0x01010101) >> 24; \
+	} while (0)
+
+////////////////////////////////////////////////////////////
 // Generic function parameter evaluator macro (avoid warning)
 ////////////////////////////////////////////////////////////
-#ifndef unused_param
-#	define unused_param(arg) do { (void)arg; } while (0)
+#ifndef UnusedParam
+#	define UnusedParam(arg) do { (void)arg; } while (0)
+#endif
+
+////////////////////////////////////////////////////////////
+// Generic struct member initializer macro
+////////////////////////////////////////////////////////////
+#ifndef TypeInit
+//	Initialization must be done in same order as
+//	in structure definition to allow backward compatibility
+#	if (LANGUAGE_VERSION_TYPE == LANGUAGE_VERSION_C99 || LANGUAGE_VERSION_TYPE == LANGUAGE_VERSION_C11)
+#		define TypeInit(Member, Value)				.Member = Value
+#		define ExprInit(Member, ...)				.Member = { __VA_ARGS__ }
+#		define UnionInit(Name, Member, Value)		.Name.Member = Value
+#		define ArrayInit(Position, Value)			[Position] = Value
+#	else
+#		define TypeInit(Member, Value)				Value
+#		define ExprInit(Member, ...)				{ __VA_ARGS__ }
+#		define UnionInit(Name, Member, Value)		(void *)Value
+#		define ArrayInit(Position, Value)			Value
+#	endif
 #endif
 
 #endif // TYPES_H

@@ -35,7 +35,7 @@
 #include <System/Mutex.h>
 #include <System/CPUInfo.h>
 
-#include <Math/General.h>
+#include <Math/General.h>			///< Math includes
 
 #include <Window/Window.h>			///< Window includes
 
@@ -53,17 +53,24 @@
 #include <Game/Language.h>
 #include <Game/Intro.h>
 #include <Game/Login.h>
-#include <Game/Index.h>
+#include <Game/MainMenu.h>
+#include <Graphics/Index.h>
 #include <Game/Display.h>
 #include <Game/User.h>
+#include <Game/Input.h>
 
 #include <Gui/WindowManager.h>		///< GUI includes
+#include <Gui/WindowParser.h>
 
-#include <Scene/SceneManager.h>		///< Scene includes
-#include <Scene/Entity.h>
+#include <World/SceneManager.h>		///< World includes
+#include <World/Camera.h>
+#include <World/PointRender.h>
 
-struct SceneType * Scene;
-struct Timer AppTimer;
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define GAME_RUN_UPDATE_TIME	16.6f
+#define GAME_RUN_UPDATE_FACTOR	0.01f
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -71,6 +78,9 @@ struct Timer AppTimer;
 uint32	GameStatus		= GAME_DESTROY;	///< Game status controller
 Mutex   GameStatusMutex;                ///< Game status mutex
 Thread  GameEventsThread;               ///< Game event update thread
+
+struct Timer		AppTimer;
+struct CameraType *	Camera;
 
 ////////////////////////////////////////////////////////////
 /// Initialize the application
@@ -103,8 +113,10 @@ bool GameInitialize()
 	CPUInitialize();
 
 	// Create the window handle
-	DefaultMode.Width = 1024;
-	DefaultMode.Height = 768;
+	//DefaultMode.Width = 1024;
+	//DefaultMode.Height = 768;
+	DefaultMode.Width = 1152;
+	DefaultMode.Height = 864;
 	DefaultMode.BitsPerPixel = ConfigGet()->BitsPerPixel;
 
 	Settings.DepthBits = 24;
@@ -114,7 +126,7 @@ bool GameInitialize()
 	if (!WindowCreate(&DefaultMode,
 					  APPLICATION_NAME,
 					  #if COMPILE_TYPE == DEBUG_MODE
-						NonStyle,
+						Resize,
 					  #else
 						ConfigGet()->WindowStyle,
 					  #endif
@@ -132,7 +144,7 @@ bool GameInitialize()
         WindowShowMouseCursor(false);
     #endif
 
-	DeviceUseVerticalSync(ConfigGet()->Vsync);
+	DeviceUseVerticalSync(DeviceGet(), ConfigGet()->Vsync);
 
 	// Initialize Fonts
 	FontInitialize();
@@ -153,22 +165,81 @@ bool GameInitialize()
 	// Initialize the protocol
 	ProtocolInitialize();
 
-	// Initialize the gui
-	GuiInitialize();
+	// Gui initialization block
+	{
+		// Register maps to templating the script
+		GuiParserRegisterMap(GUI_PARSER_MAP_LANG_ID, (WindowParserMapFunc)&LanguageMessageGet);
+		GuiParserRegisterMap(GUI_PARSER_MAP_CONFIG_ID, (WindowParserMapFunc)&ConfigToString);
 
-	// Initialize the login
-	LoginInitialize();
+		// Register the login
+		LoginRegister();
 
-	// Initialize scene
-	if (!(Scene = SceneManagerCreate()))
-		return false;
+		// Register the main menu
+		MainMenuRegister();
+
+		// Initialize the gui
+		GuiInitialize(ConfigGet()->GuiTemplate);
+
+		// Initialize the login
+		LoginInitialize();
+
+		// Initialize the main menu
+		MainMenuInitialize();
+	}
+
+	// World initialization block
+	{
+		EntitySystemInitialize();
+	}
 
 	// Set status to intro
 	#if COMPILE_TYPE == RELEASE_MODE
 		GameSetStatus(GAME_INTRO);
 	#else
-		GameSetStatus(GAME_LOGIN);
-		//GameSetStatus(GAME_RUN);
+		//GameSetStatus(GAME_LOGIN);
+		
+		GameSetStatus(GAME_RUN);
+		{
+			struct Vector3f Target = { 0.0f, 0.0f, 0.0f };
+			struct Vector3f Eye = { 0.0f, 400.0f, 400.0f };
+			struct Vector3f Up = { 0.0f, 1.0f, 0.0f };
+
+			// Create camera
+			Camera = CameraCreate();
+
+			// Initialize scene
+			if (!Camera || !SceneManagerCreate(0))
+				return false;
+			
+			// Initialize user entity (todo: temporary, must go on packet entity creation)
+			UserGetData()->Entity = 0;
+			{
+				struct EntityType * Entity = EntityGet(ENTITY_TYPE_POINT, UserGetData()->Entity);
+
+				struct ComponentType * Transform = EntityComponentTransform(Entity);
+				struct ComponentTransformType * TransformType = ComponentTypeTransform(Transform);
+
+				struct Vector3f Position = { 0.0f, 1.0f + 20.f, 0.0f };
+				struct Color4ub Color;
+
+				// Set initial position
+				TransformType->Move(Entity, &Target);
+
+				// Set custom color
+				Color4ubSet(&Color, 0, 255, 255, 255);
+
+				// Initialize point render component
+				Entity = PointRenderInitialize(Entity, &Color);
+			}
+
+			// Reset camera
+			CameraPerspective(Camera, CAMERA_DEFAULT_FOVX, (float)(WindowWidth) / (float)(WindowHeight), CAMERA_DEFAULT_ZNEAR, CAMERA_DEFAULT_ZFAR);
+
+			CameraLookAt(Camera, &Eye, &Target, &Up);
+
+			CameraUpdate(Camera, 1.0f);
+		}
+
 	#endif
 
     // Launch the event thread
@@ -198,37 +269,91 @@ void GameEvents()
 		switch (StatusController)
 		{
 			case GAME_INTRO :
+			{
 				if (Evt.Key.Code == Return)
 					GameSetStatus(GAME_LOGIN);
 
-				if (Evt.Key.Code == Esc)
+				if (Evt.Key.Code == F12)
 					GameSetStatus(GAME_DESTROY);
+
 				break;
+			}
 
 			case GAME_LOGIN :
-				if (Evt.Key.Code == Esc)
+			{
+				if (Evt.Key.Code == F12)
 					GameSetStatus(GAME_DESTROY);
-				//if (Evt.Key.Code == R)
-				//	GameSetStatus(GAME_RUN);
+
 				break;
+			}
 
 			case GAME_ACCOUNT :
-				if (Evt.Key.Code == Esc)
+			{
+				if (Evt.Key.Code == F12)
 					GameSetStatus(GAME_LOGIN);
+
 				break;
+			}
 
 			case GAME_RUN :
 			{
 				float ElapsedTime = TimerGetTime(&AppTimer);
 
-				if (Evt.Key.Code == Esc)
+				if (Evt.Key.Code == F12)
 				{
 					GameSetStatus(GAME_ACCOUNT);
 				}
 
-				if (ElapsedTime > 16.6f)
+				if (ElapsedTime > GAME_RUN_UPDATE_TIME)
 				{
-					SceneManagerUpdate(Scene, ElapsedTime * 0.0018f);
+					if (GuiKeyboardAvailable() && InputUpdateMovement())
+					{
+						// ...
+					}
+
+					if (UserGetData()->Character.Movement != MoveNot)
+					{
+						// Get entity (use entity point by now)
+						struct EntityType * Entity = EntityGet(ENTITY_TYPE_POINT, UserGetData()->Entity);
+
+						struct ComponentType * Transform = EntityComponentTransform(Entity);
+						struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
+						struct ComponentTransformType * TransformType = ComponentTypeTransform(Transform);
+
+						struct ComponentType * Physics = EntityComponentPhysics(Entity);
+						struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(Physics);
+						struct ComponentPhysicsType * PhysicsType = ComponentTypePhysics(Physics);
+
+						struct Vector3f Velocity;
+						struct Quaternion Orientation;
+						struct Quaternion Rotation;
+
+						ElapsedTime *= GAME_RUN_UPDATE_FACTOR;
+
+						// Apply movement
+						CharacterMoveApply(UserGetData()->Character.Movement, &Velocity, &Orientation, &Rotation);
+
+						// Apply velocity to the component
+						PhysicsType->Velocity(Entity, &Velocity);
+
+						// ...
+
+						// Update phyisics velocity with elapsed time
+						PhysicsType->Generate(Entity, ElapsedTime);
+
+						// Update transform position with elapsed time
+						TransformType->Update(Entity, ElapsedTime);
+
+						// Look at new target
+						CameraLookAtTarget(Camera, &TransformData->Position);
+
+						// Update camera
+						CameraUpdate(Camera, ElapsedTime);
+
+						// Update scene
+						SceneUpdate(SceneManagerGet(0), ElapsedTime);
+					}
+
 					TimerReset(&AppTimer);
 				}
 
@@ -239,8 +364,19 @@ void GameEvents()
 			}
 		}
 
+		// Abort key in debug mode
+		#if COMPILE_TYPE == DEBUG_MODE
+			if (Evt.Key.Code == Esc)
+			{
+				GameSetStatus(GAME_DESTROY);
+			}
+		#endif
+
         // Compute the user interface
         GuiUpdate(&Evt);
+
+		// Clear events
+		WindowClearEvent();
 
 		#if COMPILE_TYPE == DEBUG_MODE
 		//	SystemSleep(5);
@@ -258,7 +394,7 @@ void GameRun()
 	do
 	{
 		// Clear device scene
-		DeviceClear(true, false);
+		DeviceClear(DeviceGet(), true, false);
 
 		// Get the game status
 		GameGetStatus(&StatusController);
@@ -267,47 +403,81 @@ void GameRun()
 		switch (StatusController)
 		{
 			case GAME_INTRO :
-				DeviceBegin();
-					DeviceSetState(DEVICE_RENDERING_2D);
+			{
+				// Set orthogonal projection
+				DeviceSetMatrixOrthogonal(DeviceGet());
+
+				DeviceBegin(DeviceGet());
+					DeviceSetState(DeviceGet(), DEVICE_RENDERING_2D);
 
 					// Show intro
 					IntroShow();
-				DeviceEnd();
+				DeviceEnd(DeviceGet());
+
 				break;
+			}
 
 			case GAME_LOGIN :
-				DeviceBegin();
-					DeviceSetState(DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
+			{
+				// Set orthogonal projection
+				DeviceSetMatrixOrthogonal(DeviceGet());
+
+				DeviceBegin(DeviceGet());
+					DeviceSetState(DeviceGet(), DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
 
 					// Render game login
 					LoginRender();
-				DeviceEnd();
+				DeviceEnd(DeviceGet());
+
 				break;
+			}
 
 			case GAME_ACCOUNT :
-				DeviceBegin();
-					DeviceSetState(DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
+			{
+				// Set orthogonal projection
+				DeviceSetMatrixOrthogonal(DeviceGet());
+
+				DeviceBegin(DeviceGet());
+					DeviceSetState(DeviceGet(), DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
 
 					// Render game account
 					AccountRender();
-				DeviceEnd();
+				DeviceEnd(DeviceGet());
+
 				break;
+			}
 
 			case GAME_RUN :
-				DeviceBegin();
-					DeviceSetState(DEVICE_RENDERING_3D);
+			{
+				struct Matrix4f ViewProjectionMatrix;
+				struct FrustumType Frustum;
+
+				// Get camera view projection
+				CameraGetMatrix(Camera, &ViewProjectionMatrix);
+
+				// Get camera frustum
+				CameraGetFrustum(Camera, &Frustum);
+
+				// Apply matrix
+				DeviceSetMatrix(DeviceGet(), &ViewProjectionMatrix);
+
+				DeviceBegin(DeviceGet());
+					DeviceSetState(DeviceGet(), DEVICE_RENDERING_3D);
 
 					// Render scene
-					SceneManagerRender(Scene);
+					SceneRender(SceneManagerGet(0), &Frustum);
 
-					// ...
+				DeviceEnd(DeviceGet());
 
-				DeviceEnd();
 				break;
+			}
 		}
 
-		DeviceBegin();
-			DeviceSetState(DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
+		// Set orthogonal projection
+		DeviceSetMatrixOrthogonal(DeviceGet());
+
+		DeviceBegin(DeviceGet());
+			DeviceSetState(DeviceGet(), DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
 
 			// Render GUI
 			GuiRender();
@@ -317,12 +487,12 @@ void GameRun()
 
 
 			// Render camera info
-			#if COMPILE_TYPE == DEBUG_MODE
-				if (StatusController == GAME_RUN)
-					SceneManagerRenderDebug();
-			#endif
+			//#if COMPILE_TYPE == DEBUG_MODE
+			//	if (StatusController == GAME_RUN)
+			//		SceneManagerRenderDebug();
+			//#endif
 
-		DeviceEnd();
+		DeviceEnd(DeviceGet());
 
 		// Display on window handle
 		WindowDisplay();
@@ -331,7 +501,7 @@ void GameRun()
 		WindowProcessEvents();
 
 		#if COMPILE_TYPE == DEBUG_MODE
-			//SystemSleep(5);
+		//	SystemSleep(5);
 		#endif
 	} while (StatusController != GAME_DESTROY);
 }
@@ -356,17 +526,29 @@ bool GameDestroy()
 	// Destroy GUI
 	GuiDestroy();
 
+	// World destruction block
+	{
+
+		// Destroy camera
+		CameraDestroy(Camera);
+
+		// Destroy entity system
+		EntitySystemDestroy();
+
+		// ...
+
+		// Destroy scene
+		//SceneManagerDestroy(Scene);
+	}
+
 	// Destroy Fonts
 	FontDestroy();
-
-	// Destroy scene
-	SceneManagerDestroy(Scene);
 
 	// Destroy textures
 	TextureManagerDestroy();
 
 	// Destroy graphical device
-	DeviceDestroy();
+	DeviceDestroy(DeviceGet());
 
 	// Destroy Sound Buffer
 	SoundBufferDestroy();
@@ -382,6 +564,9 @@ bool GameDestroy()
 
 	// Destroy cpu queries
 	CPUDestroy();
+
+	// Destroy game mutex
+	MutexDestroy(&GameStatusMutex);
 
 	return true;
 }
@@ -411,12 +596,14 @@ void GameSetStatus(uint32 StatusController)
 			break;
 
 		case GAME_RUN :
-			// Terrain test
+			// Open main menu
+			MainMenuOpen();
 
 			break;
 
 		case GAME_DESTROY :
 			LoginClose();
+			MainMenuClose();
 
 			break;
 	}

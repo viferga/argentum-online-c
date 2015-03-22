@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef SYSTEM_IOHELPER_H
-#define SYSTEM_IOHELPER_H
+#ifndef SYSTEM_IO_HELPER_H
+#define SYSTEM_IO_HELPER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -75,10 +75,14 @@ void IOHelperReadField(char * Destination, char * Source, char Separator, uint32
 
 #define sreadfield	IOHelperReadField
 
+uint32 IOHelperReadFieldEx(char * Destination, uint32 DestSize, char * Source, uint32 SrcSize, char Separator, uint32 Position);
+
+#define snreadfield IOHelperReadFieldEx
+
 ////////////////////////////////////////////////////////////
 // Function defines
 ////////////////////////////////////////////////////////////
-#if PLATFORM_TYPE == PLATFORM_WINDOWS && COMPILER_TYPE == COMPILER_MSVC
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT && COMPILER_TYPE == COMPILER_MSVC
 
     ////////////////////////////////////////////////////////////
     // String print helper method
@@ -103,4 +107,4 @@ void IOHelperReadField(char * Destination, char * Source, char Separator, uint32
 
 #endif
 
-#endif // SYSTEM_IOHELPER_H
+#endif // SYSTEM_IO_HELPER_H

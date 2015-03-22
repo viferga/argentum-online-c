@@ -33,6 +33,8 @@
 #include <Platform.h>
 #include <Window/VideoModeSupport.h>
 #include <Window/Settings.h>
+#include <Graphics/StatesManager.h>
+#include <Graphics/MatrixStack.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -69,6 +71,8 @@
 #define SHADER_SYSTEM_CUDA				0x01 << 0x02
 #define SHADER_SYSTEM_HLSL				0x01 << 0x03
 
+#define DEVICE_EXTENSION_STRING_SIZE	0xFFFF
+
 ////////////////////////////////////////////////////////////
 // Define a default device system
 ////////////////////////////////////////////////////////////
@@ -95,10 +99,9 @@
 // Include device system dependencies
 ////////////////////////////////////////////////////////////
 #if DEVICE_SYSTEM_TYPE == DEVICE_SYSTEM_OPENGL		//< OpenGL Includes
-#	if PLATFORM_TYPE == PLATFORM_WINDOWS
+#	if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 #		include <windows.h>
 #		include <GL/gl.h>
-#       include <GL/glu.h>
 #       if COMPILER_TYPE != COMPILER_MINGW
 #		    ifndef WGL_WGLEXT_PROTOTYPES
 #		    	define WGL_WGLEXT_PROTOTYPES
@@ -141,7 +144,7 @@
 //		https://github.com/rlane/nacl-gl-sample/blob/master/nacl-gl-sample.c
 #	endif
 #elif DEVICE_SYSTEM_TYPE == DEVICE_SYSTEM_DIRECTX	//< DirectX Includes
-#	if PLATFORM_TYPE == PLATFORM_WINDOWS
+#	if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 #		if RENDER_SYSTEM_TYPE == RENDER_SYSTEM_DX9
 #			include <d3d9.h>
 #			include <d3dx9.h>
@@ -214,7 +217,7 @@
         typedef uint32 GLhandleARB;
 #   endif
 
-#	if PLATFORM_TYPE == PLATFORM_WINDOWS
+#	if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 		// EXT_compiled_vertex_array
 		typedef void (APIENTRY * GLLOCKARRAYSEXTPROC) (GLint first, GLsizei count);
 		typedef void (APIENTRY * GLUNLOCKARRAYSEXTPROC) ();
@@ -393,6 +396,20 @@
 		typedef void (WINAPI * PFNGLGETFENCEIVNVPROC) (GLuint fence, GLenum pname, GLint *params);
 		typedef void (WINAPI * PFNGLFINISHFENCENVPROC) (GLuint fence);
 		typedef void (WINAPI * PFNGLSETFENCENVPROC) (GLuint fence, GLenum condition);
+
+#	elif PLATFORM_TYPE == PLATFORM_LINUX
+
+		// EXT_compiled_vertex_array
+		typedef void (*GLLOCKARRAYSEXTPROC) (GLint first, GLsizei count);
+		typedef void (*GLUNLOCKARRAYSEXTPROC) ();
+
+		// ARB_multitexture
+		typedef void (*GLMULTITEXCOORD2FARBPROC) (GLenum target, GLfloat s, GLfloat t);
+		typedef void (*GLACTIVETEXTUREARBPROC) (GLenum target);
+		typedef void (*GLCLIENTACTIVETEXTUREARBPROC) (GLenum target);
+
+		// TODO
+
 #	else
 #		error TODO OpenGL SO Implementations
 #	endif
@@ -403,19 +420,63 @@
 ////////////////////////////////////////////////////////////
 // Define context type
 ////////////////////////////////////////////////////////////
-#if PLATFORM_TYPE == PLATFORM_WINDOWS
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 	typedef HDC ContextType;
+
+#	if DEVICE_SYSTEM_TYPE == DEVICE_SYSTEM_OPENGL
+		typedef HGLRC GLContextType;
+#	endif
+
+	typedef void * DeviceTypeImpl;
+
 #elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
+	typedef Display * ContextType;
+
+#	if DEVICE_SYSTEM_TYPE == DEVICE_SYSTEM_OPENGL
+		typedef GLXContext GLContextType;
+#	endif
+
+	typedef struct
+	{
+		int32	Screen;
+		XIC     InputContext;
+		XIM 	InputMethod;
+	} DeviceTypeImpl;
 
 #elif PLATFORM_TYPE == PLATFORM_MACOS
-
+	// TODO
 #else
-	typedef void* ContextType;
+	typedef void * ContextType;
+
+#	if DEVICE_SYSTEM_TYPE == DEVICE_SYSTEM_OPENGL
+		typedef void * GLContextType;
+#	endif
+
+	typedef void * DeviceTypeImpl;
 #endif
 
+////////////////////////////////////////////////////////////
+// Define library handle type
+////////////////////////////////////////////////////////////
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
+#	include <windows.h>
+	typedef HMODULE DeviceLibraryHandle;
+#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
+#	include <dlfcn.h>
+	typedef void * DeviceLibraryHandle;
+#elif PLATFORM_TYPE == PLATFORM_MACOS
+#	include <Carbon/Carbon.h>
+	typedef struct
+	{
+		CFBundleRef Bundle;
+		CFURLRef	BundleURL;
+	} DeviceLibraryHandle;
+#else
+	typedef void * DeviceLibraryHandle;
+#endif
 
 ////////////////////////////////////////////////////////////
-// Member Data
+// Member data
 ////////////////////////////////////////////////////////////
 struct DeviceInfoType
 {
@@ -468,13 +529,13 @@ struct DeviceInfoType
 		bool MultiSample;
 	} Support;
 
-	char * Extensions;				///< Extension string
+	char	Extensions[DEVICE_EXTENSION_STRING_SIZE];		///< Extension string
 };
 
-struct DeviceExtType
+struct DeviceExtensionType
 {
 #	if DEVICE_SYSTEM_TYPE == DEVICE_SYSTEM_OPENGL
-#		if PLATFORM_TYPE == PLATFORM_WINDOWS
+#		if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 			// Compiled vertex array function pointers
 			GLLOCKARRAYSEXTPROC					glLockArraysEXT;
 			GLUNLOCKARRAYSEXTPROC				glUnlockArraysEXT;
@@ -528,6 +589,8 @@ struct DeviceExtType
 			PFNGLGETFENCEIVNVPROC				glGetFenceivNV;
 			PFNGLFINISHFENCENVPROC				glFinishFenceNV;
 			PFNGLSETFENCENVPROC					glSetFenceNV;
+#		elif PLATFORM_TYPE == PLATFORM_LINUX
+			// TODO
 #		else
 #			error TODO OpenGL SO Implementations
 #		endif
@@ -536,45 +599,77 @@ struct DeviceExtType
 #	endif
 };
 
+struct DeviceType
+{
+	ContextType					Context;
+	DeviceTypeImpl				Impl;
+	struct DeviceInfoType		Info;
+
+#	if DEVICE_SYSTEM_TYPE == DEVICE_SYSTEM_OPENGL
+	GLContextType				GLContext;
+	struct DeviceExtensionType	Extensions;
+	DeviceLibraryHandle			LibraryHandle;
+#	endif
+
+	struct VideoMode *			VideoModePtr;
+
+	struct StatesStack			StatesManager;
+	struct MatrixStack *		MatrixRenderStack;
+};
+
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
+
+struct DeviceType * DeviceGet();
+
+struct DeviceInfoType * DeviceGetInfo();
+
+struct DeviceExtensionType * DeviceGetExt();
+
+DeviceTypeImpl * DeviceGetImpl();
 
 ////////////////////////////////////////////////////////////
 /// Initialize current device (loads extensions and context)
 ///
 ////////////////////////////////////////////////////////////
-void DeviceCreate(ContextType Target, struct VideoMode * Mode, struct WindowSettings * Params);
+void DeviceCreate(struct DeviceType * Device, struct VideoMode * Mode, struct WindowSettings * Params);
 
 ////////////////////////////////////////////////////////////
 /// Destroy current device (delete extensions and context)
 ///
 ////////////////////////////////////////////////////////////
-void DeviceDestroy();
+void DeviceDestroy(struct DeviceType * Device);
 
 ////////////////////////////////////////////////////////////
 /// Reset current device
 ///
 ////////////////////////////////////////////////////////////
-void DeviceReset();
+void DeviceReset(struct DeviceType * Device);
+
+////////////////////////////////////////////////////////////
+/// Configure device states for rendering
+///
+////////////////////////////////////////////////////////////
+bool DeviceInitialize(struct DeviceType * Device);
 
 ////////////////////////////////////////////////////////////
 /// Clear current device
 ///
 ////////////////////////////////////////////////////////////
-void DeviceClear(bool Depth, bool Stencil);
+void DeviceClear(struct DeviceType * Device, bool Depth, bool Stencil);
 
 ////////////////////////////////////////////////////////////
 /// Check if the current context is created
 ///
 ////////////////////////////////////////////////////////////
-bool DeviceContextValid();
+bool DeviceContextValid(struct DeviceType * Device);
 
 ////////////////////////////////////////////////////////////
 /// Check if there's an active context on the current thread
 ///
 ////////////////////////////////////////////////////////////
-bool DeviceContextActive();
+bool DeviceContextActive(struct DeviceType * Device);
 
 ////////////////////////////////////////////////////////////
 /// Enable / disable vertical synchronization
@@ -582,7 +677,7 @@ bool DeviceContextActive();
 /// \param Enabled : True to enable v-sync, false to deactivate
 ///
 ////////////////////////////////////////////////////////////
-void DeviceUseVerticalSync(bool Enabled);
+void DeviceUseVerticalSync(struct DeviceType * Device, bool Enabled);
 
 ////////////////////////////////////////////////////////////
 /// Set the render context associated to window context
@@ -590,22 +685,18 @@ void DeviceUseVerticalSync(bool Enabled);
 /// \param Target : Pointer to the render target
 ///
 ////////////////////////////////////////////////////////////
-void DeviceSetRenderTarget(ContextType Target);
+void DeviceSetRenderTarget(struct DeviceType * Device);
 
 ////////////////////////////////////////////////////////////
-// Access to Device Info structure
+/// Return binding constant associated to the texture target
+///
 ////////////////////////////////////////////////////////////
-struct DeviceInfoType * DeviceGetInfo();
-
-////////////////////////////////////////////////////////////
-/// Configure device states for rendering
-////////////////////////////////////////////////////////////
-bool DeviceInitialize();
+uint32 DeviceBindingConst(uint32 Target);
 
 ////////////////////////////////////////////////////////////
 /// Check the last device error
 ////////////////////////////////////////////////////////////
-void DeviceCheckError(char * File, uint32 Line);
+static void DeviceCheckError(char * File, uint32 Line);
 
 ////////////////////////////////////////////////////////////
 /// Macro to check every Device API call
@@ -619,43 +710,63 @@ void DeviceCheckError(char * File, uint32 Line);
 #endif
 
 ////////////////////////////////////////////////////////////
-// Prints graphic device and API features
+/// Prints graphic device and API features
+///
 ////////////////////////////////////////////////////////////
-void DevicePrintFeatures();
+void DevicePrintFeatures(struct DeviceType * Device);
+
+////////////////////////////////////////////////////////////
+/// Get string containing all API extensions
+///
+////////////////////////////////////////////////////////////
+void DeviceGetExtensionString(struct DeviceType * Device);
 
 ////////////////////////////////////////////////////////////
 /// Load the API extension pointers
 ///
 ////////////////////////////////////////////////////////////
-void DeviceLoadExtensions();
+void DeviceLoadExtensions(struct DeviceType * Device);
 
 ////////////////////////////////////////////////////////////
 /// Check the API extensions
 ///
 ////////////////////////////////////////////////////////////
-bool DeviceCheckExtension(char * Extension);
+bool DeviceCheckExtension(struct DeviceType * Device, char * Extension);
 
 ////////////////////////////////////////////////////////////
 /// Get the process address from an extension string
 ///
 ////////////////////////////////////////////////////////////
-static void * DeviceGetExtension(char * Extension);
+void * DeviceGetExtension(struct DeviceType * Device, char * Extension);
 
 ////////////////////////////////////////////////////////////
-/// Return binding constant associated to the texture target
+/// Set current state of device
 ///
 ////////////////////////////////////////////////////////////
-uint32 DeviceBindingConst(uint32 Target);
+void DeviceSetState(struct DeviceType * Device, uint32 Mode);
 
 ////////////////////////////////////////////////////////////
-/// Return extension OS specific pointer
+/// Set current matrix
+///
 ////////////////////////////////////////////////////////////
-struct DeviceExtType * DeviceExt();
+void DeviceSetMatrix(struct DeviceType * Device, struct Matrix4f * Matrix);
 
-void DeviceSetState(uint32 Mode);
+////////////////////////////////////////////////////////////
+/// Set current matrix to orthogonal ones
+///
+////////////////////////////////////////////////////////////
+void DeviceSetMatrixOrthogonal(struct DeviceType * Device);
 
-void DeviceBegin();
+////////////////////////////////////////////////////////////
+/// Begin render context
+///
+////////////////////////////////////////////////////////////
+void DeviceBegin(struct DeviceType * Device);
 
-void DeviceEnd();
+////////////////////////////////////////////////////////////
+/// End render context
+///
+////////////////////////////////////////////////////////////
+void DeviceEnd(struct DeviceType * Device);
 
 #endif // GRAPHICS_DEVICE_H

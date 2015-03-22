@@ -30,20 +30,17 @@
 #include <Graphics/Font.h>
 #include <System/Timer.h>
 
-#if COMPILE_TYPE == DEBUG_MODE
-//#include <Scene/Terrain.h>
-#endif
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define ELAPSED_TIME_UPDATE_INTERVAL	300.0f
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct Timer TimerData;		///< Timer
-uint32 FrameCounter = 0;	///< Frames per second counter
-char   FrameText[32];		///< Char pointer to fps text
-
-#if COMPILE_TYPE == DEBUG_MODE
-//extern char CameraText[0xFF];
-#endif
+struct Timer	TimerData;			///< Timer
+uint32			FrameCounter;		///< Frames per second counter
+char			DisplayText[32];	///< Char pointer to display text
 
 ////////////////////////////////////////////////////////////
 /// Initialize user display info
@@ -52,6 +49,10 @@ void DisplayInitialize()
 {
 	// Reset timer
 	TimerReset(&TimerData);
+
+	FrameCounter = 0;
+
+	DisplayText[0] = NULLCHAR;
 }
 
 ////////////////////////////////////////////////////////////
@@ -64,10 +65,10 @@ void DisplayUpdate()
 	// Update
 	FrameCounter++;
 
-	if (ElapsedTime > 300.0f)
+	if (ElapsedTime > ELAPSED_TIME_UPDATE_INTERVAL)
 	{
 		// Format string
-		sprintf(FrameText, "FPS: %f", (float)(FrameCounter * 1000.0f) / ElapsedTime );
+		sprintf(DisplayText, "FPS: %f - Elapsed Time: %f", (float)(FrameCounter * 1000.0f) / ElapsedTime, ElapsedTime);
 
 		// Reset frame counter
 		FrameCounter = 0;
@@ -77,5 +78,5 @@ void DisplayUpdate()
 	}
 
 	// Render
-	FontRenderText(5, 5, FrameText);
+	FontRenderText(5, 5, DisplayText);
 }

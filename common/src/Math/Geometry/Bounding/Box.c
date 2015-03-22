@@ -46,6 +46,21 @@ struct BoundingBox * BoundingBoxCreate()
 }
 
 ////////////////////////////////////////////////////////////
+/// Initiaize a bounding box
+////////////////////////////////////////////////////////////
+struct BoundingBox * BoundingBoxInitialize(struct BoundingBox * Box)
+{
+	if (Box)
+	{
+		Vector3fSetNull(&Box->Bounds[BOUNDING_BOX_MIN]);
+		Vector3fSetNull(&Box->Bounds[BOUNDING_BOX_MAX]);
+		Vector3fSetNull(&Box->Center);
+	}
+
+	return Box;
+}
+
+////////////////////////////////////////////////////////////
 /// Destroy a bounding box
 ////////////////////////////////////////////////////////////
 void BoundingBoxDestroy(struct BoundingBox * Box)
@@ -204,11 +219,49 @@ uint32 BoundingBoxCollisionCube(struct BoundingBox * Box, struct Vector3f * Cent
 ////////////////////////////////////////////////////////////
 /// Check if a bounding box is colliding with a sphere (qri algorithm)
 ////////////////////////////////////////////////////////////
-uint32 BoundingBoxCollisionSphere(struct BoundingBox * Box, struct Vector3f * Sphere, double Radius)
+uint32 BoundingBoxCollisionSphere(struct BoundingBox * Box, struct Vector3f * Center, double Radius)
 {
 	// TODO:
 	//	http://www.mrtc.mdh.se/projects/3Dgraphics/paperF.pdf
-	return 0;
+
+	// Arvo's Algorithm by now
+
+	double SquaredRadius, LocalDistance, SquaredDistance = 0;
+
+	#define CalculateDistance(Component) do { \
+			if (Center->Component < Box->Bounds[BOUNDING_BOX_MIN].Component) \
+			{ \
+				LocalDistance = Center->Component - Box->Bounds[BOUNDING_BOX_MIN].Component; \
+				SquaredDistance += LocalDistance * LocalDistance; \
+			} \
+			else if (Center->Component > Box->Bounds[BOUNDING_BOX_MAX].Component) \
+			{ \
+				LocalDistance = Center->Component - Box->Bounds[BOUNDING_BOX_MAX].Component; \
+				SquaredDistance += LocalDistance * LocalDistance; \
+			} \
+		} while (0)
+
+	// Calculate the square distance from sphere to box
+	CalculateDistance(x);
+	CalculateDistance(y);
+	CalculateDistance(z);
+
+	#undef CalculateDistance
+
+	SquaredRadius = Radius * Radius;
+
+	if (SquaredDistance < SquaredRadius)
+	{
+		return BOUNDING_BOX_INSIDE;
+	}
+	else if (SquaredDistance == SquaredRadius) // should have some epsilon
+	{
+		return BOUNDING_BOX_OVERLAP;
+	}
+	else
+	{
+		return BOUNDING_BOX_OUTSIDE;
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -312,6 +365,21 @@ bool BoundingBoxCollisionLine(struct BoundingBox * Box, struct Vector3f * p0, st
 		}
 	}
 	return true;
+}
+
+
+////////////////////////////////////////////////////////////
+/// Check if a bounding box is colliding with a ray
+////////////////////////////////////////////////////////////
+bool BoundingBoxCollisionRay(struct BoundingBox * Box, struct RayType * Ray)
+{
+	struct Vector3f RayDelta;
+
+	Vector3fMultiplyEx(&RayDelta, &Ray->Direction, Ray->Length);
+
+	// todo
+
+	return false;
 }
 
 ////////////////////////////////////////////////////////////

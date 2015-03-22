@@ -32,8 +32,8 @@
 ///	isn't supported.
 ////////////////////////////////////////////////////////////
 
-#ifndef SYSTEM_CPUINFO_H
-#define SYSTEM_CPUINFO_H
+#ifndef SYSTEM_CPU_INFO_H
+#define SYSTEM_CPU_INFO_H
 
 // TODO: Improve this with the other one
 
@@ -89,18 +89,18 @@ void CPUDestroy();
 /// if it returns the same value passed the feature exists if it
 /// returns 0 then the feature is un supported
 ////////////////////////////////////////////////////////////
-uint32 __cdecl CPUFeatureCheck(uint32 Feature); 
+uint32 attr_cdecl CPUFeatureCheck(uint32 Feature);
 
 ////////////////////////////////////////////////////////////
 /// Returns a pointer to a string that the processor sends to
 /// the EBX, EDX, and ECX registers. e.g. GenuineIntel or
-/// AuthenticAMD. 
+/// AuthenticAMD.
 ////////////////////////////////////////////////////////////
-int8 * __cdecl CPUGetID();
+int8 * attr_cdecl CPUGetID();
 
 ////////////////////////////////////////////////////////////
 ///	Return the current usage of the cpu
 ////////////////////////////////////////////////////////////
-uint32 __cdecl CPUGetUsage();
+uint32 attr_cdecl CPUGetUsage();
 
-#endif // SYSTEM_CPUINFO_H
+#endif // SYSTEM_CPU_INFO_H

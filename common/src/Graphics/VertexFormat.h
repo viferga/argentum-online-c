@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef GRAPHICS_VERTEXFORMAT_H
-#define GRAPHICS_VERTEXFORMAT_H
+#ifndef GRAPHICS_VERTEX_FORMAT_H
+#define GRAPHICS_VERTEX_FORMAT_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -54,4 +54,4 @@ bool VertexFormatSpecular(uint32 Format);
 
 bool VertexFormatNormal(uint32 Format);
 
-#endif // GRAPHICS_VERTEXFORMAT_H
+#endif // GRAPHICS_VERTEX_FORMAT_H

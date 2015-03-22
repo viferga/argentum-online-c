@@ -29,12 +29,14 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Game/Account.h>
+#include <System/DataTypes/Vector.h>
+#include <Database/Character.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define	DB_ACCOUNT_TABLE_DEFAULT	"account"
+#define	DB_ACCOUNT_TABLE_DEFAULT		"account"
+
 #define DB_ACCOUNT_FIELD_ID				0x00
 #define DB_ACCOUNT_FIELD_NAME			0x01
 #define DB_ACCOUNT_FIELD_PASSWORD		0x02
@@ -46,29 +48,61 @@
 #define DB_ACCOUNT_FIELD_ACTIVE			0x08
 #define DB_ACCOUNT_FIELD_CODEACTIVE		0x09
 
+#define DB_ACCOUNT_NAME_MAX_SIZE		0x40
+#define DB_ACCOUNT_PASS_MAX_SIZE		0x40
+#define DB_ACCOUNT_MAIL_MAX_SIZE		0xFF
+#define DB_ACCOUNT_IP_MAX_SIZE			0x19
+#define DB_ACCOUNT_CODEACTIVE_MAX_SIZE	0x80
+
+////////////////////////////////////////////////////////////
+// Member Data
+////////////////////////////////////////////////////////////
+struct DBAccountData
+{
+	uint32	Id;											///< Account id
+	char	Name[DB_ACCOUNT_NAME_MAX_SIZE];				///< Account name
+	char	Password[DB_ACCOUNT_PASS_MAX_SIZE];			///< Account password
+	char	Email[DB_ACCOUNT_MAIL_MAX_SIZE];			///< Account email
+	char	Ip[DB_ACCOUNT_IP_MAX_SIZE];					///< Last ip of account
+	bool	Banned;										///< Account ban status
+	bool	Online;										///< Check if account is logged in
+	bool	Active;										///< Check if account is activated
+	char	CodeActive[DB_ACCOUNT_CODEACTIVE_MAX_SIZE];	///< Code active generated for activation
+};
+
 ////////////////////////////////////////////////////////////
 ///	Check if the account exist in the database
 ////////////////////////////////////////////////////////////
-bool DBAccountExist(struct AccountData * Account);
+bool DBAccountExist(struct DBAccountData * Account);
 
 ////////////////////////////////////////////////////////////
 ///	Get data from account
 ////////////////////////////////////////////////////////////
-bool DBAccountGetDataByName(struct AccountData * Account, char * Name);
+bool DBAccountGetDataByName(struct DBAccountData * Account, char * Name);
 
 ////////////////////////////////////////////////////////////
 ///	Set logged field from account
 ////////////////////////////////////////////////////////////
-bool DBAccountSetLogged(struct AccountData * Account, bool Logged);
+bool DBAccountSetLogged(struct DBAccountData * Account, bool Logged);
 
 ////////////////////////////////////////////////////////////
 ///	Get logged field from account
 ////////////////////////////////////////////////////////////
-bool DBAccountCheckLogged(struct AccountData * Account, bool * Logged);
+bool DBAccountCheckLogged(struct DBAccountData * Account, bool * Logged);
+
+////////////////////////////////////////////////////////////
+///	Count the number of players associated to account
+////////////////////////////////////////////////////////////
+uint32 DBAccountGetPlayersSize(struct DBAccountData * Account);
 
 ////////////////////////////////////////////////////////////
 ///	Query players basic info of an account
 ////////////////////////////////////////////////////////////
-bool DBAccountGetPlayersInfo(struct AccountData * Account);
+bool DBAccountGetPlayers(struct DBAccountData * Account, Vector DBPlayerList);
+
+////////////////////////////////////////////////////////////
+///	Convert database account to gamelogic account
+////////////////////////////////////////////////////////////
+void DBAccountToAccount(struct DBAccountData * DBAccount, struct AccountData * Account);
 
 #endif // DATABASE_ACCOUNT_H

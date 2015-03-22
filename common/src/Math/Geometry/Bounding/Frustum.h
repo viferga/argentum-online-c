@@ -45,16 +45,20 @@
 
 #define FRUSTUM_PLANES_SIZE		0x06
 
-#define FRUSTUM_OUTSIDE			0x00
-#define FRUSTUM_INSIDE			0x01
-#define FRUSTUM_OVERLAP			0x02
-
+#define FRUSTUM_INSIDE			0x00
+#define FRUSTUM_OUTSIDE			0x01
 #define FRUSTUM_OVERLAP_TOP		0x02
 #define FRUSTUM_OVERLAP_BOTTOM	0x04
 #define FRUSTUM_OVERLAP_RIGHT	0x08
 #define FRUSTUM_OVERLAP_LEFT	0x10
 #define FRUSTUM_OVERLAP_NEAR	0x20
 #define FRUSTUM_OVERLAP_FAR		0x40
+#define FRUSTUM_OVERLAP			FRUSTUM_OVERLAP_TOP | FRUSTUM_OVERLAP_BOTTOM | FRUSTUM_OVERLAP_RIGHT | \
+								FRUSTUM_OVERLAP_LEFT | FRUSTUM_OVERLAP_NEAR | FRUSTUM_OVERLAP_FAR
+
+#define FrustumInside(Flags)	(Flags == FRUSTUM_INSIDE)
+#define FrustumOutside(Flags)	(Flags == FRUSTUM_OUTSIDE)
+#define FrustumOverlap(Flags)	(Flags & FRUSTUM_OVERLAP)
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -67,6 +71,26 @@ struct FrustumType
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Create a frustum type
+////////////////////////////////////////////////////////////
+struct FrustumType * FrustumCreate();
+
+////////////////////////////////////////////////////////////
+/// Initialize a frustum type
+////////////////////////////////////////////////////////////
+struct FrustumType * FrustumInitialize(struct FrustumType * Frustum);
+
+////////////////////////////////////////////////////////////
+/// Copy a frustum type
+////////////////////////////////////////////////////////////
+void FrustumCopy(struct FrustumType * Dest, struct FrustumType * Src);
+
+////////////////////////////////////////////////////////////
+/// Destroy a frustum type
+////////////////////////////////////////////////////////////
+void FrustumDestroy(struct FrustumType * Frustum);
 
 ////////////////////////////////////////////////////////////
 /// Checks if a point is in the viewing volume
@@ -89,12 +113,24 @@ uint32 FrustumCheckSpherePosition(struct FrustumType * Frustum, struct Vector3f 
 ////////////////////////////////////////////////////////////
 float FrustumCheckSphereDistance(struct FrustumType * Frustum, struct Vector3f * Position, float Radius);
 
+////////////////////////////////////////////////////////////
+/// Checks if a cube is in the viewing volume
+////////////////////////////////////////////////////////////
 bool FrustumCheckCube(struct FrustumType * Frustum, struct Vector3f * Position, float Radius);
 
+////////////////////////////////////////////////////////////
+/// Checks if a cube is in the viewing volume (indicating where is it)
+////////////////////////////////////////////////////////////
 uint32 FrustumCheckCubePosition(struct FrustumType * Frustum, struct Vector3f * Position, float Radius);
 
+////////////////////////////////////////////////////////////
+/// Checks if a rectangle is in the viewing volume
+////////////////////////////////////////////////////////////
 bool FrustumCheckRectangle(struct FrustumType * Frustum, struct Vector3f * Position, struct Vector3f * Size);
 
+////////////////////////////////////////////////////////////
+/// Checks if a polygon is in the viewing volume
+////////////////////////////////////////////////////////////
 bool FrustumCheckPolygon(struct FrustumType * Frustum, struct Vector3f * Points, uint32 PointSize);
 
 ////////////////////////////////////////////////////////////
@@ -113,11 +149,14 @@ bool FrustumCheckPolygon(struct FrustumType * Frustum, struct Vector3f * Points,
 ////////////////////////////////////////////////////////////
 uint32 FrustumCheckBoundingBox(struct FrustumType * Frustum, struct BoundingBox * Box, uint32 ClipFlags);
 
+////////////////////////////////////////////////////////////
+/// Update frustum using a view projection matrix
+////////////////////////////////////////////////////////////
 void FrustumUpdate(struct FrustumType * Frustum, struct Matrix4f * ViewProj, float Depth);
 
-void FrustumUpdateEx(struct FrustumType * Frustum, struct Matrix4f * View,
-					 struct Matrix4f * Proj, struct Matrix4f * ViewProj, float Depth);
-
-void FrustumRender(struct FrustumType * Frustum);
+////////////////////////////////////////////////////////////
+/// Update frustum using a view projection matrix extended
+////////////////////////////////////////////////////////////
+void FrustumUpdateEx(struct FrustumType * Frustum, struct Matrix4f * View, struct Matrix4f * Proj, struct Matrix4f * ViewProj, float Depth);
 
 #endif // MATH_GEOMETRY_BOUNDINGVOLUME_FRUSTUM_H

@@ -37,6 +37,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Game/PlayerDef.h>
+#include <Math/Geometry/Vector.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -48,6 +49,9 @@
 
 #define PLAYER_LOG_OUT_ERROR_NONE		0x00	///< Player Logout Errors
 #define PLAYER_LOG_OUT_ERROR_NOT_EXIT	0x01
+
+#define PlayerGetSize() CharacterGetSize(CHARACTER_TYPE_PLAYER)
+#define PlayerToDBCharacter(Character, DBCharacter) CharacterToDBCharacter(Character, DBCharacter, DB_PLAYER_OBJECT_TYPE)
 
 ////////////////////////////////////////////////////////////
 // Enumerations
@@ -210,6 +214,7 @@ struct PlayerFlags
 	bool	Trading;
 	bool	Running;
 	bool	Jumping;
+	bool Paralized;
 };
 
 struct PlayerObject
@@ -232,6 +237,9 @@ struct PlayerInventory
 
 	uint32	HelmetEqpIndex;
 	uint16	HelmetEqpSlot;
+
+	uint32	FootwearEqpIndex;
+	uint16	FootwearEqpSlot;
 	
 	uint32	ShipEqpIndex;
 	uint16	ShipEqpSlot;
@@ -245,6 +253,7 @@ struct PlayerData
 	uint32 AccountId;
 
 	bool Active;						//< Check if player is ingame
+	bool Ban;							//< Check if player is banned or not
 
 	char Name[PLAYER_NAME_MAX_SIZE];
 	char Desc[PLAYER_DESC_MAX_SIZE];
@@ -253,33 +262,35 @@ struct PlayerData
 	struct PlayerStats			Stats;
 	struct PlayerFlags			Flags;
 	struct PlayerInventory		Inventory;
-	uint32						WorldPosition;
+
+	uint32						World;
+	struct Vector3f				Position;
 };
 
 ////////////////////////////////////////////////////////////
 /// Initialize the player
 ////////////////////////////////////////////////////////////
-void PlayerInitialize(struct PlayerData * Player);
+void PlayerInitialize(struct CharacterData * Character);
 
 ////////////////////////////////////////////////////////////
 /// Destroy the player
 ////////////////////////////////////////////////////////////
-void PlayerDestroy(struct PlayerData * Player);
+void PlayerDestroy(struct CharacterData * Character);
 
 ////////////////////////////////////////////////////////////
 /// Connect the player (load it from database)
 ////////////////////////////////////////////////////////////
-uint32 PlayerLogin(struct PlayerData * Player);
+uint32 PlayerLogin(struct CharacterData * Character);
 
 ////////////////////////////////////////////////////////////
 /// Disconnect the player (store it in database)
 ////////////////////////////////////////////////////////////
-bool PlayerDisconnect(struct PlayerData * Player);
+bool PlayerDisconnect(struct CharacterData * Character);
 
 ////////////////////////////////////////////////////////////
 /// Check if a player is banned in the database
 ////////////////////////////////////////////////////////////
-bool PlayerCheckBan(struct PlayerData * Player);
+bool PlayerCheckBan(struct CharacterData * Character);
 
 #endif // GAME_PLAYER_H
 

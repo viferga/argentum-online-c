@@ -23,20 +23,20 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef GRAPHICS_TEXTURERENDER_H
-#define GRAPHICS_TEXTURERENDER_H
+#ifndef GRAPHICS_TEXTURE_RENDER_H
+#define GRAPHICS_TEXTURE_RENDER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Graphics/Color.h>
-#include <Game/Index.h>
+#include <Graphics/Index.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-//#define RENDER_SIZE_WIDTH	704		// 22 * 32
-//#define RENDER_SIZE_HEIGHT 544		// 17 * 32
+//#define RENDER_SIZE_WIDTH		704		// 22 * 32
+//#define RENDER_SIZE_HEIGHT	544		// 17 * 32
 
 ////////////////////////////////////////////////////////////
 /// Render a grh from index
@@ -68,4 +68,4 @@ void TextureRenderGrhColorRepeat(int32 GrhID, int32 Left, int32 Top, int32 Right
 ////////////////////////////////////////////////////////////
 void TextureRenderGrhPtr(struct GrhData * Grh, int32 X, int32 Y);
 
-#endif // GRAPHICS_TEXTURERENDER_H
+#endif // GRAPHICS_TEXTURE_RENDER_H

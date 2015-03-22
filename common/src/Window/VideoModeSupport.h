@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef WINDOW_VIDEOMODESUPPORT_H
-#define WINDOW_VIDEOMODESUPPORT_H
+#ifndef WINDOW_VIDEOMODE_SUPPORT_H
+#define WINDOW_VIDEOMODE_SUPPORT_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -52,7 +52,7 @@ struct VideoModeStruct VideoModeListDefault;
 /// \param Modes : Array to fill with available video modes
 ///
 ////////////////////////////////////////////////////////////
-#if PLATFORM_TYPE == PLATFORM_WINDOWS || defined(SYSTEM_MACOS)
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 
 	#include <windows.h>
 
@@ -73,7 +73,7 @@ struct VideoModeStruct VideoModeListDefault;
 /// \return Current desktop video mode
 ///
 ////////////////////////////////////////////////////////////
-#if PLATFORM_TYPE == PLATFORM_WINDOWS || defined(SYSTEM_MACOS)
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 
     void VideoModeGetDesktopMode(struct VideoMode * Mode);
 
@@ -95,4 +95,4 @@ struct VideoModeStruct VideoModeListDefault;
 
 #endif
 
-#endif // WINDOW_VIDEOMODESUPPORT_H
+#endif // WINDOW_VIDEOMODE_SUPPORT_H

@@ -31,7 +31,7 @@
 ////////////////////////////////////////////////////////////
 #include <Types.h>
 
-#if PLATFORM_TYPE == PLATFORM_WINDOWS
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 
     #include <windows.h>
 
@@ -47,7 +47,7 @@
 
 typedef void (*FuncType)(void *);
 
-#if PLATFORM_TYPE == PLATFORM_WINDOWS
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 
 	typedef struct {
 		HANDLE		Handle;		///< Win32 thread handle

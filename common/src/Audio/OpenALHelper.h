@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef AUDIO_OPENALHELPER_H
-#define AUDIO_OPENALHELPER_H
+#ifndef AUDIO_OPENAL_HELPER_H
+#define AUDIO_OPENAL_HELPER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -102,4 +102,4 @@ int AudioGetFormatFromChannelsCount(uint32 ChannelsCount);
 ////////////////////////////////////////////////////////////
 void OpenALPrintFeatures();
 
-#endif // AUDIO_OPENALHELPER_H
+#endif // AUDIO_OPENAL_HELPER_H

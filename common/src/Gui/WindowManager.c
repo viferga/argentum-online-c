@@ -29,24 +29,35 @@
 #include <Gui/WindowManager.h>
 #include <Gui/Clipboard.h>
 #include <Gui/WindowParser.h>
+
 #include <Audio/SoundManager.h>
-#include <Game/Configuration.h>
+
 #include <Math/Geometry/Rect.h>
+
 #include <System/IOHelper.h>
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct GuiWindowList	WindowList;				///< Window list
-struct GuiWidget *		WidgetPressed = NULL;	///< Temp widget
+struct GuiWindowList	WindowList;					///< Window list
+struct GuiWidget *		WidgetPressed = NULL;		///< Temp widget
+bool					GuiKeyboardBlock = false;	///< Check if user is introducing input
 
 ////////////////////////////////////////////////////////////
 /// Initialize the windows
 ////////////////////////////////////////////////////////////
-void GuiInitialize()
+void GuiInitialize(uint32 Template)
 {
 	GuiEventHandlerInitialize();
-	GuiParserInitialize(ConfigGet()->GuiTemplate);
+	GuiParserInitialize(Template);
+}
+
+////////////////////////////////////////////////////////////
+/// Check if keyboard is being used on GUI
+////////////////////////////////////////////////////////////
+bool GuiKeyboardAvailable()
+{
+	return (GuiKeyboardBlock == false) && (WindowList.Focused == NULL);
 }
 
 ////////////////////////////////////////////////////////////
@@ -98,7 +109,9 @@ struct GuiWindow * GuiGetWindow(char * WindowID)
 	{
 		if (Iterator->First->Type == GUI_WIDGET_FORM)
 		{
-			if (strncmp(Iterator->First->Name, WindowID, strlen(WindowID)) == 0)
+		    char * Name = Iterator->First->Name;
+
+			if (strncmp(Name, WindowID, strlen(WindowID)) == 0)
 			{
 				return Iterator;
 			}
@@ -175,24 +188,42 @@ void GuiCloseWindow(struct GuiWindow * Window)
 					Window->First->Close();
 			}
 
-			if (Window == WindowList.Focused)
-			{
-				struct GuiWindow * Iterator;
-
-				// Set window focused
-				for (Iterator = WindowList.First; Iterator != NULL; Iterator = Iterator->Next)
-				{
-					if (Iterator->hStatus == GUI_WINDOW_OPENED && Iterator != WindowList.Focused)
-					{
-						WindowList.Focused = Iterator;
-						return;
-					}
-				}
-
-				WindowList.Focused = NULL;
-			}
+			// Unfocus the window
+			GuiLostFocusWindow(Window);
 		}
 	}
+}
+
+////////////////////////////////////////////////////////////
+/// Lost focus of a window
+////////////////////////////////////////////////////////////
+void GuiLostFocusWindow(struct GuiWindow * Window)
+{
+	if (Window == WindowList.Focused)
+	{
+		struct GuiWindow * Iterator;
+
+		// Set window focused
+		for (Iterator = WindowList.First; Iterator != NULL; Iterator = Iterator->Next)
+		{
+			if (Iterator->hStatus == GUI_WINDOW_OPENED && Iterator != WindowList.Focused)
+			{
+				WindowList.Focused = Iterator;
+				return;
+			}
+		}
+
+		GuiLostFocusAll();
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Lost focus of all window
+////////////////////////////////////////////////////////////
+void GuiLostFocusAll()
+{
+	WindowList.Focused = NULL;
+	GuiKeyboardBlock = false;
 }
 
 
@@ -221,7 +252,7 @@ void GuiRender()
 		}
 
 		// Render focused window
-		if (WindowList.Focused)
+		if (WindowList.Focused && WindowList.Focused->hStatus == GUI_WINDOW_OPENED)
 			GuiWindowRender(WindowList.Focused, true);
 	}
 }
@@ -235,12 +266,12 @@ void GuiUpdate(struct Event * EventData)
 	bool EventComputed = false;
 
 	// If there are any window
-	if (WindowList.First && WindowList.Focused)
+	if (WindowList.First && WindowList.Focused && WindowList.Focused->hStatus == GUI_WINDOW_OPENED)
 	{
 		// Check events
-		if ( EventData->Type )
+		if (EventData->Type)
 		{
-			switch ( EventData->Type )
+			switch (EventData->Type)
 			{
 				// Mouse events
 				case MouseMoved :
@@ -315,11 +346,13 @@ void GuiUpdate(struct Event * EventData)
 									case GUI_WIDGET_BUTTON :
 										SoundBufferPlay(GUI_BUTTON_SOUND_1, false, 0, 0, 0);
 										GuiButtonSetState(&Iterator->Attributes.Button, GUI_BUTTON_PRESSED);
+										GuiKeyboardBlock = false;
 										break;
 
                                     case GUI_WIDGET_TEXTBOX :
                                         GuiTextBoxSetCurrentPos(Iterator, (EventData->MouseButton.X - WindowList.Focused->First->X));
-                                        break;
+                                        GuiKeyboardBlock = true;
+										break;
 
 									case GUI_WIDGET_LIST :
 										GuiListSetItemSelected(Iterator,
@@ -331,9 +364,13 @@ void GuiUpdate(struct Event * EventData)
 												Iterator->ButtonReleased(&EventData->MouseButton);
 										}
 
+										GuiKeyboardBlock = true;
+
 										break;
 
-									default : break;
+									default :
+										GuiKeyboardBlock = false;
+										break;
 								}
 
 								if (Iterator->ButtonPressed)
@@ -358,11 +395,14 @@ void GuiUpdate(struct Event * EventData)
 												WindowItr->First->Y + WindowItr->First->Height,
 												EventData->MouseButton.X, EventData->MouseButton.Y) )
 							{
-								WindowList.Focused = WindowItr;
-								
-								// Play sound
-								SoundBufferPlay(GUI_FORM_SOUND_FOCUS, false, 0, 0, 0);
-								return;
+								if (WindowItr->First->Enabled)
+								{
+									WindowList.Focused = WindowItr;
+
+									// Play sound
+									SoundBufferPlay(GUI_FORM_SOUND_FOCUS, false, 0, 0, 0);
+									return;
+								}
 							}
 						}
 					}
@@ -370,7 +410,7 @@ void GuiUpdate(struct Event * EventData)
 					return;
 
 				case MouseButtonReleased :
-					if (WidgetPressed)
+					if (WidgetPressed && WidgetPressed->Enabled)
 					{
 						// Do the widget event
 						if (WidgetPressed->Type == GUI_WIDGET_BUTTON)
@@ -379,6 +419,7 @@ void GuiUpdate(struct Event * EventData)
 						}
 						else if (WidgetPressed->Type == GUI_WIDGET_TEXTBOX)
 						{
+							GuiKeyboardBlock = true;
 							GuiTextBoxSetSelection(WidgetPressed, EventData->MouseButton.X - WindowList.Focused->First->X, true);
 						}
 
@@ -398,7 +439,7 @@ void GuiUpdate(struct Event * EventData)
 					if (EventData->Key.Code == Tab)
 					{
 						struct GuiWidget * Iterator;
-						
+
 						if (WindowList.Focused->FocusWidget->Type == GUI_WIDGET_TEXTBOX)
 						{
 							if (WindowList.Focused->FocusWidget->Next != NULL)
@@ -411,9 +452,10 @@ void GuiUpdate(struct Event * EventData)
 
 						for (WindowList.Focused->FocusWidget = NULL; Iterator != NULL; Iterator = Iterator->Next)
 						{
-							if (Iterator->Type == GUI_WIDGET_TEXTBOX)
+							if (Iterator->Type == GUI_WIDGET_TEXTBOX && Iterator->Enabled)
 							{
 								WindowList.Focused->FocusWidget = Iterator;
+								GuiKeyboardBlock = true;
 								break;
 							}
 						}
@@ -438,6 +480,7 @@ void GuiUpdate(struct Event * EventData)
 							if (Iterator->Type == GUI_WIDGET_TEXTBOX)
 							{
 								WindowList.Focused->FocusWidget = Iterator;
+								GuiKeyboardBlock = true;
 								break;
 							}
 						}
@@ -445,6 +488,8 @@ void GuiUpdate(struct Event * EventData)
 
 					if (WindowList.Focused->FocusWidget->Type == GUI_WIDGET_TEXTBOX)
 					{
+						GuiKeyboardBlock = true;
+
 						// Update the text
 						if (EventData->Text.Unicode >= 0x20 && EventData->Text.Unicode < 0x7F)
 						{
@@ -475,7 +520,7 @@ void GuiUpdate(struct Event * EventData)
 					{
 						struct GuiWidget * Widget = WindowList.Focused->FocusWidget;
 						struct GuiTextBox * TextBox = &Widget->Attributes.TextBox;
-						
+
 						if (EventData->Key.Code == Left)
 						{
 							if (EventData->Key.Shift)

@@ -28,21 +28,25 @@
 ////////////////////////////////////////////////////////////
 #include <Game/User.h>
 #include <Game/Login.h>
+#include <Game/Movement.h>
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct User	UserData;	///< User global data
+struct UserType	UserData;	///< User global data
 
 ////////////////////////////////////////////////////////////
 /// User initialize
 ////////////////////////////////////////////////////////////
 void UserReset()
 {
-	// todo
+	// todo: do it properly
 
-	//UserGetData()->Logged = false;
-	//UserGetData()->PlayersSize = 0;
+	UserGetData()->Account.Logged = false;
+	UserGetData()->Account.Count = 0;
+
+
+	UserGetData()->Character.Movement = MoveInvalid;
 }
 
 
@@ -58,7 +62,7 @@ void UserDestroy()
 ////////////////////////////////////////////////////////////
 /// Return user global data
 ////////////////////////////////////////////////////////////
-struct User * UserGetData()
+struct UserType * UserGetData()
 {
 	return &UserData;
 }
@@ -81,4 +85,26 @@ void UserAccountOpen()
 
 	// Show accounts
 	AccountOpen();
+}
+
+////////////////////////////////////////////////////////////
+/// Move the character of user
+////////////////////////////////////////////////////////////
+bool UserCharacterMove(struct UserType * User, uint8 Key, bool Pressed, bool * Updated)
+{
+	uint32 PreviousMovement = User->Character.Movement;
+	uint32 NextMovement = CharacterMove(PreviousMovement, Key, Pressed);
+
+	// Get update flag
+	*Updated = (NextMovement != PreviousMovement);
+
+	if (NextMovement != MoveInvalid)
+	{
+		// Update next movement
+		User->Character.Movement = NextMovement;
+
+		return (NextMovement != MoveNot);
+	}
+
+	return false;
 }

@@ -83,6 +83,8 @@ void Matrix4fVertor3fMultiply(struct Vector3f * VertOut, struct Matrix4f * Matri
 
 float Matrix3fDeterminant(struct Matrix3f * Matrix);
 
+void Matrix3fRotationVector(struct Matrix3f * Matrix, struct Vector3f * Vector, float Radians);
+
 void Matrix4fRotateAngle(struct Matrix4f * Matrix, float Angle, uint32 Axis);
 
 void Matrix4fRotateVector(struct Matrix4f * Matrix, struct Vector3f * Vector);

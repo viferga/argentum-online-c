@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef GRAPHICS_VERTEXBUFFER_H
-#define GRAPHICS_VERTEXBUFFER_H
+#ifndef GRAPHICS_VERTEX_BUFFER_H
+#define GRAPHICS_VERTEX_BUFFER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -57,4 +57,4 @@ uint32 VertexBufferLength(struct VertexBuffer * Buffer);
 
 bool VertexBufferIsAvailable(struct VertexBuffer * Buffer, uint32 Count);
 
-#endif // GRAPHICS_VERTEXBUFFER_H
+#endif // GRAPHICS_VERTEX_BUFFER_H

@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef GUI_WINDOWPARSER_H
-#define GUI_WINDOWPARSER_H
+#ifndef GUI_WINDOW_PARSER_H
+#define GUI_WINDOW_PARSER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -84,6 +84,33 @@
 #define GUI_PARAMETER_LENGTH			0x09
 #define GUI_PARAMETER_HIDE				0x0A
 #define GUI_PARAMETER_EVENT				0x0B
+#define GUI_PARAMETER_ENABLED			0x0C
+#define GUI_PARAMETER_VISIBLE			0x0D
+
+#define GUI_PARSER_MAP_LANG_ID			0x00
+#define GUI_PARSER_MAP_CONFIG_ID		0x01
+#define GUI_PARSER_MAP_COUNT			0x02
+
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
+typedef char * (* WindowParserMapFunc)(char * Key);
+
+static struct WindowParserMapTagType
+{
+	char								Name[0x60];	//< Tag descriptor
+
+} WindowParserMapTags[GUI_PARSER_MAP_COUNT];
+
+struct WindowParserMapType
+{
+	char * Tag;
+	WindowParserMapFunc MapFunc;
+};
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
 /// Initialize the template and window functions
@@ -101,8 +128,18 @@ bool GuiParserDestroy();
 bool GuiParserLoadTemplate(uint32 Index);
 
 ////////////////////////////////////////////////////////////
+/// Register a mapping for script templating
+////////////////////////////////////////////////////////////
+void GuiParserRegisterMap(uint32 Index, WindowParserMapFunc MapFunction);
+
+////////////////////////////////////////////////////////////
+/// Load a template or change it if there are one
+////////////////////////////////////////////////////////////
+bool GuiParserLoadTemplate(uint32 Index);
+
+////////////////////////////////////////////////////////////
 /// Load all windows
 ////////////////////////////////////////////////////////////
 bool GuiParserLoadWindows();
 
-#endif // GUI_WINDOWPARSER_H
+#endif // GUI_WINDOW_PARSER_H

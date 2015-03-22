@@ -26,12 +26,14 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Gui/TextBox.h>
-#include <Gui/Clipboard.h>
-#include <Graphics/TextureRender.h>
-#include <Graphics/Font.h>
-#include <System/IOHelper.h>
 #include <System/Memory/General.h>
+#include <System/IOHelper.h>
+
+#include <Graphics/Font.h>
+#include <Graphics/TextureRender.h>
+
+#include <Gui/Clipboard.h>
+#include <Gui/Widget.h>
 
 ////////////////////////////////////////////////////////////
 // Create a textbox
@@ -92,6 +94,31 @@ struct GuiWidget * GuiTextBoxCreateDefault()
 	}
 
 	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+// Clears the textbox (not erase it!!)
+////////////////////////////////////////////////////////////
+void GuiTextBoxClear(struct GuiWidget * Widget)
+{
+	struct GuiTextBox * TextBox = &Widget->Attributes.TextBox;
+
+	TextBox->SelectionPos	= GUI_TEXTBOX_NOT_SELECTED;
+	TextBox->CurrentPos		= 0;
+	TextBox->StartOffset	= 0;
+}
+
+////////////////////////////////////////////////////////////
+// Erase the textbox
+////////////////////////////////////////////////////////////
+void GuiTextBoxErase(struct GuiWidget * Widget)
+{
+	// Clear text box
+	GuiTextBoxClear(Widget);
+
+	// Clear widget text
+	Widget->Text[0] = NULLCHAR;
+	Widget->Length = 0;
 }
 
 ////////////////////////////////////////////////////////////
@@ -217,25 +244,25 @@ void GuiTextBoxAddChar(struct GuiWidget * Widget, int8 Char)
 {
 	struct GuiTextBox * TextBox = &Widget->Attributes.TextBox;
 
-	if (Widget->Length == GUI_TEXTBOX_LENGTH)
-		return;
-
-	if (TextBox->CurrentPos != Widget->Length)
+	if (Widget->Length < GUI_TEXTBOX_LENGTH)
 	{
-		uint32 i;
-		for (i = (Widget->Length - 1); i > TextBox->CurrentPos; i--)
+		if (TextBox->CurrentPos != Widget->Length)
 		{
-			Widget->Text[i+1] = Widget->Text[i];
+			uint32 i;
+			for (i = (Widget->Length - 1); i > TextBox->CurrentPos; i--)
+			{
+				Widget->Text[i+1] = Widget->Text[i];
+			}
 		}
+
+		Widget->Text[TextBox->CurrentPos] = Char;
+		Widget->Length++;
+		Widget->Text[Widget->Length] = NULLCHAR;
+		TextBox->CurrentPos++;
+
+		if ( ((TextBox->CurrentPos * (Widget->FontSize - 1))) > (uint32)Widget->Width )
+			TextBox->StartOffset++;
 	}
-
-	Widget->Text[TextBox->CurrentPos] = Char;
-	Widget->Length++;
-	Widget->Text[Widget->Length] = NULLCHAR;
-	TextBox->CurrentPos++;
-
-	if ( ((TextBox->CurrentPos * (Widget->FontSize - 1))) > (uint32)Widget->Width )
-		TextBox->StartOffset++;
 }
 
 ////////////////////////////////////////////////////////////

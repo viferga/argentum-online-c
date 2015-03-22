@@ -48,7 +48,7 @@ struct UserData
 	Mutex					MutexData;				///< User mutex
 	struct ConnectionData	Connection;				///< User connection data
 	struct AccountData		Account;				///< Account associated to the user
-	struct CharacterData	Character;				///< Character associated to the user
+	struct CharacterData *	Character;				///< Character associated to the user
 
 	struct UserData *		Next;					///< Next user data
 	struct UserData *		Previous;				///< Previous user data
@@ -68,9 +68,14 @@ struct UserListData
 struct UserData * UserCreate();
 
 ////////////////////////////////////////////////////////////
-/// User protocol parser
+/// Get character from user
 ////////////////////////////////////////////////////////////
 void UserParseData(void * User);
+
+////////////////////////////////////////////////////////////
+/// User protocol parser
+////////////////////////////////////////////////////////////
+struct CharacterData * UserGetCharacter(struct UserData * User);
 
 ////////////////////////////////////////////////////////////
 /// Initialize users data
@@ -106,5 +111,18 @@ bool UsersContain(struct UserData * User);
 /// Wait the thread until the user isn't removed
 ////////////////////////////////////////////////////////////
 void UsersWaitUntilRemoved(struct UserData * User);
+
+////////////////////////////////////////////////////////////
+/// Broadcast a message to all users
+///		@Packet: First byte to packet structure reinterpreted
+///	
+///	todo: this has to be implemented in protocol
+////////////////////////////////////////////////////////////
+void UsersBroadcastMessage(struct PacketHeader * Packet);
+
+////////////////////////////////////////////////////////////
+/// Move the character of user
+////////////////////////////////////////////////////////////
+bool UserCharacterMove(struct UserData * User, uint8 Key, bool Pressed);
 
 #endif // GAME_USER_H

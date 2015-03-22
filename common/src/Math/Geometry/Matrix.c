@@ -95,6 +95,45 @@ void Matrix4fVertor3fMultiply(struct Vector3f * VertOut, struct Matrix4f * Matri
 	VertOut->z = Vert->x * Matrix->m[2][0] + Vert->y * Matrix->m[2][1] + Vert->z * Matrix->m[2][2] + Matrix->m[2][3];
 }
 
+void Matrix3fRotationVector(struct Matrix3f * Matrix, struct Vector3f * Vector, float Radians)
+{
+	// Based on Mesa OpenGL code
+
+	float InvLength, Sin, Cos, InvCos;
+	float vx, vy, vz, xx, yy, zz, xy, yz, zx, xs, ys, zs;
+	
+	Sin = (float)sin(Radians);
+	Cos = (float)cos(Radians);
+
+	InvLength = 1.0f / Vector3fLength(Vector);
+
+	vx = Vector->x * InvLength;
+	vy = Vector->y * InvLength;
+	vz = Vector->z * InvLength;
+	xx = vx * vx;
+	yy = vy * vy;
+	zz = vz * vz;
+	xy = vx * vy;
+	yz = vy * vz;
+	zx = vz * vx;
+	xs = vx * Sin;
+	ys = vy * Sin;
+	zs = vz * Sin;
+	InvCos = 1.0f - Cos;
+
+	Matrix->m[0][0] = (InvCos * xx) + Cos;
+	Matrix->m[1][0] = (InvCos * xy) - zs;
+	Matrix->m[2][0] = (InvCos * zx) + ys;
+
+	Matrix->m[0][1] = (InvCos * xy) + zs;
+	Matrix->m[1][1] = (InvCos * yy) + Cos;
+	Matrix->m[2][1] = (InvCos * yz) - xs;
+
+	Matrix->m[0][2] = (InvCos * zx) - ys;
+	Matrix->m[1][2] = (InvCos * yz) + xs;
+	Matrix->m[2][2] = (InvCos * zz) + Cos;
+}
+
 void Matrix4fRotateAngle(struct Matrix4f * Matrix, float Angle, uint32 Axis)
 {
 	float AngleCos = (float)cos(Angle);
@@ -284,6 +323,20 @@ struct Matrix4f * Matrix4fLoadView(struct Matrix4f * Matrix, struct Vector3f * F
 	Matrix->m[3][3] = 1.0f;
 
 	return Matrix;
+}
+
+void Vector3fRotateAxis(struct Vector3f * Axis, struct Vector3f * Target, float Radians)
+{
+	struct Matrix3f Matrix;
+	struct Vector3f OriginTarget;
+
+	Vector3fCopy(&OriginTarget, Target);
+
+	Matrix3fRotationVector(&Matrix, Axis, Radians);
+
+	Target->x = OriginTarget.x * Matrix.m[0][0] + OriginTarget.y * Matrix.m[1][0] + OriginTarget.z * Matrix.m[2][0];
+	Target->y = OriginTarget.x * Matrix.m[0][1] + OriginTarget.y * Matrix.m[1][1] + OriginTarget.z * Matrix.m[2][1];
+	Target->z = OriginTarget.x * Matrix.m[0][2] + OriginTarget.y * Matrix.m[1][2] + OriginTarget.z * Matrix.m[2][2];
 }
 
 /*

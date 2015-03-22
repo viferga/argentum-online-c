@@ -26,57 +26,45 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Graphics/Device.h>
-#include <Graphics/StatesManager.h>
-#include <Graphics/MatrixStack.h>
-#include <System/Error.h>
-#include <System/IOHelper.h>
 #include <System/Memory/General.h>
+#include <System/IOHelper.h>
+#include <System/Error.h>
+#include <Graphics/Device.h>
 
 ////////////////////////////////////////////////////////////
-// Definitions
+// Member data
 ////////////////////////////////////////////////////////////
-#if PLATFORM_TYPE == PLATFORM_WINDOWS
-#	include <windows.h>
-	typedef HMODULE DeviceLibraryHandle;
-#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
-#	include <dlfcn.h>
-	typedef void* DeviceLibraryHandle;
-#elif PLATFORM_TYPE == PLATFORM_MACOS
-#	include <Carbon/Carbon.h>
-	typedef struct {
-		CFBundleRef Bundle;
-		CFURLRef	BundleURL;
-	} DeviceLibraryHandle;
-#else
-	typedef int8 DeviceLibraryHandle;
-#endif
+struct DeviceType DeviceDefault;
 
-////////////////////////////////////////////////////////////
-// Member Data
-////////////////////////////////////////////////////////////
-struct DeviceInfoType	DeviceInfoImpl;
-struct DeviceExtType	DeviceExtImpl;
-DeviceLibraryHandle		LibHandle;
-struct StatesStack		StatesManager;
-struct MatrixStack *	MatrixRenderStack = NULL;
-struct VideoMode *		VideoModePtr = NULL;
+struct DeviceType * DeviceGet()
+{
+	return &DeviceDefault;
+}
 
-#if PLATFORM_TYPE == PLATFORM_WINDOWS
+struct DeviceInfoType * DeviceGetInfo()
+{
+	return &DeviceDefault.Info;
+}
 
-////////////////////////////////////////////////////////////
-// Internal Data
-////////////////////////////////////////////////////////////
-HGLRC DeviceGLContext = NULL;	///< OpenGL rendering context associated to the HDC
+struct DeviceExtensionType * DeviceGetExt()
+{
+	return &DeviceDefault.Extensions;
+}
+
+DeviceTypeImpl * DeviceGetImpl()
+{
+	return &DeviceDefault.Impl;
+}
 
 ////////////////////////////////////////////////////////////
 /// Initialize current device (loads extensions and context)
 ////////////////////////////////////////////////////////////
-void DeviceCreate(ContextType Target, struct VideoMode * Mode, struct WindowSettings * Params)
+void DeviceCreate(struct DeviceType * Device, struct VideoMode * Mode, struct WindowSettings * Params)
 {
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 	int BestFormat, Color, Score;
 	PIXELFORMATDESCRIPTOR ActualFormat;
-	HGLRC CurrentContext;
+	GLContextType CurrentContext;
 
     // Let's find a suitable pixel format -- first try with antialiasing
     BestFormat = 0;
@@ -98,7 +86,7 @@ void DeviceCreate(ContextType Target, struct VideoMode * Mode, struct WindowSett
         int   Formats[128];
 	    UINT  NbFormats;
 	    float FloatAttributes[] = {0, 0};
-	    bool  IsValid = DeviceExtImpl.wglChoosePixelFormatARB(Target, IntAttributes, FloatAttributes, sizeof(Formats) / sizeof(*Formats), Formats, &NbFormats) != 0;
+	    bool  IsValid = Device->Extensions.wglChoosePixelFormatARB(Device->Context, IntAttributes, FloatAttributes, sizeof(Formats) / sizeof(*Formats), Formats, &NbFormats) != 0;
         if (!IsValid || (NbFormats == 0))
         {
             if (Params->AntialiasingLevel > 2)
@@ -107,7 +95,7 @@ void DeviceCreate(ContextType Target, struct VideoMode * Mode, struct WindowSett
 				MessageError("CreateContext", "Failed to find a pixel format supporting %u antialiasing levels ; trying with 2 levels.", Params->AntialiasingLevel);
 
                 Params->AntialiasingLevel = IntAttributes[1] = 2;
-	            IsValid = DeviceExtImpl.wglChoosePixelFormatARB(Target, IntAttributes, FloatAttributes, sizeof(Formats) / sizeof(*Formats), Formats, &NbFormats) != 0;
+				IsValid = Device->Extensions.wglChoosePixelFormatARB(Device->Context, IntAttributes, FloatAttributes, sizeof(Formats) / sizeof(*Formats), Formats, &NbFormats) != 0;
             }
 
             if (!IsValid || (NbFormats == 0))
@@ -129,7 +117,7 @@ void DeviceCreate(ContextType Target, struct VideoMode * Mode, struct WindowSett
                 PIXELFORMATDESCRIPTOR Attribs;
                 Attribs.nSize    = sizeof(PIXELFORMATDESCRIPTOR);
                 Attribs.nVersion = 1;
-                DescribePixelFormat(Target, Formats[i], sizeof(PIXELFORMATDESCRIPTOR), &Attribs);
+				DescribePixelFormat(Device->Context, Formats[i], sizeof(PIXELFORMATDESCRIPTOR), &Attribs);
 
                 // Evaluate the current configuration
                 Color = Attribs.cRedBits + Attribs.cGreenBits + Attribs.cBlueBits + Attribs.cAlphaBits;
@@ -162,7 +150,7 @@ void DeviceCreate(ContextType Target, struct VideoMode * Mode, struct WindowSett
         PixelDescriptor.cStencilBits = (BYTE)(Params->StencilBits);
 
         // Get the pixel format that best matches our requirements
-        BestFormat = ChoosePixelFormat(Target, &PixelDescriptor);
+		BestFormat = ChoosePixelFormat(Device->Context, &PixelDescriptor);
         if (BestFormat == 0)
         {
             MessageError("CreateContext", "Failed to find a suitable pixel format for device context -- cannot create OpenGL context.");
@@ -173,20 +161,21 @@ void DeviceCreate(ContextType Target, struct VideoMode * Mode, struct WindowSett
     // Extract the depth and stencil bits from the chosen format
     ActualFormat.nSize    = sizeof(PIXELFORMATDESCRIPTOR);
     ActualFormat.nVersion = 1;
-    DescribePixelFormat(Target, BestFormat, sizeof(PIXELFORMATDESCRIPTOR), &ActualFormat);
+	DescribePixelFormat(Device->Context, BestFormat, sizeof(PIXELFORMATDESCRIPTOR), &ActualFormat);
     Params->DepthBits   = ActualFormat.cDepthBits;
     Params->StencilBits = ActualFormat.cStencilBits;
 
     // Set the chosen pixel format
-    if (!SetPixelFormat(Target, BestFormat, &ActualFormat))
+	if (!SetPixelFormat(Device->Context, BestFormat, &ActualFormat))
     {
         MessageError("CreateContext", "Failed to set pixel format for device context -- cannot create OpenGL context.");
         return;
     }
 
     // Create the OpenGL context from the device context
-    DeviceGLContext = wglCreateContext(Target);
-    if (DeviceGLContext == NULL)
+	Device->GLContext = wglCreateContext(Device->Context);
+
+	if (Device->GLContext == NULL)
     {
         MessageError("CreateContext", "Failed to create an OpenGL context for this window.");
         return;
@@ -194,103 +183,143 @@ void DeviceCreate(ContextType Target, struct VideoMode * Mode, struct WindowSett
 
     // Share display lists with other contexts
     CurrentContext = wglGetCurrentContext();
+
     if (CurrentContext)
-        wglShareLists(CurrentContext, DeviceGLContext);
+		wglShareLists(CurrentContext, Device->GLContext);
 
     // Activate the context
-    DeviceSetRenderTarget(Target);
+    DeviceSetRenderTarget(Device);
 
     // Enable multisampling
     if (Params->AntialiasingLevel > 0)
         glEnable(GL_MULTISAMPLE_ARB);
 
 	// Update video mode
-	VideoModePtr = Mode;
+	Device->VideoModePtr = Mode;
+
+#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
+
+#else
+
+#endif
 
 	// Initialize device
-	DeviceInitialize();
+	DeviceInitialize(Device);
 }
 
 ////////////////////////////////////////////////////////////
 /// Destroy current device (delete extensions and context)
 ////////////////////////////////////////////////////////////
-void DeviceDestroy()
+void DeviceDestroy(struct DeviceType * Device)
 {
 	// Destroy render stack
-	StackDestroy(MatrixRenderStack);
+	StackDestroy(Device->MatrixRenderStack);
 
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 	// Destroy device context
-	if (DeviceGLContext)
+	if (Device->GLContext)
 	{
-		wglDeleteContext(DeviceGLContext);
-		DeviceGLContext = NULL;
+		wglDeleteContext(Device->GLContext);
+		Device->GLContext = NULL;
 	}
 
-	// Deallocate extensions
-	MemoryDeallocate(DeviceInfoImpl.Extensions);
-}
+#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
 
-////////////////////////////////////////////////////////////
-/// Check if the current context is created
-////////////////////////////////////////////////////////////
-bool DeviceContextValid()
-{
-	return (DeviceGLContext != NULL);
-}
+#else
 
-////////////////////////////////////////////////////////////
-/// Check if there's an active context on the current thread
-////////////////////////////////////////////////////////////
-bool DeviceContextActive()
-{
-    return (wglGetCurrentContext() != NULL);
+#endif
 }
-
-////////////////////////////////////////////////////////////
-/// Enable / disable vertical synchronization
-////////////////////////////////////////////////////////////
-void DeviceUseVerticalSync(bool Enabled)
-{
-    DeviceExtImpl.wglSwapIntervalEXT(Enabled ? 1 : 0);
-}
-
-////////////////////////////////////////////////////////////
-/// Set the render context associated to window context
-////////////////////////////////////////////////////////////
-void DeviceSetRenderTarget(ContextType Target)
-{
-	if (Target != NULL)
-	{
-		if (wglGetCurrentContext() != DeviceGLContext)
-		{
-			wglMakeCurrent(Target, DeviceGLContext);
-		}
-	}
-	else
-	{
-        if (wglGetCurrentContext() == DeviceGLContext)
-            wglMakeCurrent(NULL, NULL);
-	}
-}
-
-#endif // WIN32
 
 ////////////////////////////////////////////////////////////
 /// Reset current device
 ////////////////////////////////////////////////////////////
-void DeviceReset()
+void DeviceReset(struct DeviceType * Device)
 {
-	// Reset the current viewport
-	glViewport(0, 0, VideoModePtr->Width, VideoModePtr->Height);
+	// Reset the current view port
+    glViewport(0, 0, Device->VideoModePtr->Width, Device->VideoModePtr->Height);
+}
+
+////////////////////////////////////////////////////////////
+/// Configure device states for rendering
+////////////////////////////////////////////////////////////
+bool DeviceInitialize(struct DeviceType * Device)
+{
+	// Get library and device information
+	Device->Info.Features.Vendor = (char*)glGetString(GL_VENDOR);
+	Device->Info.Features.Renderer = (char*)glGetString(GL_RENDERER);
+	Device->Info.Features.Version = (char*)glGetString(GL_VERSION);
+	Device->Info.Features.ShaderVersion = (char*)glGetString(GL_SHADING_LANGUAGE_VERSION);
+
+	// Load device extensions
+	DeviceLoadExtensions(Device);
+
+	// Get extension strings
+	DeviceGetExtensionString(Device);
+
+	if (!Device->Info.Features.Vendor || !Device->Info.Features.Renderer ||
+		!Device->Info.Features.Version || !Device->Info.Features.ShaderVersion ||
+		!Device->Info.Extensions)
+	{
+		// Error
+		return false;
+	}
+
+	// Get bits info
+	glGetIntegerv(GL_RED_BITS, &Device->Info.Bits.Red);
+	glGetIntegerv(GL_GREEN_BITS, &Device->Info.Bits.Green);
+	glGetIntegerv(GL_BLUE_BITS, &Device->Info.Bits.Blue);
+	glGetIntegerv(GL_ALPHA_BITS, &Device->Info.Bits.Alpha);
+	glGetIntegerv(GL_DEPTH_BITS, &Device->Info.Bits.Depth);
+	glGetIntegerv(GL_STENCIL_BITS, &Device->Info.Bits.Stencil);
+
+	// Get max number of clipping planes
+	glGetIntegerv(GL_MAX_CLIP_PLANES, &Device->Info.Stack.ClipPlanes);
+
+	// Get max modelview and projection matrix stacks
+	glGetIntegerv(GL_MAX_MODELVIEW_STACK_DEPTH, &Device->Info.Stack.ModelView);
+	glGetIntegerv(GL_MAX_PROJECTION_STACK_DEPTH, &Device->Info.Stack.Projection);
+	glGetIntegerv(GL_MAX_ATTRIB_STACK_DEPTH, &Device->Info.Stack.Attrib);
+
+	// Get max texture stacks
+	glGetIntegerv(GL_MAX_TEXTURE_STACK_DEPTH, &Device->Info.Stack.Texture);
+
+	// Get max number of lights, texture units, texture size and tessellation info
+	glGetIntegerv(GL_MAX_LIGHTS, &Device->Info.Limits.Lights);
+	glGetIntegerv(GL_MAX_TEXTURES_UNITS_ARB, &Device->Info.Limits.Units);
+	glGetIntegerv(GL_MAX_TEXTURE_SIZE, &Device->Info.Limits.Texture);
+	glGetIntegerv(GL_MAX_TESS_GEN_LEVEL, &Device->Info.Limits.Tessellation);
+	glGetIntegerv(GL_MAX_PATCH_VERTICES, &Device->Info.Limits.PatchVertices);
+
+	// Shade model
+	glShadeModel(GL_SMOOTH); // GL_FLAT
+
+	// Set perspective calculations
+	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_FASTEST);
+
+	// Print features
+#if COMPILE_TYPE == DEBUG_MODE
+	DevicePrintFeatures(Device);
+#endif
+
+	// Initialize states manager
+	StatesManagerInitialize(&Device->StatesManager);
+
+	// Initialize matrix stack
+	if (!Device->MatrixRenderStack)
+	{
+		Device->MatrixRenderStack = StackCreate(MATRIX_STACK_DEFAULT_SIZE);
+	}
+
+	return true;
 }
 
 ////////////////////////////////////////////////////////////
 /// Clear current device
 ////////////////////////////////////////////////////////////
-void DeviceClear(bool Depth, bool Stencil)
+void DeviceClear(struct DeviceType * Device, bool Depth, bool Stencil)
 {
 	// Reset device first
-	DeviceReset();
+	DeviceReset(Device);
 
 	// Clear device
 	if (Depth == true)
@@ -311,6 +340,73 @@ void DeviceClear(bool Depth, bool Stencil)
 }
 
 ////////////////////////////////////////////////////////////
+/// Check if the current context is created
+////////////////////////////////////////////////////////////
+bool DeviceContextValid(struct DeviceType * Device)
+{
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
+	return (Device->GLContext != NULL);
+#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
+
+#else
+    return false;
+#endif
+}
+
+////////////////////////////////////////////////////////////
+/// Check if there's an active context on the current thread
+////////////////////////////////////////////////////////////
+bool DeviceContextActive(struct DeviceType * Device)
+{
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
+    return (wglGetCurrentContext() != NULL);
+#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
+
+#else
+    return false;
+#endif
+}
+
+////////////////////////////////////////////////////////////
+/// Enable / disable vertical synchronization
+////////////////////////////////////////////////////////////
+void DeviceUseVerticalSync(struct DeviceType * Device, bool Enabled)
+{
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
+	Device->Extensions.wglSwapIntervalEXT(Enabled ? 1 : 0);
+#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
+
+#else
+
+#endif
+}
+
+////////////////////////////////////////////////////////////
+/// Set the render context associated to window context
+////////////////////////////////////////////////////////////
+void DeviceSetRenderTarget(struct DeviceType * Device)
+{
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
+	if (Device->Context != NULL)
+	{
+		if (wglGetCurrentContext() != Device->GLContext)
+		{
+			wglMakeCurrent(Device->Context, Device->GLContext);
+		}
+	}
+	else
+	{
+		if (wglGetCurrentContext() == Device->GLContext)
+            wglMakeCurrent(NULL, NULL);
+	}
+#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
+
+#else
+
+#endif
+}
+
+////////////////////////////////////////////////////////////
 // Return binding constant associated to the texture target
 ////////////////////////////////////////////////////////////
 uint32 DeviceBindingConst(uint32 Target)
@@ -325,7 +421,11 @@ uint32 DeviceBindingConst(uint32 Target)
 
 		case GL_TEXTURE_3D :
 			return GL_TEXTURE_BINDING_3D;
-/*
+
+		case GL_TEXTURE_CUBE_MAP:
+			return GL_TEXTURE_BINDING_CUBE_MAP;
+
+#if 0 // not supported already
 		case GL_TEXTURE_1D_ARRAY :
 			return GL_TEXTURE_BINDING_1D_ARRAY;
 
@@ -338,9 +438,6 @@ uint32 DeviceBindingConst(uint32 Target)
 		case GL_TEXTURE_BUFFER :
 			return GL_TEXTURE_BINDING_BUFFER;
 
-		case GL_TEXTURE_CUBE_MAP :
-			return GL_TEXTURE_BINDING_CUBE_MAP;
-
 		case GL_TEXTURE_CUBE_MAP_ARRAY :
 			return GL_TEXTURE_BINDING_CUBE_MAP_ARRAY;
 
@@ -349,7 +446,7 @@ uint32 DeviceBindingConst(uint32 Target)
 
 		case GL_TEXTURE_2D_MULTISAMPLE_ARRAY :
 			return GL_TEXTURE_BINDING_2D_MULTISAMPLE_ARRAY;
-*/
+#endif
 	}
 
 	return 0;
@@ -429,200 +526,173 @@ void DeviceCheckError(char * File, uint32 Line)
 ////////////////////////////////////////////////////////////
 // Prints graphic device and OpenGL features
 ////////////////////////////////////////////////////////////
-void DevicePrintFeatures()
+void DevicePrintFeatures(struct DeviceType * Device)
 {
 	printf("Vendor:         %s\nRenderer: 	%s\nOpenGL Version: %s\nGLSL Version:	%s\nExtensions:	%s\n",
-		DeviceInfoImpl.Features.Vendor, DeviceInfoImpl.Features.Renderer, DeviceInfoImpl.Features.Version,
-			DeviceInfoImpl.Features.ShaderVersion, DeviceInfoImpl.Extensions);
+		Device->Info.Features.Vendor, Device->Info.Features.Renderer, Device->Info.Features.Version,
+			Device->Info.Features.ShaderVersion, Device->Info.Extensions);
 }
 
-
-////////////////////////////////////////////////////////////
-// Access to Device Info structure
-////////////////////////////////////////////////////////////
-struct DeviceInfoType * DeviceGetInfo()
+void DeviceExtensionStringAppend(struct DeviceType * Device, char * Extensions)
 {
-	return &DeviceInfoImpl;
+	uint32 CurrentLength = strlen(Device->Info.Extensions);
+	uint32 AppendLength = strlen(Extensions);
+	uint32 TotalLength = CurrentLength + AppendLength;
+
+	if (TotalLength < DEVICE_EXTENSION_STRING_SIZE)
+	{
+		strncpy(&Device->Info.Extensions[CurrentLength], Extensions, AppendLength);
+
+		Device->Info.Extensions[TotalLength] = NULLCHAR;
+	}
 }
 
 ////////////////////////////////////////////////////////////
-/// Configure device states for rendering
+/// Get string containing all API extensions
 ////////////////////////////////////////////////////////////
-bool DeviceInitialize()
+void DeviceGetExtensionString(struct DeviceType * Device)
 {
-	// Get library and device information
-	DeviceInfoImpl.Features.Vendor			= (char*)glGetString(GL_VENDOR);
-	DeviceInfoImpl.Features.Renderer		= (char*)glGetString(GL_RENDERER);
-	DeviceInfoImpl.Features.Version			= (char*)glGetString(GL_VERSION);
-	DeviceInfoImpl.Features.ShaderVersion	= (char*)glGetString(GL_SHADING_LANGUAGE_VERSION);
+	Device->Info.Extensions[0] = NULLCHAR;
 
-	{
-		char * DevExt = (char*)glGetString(GL_EXTENSIONS);
-		char * DevExtImpl = (char*)((PFNWGLGETEXTENSIONSSTRINGEXTPROC)DeviceGetExtension("wglGetExtensionsStringEXT"))();
-		uint32 DevExtSize = strlen(DevExt);
-		uint32 ExtStrSize = DevExtSize + strlen(DevExtImpl);
-		DeviceInfoImpl.Extensions = MemoryAllocate(ExtStrSize + 1);
+	// Check render system
+#	if DEVICE_SYSTEM_TYPE == DEVICE_SYSTEM_OPENGL
 
-		strcpy(DeviceInfoImpl.Extensions, DevExt);
-		strcpy(&DeviceInfoImpl.Extensions[DevExtSize], DevExtImpl);
-		DeviceInfoImpl.Extensions[ExtStrSize - 1] = NULLCHAR;
-	}
+		// Get render system extensions depending on version
+#		if RENDER_SYSTEM_TYPE == RENDER_SYSTEM_GL1 || RENDER_SYSTEM_TYPE == RENDER_SYSTEM_GL2
+			DeviceExtensionStringAppend(Device, (char*)glGetString(GL_EXTENSIONS));
+#		elif RENDER_SYSTEM_TYPE == RENDER_SYSTEM_GL3 || RENDER_SYSTEM_TYPE == RENDER_SYSTEM_GL4
+			uint32 ExtensionSize = glGetIntegerv(GL__NUM_EXTENSIONS);
+			uint32 i;
 
+			for (i = 0; i < ExtensionSize; ++i)
+			{
+				DeviceExtensionStringAppend(Device, (char*)glGetStringi(GL_EXTENSIONS, i));
+			}
+#		endif
 
-	if (!DeviceInfoImpl.Features.Vendor	|| !DeviceInfoImpl.Features.Renderer ||
-		!DeviceInfoImpl.Features.Version || !DeviceInfoImpl.Features.ShaderVersion ||
-		!DeviceInfoImpl.Extensions)
-	{
-		// Error
-		return false;
-	}
+		// Get platform specific extensions
+#		if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
+			DeviceExtensionStringAppend(Device, (char*)((PFNWGLGETEXTENSIONSSTRINGEXTPROC)DeviceGetExtension(Device, "wglGetExtensionsStringEXT"))());
+#		elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_BSD
+			DeviceExtensionStringAppend(Device, (char*)glXQueryExtensionsString(Device->Context, Device->Impl.Screen));
+#		endif
 
-	// Get bits info
-	glGetIntegerv(GL_RED_BITS,		&DeviceInfoImpl.Bits.Red);
-    glGetIntegerv(GL_GREEN_BITS,	&DeviceInfoImpl.Bits.Green);
-    glGetIntegerv(GL_BLUE_BITS,		&DeviceInfoImpl.Bits.Blue);
-    glGetIntegerv(GL_ALPHA_BITS,	&DeviceInfoImpl.Bits.Alpha);
-    glGetIntegerv(GL_DEPTH_BITS,	&DeviceInfoImpl.Bits.Depth);
-	glGetIntegerv(GL_STENCIL_BITS,	&DeviceInfoImpl.Bits.Stencil);
+#	endif
 
-    // Get max number of clipping planes
-	glGetIntegerv(GL_MAX_CLIP_PLANES, &DeviceInfoImpl.Stack.ClipPlanes);
+}
 
-    // Get max modelview and projection matrix stacks
-	glGetIntegerv(GL_MAX_MODELVIEW_STACK_DEPTH, &DeviceInfoImpl.Stack.ModelView);
-	glGetIntegerv(GL_MAX_PROJECTION_STACK_DEPTH, &DeviceInfoImpl.Stack.Projection);
-	glGetIntegerv(GL_MAX_ATTRIB_STACK_DEPTH, &DeviceInfoImpl.Stack.Attrib);
+bool DeviceLoadLibrary(struct DeviceType * Device)
+{
+#	if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
+	Device->LibraryHandle = LoadLibraryA("opengl32.dll");
+#	elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
+	Device->LibraryHandle = dlopen("libGL.so.1", RTLD_LAZY | RTLD_GLOBAL);
+#	elif PLATFORM_TYPE == PLATFORM_MACOS
+	Device->LibraryHandle.BundleURL = CFURLCreateWithFileSystemPath(kCFAllocatorDefault,
+		CFSTR("/System/Library/Frameworks/OpenGL.framework"),
+		kCFURLPOSIXPathStyle, true);
+	Device->LibraryHandle.Bundle = CFBundleCreate(kCFAllocatorDefault, Device->LibraryHandle.BundleURL);
+#	endif
 
-    // Get max texture stacks
-	glGetIntegerv(GL_MAX_TEXTURE_STACK_DEPTH, &DeviceInfoImpl.Stack.Texture);
+	return (Device->LibraryHandle != NULL);
+}
 
-	// Get max number of lights, texture units, texture size and tessellation info
-	glGetIntegerv(GL_MAX_LIGHTS, &DeviceInfoImpl.Limits.Lights);
-	glGetIntegerv(GL_MAX_TEXTURES_UNITS_ARB, &DeviceInfoImpl.Limits.Units);
-	glGetIntegerv(GL_MAX_TEXTURE_SIZE, &DeviceInfoImpl.Limits.Texture);
-	glGetIntegerv(GL_MAX_TESS_GEN_LEVEL, &DeviceInfoImpl.Limits.Tessellation);
-	glGetIntegerv(GL_MAX_PATCH_VERTICES, &DeviceInfoImpl.Limits.PatchVertices);
-
-	// Shade model
-	glShadeModel(GL_SMOOTH); // GL_FLAT
-
-	// Set perspective calculations
-	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_FASTEST);
-
-	// Print features
-	#if COMPILE_TYPE == DEBUG_MODE
-		DevicePrintFeatures();
-	#endif
-
-	// Load device extensions
-	DeviceLoadExtensions();
-
-	// Initialize states manager
-	StatesManagerInitialize(&StatesManager);
-
-	// Initialize matrix stack
-	if (!MatrixRenderStack)
-	{
-		MatrixRenderStack = StackCreate(MATRIX_STACK_DEFAULT_SIZE);
-	}
-
-	return true;
+void DeviceDestroyLibrary(struct DeviceType * Device)
+{
+#	if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
+	FreeLibrary(Device->LibraryHandle);
+#	elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
+	dlclose(Device->LibraryHandle);
+#	elif PLATFORM_TYPE == PLATFORM_MACOS
+	CFRelease(Device->LibraryHandle.Bundle);
+	CFRelease(Device->LibraryHandle.BundleURL);
+#	endif
 }
 
 ////////////////////////////////////////////////////////////
 /// Load the device extension pointers
 ////////////////////////////////////////////////////////////
-void DeviceLoadExtensions()
+void DeviceLoadExtensions(struct DeviceType * Device)
 {
 	// Get supported extensions
-	DeviceInfoImpl.Support.TextureNPOT		= DeviceCheckExtension("GL_ARB_texture_non_power_of_two");
-	DeviceInfoImpl.Support.VBO				= DeviceCheckExtension("GL_ARB_vertex_buffer_object");
-	DeviceInfoImpl.Support.EdgeClamp 		= DeviceCheckExtension("GL_EXT_texture_edge_clamp");
-	DeviceInfoImpl.Support.TextureCombine	= DeviceCheckExtension("GL_ARB_texture_env_combine");
-	DeviceInfoImpl.Support.CVA				= DeviceCheckExtension("GL_EXT_compiled_vertex_array");
-	DeviceInfoImpl.Support.VARFence			= DeviceCheckExtension("GL_NV_vertex_array_range") && DeviceCheckExtension("GL_NV_Fence");
-	DeviceInfoImpl.Support.PBuffer 			= DeviceCheckExtension("WGL_ARB_pixel_format") && DeviceCheckExtension("WGL_ARB_pbuffer");
-	DeviceInfoImpl.Support.MakeCurrentRead	= DeviceCheckExtension("WGL_ARB_make_current_read");
+	Device->Info.Support.TextureNPOT		= DeviceCheckExtension(Device, "GL_ARB_texture_non_power_of_two");
+	Device->Info.Support.VBO				= DeviceCheckExtension(Device, "GL_ARB_vertex_buffer_object");
+	Device->Info.Support.EdgeClamp			= DeviceCheckExtension(Device, "GL_EXT_texture_edge_clamp");
+	Device->Info.Support.TextureCombine		= DeviceCheckExtension(Device, "GL_ARB_texture_env_combine");
+	Device->Info.Support.CVA				= DeviceCheckExtension(Device, "GL_EXT_compiled_vertex_array");
+	Device->Info.Support.VARFence			= DeviceCheckExtension(Device, "GL_NV_vertex_array_range") && DeviceCheckExtension(Device, "GL_NV_Fence");
+	Device->Info.Support.PBuffer			= DeviceCheckExtension(Device, "WGL_ARB_pixel_format") && DeviceCheckExtension(Device, "WGL_ARB_pbuffer");
+	Device->Info.Support.MakeCurrentRead	= DeviceCheckExtension(Device, "WGL_ARB_make_current_read");
 
 	// Load library
-#	if PLATFORM_TYPE == PLATFORM_WINDOWS
-		LibHandle = LoadLibraryA("opengl32.dll");
-#	elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
-		LibHandle = dlopen("libGL.so.1", RTLD_LAZY | RTLD_GLOBAL);
-#	elif PLATFORM_TYPE == PLATFORM_MACOS
-		LibHandle.BundleURL = CFURLCreateWithFileSystemPath(kCFAllocatorDefault,
-								CFSTR("/System/Library/Frameworks/OpenGL.framework"),
-								kCFURLPOSIXPathStyle, true);
-		LibHandle.Bundle	  = CFBundleCreate(kCFAllocatorDefault, LibHandle.BundleURL);
+	if (DeviceLoadLibrary(Device))
+	{
+		// Initialize extension pointers
 
-		if (LibHandle == NULL)
-			return false;
+#	if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
+
+		Device->Extensions.glLockArraysEXT = DeviceGetExtension(Device, "glLockArraysEXT");
+		Device->Extensions.glUnlockArraysEXT = DeviceGetExtension(Device, "glUnlockArraysEXT");
+
+		Device->Extensions.glMultiTexCoord2fARB = DeviceGetExtension(Device, "glMultiTexCoord2fARB");
+		Device->Extensions.glActiveTextureARB = DeviceGetExtension(Device, "glActiveTextureARB");
+		Device->Extensions.glClientActiveTextureARB = DeviceGetExtension(Device, "glClientActiveTextureARB");
+
+		Device->Extensions.glGenBuffersARB = DeviceGetExtension(Device, "glGenBuffersARB");
+		Device->Extensions.glBindBufferARB = DeviceGetExtension(Device, "glBindBufferARB");
+		Device->Extensions.glBufferDataARB = DeviceGetExtension(Device, "glBufferDataARB");
+		Device->Extensions.glBufferSubDataARB = DeviceGetExtension(Device, "glBufferSubDataARB");
+		Device->Extensions.glDeleteBuffersARB = DeviceGetExtension(Device, "glDeleteBuffersARB");
+		Device->Extensions.glMapBufferARB = DeviceGetExtension(Device, "glMapBufferARB");
+		Device->Extensions.glUnmapBufferARB = DeviceGetExtension(Device, "glUnmapBufferARB");
+		Device->Extensions.glVertexAttribPointerARB = DeviceGetExtension(Device, "glVertexAttribPointerARB");
+
+		Device->Extensions.wglSwapIntervalEXT = DeviceGetExtension(Device, "wglSwapIntervalEXT");
+		Device->Extensions.wglGetSwapIntervalEXT = DeviceGetExtension(Device, "wglGetSwapIntervalEXT");
+
+		Device->Extensions.wglGetPixelFormatAttribivARB = DeviceGetExtension(Device, "wglGetPixelFormatAttribivARB");
+		Device->Extensions.wglGetPixelFormatAttribfvARB = DeviceGetExtension(Device, "wglGetPixelFormatAttribfvARB");
+		Device->Extensions.wglChoosePixelFormatARB = DeviceGetExtension(Device, "wglChoosePixelFormatARB");
+
+		Device->Extensions.wglMakeContextCurrentARB = DeviceGetExtension(Device, "wglMakeContextCurrentARB");
+		Device->Extensions.wglGetCurrentReadDCARB = DeviceGetExtension(Device, "wglGetCurrentReadDCARB");
+
+		Device->Extensions.wglCreatePbufferARB = DeviceGetExtension(Device, "wglCreatePbufferARB");
+		Device->Extensions.wglGetPbufferDCARB = DeviceGetExtension(Device, "wglGetPbufferDCARB");
+		Device->Extensions.wglReleasePbufferDCARB = DeviceGetExtension(Device, "wglReleasePbufferDCARB");
+		Device->Extensions.wglDestroyPbufferARB = DeviceGetExtension(Device, "wglDestroyPbufferARB");
+		Device->Extensions.wglQueryPbufferARB = DeviceGetExtension(Device, "wglQueryPbufferARB");
+
+		Device->Extensions.glFlushVertexArrayRangeNV = DeviceGetExtension(Device, "glFlushVertexArrayRangeNV");
+		Device->Extensions.glVertexArrayRangeNV = DeviceGetExtension(Device, "glVertexArrayRangeNV");
+		Device->Extensions.wglAllocateMemoryNV = DeviceGetExtension(Device, "wglAllocateMemoryNV");
+		Device->Extensions.wglFreeMemoryNV = DeviceGetExtension(Device, "wglFreeMemoryNV");
+
+		Device->Extensions.glDeleteFencesNV = DeviceGetExtension(Device, "glDeleteFencesNV");
+		Device->Extensions.glGenFencesNV = DeviceGetExtension(Device, "glGenFencesNV");
+		Device->Extensions.glIsFenceNV = DeviceGetExtension(Device, "glIsFenceNV");
+		Device->Extensions.glTestFenceNV = DeviceGetExtension(Device, "glTestFenceNV");
+		Device->Extensions.glGetFenceivNV = DeviceGetExtension(Device, "glGetFenceivNV");
+		Device->Extensions.glFinishFenceNV = DeviceGetExtension(Device, "glFinishFenceNV");
+		Device->Extensions.glSetFenceNV = DeviceGetExtension(Device, "glSetFenceNV");
+
+#	elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
+
+#	elif PLATFORM_TYPE == PLATFORM_MACOS
+
 #	endif
 
-	// Initialize extension pointers
-	DeviceExtImpl.glLockArraysEXT = DeviceGetExtension("glLockArraysEXT");
-	DeviceExtImpl.glUnlockArraysEXT = DeviceGetExtension("glUnlockArraysEXT");
-
-	DeviceExtImpl.glMultiTexCoord2fARB = DeviceGetExtension("glMultiTexCoord2fARB");
-	DeviceExtImpl.glActiveTextureARB = DeviceGetExtension("glActiveTextureARB");
-	DeviceExtImpl.glClientActiveTextureARB = DeviceGetExtension("glClientActiveTextureARB");
-
-	DeviceExtImpl.glGenBuffersARB  = DeviceGetExtension("glGenBuffersARB");
-	DeviceExtImpl.glBindBufferARB  = DeviceGetExtension("glBindBufferARB");
-	DeviceExtImpl.glBufferDataARB  = DeviceGetExtension("glBufferDataARB");
-	DeviceExtImpl.glBufferSubDataARB  = DeviceGetExtension("glBufferSubDataARB");
-	DeviceExtImpl.glDeleteBuffersARB  = DeviceGetExtension("glDeleteBuffersARB");
-	DeviceExtImpl.glMapBufferARB  = DeviceGetExtension("glMapBufferARB");
-	DeviceExtImpl.glUnmapBufferARB  = DeviceGetExtension("glUnmapBufferARB");
-	DeviceExtImpl.glVertexAttribPointerARB  = DeviceGetExtension("glVertexAttribPointerARB");
-
-	DeviceExtImpl.wglSwapIntervalEXT = DeviceGetExtension("wglSwapIntervalEXT");
-	DeviceExtImpl.wglGetSwapIntervalEXT = DeviceGetExtension("wglGetSwapIntervalEXT");
-
-	DeviceExtImpl.wglGetPixelFormatAttribivARB = DeviceGetExtension("wglGetPixelFormatAttribivARB");
-	DeviceExtImpl.wglGetPixelFormatAttribfvARB = DeviceGetExtension("wglGetPixelFormatAttribfvARB");
-	DeviceExtImpl.wglChoosePixelFormatARB = DeviceGetExtension("wglChoosePixelFormatARB");
-
-	DeviceExtImpl.wglMakeContextCurrentARB = DeviceGetExtension("wglMakeContextCurrentARB");
-	DeviceExtImpl.wglGetCurrentReadDCARB = DeviceGetExtension("wglGetCurrentReadDCARB");
-
-	DeviceExtImpl.wglCreatePbufferARB = DeviceGetExtension("wglCreatePbufferARB");
-	DeviceExtImpl.wglGetPbufferDCARB = DeviceGetExtension("wglGetPbufferDCARB");
-	DeviceExtImpl.wglReleasePbufferDCARB = DeviceGetExtension("wglReleasePbufferDCARB");
-	DeviceExtImpl.wglDestroyPbufferARB = DeviceGetExtension("wglDestroyPbufferARB");
-	DeviceExtImpl.wglQueryPbufferARB = DeviceGetExtension("wglQueryPbufferARB");
-
-	DeviceExtImpl.glFlushVertexArrayRangeNV = DeviceGetExtension("glFlushVertexArrayRangeNV");
-	DeviceExtImpl.glVertexArrayRangeNV = DeviceGetExtension("glVertexArrayRangeNV");
-	DeviceExtImpl.wglAllocateMemoryNV = DeviceGetExtension("wglAllocateMemoryNV");
-	DeviceExtImpl.wglFreeMemoryNV = DeviceGetExtension("wglFreeMemoryNV");
-
-	DeviceExtImpl.glDeleteFencesNV = DeviceGetExtension("glDeleteFencesNV");
-	DeviceExtImpl.glGenFencesNV = DeviceGetExtension("glGenFencesNV");
-	DeviceExtImpl.glIsFenceNV = DeviceGetExtension("glIsFenceNV");
-	DeviceExtImpl.glTestFenceNV = DeviceGetExtension("glTestFenceNV");
-	DeviceExtImpl.glGetFenceivNV = DeviceGetExtension("glGetFenceivNV");
-	DeviceExtImpl.glFinishFenceNV = DeviceGetExtension("glFinishFenceNV");
-	DeviceExtImpl.glSetFenceNV = DeviceGetExtension("glSetFenceNV");
-
-
-	// Destroy library
-#	if PLATFORM_TYPE == PLATFORM_WINDOWS
-		FreeLibrary(LibHandle);
-#	elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
-		dlclose(LibHandle);
-#	elif PLATFORM_TYPE == PLATFORM_MACOS
-		CFRelease(LibHandle.Bundle);
-		CFRelease(LibHandle.BundleURL);
-#	endif
+		// Destroy library
+		DeviceDestroyLibrary(Device);
+	}
 }
 
 ////////////////////////////////////////////////////////////
 /// Check the OpenGL extensions
 ////////////////////////////////////////////////////////////
-bool DeviceCheckExtension(char * Extension)
+bool DeviceCheckExtension(struct DeviceType * Device, char * Extension)
 {
-	char * ExtensionsItr = &DeviceInfoImpl.Extensions[0];
+	char * ExtensionsItr = &Device->Info.Extensions[0];
 	char * ExtensionsEnd = ExtensionsItr + strlen(ExtensionsItr);
 	uint32 ExtensionLength = strlen(Extension);
 
@@ -642,90 +712,71 @@ bool DeviceCheckExtension(char * Extension)
 ////////////////////////////////////////////////////////////
 /// Get the process address from an extension string
 ////////////////////////////////////////////////////////////
-static void * DeviceGetExtension(char * Extension)
+void * DeviceGetExtension(struct DeviceType * Device, char * Extension)
 {
-	void * Pointer = NULL;
+	void * ExtensionPtr = NULL;
 
-#	if PLATFORM_TYPE == PLATFORM_WINDOWS
-		Pointer = wglGetProcAddress(Extension);
-		if (!Pointer)
-			Pointer = GetProcAddress(LibHandle, Extension);
+#	if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
+		ExtensionPtr = wglGetProcAddress(Extension);
+
+		if (ExtensionPtr == NULL || ExtensionPtr == (void*)0x1 || ExtensionPtr == (void*)0x2 ||
+			ExtensionPtr == (void*)0x3 || ExtensionPtr == (void*)-1)
+		{
+			ExtensionPtr = GetProcAddress(Device->LibraryHandle, Extension);
+		}
 #	elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
-		Pointer = glXGetProcAddress((const GLubyte*)Extension);
-		if (!Pointer)
-			Pointer = dlsym(LibHandle, Extension);
+		ExtensionPtr = glXGetProcAddress((const GLubyte*)Extension);
+
+		if (!ExtensionPtr)
+		{
+			ExtensionPtr = dlsym(Device->LibraryHandle, Extension);
+		}
 #	elif PLATFORM_TYPE == PLATFORM_MACOS
 		CFStringRef ExtString = CFStringCreateWithCString(kCFAllocatorDefault, Extension, kCFStringEncodingASCII);
-		Pointer = CFBundleGetFunctionPointerForName(LibHandle.Bundle, ExtString);
+		ExtensionPtr = CFBundleGetFunctionPointerForName(Device->LibraryHandle.Bundle, ExtString);
 		CFRelease(ExtString);
 #	endif
 
-	return Pointer;
+		return ExtensionPtr;
 }
 
-////////////////////////////////////////////////////////////
-/// Return extension OS specific pointer
-////////////////////////////////////////////////////////////
-struct DeviceExtType * DeviceExt()
-{
-	return &DeviceExtImpl;
-}
-
-void DeviceSetState(uint32 Mode)
+void DeviceSetState(struct DeviceType * Device, uint32 Mode)
 {
 	if (Mode & DEVICE_RENDERING_2D)
 	{
-		GLfloat Viewport[4];
-		struct Matrix4f OrthoMatrix;
-
 		// Set states
-		StatesManagerSet(&StatesManager, STATES_LIGHTING_MODE,	STATES_LIGHTING_DISABLED);
-		StatesManagerSet(&StatesManager, STATES_DEPTH_MODE,		STATES_DEPTH_DISABLED);
-		StatesManagerSet(&StatesManager, STATES_DITHER_MODE,	STATES_DITHER_DISABLED);
-		StatesManagerSet(&StatesManager, STATES_CULLFACE_MODE,	STATES_CULLFACE_DISABLED);
-		StatesManagerSet(&StatesManager, STATES_LIGHTING_MODE,	STATES_LIGHTING_DISABLED);
-		StatesManagerSet(&StatesManager, STATES_TEXTURING_MODE, STATES_TEXTURING_2D);
-		StatesManagerSet(&StatesManager, STATES_POLYGON_MODE,	STATES_POLYGON_FILL);
-		StatesManagerSet(&StatesManager, STATES_COLOR_MODE,		STATES_COLOR_ENABLED);
+		StatesManagerSet(&Device->StatesManager, STATES_LIGHTING_MODE,	STATES_LIGHTING_DISABLED);
+		StatesManagerSet(&Device->StatesManager, STATES_DEPTH_MODE, STATES_DEPTH_DISABLED);
+		StatesManagerSet(&Device->StatesManager, STATES_DITHER_MODE, STATES_DITHER_DISABLED);
+		StatesManagerSet(&Device->StatesManager, STATES_CULLFACE_MODE, STATES_CULLFACE_DISABLED);
+		StatesManagerSet(&Device->StatesManager, STATES_LIGHTING_MODE, STATES_LIGHTING_DISABLED);
+		StatesManagerSet(&Device->StatesManager, STATES_TEXTURING_MODE, STATES_TEXTURING_2D);
+		StatesManagerSet(&Device->StatesManager, STATES_POLYGON_MODE, STATES_POLYGON_FILL);
+		StatesManagerSet(&Device->StatesManager, STATES_COLOR_MODE, STATES_COLOR_ENABLED);
 
 		// Set alpha
 		if (Mode & DEVICE_RENDERING_ALPHA)
 		{
-			StatesManagerSet(&StatesManager, STATES_BLEND_MODE, STATES_BLEND_ALPHA);
+			StatesManagerSet(&Device->StatesManager, STATES_BLEND_MODE, STATES_BLEND_ALPHA);
 		}
 		else
 		{
-			StatesManagerSet(&StatesManager, STATES_BLEND_MODE, STATES_BLEND_NORMAL);
+			StatesManagerSet(&Device->StatesManager, STATES_BLEND_MODE, STATES_BLEND_NORMAL);
 		}
 
 		// Apply states
-		StatesManagerApply(&StatesManager);
-
-		// Get view port
-		glGetFloatv(GL_VIEWPORT, Viewport);
-
-		// Apply projection
-		StackPush(MatrixRenderStack);
-
-		// Calculate the projection	from viewport
-		Matrix4fLoadOrtho(&OrthoMatrix, Viewport[0], Viewport[0] + Viewport[2], Viewport[1] + Viewport[3], Viewport[1], -1.0f, 1.0f);
-
-		// Apply orthographic projection
-		StackLoadMatrix(MatrixRenderStack, &OrthoMatrix);
-
-		// Enable stack for model view
-		StackPush(MatrixRenderStack);
+		StatesManagerApply(&Device->StatesManager);
 	}
 	else if (Mode & DEVICE_RENDERING_3D)
 	{
 		// Set states
-		StatesManagerSet(&StatesManager, STATES_DEPTH_MODE,		STATES_DEPTH_ENABLED);
-		StatesManagerSet(&StatesManager, STATES_DITHER_MODE,	STATES_DITHER_ENABLED);
-		StatesManagerSet(&StatesManager, STATES_CULLFACE_MODE,	STATES_CULLFACE_ENABLED);
-		StatesManagerSet(&StatesManager, STATES_LIGHTING_MODE,	STATES_LIGHTING_ENABLED);
-		StatesManagerSet(&StatesManager, STATES_TEXTURING_MODE,	STATES_TEXTURING_2D); // STATES_TEXTURING_DISABLED
-		StatesManagerSet(&StatesManager, STATES_POLYGON_MODE,	STATES_POLYGON_FILL); // STATES_POLYGON_WIREFRAME
-		StatesManagerSet(&StatesManager, STATES_COLOR_MODE,		STATES_COLOR_ENABLED);
+		StatesManagerSet(&Device->StatesManager, STATES_DEPTH_MODE, STATES_DEPTH_ENABLED);
+		StatesManagerSet(&Device->StatesManager, STATES_DITHER_MODE, STATES_DITHER_ENABLED);
+		StatesManagerSet(&Device->StatesManager, STATES_CULLFACE_MODE, STATES_CULLFACE_ENABLED);
+		StatesManagerSet(&Device->StatesManager, STATES_LIGHTING_MODE, STATES_LIGHTING_ENABLED);
+		StatesManagerSet(&Device->StatesManager, STATES_TEXTURING_MODE, STATES_TEXTURING_2D); // STATES_TEXTURING_DISABLED
+		StatesManagerSet(&Device->StatesManager, STATES_POLYGON_MODE, STATES_POLYGON_FILL); // STATES_POLYGON_WIREFRAME
+		StatesManagerSet(&Device->StatesManager, STATES_COLOR_MODE, STATES_COLOR_ENABLED);
 
 		// Set alpha (todo)
 		if (Mode & DEVICE_RENDERING_ALPHA)
@@ -738,26 +789,66 @@ void DeviceSetState(uint32 Mode)
 			//glDisable(GL_DEPTH_ALPHA_TEST);
 		}
 
-		StatesManagerSet(&StatesManager, STATES_BLEND_MODE, STATES_BLEND_NORMAL);
+		StatesManagerSet(&Device->StatesManager, STATES_BLEND_MODE, STATES_BLEND_NORMAL);
 
 		// Apply states
-		StatesManagerApply(&StatesManager);
+		StatesManagerApply(&Device->StatesManager);
 	}
 }
 
-void DeviceBegin()
+////////////////////////////////////////////////////////////
+/// Set current matrix
+////////////////////////////////////////////////////////////
+void DeviceSetMatrix(struct DeviceType * Device, struct Matrix4f * Matrix)
 {
+	// Set current matrix
+	StackLoadMatrix(Device->MatrixRenderStack, Matrix);
+}
+
+////////////////////////////////////////////////////////////
+/// Set current matrix to orthogonal ones
+////////////////////////////////////////////////////////////
+void DeviceSetMatrixOrthogonal(struct DeviceType * Device)
+{
+	struct Matrix4f OrthoMatrix;
+	GLfloat Viewport[4];
+
+	// Get view port
+	glGetFloatv(GL_VIEWPORT, Viewport);
+
+	// Calculate the projection	from viewport
+	Matrix4fLoadOrtho(&OrthoMatrix, Viewport[0], Viewport[0] + Viewport[2], Viewport[1] + Viewport[3], Viewport[1], -1.0f, 1.0f);
+
+	// Apply orthographic projection
+	StackLoadMatrix(Device->MatrixRenderStack, &OrthoMatrix);
+}
+
+////////////////////////////////////////////////////////////
+/// Apply current matrix
+////////////////////////////////////////////////////////////
+//void DeviceApplyMatrix(struct DeviceType * Device)
+//{
+//	// Apply the current matrix
+//	glLoadMatrixf((GLfloat*)&StackGetMatrix(Device->MatrixRenderStack)->v[0]);
+//}
+
+void DeviceBegin(struct DeviceType * Device)
+{
+	GLfloat * GLViewProjMatrix = (GLfloat*)&StackGetMatrix(Device->MatrixRenderStack)->v[0];
+
 	// Save OpenGL render states
 	glPushAttrib(GL_ALL_ATTRIB_BITS);
 
 	// Save current state
-	StatesManagerSave(&StatesManager);
+	StatesManagerSave(&Device->StatesManager);
 
 	// Apply projection to OpenGL
     glMatrixMode(GL_PROJECTION);
 	glPushMatrix();
 
-	glLoadMatrixf((GLfloat*)&StackGetMatrix(MatrixRenderStack)->v[0]);
+	glLoadMatrixf(GLViewProjMatrix);
+
+	StackPush(Device->MatrixRenderStack);
 
 	// Enable modelview to OpenGL
 	glMatrixMode(GL_MODELVIEW);
@@ -768,10 +859,10 @@ void DeviceBegin()
 }
 
 
-void DeviceEnd()
+void DeviceEnd(struct DeviceType * Device)
 {
 	// Restore state
-	StatesManagerRestore(&StatesManager);
+	StatesManagerRestore(&Device->StatesManager);
 
 	// Restore render states
 	glPopAttrib();
@@ -783,4 +874,7 @@ void DeviceEnd()
 	// Restore projection
 	glMatrixMode(GL_PROJECTION);
 	glPopMatrix();
+
+	// Restore projection in the stack
+	StackPop(Device->MatrixRenderStack);
 }

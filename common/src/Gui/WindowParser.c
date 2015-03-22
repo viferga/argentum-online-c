@@ -29,11 +29,11 @@
 #include <Gui/WindowParser.h>
 #include <Gui/Widget.h>
 #include <Gui/WindowManager.h>
+
 #include <System/String/Lexer.h>
 #include <System/IOHelper.h>
 #include <System/Error.h>
-#include <Game/Configuration.h>
-#include <Game/Language.h>
+
 #include <Window/Window.h>
 
 #include <stdlib.h> // atoi
@@ -53,6 +53,16 @@
 #define GUI_PARSER_PROCESSING_OPENING		0x02	///< Processing an opening tag
 #define GUI_PARSER_PROCESSING_CLOSING		0x03	///< Processing a closing tag
 
+#define GUI_PARSER_MAP_LANG_NAME			"MSG"
+#define GUI_PARSER_MAP_CONFIG_NAME			"CFG"
+
+static struct WindowParserMapTagType
+	WindowParserMapTags[GUI_PARSER_MAP_COUNT] =
+	{
+		{ GUI_PARSER_MAP_LANG_NAME },
+		{ GUI_PARSER_MAP_CONFIG_NAME }
+	};
+
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
@@ -62,6 +72,8 @@ uint32 ParserStatus				= GUI_PARSER_STATUS_WAITING;	///< Parser status indicator
 uint32 ProcessingStatus			= GUI_PARSER_PROCESSING_ERROR;	///< Processing status indicator
 uint32 WidgetType				= GUI_WIDGET_ERROR;				///< Type of the widget parsed
 uint32 ParameterType			= GUI_PARAMETER_ERROR;			///< Type of the parameter parsed
+
+struct WindowParserMapType WindowParserMap[GUI_PARSER_MAP_COUNT];
 
 ////////////////////////////////////////////////////////////
 // Internal functions
@@ -154,6 +166,8 @@ static uint32 GuiParserParamType(char * Param)
 	else if (strcmp(Param, "length") == 0)		return GUI_PARAMETER_LENGTH;
 	else if (strcmp(Param, "hide") == 0)		return GUI_PARAMETER_HIDE;
     else if (strcmp(Param, "event") == 0)		return GUI_PARAMETER_EVENT;
+    else if (strcmp(Param, "enabled") == 0)		return GUI_PARAMETER_ENABLED;
+    else if (strcmp(Param, "visible") == 0)		return GUI_PARAMETER_VISIBLE;
 
 	return GUI_PARAMETER_ERROR;
 }
@@ -183,7 +197,7 @@ static void GuiParserCreateWidget()
 
 		case GUI_WIDGET_CONSOLE :
 		{
-			// ParserWidget = GuiConsoleCreateDefault();
+			ParserWidget = GuiConsoleCreateDefault();
 			break;
 		}
 
@@ -282,44 +296,55 @@ static bool GuiParserEvent(char * Value)
 	return true;
 }
 
-static bool GuiParserValue(char * Value)
+static bool GuiParserValue(char * Value, uint32 Length)
 {
 	switch (ParameterType)
 	{
 		case GUI_PARAMETER_NAME :
 		{
-			strcpy(ParserWidget->Name, Value);
+			strncpy(ParserWidget->Name, Value, Length);
 
 			break;
 		}
 
 		case GUI_PARAMETER_TEXT :
 		{
-			if (strlen(Value) > 3)
+		    bool Found = false;
+
+			if (Length > 0x03)
 			{
-				char Temp[0xFF];
+				uinteger i;
 
-				strncpy(&Temp[0], &Value[0], 3);
+				char Prefix[0x04];
 
-				if (strncmp(&Temp[0], "MSG", 3) == 0)
+				strncpy(&Prefix[0], &Value[0], 0x03);
+
+				Prefix[0x03] = NULLCHAR;
+
+				for (i = 0; i < GUI_PARSER_MAP_COUNT && Found == false; ++i)
 				{
-					sreadfield(Temp, Value, '_', 1);
+					if (WindowParserMap[i].MapFunc)
+					{
+						if (strncmp(&Prefix[0], WindowParserMapTags[i].Name, 0x03) == 0)
+						{
+							char Key[0xFF];
 
-					strcpy(ParserWidget->Text, LanguageMessageGet(Temp));
+							// Read key associated to this map (prefix)
+							uint32 KeyLength = snreadfield(Key, 0xFF, Value, Length, '_', 1);
 
-					break;
-				}
-				else if (strncmp(&Temp[0], "CFG", 3) == 0)
-				{
-					sreadfield(Temp, Value, '_', 1);
+							// Obtain the map value
+							strcpy(ParserWidget->Text, WindowParserMap[i].MapFunc(Key));
 
-					strcpy(ParserWidget->Text, ConfigToString(Temp));
-
-					break;
+							Found = true;
+						}
+					}
 				}
 			}
 
-			strcpy(ParserWidget->Text, Value);
+            if (!Found)
+            {
+                strncpy(ParserWidget->Text, Value, Length);
+            }
 
 			break;
 		}
@@ -376,6 +401,18 @@ static bool GuiParserValue(char * Value)
 		{
 			if (!GuiParserEvent(Value))
 				return false;
+			break;
+		}
+
+		case GUI_PARAMETER_ENABLED :
+		{
+			ParserWidget->Enabled = GetBool(Value);
+			break;
+		}
+
+		case GUI_PARAMETER_VISIBLE :
+		{
+			ParserWidget->Visible = GetBool(Value);
 			break;
 		}
 
@@ -555,10 +592,7 @@ static bool GuiParserRead(struct Lexer * Input)
 
 							case ';' :
 							{
-								// Comment found, skip to the next line
-								uint32 Status = LexerNextLine(Input);
-
-								if (Status == LEXER_EOF)
+								if (LexerNextLine(Input) == LEXER_EOF)
 								{
 									ParserStatus = GUI_PARSER_STATUS_EOF;
 								}
@@ -626,18 +660,21 @@ static bool GuiParserRead(struct Lexer * Input)
 							// Get the value
 							LexerNextTo(Input, GUI_PARSER_VALUE_TAG);
 
-							if (!CheckIntegrity(Input))
-								break;
+							if (CheckIntegrity(Input))
+                            {
+                                char * Data = LexerItemGet(Input)->data;
+                                uint32 Length = blength(LexerItemGet(Input));
 
-							// Add the value to the widget object
-							if (!GuiParserValue(LexerItemGet(Input)->data))
-							{
-								ParserStatus = GUI_PARSER_STATUS_ERROR;
+                                // Add the value to the widget object
+                                if (!GuiParserValue(Data, Length))
+                                {
+                                    ParserStatus = GUI_PARSER_STATUS_ERROR;
 
-								MessageError("GuiParserRead", "Invalid parameter type (character: %d)", Input->Current);
-							}
+                                    MessageError("GuiParserRead", "Invalid parameter type (character: %d)", Input->Current);
+                                }
 
-							bdestroy(LexerItemGet(Input));
+                                bdestroy(LexerItemGet(Input));
+                            }
 						}
 					}
 
@@ -764,6 +801,15 @@ bool GuiParserDestroy()
 {
 
 	return true;
+}
+
+////////////////////////////////////////////////////////////
+/// Register a mapping for script templating
+////////////////////////////////////////////////////////////
+void GuiParserRegisterMap(uint32 Index, WindowParserMapFunc MapFunction)
+{
+	WindowParserMap[Index].Tag = WindowParserMapTags[Index].Name;
+	WindowParserMap[Index].MapFunc = MapFunction;
 }
 
 ////////////////////////////////////////////////////////////

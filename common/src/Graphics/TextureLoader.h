@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef GRAPHICS_TEXTURELOADER_H
-#define GRAPHICS_TEXTURELOADER_H
+#ifndef GRAPHICS_TEXTURE_LOADER_H
+#define GRAPHICS_TEXTURE_LOADER_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -84,4 +84,4 @@ bool TextureLoadFromFileEx(char * Filename, struct Texture * TextureData, struct
 ////////////////////////////////////////////////////////////
 bool TextureLoadFromMemory(uint8 * Data, int32 SizeInBytes, struct Texture * TextureData);
 
-#endif // GRAPHICS_TEXTURELOADER_H
+#endif // GRAPHICS_TEXTURE_LOADER_H

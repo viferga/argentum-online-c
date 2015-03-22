@@ -81,7 +81,17 @@ struct CharacterData * CharacterManagerCreate(struct CharacterManagerType * Mana
 ////////////////////////////////////////////////////////////
 /// Add a new character to the manager
 ////////////////////////////////////////////////////////////
-uint32 CharacterManagerAdd(struct CharacterManagerType * Manager, struct CharacterData * Character);
+struct CharacterData * CharacterManagerAdd(struct CharacterManagerType * Manager, struct CharacterData * Character);
+
+////////////////////////////////////////////////////////////
+/// Add a list of characters to the manager
+////////////////////////////////////////////////////////////
+void CharacterManagerAddList(struct CharacterManagerType * Manager, Vector DBCharacterList, Vector References);
+
+////////////////////////////////////////////////////////////
+/// Get a character by position
+////////////////////////////////////////////////////////////
+struct CharacterData * CharacterManagerGetByPosition(struct CharacterManagerType * Manager, uint32 Position);
 
 ////////////////////////////////////////////////////////////
 /// Get a character by id
@@ -97,14 +107,5 @@ void CharacterManagerRemoveById(struct CharacterManagerType * Manager, uint32 Id
 /// Remove a character from manager
 ////////////////////////////////////////////////////////////
 void CharacterManagerRemove(struct CharacterManagerType * Manager, struct CharacterData * Character);
-
-////////////////////////////////////////////////////////////
-// Concrete Methods
-////////////////////////////////////////////////////////////
-
-////////////////////////////////////////////////////////////
-/// Find list of players form account id
-////////////////////////////////////////////////////////////
-void PlayerManagerGetByAccountId(struct CharacterManagerType * Manager, uint32 AccountId, uint32 * Ids, uint32 * Size);
 
 #endif // GAME_CHARACTER_MANAGER_H

@@ -70,6 +70,9 @@ bool ApplicationInitialize()
 	if (!ConsoleInitialize())
 		return false;
 
+	// Initialize players
+	PlayerManagerInitialize();
+
 	// Run it
 	AppSetRun(true);
 
@@ -95,6 +98,9 @@ void ApplicationRun()
 ////////////////////////////////////////////////////////////
 bool ApplicationDestroy()
 {
+	// Destroy players
+	PlayerManagerDestroy();
+
 	// Destroy console
 	ConsoleDestroy();
 

@@ -29,21 +29,21 @@
 #include <Graphics/VertexTypes.h>
 
 ////////////////////////////////////////////////////////////
-// Member Data
+// Member data
 ////////////////////////////////////////////////////////////
 struct VertexAttrib VERTEX_TYPE_ATTRIBS[] =
 {
-	"vertPoint",		VERTEX_ATTRIB_FLOAT_3,	sizeoffset(struct VertexType, Position),
-	"vertNormal",		VERTEX_ATTRIB_FLOAT_3,	sizeoffset(struct VertexType, Normal),
-	"vertTexCoord0",	VERTEX_ATTRIB_FLOAT_2,	sizeoffset(struct VertexType, Coord),
+	"vertPoint",		VERTEX_ATTRIB_FLOAT_3,	OffsetOf(struct VertexType, Position),
+	"vertNormal",		VERTEX_ATTRIB_FLOAT_3,	OffsetOf(struct VertexType, Normal),
+	"vertTexCoord0",	VERTEX_ATTRIB_FLOAT_2,	OffsetOf(struct VertexType, Coord),
 	NULL,				0,						-1  
 };
 
 struct VertexAttrib VERTEX_TYPE_TA_ATTRIBS[] =
 {
-	"vertPoint",		VERTEX_ATTRIB_FLOAT_3,	sizeoffset(struct VertexType, Position), 
-	"vertNormal",		VERTEX_ATTRIB_FLOAT_3,	sizeoffset(struct VertexType, Normal), 
-	"vertTexCoord0",	VERTEX_ATTRIB_FLOAT_3,	sizeoffset(struct VertexType, CoordTA),
+	"vertPoint",		VERTEX_ATTRIB_FLOAT_3,	OffsetOf(struct VertexType, Position), 
+	"vertNormal",		VERTEX_ATTRIB_FLOAT_3,	OffsetOf(struct VertexType, Normal), 
+	"vertTexCoord0",	VERTEX_ATTRIB_FLOAT_3,	OffsetOf(struct VertexType, CoordTA),
 	NULL,				0,						-1
 };
 

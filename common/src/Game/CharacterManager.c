@@ -27,6 +27,8 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Game/CharacterManager.h>
+#include <Game/Character.h>
+#include <Database/Character.h>
 
 ////////////////////////////////////////////////////////////
 /// Gets concrete object type from manager
@@ -54,6 +56,13 @@ uint32 CharacterManagerTypeImpl(struct CharacterManagerType * Manager)
 ////////////////////////////////////////////////////////////
 bool CharacterManagerInitialize(struct CharacterManagerType * Manager, uint32 Type)
 {
+	// Set manager type
+	Manager->Type = Type;
+
+	// Initialize character data
+	Manager->CharacterData = VectorNew(CharacterGetSize(CharacterManagerTypeImpl(Manager)));
+
+	// Load all players (sure?)
 	if (CharacterManagerLoad(Manager))
 	{
 		// ...
@@ -69,7 +78,32 @@ bool CharacterManagerInitialize(struct CharacterManagerType * Manager, uint32 Ty
 ////////////////////////////////////////////////////////////
 bool CharacterManagerLoad(struct CharacterManagerType * Manager)
 {
-	// Load from db
+	if (Manager->Type == GAME_CHARACTER_MANAGER_TYPE_PLAYER)
+	{
+		if (VectorEmpty(Manager->CharacterData))
+		{
+			// If empty load all players
+			return DBPlayerLoadList(Manager->CharacterData);
+		}
+		else
+		{
+			// If not, reload data
+			return DBPlayerReloadList(Manager->CharacterData);
+		}
+	}
+	else if (Manager->Type == GAME_CHARACTER_MANAGER_TYPE_NPC)
+	{
+		if (VectorEmpty(Manager->CharacterData))
+		{
+			// If empty load all npcs
+			return DBNpcLoadList(Manager->CharacterData);
+		}
+		else
+		{
+			// If not, reload data
+			return DBNpcReloadList(Manager->CharacterData);
+		}
+	}
 
 	return false;
 }
@@ -78,7 +112,17 @@ bool CharacterManagerLoad(struct CharacterManagerType * Manager)
 ////////////////////////////////////////////////////////////
 bool CharacterManagerStore(struct CharacterManagerType * Manager)
 {
-	// Store to db
+	if (!VectorEmpty(Manager->CharacterData))
+	{
+		if (Manager->Type == GAME_CHARACTER_MANAGER_TYPE_PLAYER)
+		{
+			return DBPlayerStoreList(Manager->CharacterData);
+		}
+		else if (Manager->Type == GAME_CHARACTER_MANAGER_TYPE_NPC)
+		{
+			return DBNpcStoreList(Manager->CharacterData);
+		}
+	}
 
 	return false;
 }
@@ -117,18 +161,54 @@ struct CharacterData * CharacterManagerCreate(struct CharacterManagerType * Mana
 ////////////////////////////////////////////////////////////
 /// Add a new character to the manager
 ////////////////////////////////////////////////////////////
-uint32 CharacterManagerAdd(struct CharacterManagerType * Manager, struct CharacterData * Character)
+struct CharacterData * CharacterManagerAdd(struct CharacterManagerType * Manager, struct CharacterData * Character)
 {
 	if (Character)
 	{
 		VectorPushBack(Manager->CharacterData, Character);
 		
-		// todo
-		// return ?;
+		return (struct CharacterData*)VectorBack(Manager->CharacterData);
 	}
 
-	return 0xFFFFFFFF;
+	return NULL;
 }
+
+////////////////////////////////////////////////////////////
+/// Add a list of characters to the manager
+////////////////////////////////////////////////////////////
+void CharacterManagerAddList(struct CharacterManagerType * Manager, Vector DBCharacterList, Vector References)
+{
+	uint32 i;
+
+	for (i = 0; i < VectorSize(DBCharacterList); i++)
+	{
+		struct DBCharacterData * DBCharacter = (struct DBCharacterData*)VectorAt(DBCharacterList, i);
+		uinteger Position = 0;
+
+		// Insert a new empty character
+		VectorPushBackEmpty(Manager->CharacterData);
+
+		// Initialize character
+		CharacterInitialize((struct CharacterData*)VectorBack(Manager->CharacterData), CharacterManagerTypeImpl(Manager));
+
+		// Copy database character to game ones
+		DBCharacterToCharacter(DBCharacter, (struct CharacterData*)VectorBack(Manager->CharacterData), CharacterManagerTypeImpl(Manager));
+
+		// Save reference to the character in the account list
+		Position = VectorSize(Manager->CharacterData) - 1;
+
+		VectorPushBack(References, &Position);
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Get a character by position
+////////////////////////////////////////////////////////////
+struct CharacterData * CharacterManagerGetByPosition(struct CharacterManagerType * Manager, uint32 Position)
+{
+	return (struct CharacterData *)VectorAt(Manager->CharacterData, Position);
+}
+
 
 ////////////////////////////////////////////////////////////
 /// Get a character by id
@@ -174,24 +254,4 @@ void CharacterManagerRemoveById(struct CharacterManagerType * Manager, uint32 Id
 void CharacterManagerRemove(struct CharacterManagerType * Manager, struct CharacterData * Character)
 {
 	CharacterManagerRemoveById(Manager, Character->Index);
-}
-
-////////////////////////////////////////////////////////////
-// Concrete Methods
-////////////////////////////////////////////////////////////
-
-////////////////////////////////////////////////////////////
-/// Find list of players form account id
-////////////////////////////////////////////////////////////
-void PlayerManagerGetByAccountId(struct CharacterManagerType * Manager, uint32 AccountId, uint32 * Ids, uint32 * Size)
-{
-	uint32 i;
-
-	for (i = 0; i < VectorSize(Manager->CharacterData); i++)
-	{
-		if (VectorAtT(Manager->CharacterData, i, struct CharacterData).Attributes.Player.AccountId == AccountId)
-		{
-			Ids[(*Size++)] = i; 
-		}
-	}
 }

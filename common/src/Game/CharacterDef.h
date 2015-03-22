@@ -46,13 +46,15 @@
 #define CHARACTER_TYPE_INVALID		0xFFFFFFFF
 #define CHARACTER_TYPE_PLAYER		0x00
 #define CHARACTER_TYPE_NPC			0x01
+#define CHARACTER_TYPE_PLAYER_DB	0x02
+#define CHARACTER_TYPE_NPC_DB		0x03
 
 #define CHARACTER_ALGIN_NEUTRAL		0x00
 #define CHARACTER_ALGIN_CRIMINAL	0x01
 #define CHARACTER_ALGIN_CIVIL		0x02
 
 ////////////////////////////////////////////////////////////
-// Member Data
+// Member data
 ////////////////////////////////////////////////////////////
 struct CharacterAparence
 {
@@ -81,14 +83,27 @@ enum CharacterMovement
 	
 	// Invalid controls
 	MoveUpDown		= MoveUp | MoveDown,
-	MoveLeftRight	= MoveRight | MoveLeft
+	MoveLeftRight	= MoveRight | MoveLeft,
+	MoveInvalid		= MoveUpDown | MoveLeftRight
 };
+
+
+#define CharacterMovementValid(Movement)			((bool)( \
+													((Movement & MoveUpDown) == MoveUpDown) || \
+													((Movement & MoveLeftRight) == MoveLeftRight) || \
+													((Movement & MoveInvalid) == MoveInvalid) ))
+
+#define CharacterMovementCheck(Status, Movement)	((bool)(((Status & Movement) == Movement) || ((Status | MoveNot) == MoveNot)))
+
+#define CharacterMovementIs(Status, Movement)		((bool)(Status == Movement))
 
 struct CharacterData
 {
 	uint32						Index;
 	uint32						Algin;
 	struct CharacterAparence	Aparence;
+	uint32						World;
+	uint32						Movement;
 
 	union
 	{

@@ -29,13 +29,14 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Types.h>
+#include <Window/Event.h>
+
 #include <Gui/Form.h>
 #include <Gui/Button.h>
 #include <Gui/TextBox.h>
 #include <Gui/Label.h>
+#include <Gui/Console.h>
 #include <Gui/List.h>
-#include <Window/Event.h>
 
 ////////////////////////////////////////////////////////////
 // Widget type definitions
@@ -58,6 +59,9 @@
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
 struct GuiWidget
 {
 	char		Name[GUI_WIDGET_NAME_LENGTH];	///< Name
@@ -69,6 +73,7 @@ struct GuiWidget
 	int32		Width, Height;					///< Size
 
 	bool		Enabled;						///< If it's available or not
+	bool		Visible;						///< If it's visible or not
 
 	void (*KeyPressed)(struct KeyEvent*);
 	void (*KeyReleased)(struct KeyEvent*);
@@ -84,8 +89,8 @@ struct GuiWidget
 		struct GuiForm			Form;
 		struct GuiButton		Button;
 		struct GuiTextBox		TextBox;
-		//struct GuiConsole		Console;		// TODO: We have to finish all widgets
-		//struct GuiScroll		Scroll;
+		struct GuiConsole		Console;
+		//struct GuiScroll		Scroll;			// TODO: We have to finish all widgets
 		//struct GuiCheckBox	CheckBox;
 		//struct GuiImage		Image;
 		struct GuiList			List;
@@ -98,7 +103,7 @@ struct GuiWidget
 };
 
 ////////////////////////////////////////////////////////////
-// Alloc memory widget
+// Allocate memory widget
 ////////////////////////////////////////////////////////////
 struct GuiWidget * GuiWidgetCreate(int32 Type, int32 X, int32 Y, uint32 FontSize, char * Text);
 

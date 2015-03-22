@@ -27,7 +27,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Gui/EventHandler.h>
-#include <Game/Login.h>
+
 #include <System/IOHelper.h>
 #include <System/Memory/General.h>
 
@@ -36,8 +36,8 @@
 ////////////////////////////////////////////////////////////
 struct EventNode
 {
-	struct EventPtr Data;
-	struct EventNode * Next;	
+	struct EventPtr		Data;
+	struct EventNode *	Next;	
 };
 
 struct EventNode * First = NULL;
@@ -48,14 +48,7 @@ struct EventNode * Last = NULL;
 ////////////////////////////////////////////////////////////
 void GuiEventHandlerInitialize()
 {
-	// Login window
-	GuiEventHandlerAdd("LogConnect_ButtonReleased", (void*)&LoginConnect_ButtonReleased);
-	GuiEventHandlerAdd("LogExit_ButtonReleased", (void*)&LoginExit_ButtonReleased);
 
-	// Account window
-	GuiEventHandlerAdd("AccConnect_ButtonReleased", (void*)&AccountConnect_ButtonReleased);
-	GuiEventHandlerAdd("AccExit_ButtonReleased", (void*)&AccountExit_ButtonReleased);
-	GuiEventHandlerAdd("ListPlayers_ButtonReleased", (void*)ListPlayers_ButtonReleased);
 }
 
 ////////////////////////////////////////////////////////////
@@ -99,7 +92,6 @@ uint32 GuiEventHandlerType(char * EventType)
 	else
 		return GUI_EVENT_ERROR;
 }
-
 
 ////////////////////////////////////////////////////////////
 /// Get the event type of the function id
@@ -262,19 +254,28 @@ struct EventPtr * GuiEventHandlerGet(char * ID)
 ////////////////////////////////////////////////////////////
 void GuiEventHandlerDestroy()
 {
-	struct EventNode * Iterator = First;
-
-	// Delete all one by one
-	while (Iterator != NULL)
+	if (First == Last)
 	{
-		struct EventNode * Temp = Iterator->Next;
+		MemoryDeallocate(First);
 
-		// Set to null the function ptr
-		// Iterator->Data.Ptr = NULL;
+		First = Last = NULL;
+	}
+	else
+	{
+		struct EventNode * Iterator = First;
 
-		// Delete it
-		MemoryDeallocate(Iterator);
+		// Delete all one by one
+		while (Iterator != NULL)
+		{
+			struct EventNode * Temp = Iterator->Next;
 
-		Iterator = Temp;
+			// Set to null the function ptr
+			// Iterator->Data.Ptr = NULL;
+
+			// Delete it
+			MemoryDeallocate(Iterator);
+
+			Iterator = Temp;
+		}
 	}
 }

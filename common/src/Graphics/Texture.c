@@ -106,15 +106,15 @@ bool TextureCreate(struct Texture * TextureData, bool Mipmap, bool ColorKey)
 		}
 	}
 
-	if (Mipmap)
-	{
-		glTexParameteri(TextureData->Target, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-		glTexParameteri(TextureData->Target, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-
-		gluBuild2DMipmaps(TextureData->Target, GL_RGBA, TextureData->TextureWidth, TextureData->TextureHeight,
-											   GL_RGBA, GL_UNSIGNED_BYTE, &TextureData->Pixels[0]);
-	}
-	else
+	//if (Mipmap)
+	//{
+	//	glTexParameteri(TextureData->Target, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	//	glTexParameteri(TextureData->Target, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+	//
+	//	gluBuild2DMipmaps(TextureData->Target, GL_RGBA, TextureData->TextureWidth, TextureData->TextureHeight,
+	//										   GL_RGBA, GL_UNSIGNED_BYTE, &TextureData->Pixels[0]);
+	//}
+	//else
 	{
 		glTexParameteri(TextureData->Target, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 		glTexParameteri(TextureData->Target, GL_TEXTURE_MIN_FILTER, GL_LINEAR);

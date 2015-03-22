@@ -39,7 +39,7 @@
 /// faster than mutexes.
 ////////////////////////////////////////////////////////////
 
-#if PLATFORM_TYPE == PLATFORM_WINDOWS
+#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 #	include <windows.h>
 
 	typedef CRITICAL_SECTION Mutex;
