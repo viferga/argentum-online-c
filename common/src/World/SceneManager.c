@@ -26,8 +26,8 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <System/DataTypes/List.h>
-#include <System/DataTypes/Set.h>
+#include <DataType/List.h>
+#include <DataType/Set.h>
 
 #include <Game/Tick.h>
 

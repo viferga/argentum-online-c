@@ -29,7 +29,7 @@
 #include <stdlib.h> // qsort, bsearch
 #include <Config.h>
 #include <Game/Console.h>
-#include <System/Memory/General.h>
+#include <Memory/General.h>
 
 ////////////////////////////////////////////////////////////
 // Member data

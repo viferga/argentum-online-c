@@ -30,8 +30,8 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Types.h>
-#include <Gui/WindowObj.h>
-#include <Gui/EventHandler.h>
+#include <GUI/WindowObj.h>
+#include <GUI/EventHandler.h>
 
 ////////////////////////////////////////////////////////////
 // Member data

@@ -29,10 +29,10 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <System/DataTypes/Vector.h>
-#include <System/DataTypes/Set.h>
-#include <System/DataTypes/List.h>
-#include <System/DataTypes/HashMap.h>
+#include <DataType/Vector.h>
+#include <DataType/Set.h>
+#include <DataType/List.h>
+#include <DataType/HashMap.h>
 
 #include <World/Build.h>
 #include <World/Component.h>

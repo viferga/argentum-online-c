@@ -59,8 +59,8 @@
 #include <Game/User.h>
 #include <Game/Input.h>
 
-#include <Gui/WindowManager.h>		///< GUI includes
-#include <Gui/WindowParser.h>
+#include <GUI/WindowManager.h>		///< GUI includes
+#include <GUI/WindowParser.h>
 
 #include <World/SceneManager.h>		///< World includes
 #include <World/Camera.h>

@@ -100,6 +100,7 @@
 ////////////////////////////////////////////////////////////
 #if DEVICE_SYSTEM_TYPE == DEVICE_SYSTEM_OPENGL		//< OpenGL Includes
 #	if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
+#		define WIN32_LEAN_AND_MEAN
 #		include <windows.h>
 #		include <GL/gl.h>
 #       if COMPILER_TYPE != COMPILER_MINGW
@@ -459,6 +460,7 @@
 // Define library handle type
 ////////////////////////////////////////////////////////////
 #if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
+#	define WIN32_LEAN_AND_MEAN
 #	include <windows.h>
 	typedef HMODULE DeviceLibraryHandle;
 #elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD

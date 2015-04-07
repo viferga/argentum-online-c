@@ -39,7 +39,7 @@
 
 #include <Window/Window.h>
 
-#include <Gui/WindowManager.h>
+#include <GUI/WindowManager.h>
 
 #include <System/Timer.h>
 #include <System/Error.h>

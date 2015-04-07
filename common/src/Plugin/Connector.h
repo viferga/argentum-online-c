@@ -1,0 +1,123 @@
+/////////////////////////////////////////////////////////////////////////////
+//  Argentum Online C by Parra Studios
+//
+//  A cross-platform mmorpg which keeps the original essence of
+//  Argentum Online created by Pablo Ignacio Marquez (Gulfas Morgolock),
+//  as combats, magics, guilds, although it has new implementations such as
+//  3D graphics engine, new gameplay, and a better performance, among others.
+//
+//  Copyright (C) 2009-2014 Vicente Ferrer Garcia (Parra) - vic798@gmail.com
+//
+//  This program is free software: you can redistribute it and/or modify
+//  it under the terms of the GNU Affero General Public License as
+//  published by the Free Software Foundation, either version 3 of the
+//  License, or (at your option) any later version.
+//
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//  GNU Affero General Public License for more details.
+//
+//  You should have received a copy of the GNU Affero General Public License
+//  along with this program.  If not, see <http://www.gnu.org/licenses/> or
+//  <http://www.affero.org/oagpl.html>.
+/////////////////////////////////////////////////////////////////////////////
+
+#ifndef	PLUGIN_CONNECTOR_H
+#define PLUGIN_CONNECTOR_H
+
+////////////////////////////////////////////////////////////
+// Headers
+////////////////////////////////////////////////////////////
+#include <DataType/HashMap.h>
+
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define PLUGIN_CONNECTOR_NAME									plugin_connect_func			//< Connection functor header
+#define PLUGIN_CONNECTOR_VERSION								0x0000010B					//< 0.1.b
+#define PLUGIN_CONNECTOR_NAME_DEFINITION_GLUE(Name, Version)	Name ## _ ## Version
+#define PLUGIN_CONNECTOR_NAME_DEFINITION_DECL(Name, Version)	PLUGIN_CONNECTOR_NAME_DEFINITION_GLUE(Name, Version)	
+#define PLUGIN_CONNECTOR_NAME_DEFINITION						PLUGIN_CONNECTOR_NAME_DEFINITION_DECL(PLUGIN_CONNECTOR_NAME, PLUGIN_CONNECTOR_VERSION)
+#define PLUGIN_CONNECTOR_NAME_STRINGIFY(Name)					#Name
+#define PLUGIN_CONNECTOR_NAME_DECL(Name)						PLUGIN_CONNECTOR_NAME_STRINGIFY(Name)
+#define PLUGIN_CONNECTOR_NAME_STR								PLUGIN_CONNECTOR_NAME_DECL(PLUGIN_CONNECTOR_NAME_DEFINITION)
+#define PLUGIN_CONNECTOR_HOOK_NAME_LENGTH						0xFF
+
+typedef void *		ConnectorAddress;
+typedef char		ConnectorHookName[PLUGIN_CONNECTOR_HOOK_NAME_LENGTH];
+typedef void *		ConnectorHookAddress;
+typedef void		(*ConnectorRegisterHandler)(uint32);
+
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
+struct PluginType;
+
+struct ConnectorInfoType
+{
+	const char * Name;
+	ConnectorRegisterHandler Register;
+};
+
+struct ConnectorType
+{
+	const char * (*Name)();
+	bool (*Bind)(struct PluginType *, ConnectorAddress);
+	bool (*Invoke)(struct PluginType *);
+
+	ConnectorAddress	Address;	//< Connector address in the plugin
+	HashMap				HookMap;	//< Map of hooks (ConnectorHookName -> ConnectorHookAddress)
+};
+
+
+/*
+////////////////////////////////////////////////////////////
+
+//#define PLUGIN_DEFINE_CONNECTION(Name) 
+
+typedef SetHashType ConnectorHookId;
+typedef void * ConnectorHookAddress;
+typedef char ConnectorHookName[CONNECTOR_HOOK_NAME_LENGTH];
+
+struct PluginConnectorSlotType
+{
+	ConnectorHookName		Name;							//< Hook name for a connection slot
+	ConnectorHookAddress	Address;						//< Hook function address
+};
+
+typedef ConnectorHookId(*ConnectEventHandler)(const char *, ConnectorHookAddress)
+
+struct PluginConnectorHookMapType
+{
+	ConnectEventHandler	Connect;							//< Event handler to connect function
+	Set					HookSet;							//< Map of ConnectorHookId to PluginConnectorSlotType
+};
+
+typedef void(*RegisterEventHandler)(struct PluginInterfaceType *);
+
+struct PluginConnectorType
+{
+	RegisterEventHandler				Register;			//< Pointer to register event
+	struct PluginInterfaceType *		Interface;			//< Interface of the plugin
+	struct PluginConnectorHookMapType	PluginHookTable;	//< Table holding raw address of plugin to the 
+};
+
+////////////////////////////////////////////////////////////
+*/
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Initialize a connector type
+////////////////////////////////////////////////////////////
+struct ConnectorType * ConnectorInitialize(struct ConnectorType * Connector);
+
+////////////////////////////////////////////////////////////
+/// Release a connector type
+////////////////////////////////////////////////////////////
+void ConnectorDestroy(struct ConnectorType * Connector);
+
+#endif // PLUGIN_CONNECTOR_H

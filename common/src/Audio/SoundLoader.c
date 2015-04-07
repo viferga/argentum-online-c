@@ -30,7 +30,7 @@
 #include <Audio/OpenALHelper.h>
 #include <System/Error.h>
 #include <System/Platform.h>
-#include <System/Memory/General.h>
+#include <Memory/General.h>
 
 ////////////////////////////////////////////////////////////
 // SND File library Headers

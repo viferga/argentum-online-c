@@ -29,8 +29,8 @@
 #include <Game/Account.h>
 #include <Game/PlayerManager.h>
 #include <Database/Account.h>
-#include <System/DataTypes/Vector.h>
-#include <System/Memory/General.h>
+#include <DataType/Vector.h>
+#include <Memory/General.h>
 #include <string.h> // strcmp
 
 ////////////////////////////////////////////////////////////

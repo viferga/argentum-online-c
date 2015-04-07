@@ -31,12 +31,12 @@
 ////////////////////////////////////////////////////////////
 #include <Window/Event.h>
 
-#include <Gui/Form.h>
-#include <Gui/Button.h>
-#include <Gui/TextBox.h>
-#include <Gui/Label.h>
-#include <Gui/Console.h>
-#include <Gui/List.h>
+#include <GUI/Form.h>
+#include <GUI/Button.h>
+#include <GUI/TextBox.h>
+#include <GUI/Label.h>
+#include <GUI/Console.h>
+#include <GUI/List.h>
 
 ////////////////////////////////////////////////////////////
 // Widget type definitions

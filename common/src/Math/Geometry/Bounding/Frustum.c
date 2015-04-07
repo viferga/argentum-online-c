@@ -26,7 +26,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <System/Memory/General.h>
+#include <Memory/General.h>
 
 #include <Math/Geometry/Bounding/Frustum.h>
 #include <Math/Geometry/Bounding/Box.h>

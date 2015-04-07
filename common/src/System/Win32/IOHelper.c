@@ -27,7 +27,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <System/IOHelper.h>
-#include <System/Memory/General.h>
+#include <Memory/General.h>
 
 #if PLATFORM_TYPE == PLATFORM_WINDOWS_NT && COMPILER_TYPE == COMPILER_MSVC
 

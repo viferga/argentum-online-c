@@ -29,7 +29,7 @@
 #include <Graphics/Index.h>
 #include <Math/Geometry/Rect.h>
 #include <Graphics/Color.h>
-#include <System/Parser.h>
+#include <DataType/String/Parser.h>
 #include <System/IOHelper.h>
 #include <System/Error.h>
 

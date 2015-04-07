@@ -28,7 +28,7 @@
 ////////////////////////////////////////////////////////////
 #include <Window/VideoModeSupport.h>
 #include <System/Error.h>
-#include <System/Memory/General.h>
+#include <Memory/General.h>
 
 ////////////////////////////////////////////////////////////
 /// Get supported video modes

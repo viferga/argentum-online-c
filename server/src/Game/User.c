@@ -27,7 +27,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Game/User.h>
-#include <System/Memory/General.h>
+#include <Memory/General.h>
 
 // todo: poor design, bottleneck
 //			remove thread by user management

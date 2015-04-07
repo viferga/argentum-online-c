@@ -38,7 +38,7 @@
 
 #include <Window/Window.h>
 
-#include <Gui/WindowManager.h>
+#include <GUI/WindowManager.h>
 
 #include <Network/Protocol.h>
 

@@ -26,11 +26,11 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Gui/WindowParser.h>
-#include <Gui/Widget.h>
-#include <Gui/WindowManager.h>
+#include <GUI/WindowParser.h>
+#include <GUI/Widget.h>
+#include <GUI/WindowManager.h>
 
-#include <System/String/Lexer.h>
+#include <DataType/String/Lexer.h>
 #include <System/IOHelper.h>
 #include <System/Error.h>
 

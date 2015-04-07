@@ -29,7 +29,7 @@
 #include <Audio/SoundManager.h>
 #include <Audio/OpenALHelper.h>
 #include <System/IOHelper.h>
-#include <System/Memory/General.h>
+#include <Memory/General.h>
 
 ////////////////////////////////////////////////////////////
 // Member data

@@ -35,7 +35,7 @@
 #include <Math/General.h>
 #include <System/IOHelper.h>
 #include <System/Error.h>
-#include <System/Memory/General.h>
+#include <Memory/General.h>
 
 ////////////////////////////////////////////////////////////
 /// Update correct size from GL_ARB

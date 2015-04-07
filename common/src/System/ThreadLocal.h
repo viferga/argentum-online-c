@@ -33,6 +33,7 @@
 #include <System/Mutex.h>
 
 #if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
+#	define WIN32_LEAN_AND_MEAN
 #	include <windows.h>
 #elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_MACOS || PLATFORM_TYPE == PLATFORM_BSD
 #	include <pthread.h>

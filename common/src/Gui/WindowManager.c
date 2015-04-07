@@ -26,9 +26,9 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Gui/WindowManager.h>
-#include <Gui/Clipboard.h>
-#include <Gui/WindowParser.h>
+#include <GUI/WindowManager.h>
+#include <GUI/Clipboard.h>
+#include <GUI/WindowParser.h>
 
 #include <Audio/SoundManager.h>
 

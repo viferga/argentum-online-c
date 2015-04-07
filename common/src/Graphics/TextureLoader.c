@@ -33,7 +33,7 @@
 #	include <Graphics/TextureHelper.h>
 #endif
 #include <System/Error.h>
-#include <System/Memory/General.h>
+#include <Memory/General.h>
 
 ////////////////////////////////////////////////////////////
 /// Load pixels from an image file

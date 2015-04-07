@@ -26,7 +26,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <System/Memory/General.h>
+#include <Memory/General.h>
 #include <System/IOHelper.h>
 #include <System/Error.h>
 #include <Graphics/Device.h>

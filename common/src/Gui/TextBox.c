@@ -26,14 +26,14 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <System/Memory/General.h>
+#include <Memory/General.h>
 #include <System/IOHelper.h>
 
 #include <Graphics/Font.h>
 #include <Graphics/TextureRender.h>
 
-#include <Gui/Clipboard.h>
-#include <Gui/Widget.h>
+#include <GUI/Clipboard.h>
+#include <GUI/Widget.h>
 
 ////////////////////////////////////////////////////////////
 // Create a textbox

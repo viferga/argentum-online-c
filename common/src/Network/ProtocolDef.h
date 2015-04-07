@@ -74,7 +74,7 @@
 #include <System/Error.h>
 #include <System/Thread.h>
 #include <System/Mutex.h>
-#include <System/Memory/Alignment.h>
+#include <Memory/Alignment.h>
 
 #include <Math/Geometry/Vector.h>		///< Math includes
 #include <Math/Geometry/Quaternion.h>

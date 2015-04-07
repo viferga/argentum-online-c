@@ -30,8 +30,8 @@
 #include <Game/Chat.h>
 //#include <Game/InventoryMenu.h>
 
-#include <Gui/WindowManager.h>
-#include <Gui/EventHandler.h>
+#include <GUI/WindowManager.h>
+#include <GUI/EventHandler.h>
 
 ////////////////////////////////////////////////////////////
 // Member data

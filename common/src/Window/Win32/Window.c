@@ -27,7 +27,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Window/Window.h>
-#include <System/Memory/General.h>
+#include <Memory/General.h>
 #include <System/Mutex.h>
 #include <System/Error.h>
 #include <Graphics/Device.h>

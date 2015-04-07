@@ -28,7 +28,7 @@
 ////////////////////////////////////////////////////////////
 #include <Network/Protocol.h>		//< Network includes
 
-#include <System/Memory/General.h>	//< System includes
+#include <Memory/General.h>	//< System includes
 #include <System/MD5.h>
 
 #include <Game/Login.h>				//< Game includes

@@ -27,7 +27,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Network/Socket.h>
-#include <System/Memory/General.h>
+#include <Memory/General.h>
 #include <System/Error.h>
 
 #ifdef _MSC_VER

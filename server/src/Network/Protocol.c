@@ -27,8 +27,8 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Network/Protocol.h>
-#include <System/Memory/General.h>
-#include <System/DataTypes/List.h>
+#include <Memory/General.h>
+#include <DataType/List.h>
 
 #include <World/EntityManager.h>
 

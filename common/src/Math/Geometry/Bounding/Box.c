@@ -29,7 +29,7 @@
 #include <Math/General.h>
 #include <Math/Geometry/Bounding/Box.h>
 #include <Math/Geometry/Plane.h>
-#include <System/Memory/General.h>
+#include <Memory/General.h>
 
 ////////////////////////////////////////////////////////////
 /// Create a bounding box

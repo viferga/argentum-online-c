@@ -36,6 +36,7 @@
 // Default SO includes and declarations
 ////////////////////////////////////////////////////////////
 #if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
+	#define WIN32_LEAN_AND_MEAN
 	#include <windows.h>
 	#include <vfw.h>				///< Header file for video for windows
 

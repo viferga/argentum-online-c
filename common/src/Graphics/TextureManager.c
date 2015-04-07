@@ -33,7 +33,7 @@
 #include <System/Pack.h>
 #include <System/Platform.h>
 #include <System/IOHelper.h>
-#include <System/Memory/General.h>
+#include <Memory/General.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions

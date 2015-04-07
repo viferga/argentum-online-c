@@ -29,7 +29,7 @@
 #include <System/IOHelper.h>
 #include <Graphics/Font.h>
 
-#include <Gui/Widget.h>
+#include <GUI/Widget.h>
 
 ////////////////////////////////////////////////////////////
 // Create a label

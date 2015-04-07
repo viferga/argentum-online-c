@@ -29,7 +29,7 @@
 #include <Window/Window.h>
 #include <Graphics/TextureRender.h>
 
-#include <Gui/Widget.h>
+#include <GUI/Widget.h>
 
 ////////////////////////////////////////////////////////////
 // Create a form

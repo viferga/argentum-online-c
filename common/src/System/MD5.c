@@ -27,7 +27,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <System/MD5.h>
-#include <System/Memory/General.h>
+#include <Memory/General.h>
 #include <System/IOHelper.h>
 #include <System/Error.h>
 

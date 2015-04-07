@@ -29,7 +29,7 @@
 #include <System/Log.h>
 #include <System/Platform.h>
 #include <System/IOHelper.h>
-#include <System/Memory/General.h>
+#include <Memory/General.h>
 
 #include <string.h> // strcpy, strlen
 
