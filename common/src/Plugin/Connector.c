@@ -49,34 +49,48 @@ const char * ConnectorName()
 ////////////////////////////////////////////////////////////
 /// Bind address from plugin handle to the object
 ////////////////////////////////////////////////////////////
-bool ConnectorBind(struct PluginType * Plugin, ConnectorAddress Address)
+bool ConnectorBind(PluginType * Plugin, ConnectorAddress Address)
 {
-	struct ConnectorType * Connector = &Plugin->Connector;
+	struct PluginConnectorType * Connector = &Plugin->Connector;
+	ConnectorRegisterHandler Register;
 
+	// The native connector, autodefined in all plugins
 	Connector->Address = Address;
+	Register = Connector->Address;
 
-	return true;
+	if (Register)
+	{
+		Register(&Plugin->Connector.Info);
+
+		return true;
+	}
+
+	return false;
 }
 
 ////////////////////////////////////////////////////////////
 /// Invoke the connector functor of the plugin
 ////////////////////////////////////////////////////////////
-bool ConnectorInvoke(struct PluginType * Plugin)
+bool ConnectorInvoke(PluginType * Plugin)
 {
-	ConnectorRegisterHandler Register = Plugin->Connector.Address;
+	struct PluginConnectorInfoType * Info = Plugin->Connector.Info;
 
-	if (Register)
+	// The custom connector, defined by the user to register the plugin interface
+	if (Info && Info->Name != NULL && Info->Register != NULL)
 	{
-		Register(3);
+		// Execute custom register
+		uint32 RetCode = Info->Register();
+
+		return (RetCode > 0);
 	}
 
-	return true;
+	return false;
 }
 
 ////////////////////////////////////////////////////////////
 /// Initialize a connector type
 ////////////////////////////////////////////////////////////
-struct ConnectorType * ConnectorInitialize(struct ConnectorType * Connector)
+struct PluginConnectorType * ConnectorInitialize(struct PluginConnectorType * Connector)
 {
 	if (Connector)
 	{
@@ -87,6 +101,9 @@ struct ConnectorType * ConnectorInitialize(struct ConnectorType * Connector)
 
 		// Initialize connector address to null
 		Connector->Address = NULL;
+
+		// Initialize connector info to null
+		Connector->Info = NULL;
 
 		// Create hash map of address of plugin
 		Connector->HookMap = HashMapCreate();
@@ -101,7 +118,7 @@ struct ConnectorType * ConnectorInitialize(struct ConnectorType * Connector)
 ////////////////////////////////////////////////////////////
 /// Release a connector type
 ////////////////////////////////////////////////////////////
-void ConnectorDestroy(struct ConnectorType * Connector)
+void ConnectorDestroy(struct PluginConnectorType * Connector)
 {
 	if (Connector)
 	{
@@ -112,6 +129,9 @@ void ConnectorDestroy(struct ConnectorType * Connector)
 
 		// Set connector address to null
 		Connector->Address = NULL;
+
+		// Set connector info to null
+		Connector->Info = NULL;
 
 		// Clear address hash map
 		HashMapDestroy(Connector->HookMap);

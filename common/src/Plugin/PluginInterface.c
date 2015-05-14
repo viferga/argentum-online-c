@@ -28,23 +28,56 @@
 ////////////////////////////////////////////////////////////
 #include <Plugin/PluginInterface.h>
 
+#include <System/IOHelper.h> // todo: refactor into String module
+
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define PLUGIN_INTERFACE_IMPL_NAME_LENGTH	0xFF
-
-typedef char		PluginInterfaceImplName[PLUGIN_INTERFACE_IMPL_NAME_LENGTH];
-typedef void *		PluginInterfaceImplReference;
-typedef uinteger	PluginInterfaceImplType;
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct PluginInterfaceTypeImpl
+struct PluginDescriptorType
 {
-	uinteger						VersionAPI;	//< Version that is using the plugin
-	PluginInterfaceImplName			Name;		//< Name of the interface
-	struct PluginVersionInfo *		Version;	//< Version of the interface (for compatibility)
-	PluginInterfaceImplType			Type;		//< Type of the interface
-	PluginInterfaceImplReference *	ObjectRef;	//< Implementation opaque object to real vtable
+	uint32									API;		//< Plugin API version
+	PluginDescriptorName					File;		//< File from plugin was build
+
+	struct
+	{
+		PluginProgrammingLanguageType		Type;		//< Programming language plugin is coded
+		PluginProgrammingLanguageVersion	Version;	//< Programming language version plugin is coded
+	} Language;
+
+	struct
+	{
+		PluginDescriptorName				Name;		//< Name of plugin
+		uint32								Version;	//< Version of plugin
+
+	} PluginInfo;
 };
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Initializes a custom descriptor for a plugin
+////////////////////////////////////////////////////////////
+PluginDescriptorType * PluginInterfaceDescriptorCreate(PluginDescriptorType * Descriptor,
+	uint32 API, PluginDescriptorFile File, PluginProgrammingLanguageType LanguageType,
+	PluginProgrammingLanguageVersion LanguageVersion, PluginDescriptorName Name, uint32 Version)
+{
+	if (Descriptor)
+	{
+		Descriptor->API = API;
+		//strncpy(Descriptor->File, File, PLUGIN_DESCRIPTOR_FILE_LENGTH);
+		strcpy(Descriptor->File, File);
+		Descriptor->Language.Type = LanguageType;
+		Descriptor->Language.Version = LanguageVersion;
+		//strncpy(Descriptor->PluginInfo.Name, Name, PLUGIN_DESCRIPTOR_NAME_LENGTH);
+		strcpy(Descriptor->PluginInfo.Name, Name);
+		Descriptor->PluginInfo.Version = Version;
+	}
+
+	return Descriptor;
+}

@@ -35,39 +35,47 @@
 // Definitions
 ////////////////////////////////////////////////////////////
 #define PLUGIN_CONNECTOR_NAME									plugin_connect_func			//< Connection functor header
-#define PLUGIN_CONNECTOR_VERSION								0x0000010B					//< 0.1.b
+#define PLUGIN_CONNECTOR_VERSION								0x0000010BUL				//< 0.1.b
 #define PLUGIN_CONNECTOR_NAME_DEFINITION_GLUE(Name, Version)	Name ## _ ## Version
 #define PLUGIN_CONNECTOR_NAME_DEFINITION_DECL(Name, Version)	PLUGIN_CONNECTOR_NAME_DEFINITION_GLUE(Name, Version)	
 #define PLUGIN_CONNECTOR_NAME_DEFINITION						PLUGIN_CONNECTOR_NAME_DEFINITION_DECL(PLUGIN_CONNECTOR_NAME, PLUGIN_CONNECTOR_VERSION)
+#define PLUGIN_CONNECTOR_FUNC_DECL								void PLUGIN_CONNECTOR_NAME_DEFINITION(PluginConnectorInfoType *)
+#define PLUGIN_CONNECTOR_INFO_PARAM								ConnectorInfoParam
+#define PLUGIN_CONNECTOR_FUNC_IMPL								void PLUGIN_CONNECTOR_NAME_DEFINITION(PluginConnectorInfoType * PLUGIN_CONNECTOR_INFO_PARAM)
 #define PLUGIN_CONNECTOR_NAME_STRINGIFY(Name)					#Name
 #define PLUGIN_CONNECTOR_NAME_DECL(Name)						PLUGIN_CONNECTOR_NAME_STRINGIFY(Name)
 #define PLUGIN_CONNECTOR_NAME_STR								PLUGIN_CONNECTOR_NAME_DECL(PLUGIN_CONNECTOR_NAME_DEFINITION)
-#define PLUGIN_CONNECTOR_HOOK_NAME_LENGTH						0xFF
+#define PLUGIN_CONNECTOR_HOOK_NAME_LENGTH						0xFFUL
+#define PLUGIN_CONNECTOR_INFO_NAME								PluginConnectorInfo
+#define PLUGIN_CONNECTOR_IMPL_DECL(Name)						uint32 Name()
 
-typedef void *		ConnectorAddress;
-typedef char		ConnectorHookName[PLUGIN_CONNECTOR_HOOK_NAME_LENGTH];
-typedef void *		ConnectorHookAddress;
-typedef void		(*ConnectorRegisterHandler)(uint32);
+#define PluginConnectorInfoGet()								PLUGIN_CONNECTOR_INFO_NAME
+
+typedef void *	ConnectorAddress;
+typedef char	ConnectorHookName[PLUGIN_CONNECTOR_HOOK_NAME_LENGTH];
+typedef void *	ConnectorHookAddress;
+typedef uint32(*ConnectorRegisterHandler)(); // todo: this body only for test..
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct PluginType;
+typedef struct PluginType PluginType;
 
-struct ConnectorInfoType
+typedef struct PluginConnectorInfoType
 {
 	const char * Name;
 	ConnectorRegisterHandler Register;
-};
+} * PluginConnectorInfoType;
 
-struct ConnectorType
+struct PluginConnectorType
 {
 	const char * (*Name)();
-	bool (*Bind)(struct PluginType *, ConnectorAddress);
-	bool (*Invoke)(struct PluginType *);
+	bool (*Bind) (PluginType *, ConnectorAddress);
+	bool (*Invoke) (PluginType *);
 
-	ConnectorAddress	Address;	//< Connector address in the plugin
-	HashMap				HookMap;	//< Map of hooks (ConnectorHookName -> ConnectorHookAddress)
+	ConnectorAddress		Address;	//< Connector address in the plugin
+	HashMap					HookMap;	//< Map of hooks (ConnectorHookName -> ConnectorHookAddress)
+	PluginConnectorInfoType	Info;		//< Info holding the custom connector pointer
 };
 
 
@@ -113,11 +121,11 @@ struct PluginConnectorType
 ////////////////////////////////////////////////////////////
 /// Initialize a connector type
 ////////////////////////////////////////////////////////////
-struct ConnectorType * ConnectorInitialize(struct ConnectorType * Connector);
+struct PluginConnectorType * ConnectorInitialize(struct PluginConnectorType * Connector);
 
 ////////////////////////////////////////////////////////////
 /// Release a connector type
 ////////////////////////////////////////////////////////////
-void ConnectorDestroy(struct ConnectorType * Connector);
+void ConnectorDestroy(struct PluginConnectorType * Connector);
 
 #endif // PLUGIN_CONNECTOR_H

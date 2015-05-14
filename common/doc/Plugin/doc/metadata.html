@@ -1,0 +1,315 @@
+<html><head>
+<meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1">
+<title>Plugin Framework - Parra Studios</title>
+<link rel="stylesheet" href="css/boostbook.css" type="text/css">
+<meta name="generator" content="DocBook XSL Stylesheets V1.67.2">
+<link rel="start" href="index.html" title="Plugin Framework">
+<link rel="up" href="metadata.html" title="Metadata and Reflection">
+<link rel="prev" href="metaprogramming.html" title="Metaprogramming for Interface Definition">
+<link rel="next" href="serialization.html" title="Serialization">
+<link rel="icon"  type="image/ico"  href="favicon.ico">
+</head>
+<body link="#0000FF" text="black" vlink="#840084" alink="#0000FF" bgcolor="white">
+<table cellpadding="2" width="100%"><tbody><tr>
+<td valign="top"><img class="corp" alt="Parra Studios" src="img/pe.png" height="86" width="86"><h1 class="title">Parra Studios</h1></td>
+<td align="center"><a href="index.html">Home</a></td>
+<td align="center"><a href="libraries">Libraries</a></td>
+<td align="center"><a href="contact.html">Contact</a></td>
+<td align="center"><a href="faq.html">FAQ</a></td>
+</tr></tbody></table>
+<hr>
+<div class="spirit-nav">
+	<a accesskey="p" href="metaprogramming.html"><img src="img/prev.png" alt="Metaprogramming for Interface Definition"></a>
+	<a accesskey="u" href="metadata.html"><img src="img/up.png" alt="Metadata and Reflection"></a>
+	<a accesskey="h" href="index.html"><img src="img/home.png" alt="Home"></a>
+	<a accesskey="n" href="serialization.html"><img src="img/next.png" alt="Serialization"></a>
+</div>
+<div class="section" lang="en">
+	<div class="titlepage">
+		<h2 class="title" style="clear: both"><a name="plugin_framework.metadata"></a><a href="metadata.html" title="Metadata and Reflection">Metadata and Reflection</a></h2>
+	</div>
+	<div><p class="copyright">Copyright © 2015 Vicente Eduardo Ferrer García</p></div>
+</div>
+<div class="con">
+<p>
+Mechanism that allows a program to do at run-time:
+
+<div class="itemizedlist"><ul type="disc">
+<li>
+	To describe its own internal structure of the data and code.
+</li>
+<li>
+	To populate this information to allow self-discovering to other components.
+</li>
+<li>
+	To use a functionality of a component without knowing the implementation at compile-time.
+</li>
+<li>
+	To construct and instantiate components by metadata information without knowing the implementation at compile-time.
+</li>
+</ul></div>
+</p>
+<p>
+These are the typical points that reflection must cover, but related to the plugin framework it will also need other features, to manage metadata in order to:
+
+<div class="itemizedlist"><ul type="disc">
+<li>
+	Sugar specific to simplify definition of metadata and invoking functionalities of components.
+</li>
+<li>
+	Define scopes or namespaces to allow grouping metadata information and differents levels of access, in order to protect memory where it's unavailable to be modified.
+</li>
+<li>
+	Serialize metadata information to allow sharing it between components making a message passing decoupled from the medium.
+</li>
+</ul></div>
+</p>
+<p>
+In this section it's going to be described different possibilities that the metadata system can approach and how to use it, this will be the base for after giving a mechanism and a protocol to inter-comunicate, subscribe and discover the plugins at run-time.
+</p>
+</div>
+<div class="section" lang="en">
+	<div class="titlepage">
+		<h6 class="title"><a name="plugin_framework.metadata.type_erasure"><a href="metadata.html#plugin_framework.metadata.type_erasure" title="Type Erasure">Type Erasure</a></h6>
+	</div>
+</div>
+<div class="con">
+<p>Type erasure occurs at compile-time and it is a mechanism to convert a generic primitive (value, reference, parameter) to its concrete type.
+There is no way to know at compile-time information about that type, so type-safety is related to the programmer, the protocol must be preserved, but it's possible to retreive it's metadata information at run-time.
+</p>
+<p>
+The following table ilustrates the possible primitive types that metadata can be treated:
+</p>
+<div class="typeinfo">
+<table>
+	<tr>
+		<th><b>Type Name</b></th><th><b>Type Cast</b></th><th><b>Type Internal Definition</b></th><th><b>Type Size (in bytes)</b></th>
+	</tr>
+	<tr>
+		<td><i>VOID</i></td><td><span class="keyword">void</span></td><td>&empty;</td><td>0</td>
+	</tr>
+	<tr>
+		<td><i>BOOLEAN</i></td><td><span class="keyword">bool</span></td><td><span class="keyword">bool</span> Boolean;</td><td>1</td>
+	</tr>
+	<tr>
+		<td><i>UINT8</i></td><td><span class="keyword">uint8</span></td><td><span class="keyword">uint8</span> UInt8;</td><td>1</td>
+	</tr>
+	<tr>
+		<td><i>INT8</i></td><td><span class="keyword">int8</span></td><td><span class="keyword">int8</span> Int8;</td><td>1</td>
+	</tr>
+	<tr>
+		<td><i>UINT16</i></td><td><span class="keyword">uint16</span></td><td><span class="keyword">uint16</span> UInt16;</td><td>2</td>
+	</tr>
+	<tr>
+		<td><i>INT16</i></td><td><span class="keyword">int16</span></td><td><span class="keyword">int16</span> Int16;</td><td>2</td>
+	</tr>
+	<tr>
+		<td><i>UINT32</i></td><td><span class="keyword">uint32</span></td><td><span class="keyword">uint32</span> UInt32;</td><td>4</td>
+	</tr>
+	<tr>
+		<td><i>INT32</i></td><td><span class="keyword">int32</span></td><td><span class="keyword">int32</span> Int32;</td><td>4</td>
+	</tr>
+	<tr>
+		<td><i>UINT64</i></td><td><span class="keyword">uint64</span></td><td><span class="keyword">uint64</span> UInt64;</td><td>8</td>
+	</tr>
+	<tr>
+		<td><i>INT64</i></td><td><span class="keyword">int64</span></td><td><span class="keyword">int64</span> Int64;</td><td>8</td>
+	</tr>
+	<tr>
+		<td><i>FLOAT</i></td><td><span class="keyword">float32</span></td><td><span class="keyword">float32</span> Float32;</td><td>4</td>
+	</tr>
+	<tr>
+		<td><i>DOUBLE</i></td><td><span class="keyword">float64</span></td><td><span class="keyword">float64</span> Float64;</td><td>8</td>
+	</tr>
+	<tr>
+		<td><i>STRING</i></td><td><span class="keyword">uint8</span> *</td><td><span class="keyword">uint8</span> String[1];</td><td>N <i>(nullchar terminated)</i></td>
+	</tr>
+	<tr>
+		<td><i>BUFFER*</i></td><td><span class="keyword">uint8</span> *</td><td><span class="keyword">uint8</span> Buffer[1];</td><td><i>undefined</i></td>
+	</tr>
+</table>
+</div>
+<p><i>*Type BUFFER is for internal purpose, it is the raw data pointer to access memory, it's equivalent to a (<span class="keyword">void</span> *) pointer.</i></p>
+<p>
+For retreiving compile-time information about types there are a macro based methods to manage types:
+</p>
+<div class="itemizedlist"><ul type="disc">
+<li>
+	<div class="macro">MetadataTypeName(TypeName)</div><p>Returns a literal identifiying the type name.</p>
+</li>
+<li>
+	<div class="macro">MetadataTypeCast(TypeName)</div><p>Casts to a valid C type.</p>
+</li>
+<li>
+	<div class="macro">MetadataTypeSize(TypeName)</div><p>Gets the size of type.</p>
+</li>
+<li>
+	<div class="macro"><i>MetadataTypeGetSize(TypeName)</i></div><p>Gets the size of type in run-time, expects the literal obtained with MetadataTypeName as parameter.</p>
+</li>
+</ul></div>
+</div>
+<div class="section" lang="en">
+	<div class="titlepage">
+		<h6 class="title"><a name="plugin_framework.metadata.values"></a><a href="metadata.html#plugin_framework.metadata.values" title="Values">Values</a></h6>
+	</div>
+</div>
+<div class="con">
+<p>Value is a generic wrapper to a piece of memory that has type, size, and the reference to the storage manager in order to keep the data.
+It can be of any type shown before in the type table, and can be directly casted, retreived and modified, and also gives capabilities to allow type-inference to autodescribe it at run-time.
+</p>
+<p>
+In this implementation values are treated as references to data, similar as in Java.
+So each value is pointing to a block of memory and when a value is copied you are copying the reference to that piece of memory, increasing the reference counter of that data.
+It's possible to copy the internal data representation of the value, but it needs to create a new instance and copying it explicitly.
+</p>
+<p>
+A value has the following propeties:
+</p>
+<div class="itemizedlist"><ul type="disc">
+<li>
+	Valid: A value is only valid if it belogs to a valid type, no matter if it is instantiated or not.
+</li>
+<li>
+	Abstract: If a value is abstract, it means that it doens't refers to any data, it's just a type definition withoud data implementation, used for interface definition.
+</li>
+<li>
+	Instanced: If a value is instanced, it means that it has at least one element of desired type allocated in memory which is refering to.
+</li>
+<li>
+	Builtin: If a value is builtin, it has one element of any type allocated in memory.
+</li>
+<li>
+	Array: If a value is an array, it has more than one element of any type allocated in memory.
+</li>
+</ul></div>
+<p>
+A value type hierarchy described above can be represented in the following graph:
+</p>
+<img alt="Value Type Hierarchy" class="centered" src="img/value_type_hierarchy.png"></img>
+<p>
+The basic operations that can be performed to a value are:
+</p>
+<div class="itemizedlist"><ul type="disc">
+<li>
+	<div class="macro">MetadataValueCreate(Scope, Name, Type, Count, Data)</div><p>Creates a value specifiying the scope where it lives, the name to reference it, type of the value, number of elements and pointer to data implementation if copy constructor is need. Returns the reference to the value.</p>
+</li>
+<li>
+	<div class="macro">MetadataValueTypeOf(Scope, Value)</div><p>Returns the literal refering to type of the value.</p>
+</li>
+<li>
+	<div class="macro">MetadataValueTypeSize(Scope, Value)</div><p>Gets the size of type of specified value.</p>
+</li>
+<li>
+	<div class="macro">MetadataValueCount(Scope, Value)</div><p>Gets the number of elements in memory of specified type the value is pointing to.</p>
+</li>
+<li>
+	<div class="macro">MetadataValueGetData(Scope, Value)</div><p>Returns the data implementation which value is pointing to.</p>
+</li>
+<li>
+	<div class="macro">MetadataValueSet(Scope, Value, Data)</div><p>Modifies the data implementation which value is pointing to.</p>
+</li>
+<li>
+	<div class="macro">MetadataValueDestroy(Scope, Value)</div><p>Destroy a value from a scope.</p>
+</li>
+</ul></div>
+</div>
+<div class="section" lang="en">
+	<div class="titlepage">
+		<h6 class="title"><a name="plugin_framework.metadata.references"></a><a href="metadata.html#plugin_framework.metadata.references" title="References">References</a></h6>
+	</div>
+</div>
+<div class="con">
+<p>
+A Reference is a generic wrapper for any MetaData type. It can point to a Value, other Reference, a Function or an Object. It hasn't got a primitive type as a value, the definition of itself is given by the type of metadata object.
+</p>
+<p>
+By using a reference is possible to obtain and modify information of metadata is refering to, it's also possible to copy the reference easily but it will not affect the element which is pointing and it also will not be notified.
+</p>
+<p>
+Available operations with References are:
+</p>
+<div class="itemizedlist"><ul type="disc">
+<li>
+	<div class="macro">MetadataReferenceCreate(Scope, Name, Index, Type)</div><p>Creates a reference specifiying the scope where it lives, the name to reference it, the generic index which is pointing to, and the type of the index (Value, Reference, Function, Object).</p>
+</li>
+<li>
+	<div class="macro">MetadataReferenceGet(Scope, Reference)</div><p>Gets the metadata object which reference is pointing to.</p>
+</li>
+<li>
+	<div class="macro">MetadataReferenceSet(Scope, Reference, Index)</div><p>Modifies the metadata object which reference is pointing to.</p>
+</li>
+<li>
+	<div class="macro">MetadataReferenceTypeOf(Scope, Reference)</div><p>Gets the type of metadata object is being pointed by the reference (Value, Reference, Function, Object).</p>
+</li>
+<li>
+	<div class="macro">MetadataReferenceDestroy(Scope, Reference)</div><p>Destroy a reference from a scope.</p>
+</li>
+</ul></div>
+</div>
+<div class="section" lang="en">
+	<div class="titlepage">
+		<h6 class="title"><a name="plugin_framework.metadata.functions"></a><a href="metadata.html#plugin_framework.metadata.functions" title="Functions and Parameters">Functions and Parameters</a></h6>
+	</div>
+</div>
+<div class="con">
+<p>
+Functions allow to describe the body of a function and invoke it, whitout knowing at compile-time the concrete implementation of it, just the interface defined by metadata.
+By this mechanism is possible to invoke methods that are completly hidden for a program at compile-time, giving a powerful tool to discover and use foreign code.
+</p>
+</div>
+<div class="section" lang="en">
+	<div class="titlepage">
+		<h6 class="title"><a name="plugin_framework.metadata.objects"></a><a href="metadata.html#plugin_framework.metadata.objects" title="Objects">Objects</a></h6>
+	</div>
+</div>
+<div class="con">
+<p>
+Objects are a container of functions, values, references and other objects, that can be created and used at run-time, giving a description of a its own interface specified by metadata.
+By this way is possible to design object oriented metadata interfaces. The functions which hold a object always are called by passing the reference to the object itself as the first parameter, so can be called methods, but this mechanism is done implicitly.
+</p>
+</div>
+<div class="section" lang="en">
+	<div class="titlepage">
+		<h6 class="title"><a name="plugin_framework.metadata.runtime_class"></a><a href="metadata.html#plugin_framework.metadata.runtime_class" title="Runtime Class">Runtime Class</a></h6>
+	</div>
+</div>
+<div class="con">
+<p>
+A run-time class is a sugar for creating and binding metadata objects.
+</p>
+</div>
+<div class="section" lang="en">
+	<div class="titlepage">
+		<h6 class="title"><a name="plugin_framework.metadata.scope"></a><a href="metadata.html#plugin_framework.metadata.scope" title="Scope">Scope</a></h6>
+	</div>
+</div>
+<div class="con">
+<p>
+Scope is a namespace where metadata lives. It gives visibility information about metadata and it's linked to a storage manager.
+</p>
+</div>
+<div class="section" lang="en">
+	<div class="titlepage">
+		<h6 class="title"><a name="plugin_framework.metadata.storage"></a><a href="metadata.html#plugin_framework.metadata.storage" title="Storage">Storage</a></h6>
+	</div>
+</div>
+<div class="con">
+<p>
+Storage is a memory manager which holds the instances of all metadata, sorted by type for efficient memory access.
+It also has a garbage collector and gives the possibility to grow if need. In addition, it's possible to serialize the whole storage to hold the full metadata status of the application, and preserve the global state or send it over a stream.
+</p>
+</div>
+
+<hr>
+<div class="spirit-nav">
+	<a accesskey="p" href="metaprogramming.html"><img src="img/prev.png" alt="Metaprogramming for Interface Definition"></a>
+	<a accesskey="u" href="metadata.html"><img src="img/up.png" alt="Metadata and Reflection"></a>
+	<a accesskey="h" href="index.html"><img src="img/home.png" alt="Home"></a>
+	<a accesskey="n" href="serialization.html"><img src="img/next.png" alt="Serialization"></a>
+</div>
+<div><div class="legalnotice">
+	<p>
+		<a rel="license" href="http://creativecommons.org/licenses/by-nc-sa/4.0/"><img class="cc" alt="Creative Commons License" src="img/cc.png" /></a><br /><span xmlns:dct="http://purl.org/dc/terms/" href="http://purl.org/dc/dcmitype/Text" property="dct:title" rel="dct:type">Plugin Framework Documentation</span> by <a class="author" xmlns:cc="http://creativecommons.org/ns#" href="www.parrastudios.com" property="cc:attributionName" rel="cc:attributionURL"><span class="firstname">Vicente Eduardo</span> <span class="surname">Ferrer García</span></a> is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-nc-sa/4.0/">Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License</a>.
+      </p>
+</div></div>
+</body></html>

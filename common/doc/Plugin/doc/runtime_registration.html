@@ -1,0 +1,162 @@
+<html><head>
+<meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1">
+<title>Plugin Framework - Parra Studios</title>
+<link rel="stylesheet" href="css/boostbook.css" type="text/css">
+<meta name="generator" content="DocBook XSL Stylesheets V1.67.2">
+<link rel="start" href="index.html" title="Plugin Framework">
+<link rel="up" href="runtime_registration.html" title="Run-time Registration and Discovering">
+<link rel="prev" href="api.html" title="Application Programming Interface">
+<link rel="next" href="metaprogramming.html" title="Metaprogramming for Interface Definition">
+<link rel="icon"  type="image/ico"  href="favicon.ico">
+</head>
+<body link="#0000FF" text="black" vlink="#840084" alink="#0000FF" bgcolor="white">
+<table cellpadding="2" width="100%"><tbody><tr>
+<td valign="top"><img class="corp" alt="Parra Studios" src="img/pe.png" height="86" width="86"><h1 class="title">Parra Studios</h1></td>
+<td align="center"><a href="index.html">Home</a></td>
+<td align="center"><a href="libraries">Libraries</a></td>
+<td align="center"><a href="contact.html">Contact</a></td>
+<td align="center"><a href="faq.html">FAQ</a></td>
+</tr></tbody></table>
+<hr>
+<div class="spirit-nav">
+	<a accesskey="p" href="api.html"><img src="img/prev.png" alt="Application Programming Interface"></a>
+	<a accesskey="u" href="runtime_registration.html"><img src="img/up.png" alt="Run-time Registration and Discovering"></a>
+	<a accesskey="h" href="index.html"><img src="img/home.png" alt="Home"></a>
+	<a accesskey="n" href="metaprogramming.html"><img src="img/next.png" alt="Metaprogramming for Interface Definition"></a>
+</div>
+<div class="section" lang="en">
+	<div class="titlepage">
+		<h2 class="title" style="clear: both"><a name="plugin_framework.runtime_registration"></a><a href="runtime_registration.html" title="Run-time Registration and Discovering">Run-time Registration and Discovering</a></h2>
+	</div>
+	<div><p class="copyright">Copyright © 2015 Vicente Eduardo Ferrer García</p></div>
+</div>
+<div class="con">
+<p>
+One of the properties of a plugin is that it can be loaded or unloaded at run-time, and the host program doesn't know after plugins are scanned an loaded what kind of functionalities are going to be provided for him.
+</p>
+<p>
+Those functionallities can be provided by different techniques, but both must fit protocol provided by plugins that relies on metadata. When registering plugins is important to track and initialize all metadata need, by this way host application can understand functionalities are being provided.
+</p>
+<p>
+First of all, host application loads scripts into a context where it can be executed, could be a proccess on memory (in the case of libraries) or a run-time environment, that it's also a process, but where a script is attached and can be executed.
+</p>
+<img alt="Plugin Loading Schema" class="centered" src="img/plugin_loading_schema.png"></img>
+<p>
+When plugin is already loaded, then all of them have an entry point (detailed on plugin protocol specification) that host application uses to provide the infrastructure and services to allow after to the plugin register its functionalities and to be used.
+</p>
+<img alt="Plugin Infrastructure Offering" class="centered" src="img/plugin_infrastructure_offering.png"></img>
+<p>
+At this point plugin has been registered and populated to the host application, so control is returned to the host application. Now, it's possible to execute any procedure without knowing anything about it, but as it would be compiled in the same binary.
+</p>
+<img alt="Plugin Execution" class="centered" src="img/plugin_execution.png"></img>
+</div>
+<div class="section" lang="en">
+	<div class="titlepage">
+		<h6 class="title"><a name="plugin_framework.runtime_registration.dynamically_loaded_libraries"><a href="runtime_registration.html#plugin_framework.runtime_registration.dynamically_loaded_libraries" title="Dynamically Loaded Libraries">Dynamically Loaded Libraries</a></h6>
+	</div>
+</div>
+<div class="con">
+<p>
+A technique used to load functionalities at run-time tipically is what are used by SO. Most of SO provide techniques to load code, attach it to a process and execute it, at run-time.
+</p>
+<p>
+An example of that is OpenGL library and the well known extensions. OpenGL provides an API reference, for different versions of the library and underlaying hardware. The API defines them but most of times your PC the majority are not available, just the common ones.
+</p>
+<p>
+At run-time any application that needs OpenGL library can get information about it, and determine what extensions are available or not, and change the behavior to adapt it to the provided functionalities. 
+</p>
+<p>
+When the library is not need anymore then it's possible to unload it, and to free resources used.
+</p>
+<p>
+This technique depends on the OS, so every one gives different methods to work with libraries, although at the end all of them solve the same problem. So for implementing it is need to do a version for each one. 
+</p>
+<p>
+This methods are implemented in the submodule <code class="computeroutput"><span class="identifier">System</span></code> which provides full abstraction from the OS.
+</p>
+<p>
+The interface of <code class="computeroutput"><span class="identifier">Library</span></code> module has been designed with PImpl pattern, which makes opaque the real implementation used, so it's easy to extend the system or make strong changes, without modifiying the public interface. The API provided is the following:
+</p>
+<div class="itemizedlist"><ul type="disc">
+<li>
+	<div class="macro">LibraryExtension()</div><p>Returns the extension which is supported (depends on the OS).</p>
+</li>
+<li>
+	<div class="macro">LibraryLoad(Name, Flags)</div><p>Loads a library by name. It doesn't include the extension, it is applied internally to abstract from OS. Flags are used to determine properties about loading. Returns a handle identifiying library.</p>
+</li>
+<li>
+	<div class="macro">LibraryUnload(Library)</div><p>Unloads a library and frees related resources.</p>
+</li>
+<li>
+	<div class="macro">LibrarySymbol(Library, Name, Address)</i></div><p>Loads a symbol from the library by name. Return true if successful and outputs the process address pointing to specified symbol, that can be after casted to any type and used or called.</p>
+</li>
+</ul></div>
+<p>
+The interface is simple, in order to be easy to use. Innternally, it begins more complex. For each implementation depending on the OS there is a <code class="computeroutput"><span class="identifier">LibraryImpl</span></code> module that wraps it, and it does the work related to the API of the OS. The methods used depending on the OS are:
+</p>
+<div class="typeinfo">
+	<table>
+		<tr>
+			<th><b>Name</b></th><th><b>Standard POSIX/UNIX API</b></th><th><b>Microsoft Windows API</b></th><th><b>Darwin</b></th><th><b>HP-UX API (discontinued)</b></th><th><b>BeOS</b></th>
+		</tr>
+		<tr>
+			<td>Header file inclusion</td><td><span class="preprocessor">#include &lt;dlfnc.h&gt;</span></td><td><span class="preprocessor">#include &lt;windows.h&gt;</span></td><td><span class="preprocessor">#include &lt;mach-o/dyld.h&gt;</span></td><td><span class="preprocessor">#include &lt;dl.h&gt;</span></td><td><span class="preprocessor">#include &lt;be/kernel/image.h&gt;</span></td>
+		</tr>
+		<tr>
+			<td>Loading a library</td><td><span class="identifier">dlopen()</span></td><td><span class="identifier">LoadLibrary()</span></td><td><span class="identifier">NSLinkModule()</span></td><td><span class="identifier">shl_load()</span></td><td><span class="identifier">load_add_on()</span></td>
+		</tr>
+		<tr>
+			<td>Obtaining symbol address</td><td><span class="identifier">dlsym()</span></td><td><span class="identifier">GetProcAddress()</span></td><td><span class="identifier">NSLookupSymbolInModule() and NSAddressOfSymbol()</span></td><td><span class="identifier">shl_findsym() or shl_getsymbols()</span></td><td><span class="identifier">get_image_info() and get_nth_image_symbol()</span></td>
+		</tr>
+		<tr>
+			<td>Unloading a library</td><td><span class="identifier">dlclose()</span></td><td><span class="identifier">FreeLibrary()</span></td><td><span class="identifier">NSUnLinkModule()</span></td><td><span class="identifier">shl_unload() and cxxshl_unload()</span></td><td><span class="identifier">unload_add_on()</span></td>
+		</tr>
+	</table>
+</div>
+<p>
+These functionalities are covered and wrapped by the system, so developers doens't need to know about it, the system is completely decoupled from OS.
+</p>
+</div>
+<div class="section" lang="en">
+	<div class="titlepage">
+		<h6 class="title"><a name="plugin_framework.runtime_registration.scripts"><a href="runtime_registration.html#plugin_framework.runtime_registration.scripts" title="Scripts and Run-time Environments">Scripts and Run-time Environments</a></h6>
+	</div>
+</div>
+<div class="con">
+<p>
+Another technique widely used too is run-time environments or also called virtual machines. These are kind of engines that can load scripts at run-time into memory, compact it and execute it efficiently.
+</p>
+<p>
+There are multiple options when deciding what script is going to wrap the system, in addition, it's possible to have multiple script language handling, and for each language, it's possible to use different engines. Some of that languages that are easy to integrate with the core are:
+</p>
+<div class="itemizedlist"><ul type="disc">
+<li>
+	<p><b>Javascript:</b> Mozilla Firefox Spider Monkey JS Engine or Google V8 JS Engine.</p>
+</li>
+<li>
+	<p><b>Python:</b> Python C API.</p>
+</li>
+<li>
+	<p><b>LUA:</b> Lua C API.</p>
+</li>
+</ul></div>
+<p>
+Any of these script languages can be a good option for integrating, developing and deploying plugins.
+</p>
+<p>
+The main differences between scripts and dynamic loaded libraries is that these can be modified at run-time, and reloaded. The language used is interpreted instead of to be compiled, and it's more easy to code, perfect to allow fast plugin development.
+</p>
+</div>
+<hr>
+<div class="spirit-nav">
+	<a accesskey="p" href="api.html"><img src="img/prev.png" alt="Application Programming Interface"></a>
+	<a accesskey="u" href="runtime_registration.html"><img src="img/up.png" alt="Run-time Registration and Discovering"></a>
+	<a accesskey="h" href="index.html"><img src="img/home.png" alt="Home"></a>
+	<a accesskey="n" href="metaprogramming.html"><img src="img/next.png" alt="Metaprogramming for Interface Definition"></a>
+</div>
+<div><div class="legalnotice">
+	<p>
+		<a rel="license" href="http://creativecommons.org/licenses/by-nc-sa/4.0/"><img class="cc" alt="Creative Commons License" src="img/cc.png" /></a><br /><span xmlns:dct="http://purl.org/dc/terms/" href="http://purl.org/dc/dcmitype/Text" property="dct:title" rel="dct:type">Plugin Framework Documentation</span> by <a class="author" xmlns:cc="http://creativecommons.org/ns#" href="www.parrastudios.com" property="cc:attributionName" rel="cc:attributionURL"><span class="firstname">Vicente Eduardo</span> <span class="surname">Ferrer García</span></a> is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-nc-sa/4.0/">Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License</a>.
+      </p>
+</div></div>
+</body></html>

@@ -29,7 +29,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Plugin/PluginLoader.h>
+#include <Plugin/PluginLoaderImpl.h>
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -38,41 +38,41 @@
 ////////////////////////////////////////////////////////////
 /// Get default plugin loader script implementation
 ////////////////////////////////////////////////////////////
-struct PluginLoaderType * PluginLoaderImplScriptGet();
+struct PluginLoaderImplType * PluginLoaderImplScriptGet();
 
 ////////////////////////////////////////////////////////////
 /// Initialize script plugin loader
 ////////////////////////////////////////////////////////////
-bool PluginLoaderImplScriptInitialize(struct PluginLoaderType * PluginLoaderImpl);
+bool PluginLoaderImplScriptInitialize(struct PluginLoaderImplType * PluginLoaderImpl);
 
 ////////////////////////////////////////////////////////////
 /// Destroy script plugin loader
 ////////////////////////////////////////////////////////////
-void PluginLoaderImplScriptDestroy(struct PluginLoaderType * PluginLoaderImpl);
+void PluginLoaderImplScriptDestroy(struct PluginLoaderImplType * PluginLoaderImpl);
 
 ////////////////////////////////////////////////////////////
 /// Load a plugin from script plugin loader
 ////////////////////////////////////////////////////////////
-bool PluginLoaderImplScriptLoad(struct PluginLoaderType * PluginLoaderImpl, PluginId Id, PluginLoaderImplResourceType * Impl);
+bool PluginLoaderImplScriptLoad(struct PluginLoaderImplType * PluginLoaderImpl, PluginId Id, PluginLoaderImplResourceType * Impl);
 
 ////////////////////////////////////////////////////////////
 /// Load a whole path of plugins from script plugin loader
 ////////////////////////////////////////////////////////////
-bool PluginLoaderImplScriptLoadPath(struct PluginLoaderType * PluginLoaderImpl, const char * Path, List LoadedIdList);
+bool PluginLoaderImplScriptLoadPath(struct PluginLoaderImplType * PluginLoaderImpl, const char * Path, List LoadedIdList);
 
 ////////////////////////////////////////////////////////////
 /// Register script from plugin loader to plugin handle
 ////////////////////////////////////////////////////////////
-bool PluginLoaderImplScriptRegister(struct PluginLoaderType * PluginLoaderImpl, PluginLoaderImplResourceType Impl, struct PluginType * Plugin);
+bool PluginLoaderImplScriptRegister(struct PluginLoaderImplType * PluginLoaderImpl, PluginLoaderImplResourceType Impl, PluginType * Plugin);
 
 ////////////////////////////////////////////////////////////
 /// Unload a plugin from script plugin loader
 ////////////////////////////////////////////////////////////
-bool PluginLoaderImplScriptUnload(struct PluginLoaderType * PluginLoaderImpl, PluginLoaderImplResourceType Impl);
+bool PluginLoaderImplScriptUnload(struct PluginLoaderImplType * PluginLoaderImpl, PluginLoaderImplResourceType Impl);
 
 ////////////////////////////////////////////////////////////
 /// Clear all plugins from script plugin loader
 ////////////////////////////////////////////////////////////
-void PluginLoaderImplScriptClear(struct PluginLoaderType * PluginLoaderImpl);
+void PluginLoaderImplScriptClear(struct PluginLoaderImplType * PluginLoaderImpl);
 
 #endif // PLUGIN_LOADER_IMPL_SCRIPT_H

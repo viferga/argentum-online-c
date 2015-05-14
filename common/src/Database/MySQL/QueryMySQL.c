@@ -26,9 +26,9 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Database/Query.h>
-#include <Database/MySQL/General.h>
-#include <Database/Default.h>
+#include <DataBase/Query.h>
+#include <DataBase/MySQL/General.h>
+#include <DataBase/Default.h>
 
 #include <stdlib.h> // atoi, strtoul
 #include <string.h> // strcpy

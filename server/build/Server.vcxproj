@@ -184,6 +184,9 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="..\..\common\src\DataBase\Default.c" />
+    <ClCompile Include="..\..\common\src\DataBase\MySQL\ConnectorMySQL.c" />
+    <ClCompile Include="..\..\common\src\DataBase\MySQL\QueryMySQL.c" />
     <ClCompile Include="..\..\common\src\DataType\BinaryTree.c" />
     <ClCompile Include="..\..\common\src\DataType\Bitset.c" />
     <ClCompile Include="..\..\common\src\DataType\HashMap.c" />
@@ -198,14 +201,11 @@
     <ClCompile Include="..\..\common\src\DataType\VectorType.c" />
     <ClCompile Include="..\..\common\src\Memory\Allocator.c" />
     <ClCompile Include="..\..\common\src\Memory\Pool.c" />
+    <ClCompile Include="..\src\DataBase\MySQL\AccountMySQL.c" />
+    <ClCompile Include="..\src\DataBase\MySQL\CharacterMySQL.c" />
+    <ClCompile Include="..\src\DataBase\MySQL\NpcMySQL.c" />
+    <ClCompile Include="..\src\DataBase\MySQL\PlayerMySQL.c" />
     <ClCompile Include="..\src\main.c" />
-    <ClCompile Include="..\..\common\src\Database\Default.c" />
-    <ClCompile Include="..\src\Database\MySQL\AccountMySQL.c" />
-    <ClCompile Include="..\src\Database\MySQL\CharacterMySQL.c" />
-    <ClCompile Include="..\..\common\src\Database\MySQL\ConnectorMySQL.c" />
-    <ClCompile Include="..\src\Database\MySQL\NpcMySQL.c" />
-    <ClCompile Include="..\src\Database\MySQL\PlayerMySQL.c" />
-    <ClCompile Include="..\..\common\src\Database\MySQL\QueryMySQL.c" />
     <ClCompile Include="..\..\common\src\System\CPUInfo.c" />
     <ClCompile Include="..\..\common\src\System\Error.c" />
     <ClCompile Include="..\..\common\src\System\Log.c" />
@@ -263,6 +263,10 @@
     <ClCompile Include="..\..\common\src\World\Trigger.c" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\..\common\src\DataBase\Connector.h" />
+    <ClInclude Include="..\..\common\src\DataBase\Default.h" />
+    <ClInclude Include="..\..\common\src\DataBase\MySQL\General.h" />
+    <ClInclude Include="..\..\common\src\DataBase\Query.h" />
     <ClInclude Include="..\..\common\src\DataType\BinaryTree.h" />
     <ClInclude Include="..\..\common\src\DataType\Bitset.h" />
     <ClInclude Include="..\..\common\src\DataType\HashMap.h" />
@@ -284,14 +288,6 @@
     <ClInclude Include="..\..\common\src\Debug.h" />
     <ClInclude Include="..\..\common\src\Platform.h" />
     <ClInclude Include="..\..\common\src\Types.h" />
-    <ClInclude Include="..\src\Database\Account.h" />
-    <ClInclude Include="..\src\Database\Character.h" />
-    <ClInclude Include="..\..\common\src\Database\Connector.h" />
-    <ClInclude Include="..\..\common\src\Database\Default.h" />
-    <ClInclude Include="..\src\Database\Npc.h" />
-    <ClInclude Include="..\src\Database\Player.h" />
-    <ClInclude Include="..\..\common\src\Database\Query.h" />
-    <ClInclude Include="..\..\common\src\Database\MySQL\General.h" />
     <ClInclude Include="..\..\common\src\System\Condition.h" />
     <ClInclude Include="..\..\common\src\System\CPUInfo.h" />
     <ClInclude Include="..\..\common\src\System\Error.h" />
@@ -305,6 +301,10 @@
     <ClInclude Include="..\..\common\src\System\ThreadLocal.h" />
     <ClInclude Include="..\..\common\src\System\Timer.h" />
     <ClInclude Include="..\..\common\src\System\TimerManager.h" />
+    <ClInclude Include="..\src\DataBase\Account.h" />
+    <ClInclude Include="..\src\DataBase\Character.h" />
+    <ClInclude Include="..\src\DataBase\Npc.h" />
+    <ClInclude Include="..\src\DataBase\Player.h" />
     <ClInclude Include="..\src\Network\Protocol.h" />
     <ClInclude Include="..\..\common\src\Network\ProtocolDef.h" />
     <ClInclude Include="..\..\common\src\Network\Socket.h" />

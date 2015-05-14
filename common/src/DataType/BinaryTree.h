@@ -39,7 +39,7 @@
 #define	BINARY_TREE_SEARCH_CONTINUE 0x01
 
 typedef uint32 search_type;
-typedef search_type(*BinaryTreeSearch)(void*, uint32);
+typedef search_type (*BinaryTreeSearch)(void*, uint32);
 
 ////////////////////////////////////////////////////////////
 // Data structure
@@ -76,7 +76,7 @@ void BinaryTreeDestroy(struct BinaryTree * Tree);
 void BinaryTreeAdd(struct BinaryTree * Tree, struct BinaryTreeNode * Node, CompareCallback CompareFunc);
 void BinaryTreeRemove(struct BinaryTree * Tree, struct BinaryTreeNode * Node, CompareCallback CompareFunc);
 
-bool BinaryTreeIsMember(struct BinaryTree * Tree, struct BinaryTreeNode * Node); 
+bool BinaryTreeIsMember(struct BinaryTree * Tree, struct BinaryTreeNode * Node);
 
 void * BinaryTreeCloset(struct BinaryTree * Tree, uint32 Size, BinaryTreeSearch SearchFunc, CompareCallback CompareFunc);
 void * BinaryTreeBigger(struct BinaryTree * Tree, uint32 Size, BinaryTreeSearch SearchFunc, CompareCallback CompareFunc);

@@ -1,0 +1,190 @@
+<html><head>
+<meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1">
+<title>Plugin Framework - Parra Studios</title>
+<link rel="stylesheet" href="css/boostbook.css" type="text/css">
+<meta name="generator" content="DocBook XSL Stylesheets V1.67.2">
+<link rel="start" href="index.html" title="Plugin Framework">
+<link rel="up" href="serialization.html" title="Serialization">
+<link rel="prev" href="metadata.html" title="Metadata and Reflection">
+<link rel="next" href="service_provider.html" title="Service Provider">
+<link rel="icon"  type="image/ico"  href="favicon.ico">
+</head>
+<body link="#0000FF" text="black" vlink="#840084" alink="#0000FF" bgcolor="white">
+<table cellpadding="2" width="100%"><tbody><tr>
+<td valign="top"><img class="corp" alt="Parra Studios" src="img/pe.png" height="86" width="86"><h1 class="title">Parra Studios</h1></td>
+<td align="center"><a href="index.html">Home</a></td>
+<td align="center"><a href="libraries">Libraries</a></td>
+<td align="center"><a href="contact.html">Contact</a></td>
+<td align="center"><a href="faq.html">FAQ</a></td>
+</tr></tbody></table>
+<hr>
+<div class="spirit-nav">
+	<a accesskey="p" href="metadata.html"><img src="img/prev.png" alt="Metadata and Reflection"></a>
+	<a accesskey="u" href="serialization.html"><img src="img/up.png" alt="Serialization"></a>
+	<a accesskey="h" href="index.html"><img src="img/home.png" alt="Home"></a>
+	<a accesskey="n" href="service_provider.html"><img src="img/next.png" alt="Service Provider"></a>
+</div>
+<div class="section" lang="en">
+	<div class="titlepage">
+		<h2 class="title" style="clear: both"><a name="plugin_framework.serialization"></a><a href="serialization.html" title="Serialization">Serialization</a></h2>
+	</div>
+	<div><p class="copyright">Copyright © 2015 Vicente Eduardo Ferrer García</p></div>
+</div>
+<div class="con">
+<p>
+Serialization is a mechanism which allows a program to:
+</p>
+<div class="itemizedlist"><ul type="disc">
+<li>
+	Convert data from a program into a generic format inependent from platform, technology or medium.
+</li>
+<li>
+	Understand the format of serialized data and manage it.
+</li>
+<li>
+	Save the state of the application.
+</li>
+<li>
+	Construct the state from serialized data doing the inverse procediment no matter the technology where is going to be output the data.
+</li>
+</ul></div>
+<p>
+This mechanism is going to help us in the communication between different tiers of the plugin framework. By this way data that is need to be transmit between tiers can be compact in a packet that can be transmmited via memory, file or network.
+In the other hand this mechanism also can help us avoiding problems as <a href="faq.html#plugin_framework.faq.abi">ABI compatibility</a>.
+</p>
+</div>
+<div class="section" lang="en">
+	<div class="titlepage">
+		<h6 class="title"><a name="plugin_framework.serialization.endianness"><a href="serialization.html#plugin_framework.serialization.endianness" title="Endianness">Endianness</a></h6>
+	</div>
+</div>
+<div class="con">
+<p>
+Depending on the OS and the architecture where a program is running there are different types of endianness (which means that has different byte ordering):
+</p>
+<div class="itemizedlist"><ul type="disc">
+<li>
+	Big-endian: Stores most significant byte of a memory block in the smallest address.
+</li>
+<li>
+	Little-endian: Stores least significant byte of a memory block in the smallest address.
+</li>
+<li>
+	Middle-endian: These are mixed formats of endianness that depend on the architecture, some of them are Honeywell 316 style or PDP-11 style.
+</li>
+</ul></div>
+<p>
+Endianness is important for serialization because data representation is different between platforms. So when serializing an object is important to know source and destination endianness (or format) which has to be serialized data.
+</p>
+<p>
+By using preprocessor technique, it's possible to detect in compile-time the endianness of the platform where program is being compiled, in this case, there is a macro block construction checking against platforms detecting what endianness is being used.
+</p>
+<p>
+When endianness is know, it's possible to determine source and destination endianness, so it's possible to add conversion functions to primitive types if need for byte swap.
+</p>
+<pre class="programlisting"><span class="comment">// 32-bit integer endian conversion (big <-> little)</span>
+
+<span class="keyword">int32</span> <span class="identifier">convert_endian_int32</span><span class="special">(</span><span class="keyword">int32</span> <span class="identifier">value</span><span class="special">)</span>
+<span class="special">{</span>
+	<span class="keyword">return</span> <span class="special">(</span><span class="special">(</span><span class="identifier">value</span><span class="special"> << </span><span class="number">24</span><span class="special">)</span><span class="special"> & </span><span class="number">0xFF000000</span><span class="special">)</span> <span class="special">|</span> <span class="comment">// move byte [0] to [3]</span>
+		<span class="special">(</span><span class="special">(</span><span class="identifier">value</span><span class="special"> << </span><span class="number">8</span><span class="special">)</span><span class="special"> & </span><span class="number">0x00FF0000</span><span class="special">)</span> <span class="special">|</span> <span class="comment">// move byte [1] to [2]</span>
+		<span class="special">(</span><span class="special">(</span><span class="identifier">value</span><span class="special"> >> </span><span class="number">8</span><span class="special">)</span><span class="special"> & </span><span class="number">0x0000FF00</span><span class="special">)</span> <span class="special">|</span> <span class="comment">// move byte [2] to [1]</span>
+		<span class="special">(</span><span class="special">(</span><span class="identifier">value</span><span class="special"> >> </span><span class="number">24</span><span class="special">)</span><span class="special"> & </span><span class="number">0x000000FF</span><span class="special">)</span><span class="special">;</span> <span class="comment">// move byte [3] to [0]</span>
+<span class="special">}</span>
+
+
+<span class="comment">// byte swap usage example</span>
+
+<span class="keyword">int32</span> <span class="identifier">int32_swapped</span> <span class="special">=</span> <span class="identifier">convert_endian_int32</span><span class="special">(</span> <span class="number">0xDEADCAFE</span> <span class="special">)</span><span class="special">;</span> <span class="comment">// result will be 0xFECAADDE</span>
+</pre>
+<p>
+This conversion is going to be done automatically if need, to preserve the same endianness when serializing data, avoiding problems between SO and architectures.
+</p>
+</div>
+<div class="section" lang="en">
+	<div class="titlepage">
+		<h6 class="title"><a name="plugin_framework.serialization.format"><a href="serialization.html#plugin_framework.serialization.format" title="Format">Format</a></h6>
+	</div>
+</div>
+<div class="con">
+<p>
+Most of the times, format used by serialization is standard, portable, generic, human readable and common used. These properties are the key and most formats widely used in the world fit that properties.
+</p>
+<p>
+This provides an easy programable interface that can be shared no matter technology, architecture or medium. Most of modern distributed systems use this kind of formats, including REST, a common software architecture.
+</p>
+<p>
+When we talk about endianness, this makes sense in this kind of formats (although this is a strong point, because them abstract from OS and hardware).
+So, what is the role of binary issues there? Because in the plugin framework the serialization format used is binary, because it is need for reasons of memory optimization and avoiding parsers that can have low performance.
+</p>
+<p>
+Using a binary format can have drawbacks, such as making difficult to understand easily data contents, but this can be avoided by using a intermediate interface description language, as XML Schema does, but using this schema as human readable, and the other as de compiled version of the original one.
+</p>
+<p>
+An example of previous technology is Google Protocol Buffers. An exellent approach of this technique that uses a compiler to generate stubs for any language implementing serialization of previous interfaces defined, that is converted to binary format when serialized, fitting the schema defined.
+</p>
+<p>
+The binary output format for plugin framework is described as a header and body. Header is a table which index by offset and type, the data stored, it also saves metadata information, to give suport for reflection and metadata mechanisms, as run-time registration and discovering.
+</p>
+<img alt="Serialization Binary Format" class="centered" src="img/binary_format.png"></img>
+<p>
+As in the image, header of the data is a table which makes the specification, saving additional information, metadata, type and position where data is serialized. For convenion data is always transformed to little-endian. Types suported are given by metadata module, which gives basic primitives and a mechanism to mark them and to know the internal structure.
+</p>
+<p>
+Strings are converted into ASCII format to make them more compact (only is allowed one byte by character). This makes the conversion from a C string trivial and really faster (just copying it), but with the difference that nullchar termination is not saved, it just know size of the string at first (saved in a uint32 integer) to read it in bursts.<br>
+</p>
+<p>
+Floating point values are converted always to single precision if possible (32-bit length) and always using IEEE standard (although fixed point values are cheaper to encode, it's preferable to mantain flexibility.<br>
+</p>
+<p>
+For integer and boolean (which it's also an integer), the conversion to the binary format is done directly (unless it's need endianness transformation).
+</p>
+</div>
+<div class="section" lang="en">
+	<div class="titlepage">
+		<h6 class="title"><a name="plugin_framework.serialization.marshaling"><a href="serialization.html#plugin_framework.serialization.marshaling" title="Marshaling">Marshaling</a></h6>
+	</div>
+</div>
+<div class="con">
+<p>
+Marshaling technique is similar to serialization, but normally is applied to remote objects. This means that, in serialization, we just convert data into byte stream (in this case), holding some metadata information, and at the end, acting as a pass by value.
+</p>
+<p>
+With marshaling it's possible to serialize an object and pass it as reference to a remote tier. In this way it's possible to invoke, or at least know, methods contained by an object, and serialize them too, with associated metadata.
+</p>
+<p>
+So, when object is marshaled, it's possible to reconstruct it in another tier, and also know details about implementation, and execute remote procedure calls or modify the state of the object, as if the object was passed by reference to the remote tier.
+</p>
+<p>
+To implement this technique, system needs to save more data, from metadata representation, to information about the tier. This is achieved by storing the scope and the reference to the tier, which belongs the serialized object, and where the implementations of methods live, to allow executing remote procedure calls.
+</p>
+<p>
+The following graphic shows the procedure:
+</p>
+<img alt="Marshaling Procedure" class="centered" src="img/marshaling.png"></img>
+<p>
+From left to right, class is passed to metadata system, to tag and register methods, functions and related information to class representation. By the other hand, an instance of the same class is serialized, in order to preserve the current status of data.
+</p>
+<p>
+Then both resulting objects, the class taged by metadata and the instance snapshot of the object, to the marshal procedure, resulting in byte stram that can be reconstructed, and in addition, when recostructing the object is possible to point back to class reference of the tier, with the possibility of modifiying object instance, or calling method implementations of class.
+</p>
+<p>
+On the other tier, it's possible to reconstruct object snapshot, and an image of class implementation by means of metadata information, so it can discover the component is being passed by the stream, and work with it as it would be part of the remote program, but in fact the code which implements that object isn't in the same process.
+</p>
+<p>
+The only thing that cannot be reconstructed in the system is the class opcode implementation, which is in the original program binary. But metadata representation is poweful enough to avoid the need for it.
+</p>
+</div>
+<hr>
+<div class="spirit-nav">
+	<a accesskey="p" href="metadata.html"><img src="img/prev.png" alt="Metadata and Reflection"></a>
+	<a accesskey="u" href="serialization.html"><img src="img/up.png" alt="Serialization"></a>
+	<a accesskey="h" href="index.html"><img src="img/home.png" alt="Home"></a>
+	<a accesskey="n" href="service_provider.html"><img src="img/next.png" alt="Service Provider"></a>
+</div>
+<div><div class="legalnotice">
+	<p>
+		<a rel="license" href="http://creativecommons.org/licenses/by-nc-sa/4.0/"><img class="cc" alt="Creative Commons License" src="img/cc.png" /></a><br /><span xmlns:dct="http://purl.org/dc/terms/" href="http://purl.org/dc/dcmitype/Text" property="dct:title" rel="dct:type">Plugin Framework Documentation</span> by <a class="author" xmlns:cc="http://creativecommons.org/ns#" href="www.parrastudios.com" property="cc:attributionName" rel="cc:attributionURL"><span class="firstname">Vicente Eduardo</span> <span class="surname">Ferrer García</span></a> is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-nc-sa/4.0/">Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License</a>.
+      </p>
+</div></div>
+</body></html>

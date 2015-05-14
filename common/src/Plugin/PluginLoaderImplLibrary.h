@@ -29,7 +29,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Plugin/PluginLoader.h>
+#include <Plugin/PluginLoaderImpl.h>
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -38,41 +38,41 @@
 ////////////////////////////////////////////////////////////
 /// Get default plugin loader library implementation
 ////////////////////////////////////////////////////////////
-struct PluginLoaderType * PluginLoaderImplLibraryGet();
+struct PluginLoaderImplType * PluginLoaderImplLibraryGet();
 
 ////////////////////////////////////////////////////////////
 /// Initialize library plugin loader
 ////////////////////////////////////////////////////////////
-bool PluginLoaderImplLibraryInitialize(struct PluginLoaderType * PluginLoaderImpl);
+bool PluginLoaderImplLibraryInitialize(struct PluginLoaderImplType * PluginLoaderImpl);
 
 ////////////////////////////////////////////////////////////
 /// Destroy library plugin loader
 ////////////////////////////////////////////////////////////
-void PluginLoaderImplLibraryDestroy(struct PluginLoaderType * PluginLoaderImpl);
+void PluginLoaderImplLibraryDestroy(struct PluginLoaderImplType * PluginLoaderImpl);
 
 ////////////////////////////////////////////////////////////
 /// Load a plugin from library plugin loader
 ////////////////////////////////////////////////////////////
-bool PluginLoaderImplLibraryLoad(struct PluginLoaderType * PluginLoaderImpl, PluginId Id, PluginLoaderImplResourceType * Impl);
+bool PluginLoaderImplLibraryLoad(struct PluginLoaderImplType * PluginLoaderImpl, PluginId Id, PluginLoaderImplResourceType * Impl);
 
 ////////////////////////////////////////////////////////////
 /// Load a whole path of plugins from library plugin loader
 ////////////////////////////////////////////////////////////
-bool PluginLoaderImplLibraryLoadPath(struct PluginLoaderType * PluginLoaderImpl, const char * Path, List LoadedIdList);
+bool PluginLoaderImplLibraryLoadPath(struct PluginLoaderImplType * PluginLoaderImpl, const char * Path, List LoadedIdList);
 
 ////////////////////////////////////////////////////////////
 /// Register library from plugin loader to plugin handle
 ////////////////////////////////////////////////////////////
-bool PluginLoaderImplLibraryRegister(struct PluginLoaderType * PluginLoaderImpl, PluginLoaderImplResourceType Impl, struct PluginType * Plugin);
+bool PluginLoaderImplLibraryRegister(struct PluginLoaderImplType * PluginLoaderImpl, PluginLoaderImplResourceType Impl, PluginType * Plugin);
 
 ////////////////////////////////////////////////////////////
 /// Unload a plugin from library plugin loader
 ////////////////////////////////////////////////////////////
-bool PluginLoaderImplLibraryUnload(struct PluginLoaderType * PluginLoaderImpl, PluginLoaderImplResourceType Impl);
+bool PluginLoaderImplLibraryUnload(struct PluginLoaderImplType * PluginLoaderImpl, PluginLoaderImplResourceType Impl);
 
 ////////////////////////////////////////////////////////////
 /// Clear all plugins from library plugin loader
 ////////////////////////////////////////////////////////////
-void PluginLoaderImplLibraryClear(struct PluginLoaderType * PluginLoaderImpl);
+void PluginLoaderImplLibraryClear(struct PluginLoaderImplType * PluginLoaderImpl);
 
 #endif // PLUGIN_LOADER_IMPL_LIBRARY_H

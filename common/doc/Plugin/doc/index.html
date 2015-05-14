@@ -1,0 +1,143 @@
+<html><head>
+<meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1">
+<title>Plugin Framework - Parra Studios</title>
+<link rel="stylesheet" href="css/boostbook.css" type="text/css">
+<meta name="generator" content="DocBook XSL Stylesheets V1.67.2">
+<link rel="start" href="index.html" title="Plugin Framework">
+<link rel="up" href="index.html" title="Plugin Framework">
+<link rel="prev" href="index.html" title="Plugin Framework">
+<link rel="next" href="introduction.html" title=" Introduction">
+<link rel="icon"  type="image/ico"  href="favicon.ico">
+</head>
+<body link="#0000FF" text="black" vlink="#840084" alink="#0000FF" bgcolor="white">
+<table cellpadding="2" width="100%"><tbody><tr>
+<td valign="top"><img class="corp" alt="Parra Studios" src="img/pe.png" height="86" width="86"><h1 class="title">Parra Studios</h1></td>
+<td align="center"><a href="index.html">Home</a></td>
+<td align="center"><a href="libraries">Libraries</a></td>
+<td align="center"><a href="contact.html">Contact</a></td>
+<td align="center"><a href="faq.html">FAQ</a></td>
+</tr></tbody></table>
+<hr>
+<div class="spirit-nav">
+	<a accesskey="p" href="index.html"><img src="img/prev.png" alt="Prev"></a>
+	<a accesskey="u" href="index.html"><img src="img/up.png" alt="Up"></a>
+	<a accesskey="h" href="index.html"><img src="img/home.png" alt="Home"></a>
+	<a accesskey="n" href="introduction.html"><img src="img/next.png" alt="Next"></a>
+</div>
+<div class="chapter" lang="en">
+	<div class="titlepage">
+		<h2 class="title"><a name="plugin_framework"></a>Plugin Framework</h2>
+	</div>
+	<div>
+		<p class="copyright">Copyright © 2015 Vicente Eduardo Ferrer García</p>
+	</div>
+</div>
+<div class="toc">
+<p><b>Table of Contents</b></p>
+<dl>
+<dt><span class="section"><a href="index.html#plugin_framework.acknowledgment">Open Source License Acknowledgment</a></span></dt>
+<dt><span class="section"><a href="introduction.html">Introduction</a></span></dt>
+<dt><span class="section"><a href="motivation.html">Motivation</a></span></dt>
+<dt><span class="section"><a href="api.html">Application Programming Interface</a></span></dt>
+<dt><span class="section"><a href="runtime_registration.html">Run-time Registration and Discovering</a></span></dt>
+<dd><dl>
+	<dt><span class="section"><a href="runtime_registration.html#plugin_framework.runtime_registration.dynamically_loaded_libraries">Dynamically Loaded Libraries</a></span></dt>
+	<dt><span class="section"><a href="runtime_registration.html#plugin_framework.runtime_registration.scripts">Scripts and Run-time Environments</a></span></dt>
+</dl></dd>
+<dt><span class="section"><a href="metaprogramming.html">Metaprogramming for Interface Definition</a></span></dt>
+<dd><dl>
+	<dt><span class="section"><a href="metaprogramming.html#plugin_framework.metaprogramming.preprocessor">Preprocessor Metaprogramming</a></span></dt>
+	<dt><span class="section"><a href="metaprogramming.html#plugin_framework.metaprogramming.template">Template Metaprogramming</a></span></dt>
+	<dt><span class="section"><a href="metaprogramming.html#plugin_framework.metaprogramming.idl">Interface Description Language (IDL)</a></span></dt>
+</dl></dd>
+<dt><span class="section"><a href="metadata.html">Metadata and Reflection</a></span></dt>
+<dd><dl>
+	<dt><span class="section"><a href="metadata.html#plugin_framework.metadata.type_erasure">Type Erasure</a></span></dt>
+	<dt><span class="section"><a href="metadata.html#plugin_framework.metadata.values">Values</a></span></dt>
+	<dt><span class="section"><a href="metadata.html#plugin_framework.metadata.references">References</a></span></dt>
+	<dt><span class="section"><a href="metadata.html#plugin_framework.metadata.functions">Functions and Parameters</a></span></dt>
+	<dt><span class="section"><a href="metadata.html#plugin_framework.metadata.objects">Objects</a></span></dt>
+	<dt><span class="section"><a href="metadata.html#plugin_framework.metadata.runtime_class">Runtime Class</a></span></dt>
+	<dt><span class="section"><a href="metadata.html#plugin_framework.metadata.scope">Scope</a></span></dt>
+	<dt><span class="section"><a href="metadata.html#plugin_framework.metadata.storage">Storage</a></span></dt>
+</dl></dd>
+<dt><span class="section"><a href="serialization.html">Serialization</a></span></dt>
+<dd><dl>
+	<dt><span class="section"><a href="serialization.html#plugin_framework.serialization.endianness">Endianness</a></span></dt>
+	<dt><span class="section"><a href="serialization.html#plugin_framework.serialization.format">Format</a></span></dt>
+	<dt><span class="section"><a href="serialization.html#plugin_framework.serialization.marshaling">Marshaling</a></span></dt>
+</dl></dd>
+<dt><span class="section"><a href="service_provider.html">Service Provider</a></span></dt>
+<dd><dl>
+	<dt><span class="section"><a href="service_provider.html#plugin_framework.service_provider.subscription">Service Subscription</a></span></dt>
+</dl></dd>
+<dt><span class="section"><a href="plugin_architecture.html">Plugin Architecture</a></span></dt>
+<dd><dl>
+	<dt><span class="section"><a href="plugin_architecture.html#plugin_framework.plugin_architecture.interface">Plugin Interface</span></code></a></span></dt>
+	<dt><span class="section"><a href="plugin_architecture.html#plugin_framework.plugin_architecture.management">Plugin Management</span></code></a></span></dt>
+</dl></dd>
+<dt><span class="section"><a href="tutorials.html">Tutorials</a></span></dt>
+<dd><dl>
+	<dt><span class="section"><a href="tutorials.html#plugin_framework.tutorials.tutorial01">Tutorial 1 - Implementing a Hello World  <code class="computeroutput"><span class="identifier">Plugin</span></code></a></span></dt>
+	<dt><span class="section"><a href="tutorials/tutorial02.html">Tutorial 2 - Using a <code class="computeroutput"><span class="identifier">Plugin</span></code> in a host application</a></span></dt>
+	<dt><span class="section"><a href="tutorials/tutorial03.html">Tutorial 3 - Cross <code class="computeroutput"><span class="identifier">Plugin</span></code> functionalities</a></span></dt>
+	<dt><span class="section"><a href="tutorials/tutorial04.html">Tutorial 4 - A scripteable <code class="computeroutput"><span class="identifier">Plugin</span></code></a></span></dt>
+	<dt><span class="section"><a href="tutorials/tutorial05.html">Tutorial 5 - A practical case: <code class="computeroutput"><span class="identifier">Assimp</span></code> model loader by <code class="computeroutput"><span class="identifier">Plugin</span></code></a></span></dt>
+</dl></dd>
+<dt><span class="section"><a href="faq.html">FAQ</a></span></dt>
+<dd><dl>
+	<dt><span class="section"><a href="faq.html#plugin_framework.faq.memory">Memory</a></span></dt>
+	<dt><span class="section"><a href="faq.html#plugin_framework.faq.abi">Application Binary Interface</a></span></dt>
+	<dt><span class="section"><a href="faq.html#plugin_framework.faq.thread_safety">Thread Safety</a></span></dt>
+</dl></dd>
+<dt><span class="section"><a href="appendices.html">Appendices</a></span></dt>
+<dd><dl>
+<dt><span class="section"><a href="appendices.html#plugin_framework.appendices.appendices_description">Contents
+      in Appendices</a></span></dt>
+<dt><span class="section"><a href="reference.html">Reference</a></span></dt>
+	<dt><span class="section"><a href="appendices/appendix_a.html">Appendix A - Windows Export and Import Declarations</a></span></dt>
+	<dt><span class="section"><a href="appendices/appendix_b.html">Appendix B - Optional Dependencies</a></span></dt>
+</dl></dd>
+</dl>
+</div>
+<div class="section" lang="en">
+	<div class="titlepage">
+		<h2 class="title" style="clear: both"><a name="plugin_framework.acknowledgment"></a><a href="index.html#plugin_framework.acknowledgment" title="Open Source License Acknowledgment">Open Source License Acknowledgment</a></h2>
+	</div>
+</div>
+<div class="con">
+<p>
+      Open source license aknowledgment list based on contributions to the work:
+</p>
+<div class="itemizedlist"><ul type="disc">
+<li>
+	<code class="computeroutput"><a href="http://boost-extension.redshoelace.com/docs/boost/extension/boostbook.css" title="boostbook">Boost.Book</a></code> css style.
+		<p class="copyright">Copyright © 2004 Joel de Guzman</p>
+		<a href="http://spirit.sourceforge.net" target="_top">http://spirit.sourceforge.net</a>
+		<p class="legalnotice">Distributed under the Boost Software License, Version 1.0. (See accompanying
+			file LICENSE_1_0.txt or copy at <a href="http://www.boost.org/LICENSE_1_0.txt" target="_top">http://www.boost.org/LICENSE_1_0.txt</a>)
+		</p>
+</li>
+<li>
+	<code class="computeroutput"><a href="http://boost-extension.redshoelace.com/docs/boost/extension" title="Boost.Extension">Boost.Extension</a></code> documentation html template.
+		<p class="copyright">Copyright © 2008 Jeremy Pack</p>
+		<a href="http://boost-extension.redshoelace.com" target="_top">http://boost-extension.redshoelace.com</a>
+		<p class="legalnotice">Distributed under the Boost Software License, Version 1.0. (See accompanying
+			file LICENSE_1_0.txt or copy at <a href="http://www.boost.org/LICENSE_1_0.txt" target="_top">http://www.boost.org/LICENSE_1_0.txt</a>)
+		</p>
+</li>
+</ul></div>
+</div>
+<hr>
+<div class="spirit-nav">
+	<a accesskey="p" href="index.html"><img src="img/prev.png" alt="Prev"></a>
+	<a accesskey="u" href="index.html"><img src="img/up.png" alt="Up"></a>
+	<a accesskey="h" href="index.html"><img src="img/home.png" alt="Home"></a>
+	<a accesskey="n" href="introduction.html"><img src="img/next.png" alt="Next"></a>
+</div>
+<div><div class="legalnotice">
+	<p>
+		<a rel="license" href="http://creativecommons.org/licenses/by-nc-sa/4.0/"><img class="cc" alt="Creative Commons License" src="img/cc.png" /></a><br /><span xmlns:dct="http://purl.org/dc/terms/" href="http://purl.org/dc/dcmitype/Text" property="dct:title" rel="dct:type">Plugin Framework Documentation</span> by <a class="author" xmlns:cc="http://creativecommons.org/ns#" href="www.parrastudios.com" property="cc:attributionName" rel="cc:attributionURL"><span class="firstname">Vicente Eduardo</span> <span class="surname">Ferrer García</span></a> is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-nc-sa/4.0/">Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License</a>.
+      </p>
+</div></div>
+</body></html>

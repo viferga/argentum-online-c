@@ -1,0 +1,83 @@
+Designing and Implementing
+Massively Multiplayer Online
+Advanced Game Engine Architecture
+
+Copyright (C) 2009 - 2015 Vicente Eduardo Ferrer García
+vic798@gmail.com
+
+Summary
+This document describes the motivation to create a specialized game engine for massive online games, the size of the problem, difficulties of doing that aproach from the point of view of computer engineering, showing the cost versus benefits of doing this pharaonic work, and a general introduction of how to achieve it.
+
+
+
+1. Introduction
+
+Nowadays game industry is the most competitive in software development, it moves many money around the word. By other hand technology is a non-stop growing, so game companies are forced to enhance at the same speed.
+For doing that, some companies usually spend a lot of money at first, creating a propietary engine that is reused and improved during multiple projects among multiple versions.
+Alternatively other companies prefer to use some existing general prupose game engine, no matter whether open source or propietary, allowing to achieve success with less wherewithal. In addition, today exists free or open source general prupose game engines that can beat some others developed by big companies or it are extensively used in AAA industry, as Unreal Engine[1] that recently has been released as an strategy to be more popularized.
+	[1]	Unreal Engine 4 : http://www.unrealengine.com
+
+Both strategies have advantages and disadvantages, but in the case of developing massive online games, it is difficult to find a full framework to use during development to make easier this task.
+Most of cases, engines give you good tools to solve complex problems, as full world representation, including physics, graphics, collision detection, etc. But in massive online games, that tools just solve the client side (as single player games) related problems, that are a lot, but still there is a server side that need very high requirements.
+
+For this reason it is need to make a big decoupled architecture, to agglutinate the multiple engines wheter developed from strach or not, within server side backend in a way to provide the service for that type of games.
+This becomes to be a big problem, that is going to be descrived in the next sections.
+
+
+
+1.2 Requeriments of a Massively Multiplayer Online Game
+
+In first instance, all games are served to the user by means of a device, that operates as input / output leaving the user interact with the virtual world and the game logic and reproducing the game in realtime.
+This device, that can be a console, a computer or a phone among others, can be based on different tecnologies, so this is going to impact in the design of the game engine, and another problem to solve.
+All devices include a way to register the user input to allow to give orders to the game and make actions, in addition they have audio and graphics support, and we have to deal with that in order to take advantadge of that resources to obtain a good quality game. In the case of 3D games, graphics start to be a nightmare, including from a math framework to do all related calculus to fast cache / batching techniques and algorithms to avoid overheading the device. In addition must be a way to represent the visual information for the user, outside of game world, giving virtual controls for him, usually implemented by means of a user interface.
+
+Other requeriments we have to deal with but that are less visible form player point of view are resource management, in general games have lot of resources as models, terrains, textures, sounds, fonts, texts in multiple languages, that must be managed efficiently in order to respect the limitations of the device where game is executed.
+In another hand games also need to implement some kind of artificial intelligence, to give the experience to the user that is playing a interesting game with multiple possibilities and difficult achieveable levels.
+Also, there is the world, a complex system that must be managed and that contains multiple and difficult interactions between elements, as collisions, representation, movimients associated to physics, and this must be done in realtime.
+This depends on the management of the time, because world must be updated in a controlled manner, and events must be sorted in the time.
+From development point of view, it has to be a powerful tools and easy resource integration, because these features will allow to save time and money, and will be easy to make expansions or give a new release of the game. For example, it must to be easy to integrate a Blender[2] model into it, assing to an existing game logic identity and introducing it in the world, in a intuitive mode. In a few words, it has to be moddeable[3].
+	[2]	Blender : http://www.blender.org
+	[3]	Mod (video gaming) : http://en.wikipedia.org/wiki/Mod_(video_gaming)
+
+A game also needs to be persistent, so always it is need to implement a layer allowing to store the game status for reloading it when playing in another time.
+Modern devices usually are based on multi-core architectures and are designed to deal with them in parallel, thus this introduces the need to introduce a efficient management of this resources to balance the workload of the game between multiple cores.
+
+Apart from previous requeriments in massively multiplayer games must hold simultaneously thousands of players, by this fact appear the typical problems of networking, distributed systems and security. In addition, makes the previous problems increase its difficulty. For example, the persistence layer must be moved to the backend, introducing the concept of database, instead of storing full data locally, it has to be reestructured betwen local and remote, another example is the management of the time and events, that now they happen in a distributed way so it begins to be really difficult to deal with it, or for the realtime requeriments, algorithms of prediction must be implemented because of latency introduced by the network, and servers must be located near to the users, no matter where they are, and it is imperative to move control and critical data to the backend by reasons of security and big data management, because the backend must be authoritative and control all users.
+When doing a game for massive games, the typical problems of a game engine become a nightmare, and general purpose engines doesn't have a good support for doing that, because the architecture of this software is huge, sometimes can only be done by the top AAA game industries, as we can see in RAGE[4] the game engine of Rockstar with the GTA V that can be played in single or muplti-player mode with enormus flexibility.
+	[4]	Rockstar Advanced Game Engine : http://en.wikipedia.org/wiki/Rockstar_Advanced_Game_Engine
+
+A whole architecture done from strach, have to be designed with precision and thinking in all problems separately, divide and conquer. In next section will be shown multiple fragments the problem can be divide within a decoupled layered architecture.
+
+
+
+1.3 Features of a MMO Advanced Game Engine
+
+Based on previously ennumerated requeriments of a massively multiplayer online game, the arquitecture must be decoupled in multiple pluggeable layers, by this way it will be easy to encapsulate errors or bugs, develop in parallel with a big team, rehuse in different levels full modules, packages, or complete layers. The engine is going to be used from the frontend to the backend, including tools, deployment, testing, etc, so architecture must be desing taking care of that.
+
+	- Decoupled generic, wrappered / pluggeable, abstract and modulated architecture. This means, that layers must be decoupled between them, and it's possible to build a multi-player or single-player game, or tool framework, just changing compile options, without needing to refactor code.
+	- Deployable integrated framework allowing to develop in parallel with multiple people and simplifying automated software integration.
+	- Horizontal scalability.
+		- Distributed architecture.
+			- Distributed load-balancing workload.
+			- Distributed realtime computation.
+	- Parallel decoupled architecture underlayed by task system managed by efficient scheduler.
+	- Asynchonous reactive based architecture underlayed by event and task system.
+	- Generic fault-tolerant middleware protocol to interconect distributed components of the system, with replication, error recover, packing, serialization, service name register mechanism and data management independent of platform endianness.
+	- Database architecture independent from underlaying technology (relational (MySQL) or not relational (MongoDB)).
+	- Math framework independent of underlaying technology (CPU/FPU extensions, GPU or emulated FPU by means of ALU).
+	- Efficient, asynchronous and extendable resource management, available for multiple file-systems.
+	- 3D audio engine with multi-buffered sound management.
+	- Efficient 3D graphics engine independent from underlaying technology (OpenGL or DirectX), optimized for realtime rendering.
+	- Efficient physics engine compatible with GPUs for accelerating realtime computation.
+	- Extendable graphic user interface engine and tools, to allow easy implementation of windows for the game.
+	- Internationalization support for allow multiple languages in the game.
+	- Large-scale and flexible virtual world management, holding any kind of entity efficiently, allowing to store information and giving snapshots in LoD with prediciton and extrapolation for multiple players saving network bandwith and reducing ping effects.
+	- Cross-platform I/O support for window, joystick or controls management (including the possibility to extend the framework for newer third-party devices as Oculus Rift).
+	- Efficient encapsulated script engine, with support for on flight script to asm compilation, for efficient execution (e.g. JavaScript engines V8 or SpiderMonkey).
+	- Full game-logic framework for supporting complex rules and statics for balancing the game properties and attributes.
+	- Artificial Intelligence engine for allowing complex behaviors, pathfinding algorithms, among others.
+	- Support for integration with social networks (Facebook API).
+	- Powerful tools for simplifiying game resource editing, could be in binary or readable format.
+	...
+
+That features that are going to be explained in the following sections, give a scenario with problems of all areas of computer engineering, unified in only one, that it is really difficult to approach. By this reason normally this is only allowed for some big companies of AAA game industry.

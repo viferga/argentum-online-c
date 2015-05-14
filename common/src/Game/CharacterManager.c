@@ -28,7 +28,7 @@
 ////////////////////////////////////////////////////////////
 #include <Game/CharacterManager.h>
 #include <Game/Character.h>
-#include <Database/Character.h>
+#include <DataBase/Character.h>
 
 ////////////////////////////////////////////////////////////
 /// Gets concrete object type from manager

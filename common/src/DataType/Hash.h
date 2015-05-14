@@ -46,7 +46,7 @@ typedef enum HashCallbackIdType
 
 typedef uint32		HashData;
 typedef void *		HashValueData;
-typedef HashData	(*HashCallback)(HashValueData);
+typedef HashData(*HashCallback)(HashValueData);
 
 ////////////////////////////////////////////////////////////
 // Methods

@@ -29,12 +29,12 @@
 #include <System/Library.h>
 #include <Plugin/PluginLoaderImplLibrary.h>
 
-#include <stdio.h> // sprintf
+#include <System/IOHelper.h> // todo: refactor into IO module
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-struct PluginLoaderType PluginLoaderImplLibrary = {
+struct PluginLoaderImplType PluginLoaderImplLibrary = {
 	TypeInit(Initialize, &PluginLoaderImplLibraryInitialize),
 	TypeInit(Destroy, &PluginLoaderImplLibraryDestroy),
 	TypeInit(Load, &PluginLoaderImplLibraryLoad),
@@ -59,7 +59,7 @@ struct PluginLoaderType PluginLoaderImplLibrary = {
 ////////////////////////////////////////////////////////////
 /// Get default plugin loader library implementation
 ////////////////////////////////////////////////////////////
-struct PluginLoaderType * PluginLoaderImplLibraryGet()
+struct PluginLoaderImplType * PluginLoaderImplLibraryGet()
 {
 	return &PluginLoaderImplLibrary;
 }
@@ -67,7 +67,7 @@ struct PluginLoaderType * PluginLoaderImplLibraryGet()
 ////////////////////////////////////////////////////////////
 /// Initialize library plugin loader
 ////////////////////////////////////////////////////////////
-bool PluginLoaderImplLibraryInitialize(struct PluginLoaderType * PluginLoaderImpl)
+bool PluginLoaderImplLibraryInitialize(struct PluginLoaderImplType * PluginLoaderImpl)
 {
 	
 	// ..
@@ -78,7 +78,7 @@ bool PluginLoaderImplLibraryInitialize(struct PluginLoaderType * PluginLoaderImp
 ////////////////////////////////////////////////////////////
 /// Destroy library plugin loader
 ////////////////////////////////////////////////////////////
-void PluginLoaderImplLibraryDestroy(struct PluginLoaderType * PluginLoaderImpl)
+void PluginLoaderImplLibraryDestroy(struct PluginLoaderImplType * PluginLoaderImpl)
 {
 	// ..
 
@@ -87,7 +87,7 @@ void PluginLoaderImplLibraryDestroy(struct PluginLoaderType * PluginLoaderImpl)
 ////////////////////////////////////////////////////////////
 /// Load a plugin from library plugin loader
 ////////////////////////////////////////////////////////////
-bool PluginLoaderImplLibraryLoad(struct PluginLoaderType * PluginLoaderImpl, PluginId Id, PluginLoaderImplResourceType * Impl)
+bool PluginLoaderImplLibraryLoad(struct PluginLoaderImplType * PluginLoaderImpl, PluginId Id, PluginLoaderImplResourceType * Impl)
 {
 	PluginId LibraryId;
 
@@ -103,7 +103,7 @@ bool PluginLoaderImplLibraryLoad(struct PluginLoaderType * PluginLoaderImpl, Plu
 ////////////////////////////////////////////////////////////
 /// Load a whole path of plugins from library plugin loader
 ////////////////////////////////////////////////////////////
-bool PluginLoaderImplLibraryLoadPath(struct PluginLoaderType * PluginLoaderImpl, const char * Path, List LoadedIdList)
+bool PluginLoaderImplLibraryLoadPath(struct PluginLoaderImplType * PluginLoaderImpl, const char * Path, List LoadedIdList)
 {
 
 	return false;
@@ -112,7 +112,7 @@ bool PluginLoaderImplLibraryLoadPath(struct PluginLoaderType * PluginLoaderImpl,
 ////////////////////////////////////////////////////////////
 /// Register library from plugin loader to plugin handle
 ////////////////////////////////////////////////////////////
-bool PluginLoaderImplLibraryRegister(struct PluginLoaderType * PluginLoaderImpl, PluginLoaderImplResourceType Impl, struct PluginType * Plugin)
+bool PluginLoaderImplLibraryRegister(struct PluginLoaderImplType * PluginLoaderImpl, PluginLoaderImplResourceType Impl, PluginType * Plugin)
 {
 	LibrarySymbolType Address;
 
@@ -131,7 +131,7 @@ bool PluginLoaderImplLibraryRegister(struct PluginLoaderType * PluginLoaderImpl,
 ////////////////////////////////////////////////////////////
 /// Unload a plugin from library plugin loader
 ////////////////////////////////////////////////////////////
-bool PluginLoaderImplLibraryUnload(struct PluginLoaderType * PluginLoaderImpl, PluginLoaderImplResourceType Impl)
+bool PluginLoaderImplLibraryUnload(struct PluginLoaderImplType * PluginLoaderImpl, PluginLoaderImplResourceType Impl)
 {
 	// Unload the library
 	LibraryUnload((LibraryType *)Impl);
@@ -142,7 +142,7 @@ bool PluginLoaderImplLibraryUnload(struct PluginLoaderType * PluginLoaderImpl, P
 ////////////////////////////////////////////////////////////
 /// Clear all plugins from library plugin loader
 ////////////////////////////////////////////////////////////
-void PluginLoaderImplLibraryClear(struct PluginLoaderType * PluginLoaderImpl)
+void PluginLoaderImplLibraryClear(struct PluginLoaderImplType * PluginLoaderImpl)
 {
 
 }

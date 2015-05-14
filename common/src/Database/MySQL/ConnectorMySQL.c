@@ -26,8 +26,8 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Database/Connector.h>
-#include <Database/MySQL/General.h>
+#include <DataBase/Connector.h>
+#include <DataBase/MySQL/General.h>
 #include <Memory/General.h>
 
 #include <string.h> // strcpy

@@ -29,7 +29,7 @@
 #include <System/Library.h>
 #include <Memory/General.h>
 
-#include <string.h> // strcpy
+#include <System/IOHelper.h> // todo: refactor into String module
 
 #ifdef PLATFORM_FAMILY_WINDOWS
 #	include <System/Win32/LibraryImpl.h>
@@ -46,7 +46,7 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define LIBRARY_NAME_SIZE			0xFF
+#define LIBRARY_NAME_SIZE			0xFFUL
 
 typedef char						LibraryNameInternalType[LIBRARY_NAME_SIZE];
 
@@ -86,6 +86,7 @@ LibraryType * LibraryLoad(LibraryNameType Name, LibraryFlagsType Flags)
 		{
 			if (LibraryLoadImpl(&Library->Impl, Name, Flags))
 			{
+				// strncpy(Library->Name, Name, LIBRARY_NAME_SIZE);
 				strcpy(Library->Name, Name);
 				Library->RefCount = 0;
 				Library->Flags = Flags;

@@ -82,7 +82,7 @@ void LogManagerInitialize(struct LogManagerType * LogManager, LogWriteCallback W
 		LogManager->Count = 0;
 
 		// Insert the first log
-		LogManagerWrite(LogManager, APPLICATION_NAME " " APPLICATION_VERSION, "Log manager initialized");
+		LogManagerWrite(LogManager, "LogManager", "Log manager initialized");
 	}
 }
 

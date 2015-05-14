@@ -1,0 +1,282 @@
+/////////////////////////////////////////////////////////////////////////////
+//  Argentum Online C by Parra Studios
+//
+//  A cross-platform mmorpg which keeps the original essence of
+//  Argentum Online created by Pablo Ignacio Marquez (Gulfas Morgolock),
+//  as combats, magics, guilds, although it has new implementations such as
+//  3D graphics engine, new gameplay, and a better performance, among others.
+//
+//  Copyright (C) 2009-2014 Vicente Ferrer Garcia (Parra) - vic798@gmail.com
+//
+//  This program is free software: you can redistribute it and/or modify
+//  it under the terms of the GNU Affero General Public License as
+//  published by the Free Software Foundation, either version 3 of the
+//  License, or (at your option) any later version.
+//
+//  This program is distributed in the hope that it will be useful,
+//  but WITHOUT ANY WARRANTY; without even the implied warranty of
+//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//  GNU Affero General Public License for more details.
+//
+//  You should have received a copy of the GNU Affero General Public License
+//  along with this program.  If not, see <http://www.gnu.org/licenses/> or
+//  <http://www.affero.org/oagpl.html>.
+/////////////////////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+// Headers
+////////////////////////////////////////////////////////////
+#include <MetaData/Value.h>
+#include <MetaData/Reference.h>
+
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
+typedef union MetadataValueImpl
+{
+	bool		Boolean;
+	uint8		UInt8;
+	int8		Int8;
+	uint16		UInt16;
+	int16		Int16;
+	uint32		UInt32;
+	int32		Int32;
+	uint64		UInt64;
+	int64		Int64;
+	float32		Float32;
+	float64		Float64;
+	uint8		String[1];
+	uint8		Buffer[1];
+} * MetadataValueDataImpl;
+
+typedef struct MetadataValueType
+{
+	MetadataStorageIndexType	Index;		///< Reference to itself
+	MetadataTypeName			Type;		///< Type of value
+	MetadataReferenceCountType	RefCount;	///< References to value
+	MetadataValueCountType		Count;		///< Amount of values contained (0 -> definition, 1 -> value, (>=2) -> array)
+	MetadataStorageDataSize		DataSize;	///< Size in bytes of the implementation data
+	MetadataValueDataImpl		Data;		///< Data implementation of the value
+
+} * MetadataValueTypeImpl;
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Create a serial value
+////////////////////////////////////////////////////////////
+MetadataValueType MetadataValueCreate(MetadataScopeType Scope, MetadataValueNameType Name, MetadataTypeName Type, MetadataValueCountType Count, void * Data)
+{
+	// Calculate the sizes
+	MetadataStorageDataSize DataImplSize = Count * MetadataTypeGetSize(Type);
+	MetadataStorageDataSize ValueSize = sizeof(struct MetadataValueType) + DataImplSize;
+
+	// Allocate memory for value
+	MetadataValueType Value = MetadataStorageAllocateValue(MetadataScopeStorage(Scope), ValueSize);
+
+	if (Value != METADATA_STORAGE_INDEX_INVALID)
+	{
+		MetadataValueTypeImpl ValueImpl = MetadataStorageGetValue(MetadataScopeStorage(Scope), Value);
+
+		if (ValueImpl)
+		{
+			ValueImpl->Index = Value;
+			ValueImpl->Type = Type;
+			ValueImpl->Count = Count;
+			ValueImpl->DataSize = DataImplSize;
+
+			if (ValueImpl->Count > 0 && Data != NULL)
+			{
+				// Set impl to the end of value header structure
+				ValueImpl->Data = (MetadataValueDataImpl)((uint8*)(ValueImpl) + sizeof(struct MetadataValueType));
+
+				// Copy data at the end of value header structure
+				MemoryCopy(ValueImpl->Data, Data, ValueImpl->DataSize);
+			}
+			else
+			{
+				ValueImpl->Data = NULL;
+			}
+		}
+		else
+		{
+			MetadataStorageDeallocateValue(MetadataScopeStorage(Scope), Value);
+		}
+	}
+
+	return Value;
+}
+
+////////////////////////////////////////////////////////////
+/// Check if it is a valid value
+////////////////////////////////////////////////////////////
+bool MetadataValueValid(MetadataScopeType Scope, MetadataValueType Value)
+{
+	MetadataValueTypeImpl ValueImpl = MetadataStorageGetValue(MetadataScopeStorage(Scope), Value);
+
+	return (ValueImpl != NULL && ValueImpl->Type != METADATA_TYPE_DATA_INVALID);
+}
+
+////////////////////////////////////////////////////////////
+/// Check if it is an abstract value
+////////////////////////////////////////////////////////////
+bool MetadataValueAbstract(MetadataScopeType Scope, MetadataValueType Value)
+{
+	MetadataValueTypeImpl ValueImpl = MetadataStorageGetValue(MetadataScopeStorage(Scope), Value);
+
+	return (ValueImpl != NULL && ValueImpl->Type != METADATA_TYPE_DATA_INVALID && ValueImpl->Count == 0);
+}
+
+////////////////////////////////////////////////////////////
+/// Check if a value is instanced
+////////////////////////////////////////////////////////////
+bool MetadataValueInstanced(MetadataScopeType Scope, MetadataValueType Value)
+{
+	MetadataValueTypeImpl ValueImpl = MetadataStorageGetValue(MetadataScopeStorage(Scope), Value);
+
+	return (ValueImpl != NULL && ValueImpl->Type != METADATA_TYPE_DATA_INVALID && ValueImpl->Count > 0);
+}
+
+////////////////////////////////////////////////////////////
+/// Check if a value is an builtin type
+////////////////////////////////////////////////////////////
+bool MetadataValueBuiltin(MetadataScopeType Scope, MetadataValueType Value)
+{
+	MetadataValueTypeImpl ValueImpl = MetadataStorageGetValue(MetadataScopeStorage(Scope), Value);
+
+	return (ValueImpl != NULL && ValueImpl->Type != METADATA_TYPE_DATA_INVALID && ValueImpl->Count == 1);
+}
+
+////////////////////////////////////////////////////////////
+/// Check if a value is an array
+////////////////////////////////////////////////////////////
+bool MetadataValueArray(MetadataScopeType Scope, MetadataValueType Value)
+{
+	MetadataValueTypeImpl ValueImpl = MetadataStorageGetValue(MetadataScopeStorage(Scope), Value);
+
+	return (ValueImpl != NULL && ValueImpl->Type != METADATA_TYPE_DATA_INVALID && ValueImpl->Count > 1);
+}
+
+////////////////////////////////////////////////////////////
+/// Get the type of a value
+////////////////////////////////////////////////////////////
+MetadataTypeName MetadataValueTypeOf(MetadataScopeType Scope, MetadataValueType Value)
+{
+	if (MetadataValueValid(Scope, Value))
+	{
+		MetadataValueTypeImpl ValueImpl = MetadataStorageGetValue(MetadataScopeStorage(Scope), Value);
+
+		return ValueImpl->Type;
+	}
+
+	return METADATA_TYPE_DATA_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Get the size of value type
+////////////////////////////////////////////////////////////
+MetadataTypeSize MetadataValueTypeSize(MetadataScopeType Scope, MetadataValueType Value)
+{
+	if (MetadataValueValid(Scope, Value))
+	{
+		MetadataValueTypeImpl ValueImpl = MetadataStorageGetValue(MetadataScopeStorage(Scope), Value);
+
+		return MetadataTypeGetSize(ValueImpl->Type);
+	}
+
+	return METADATA_TYPE_SIZE_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Get the amount of values that contains itself
+////////////////////////////////////////////////////////////
+MetadataValueCountType MetadataValueCount(MetadataScopeType Scope, MetadataValueType Value)
+{
+	if (MetadataValueValid(Scope, Value))
+	{
+		MetadataValueTypeImpl ValueImpl = MetadataStorageGetValue(MetadataScopeStorage(Scope), Value);
+
+		return ValueImpl->Count;
+	}
+	
+	return 0;
+}
+
+////////////////////////////////////////////////////////////
+/// Get the data wraped by a value
+////////////////////////////////////////////////////////////
+void * MetadataValueGetData(MetadataScopeType Scope, MetadataValueType Value)
+{
+	MetadataValueTypeImpl ValueImpl = MetadataStorageGetValue(MetadataScopeStorage(Scope), Value);
+
+	if (MetadataValueInstanced(Scope, Value))
+	{
+		return ValueImpl->Data;
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Set the internal data of a value
+////////////////////////////////////////////////////////////
+void MetadataValueSet(MetadataScopeType Scope, MetadataValueType Value, void * Data)
+{
+	if (MetadataValueInstanced(Scope, Value) && Data)
+	{
+		MetadataValueTypeImpl ValueImpl = MetadataStorageGetValue(MetadataScopeStorage(Scope), Value);
+
+		if (ValueImpl->Data)
+		{
+			MemoryCopy(ValueImpl->Data, Data, MetadataValueTypeSize(Scope, Value));
+		}
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Reference a value
+////////////////////////////////////////////////////////////
+void MetadataValueReference(MetadataScopeType Scope, MetadataValueType Value)
+{
+	if (MetadataValueInstanced(Scope, Value))
+	{
+		MetadataValueTypeImpl ValueImpl = MetadataStorageGetValue(MetadataScopeStorage(Scope), Value);
+
+		++ValueImpl->RefCount;
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Dereference a value
+////////////////////////////////////////////////////////////
+void MetadataValueDereference(MetadataScopeType Scope, MetadataValueType Value)
+{
+	if (MetadataValueInstanced(Scope, Value))
+	{
+		MetadataValueTypeImpl ValueImpl = MetadataStorageGetValue(MetadataScopeStorage(Scope), Value);
+
+		--ValueImpl->RefCount;
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy a value
+////////////////////////////////////////////////////////////
+void MetadataValueDestroy(MetadataScopeType Scope, MetadataValueType Value)
+{
+	MetadataValueTypeImpl ValueImpl = MetadataStorageGetValue(MetadataScopeStorage(Scope), Value);
+
+	if (ValueImpl)
+	{
+		ValueImpl->Index = METADATA_STORAGE_INDEX_INVALID;
+		ValueImpl->Type = METADATA_TYPE_DATA_INVALID;
+		ValueImpl->Count = 0;
+		ValueImpl->RefCount = 0;
+		ValueImpl->DataSize = 0;
+		ValueImpl->Data = NULL;
+	}
+
+	MetadataStorageDeallocateValue(MetadataScopeStorage(Scope), Value);
+}

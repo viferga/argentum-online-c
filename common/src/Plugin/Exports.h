@@ -6,7 +6,7 @@
 //  as combats, magics, guilds, although it has new implementations such as
 //  3D graphics engine, new gameplay, and a better performance, among others.
 //
-//  Copyright (C) 2009-2014 Vicente Ferrer Garcia (Parra) - vic798@gmail.com
+//  Copyright (C) 2009-2015 Vicente Ferrer Garcia (Parra) - vic798@gmail.com
 //
 //  This program is free software: you can redistribute it and/or modify
 //  it under the terms of the GNU Affero General Public License as
@@ -34,28 +34,42 @@
 ////////////////////////////////////////////////////////////
 // Export definition
 ////////////////////////////////////////////////////////////
-#ifdef PLATFORM_FAMILY_WINDOWS
-#	ifdef PLUGIN_EXPORTS
-#		ifdef __cplusplus
-#			define PLUGIN_API_EXPORT extern "C" __declspec(dllexport)
-#		else
-#			define PLUGIN_API_EXPORT __declspec(dllexport)
-#		endif
+#ifndef PLUGIN_API_EXTERN
+#	ifdef __cplusplus
+#		define PLUGIN_API_EXTERN extern "C"
 #	else
-#		ifdef __cplusplus
-#			define PLUGIN_API_EXPORT extern "C" __declspec(dllimport)
-#		else
-#			define PLUGIN_API_EXPORT __declspec(dllimport)
-#		endif
-#	endif
-#else
-#	ifdef __clpusplus
-#		define PLUGIN_API_EXPORT extern "C"
-#	else
-#		define PLUGIN_API_EXPORT
+#		define PLUGIN_API_EXTERN
 #	endif
 #endif
 
-#define PLUGIN_API_VERSION 0x00010000
+#ifdef PLUGIN_API_STATIC
+#	ifndef PLUGIN_API_EXPORT
+#		define PLUGIN_API_EXPORT
+#	endif
+#else
+#	ifndef PLUGIN_API_EXPORT
+#		if COMPILER_TYPE == COMPILER_MSVC
+#			ifdef PLUGIN_EXPORTS
+#				define PLUGIN_API_EXPORT PLUGIN_API_EXTERN __declspec(dllexport)
+#			else
+#				define PLUGIN_API_EXPORT PLUGIN_API_EXTERN __declspec(dllimport)
+#			endif
+#		elif COMPILER_TYPE == COMPILER_CYGWIN
+#			ifdef PLUGIN_EXPORTS
+#				define PLUGIN_API_EXPORT PLUGIN_API_EXTERN __attribute__((dllexport))
+#			else
+#				define PLUGIN_API_EXPORT PLUGIN_API_EXTERN __attribute__((dllimport))
+#			endif
+#		elif COMPILER_TYPE == COMPILER_GNUC && COMPILER_VERSION >= CompilerVersionBuild(4, 0, 0)
+#			define PLUGIN_API_EXPORT PLUGIN_API_EXTERN __attribute__((visibility("default")))
+#		else
+#			define PLUGIN_API_EXPORT PLUGIN_API_EXTERN
+#		endif
+#	endif
+#endif
+
+#ifndef PLUGIN_API_VERSION
+#	define PLUGIN_API_VERSION 0x00010000UL
+#endif
 
 #endif // PLUGIN_EXPORTS_H

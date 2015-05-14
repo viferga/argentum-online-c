@@ -30,12 +30,14 @@
 #include <Plugin/PluginLoaderImplLibrary.h>
 #include <Plugin/PluginLoaderImplScript.h>
 
+#include <System/IOHelper.h> // todo: refactor into String module
+
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define PLUGIN_LOADER_POOL_SIZE			0xFF
+#define PLUGIN_LOADER_POOL_SIZE			0xFFUL
 
-typedef struct PluginLoaderType * (*PluginLoaderImplGet)();
+typedef struct PluginLoaderImplType * (*PluginLoaderImplGet)();
 
 PluginLoaderImplGet PluginLoaderList[PLUGIN_LOADER_TYPE_SIZE] =
 {
@@ -73,6 +75,36 @@ struct
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Initialize plugin loader
+////////////////////////////////////////////////////////////
+bool PluginLoaderInitialize();
+
+////////////////////////////////////////////////////////////
+/// Destroy plugin loader
+////////////////////////////////////////////////////////////
+void PluginLoaderDestroy();
+
+////////////////////////////////////////////////////////////
+/// Load a plugin from plugin loader
+////////////////////////////////////////////////////////////
+bool PluginLoaderLoad(PluginId Id, PluginType * Plugin);
+
+////////////////////////////////////////////////////////////
+/// Load a whole path of plugins from plugin loader
+////////////////////////////////////////////////////////////
+bool PluginLoaderLoadPath(const char * Path, List LoadedIdList);
+
+////////////////////////////////////////////////////////////
+/// Unload a plugin from plugin loader
+////////////////////////////////////////////////////////////
+void PluginLoaderUnload(PluginId Id);
+
+////////////////////////////////////////////////////////////
+/// Clear all plugins from plugin loader
+////////////////////////////////////////////////////////////
+void PluginLoaderClear();
 
 ////////////////////////////////////////////////////////////
 /// Clear plugin loader resource pool
@@ -136,7 +168,7 @@ bool PluginLoaderInitialize()
 
 	for (Type = 0; Type < PLUGIN_LOADER_TYPE_SIZE; ++Type)
 	{
-		struct PluginLoaderType * Loader = PluginLoaderList[Type]();
+		struct PluginLoaderImplType * Loader = PluginLoaderList[Type]();
 
 		// Create resource map
 		Loader->ResourceList = HashMapCreate();
@@ -195,7 +227,7 @@ void PluginLoaderDestroy()
 	// Destroy implementations
 	for (Type = 0; Type < PLUGIN_LOADER_TYPE_SIZE; ++Type)
 	{
-		struct PluginLoaderType * Loader = PluginLoaderList[Type]();
+		struct PluginLoaderImplType * Loader = PluginLoaderList[Type]();
 
 		if (Loader->Initialized)
 		{
@@ -224,7 +256,7 @@ struct PluginLoaderResourceType * PluginLoaderResourceGet(PluginId Id)
 	// Check if it is already loaded
 	for (Type = 0; Type < PLUGIN_LOADER_TYPE_SIZE; ++Type)
 	{
-		struct PluginLoaderType * Loader = PluginLoaderList[Type]();
+		struct PluginLoaderImplType * Loader = PluginLoaderList[Type]();
 
 		if (Loader->Initialized)
 		{
@@ -251,9 +283,9 @@ struct PluginLoaderResourceType * PluginLoaderResourceGet(PluginId Id)
 ////////////////////////////////////////////////////////////
 /// Register resource library into the plugin
 ////////////////////////////////////////////////////////////
-bool PluginLoaderRegister(struct PluginLoaderResourceType * Resource, struct PluginType * Plugin)
+bool PluginLoaderRegister(struct PluginLoaderResourceType * Resource, PluginType * Plugin)
 {
-	struct PluginLoaderType * Loader = PluginLoaderList[Resource->Type]();
+	struct PluginLoaderImplType * Loader = PluginLoaderList[Resource->Type]();
 
 	// Hold a reference to the resource id
 	Plugin->Id = &Resource->Id;
@@ -267,7 +299,7 @@ bool PluginLoaderRegister(struct PluginLoaderResourceType * Resource, struct Plu
 ////////////////////////////////////////////////////////////
 /// Load a plugin from plugin loader
 ////////////////////////////////////////////////////////////
-bool PluginLoaderLoad(PluginId Id, struct PluginType * Plugin)
+bool PluginLoaderLoad(PluginId Id, PluginType * Plugin)
 {
 	PluginLoaderResourceIndex Index;
 	PluginLoaderTypeInfo Type;
@@ -326,12 +358,13 @@ bool PluginLoaderLoad(PluginId Id, struct PluginType * Plugin)
 	// Load the plugin
 	for (Type = 0; Type < PLUGIN_LOADER_TYPE_SIZE; ++Type)
 	{
-		struct PluginLoaderType * Loader = PluginLoaderList[Type]();
+		struct PluginLoaderImplType * Loader = PluginLoaderList[Type]();
 
 		// Try to load it
 		if (Loader->Load(Loader, Id, &Resource->Impl))
 		{
 			// Set values properly
+			// strncpy(Resource->Id, Id, PLUGIN_ID_LENGTH);
 			strcpy(Resource->Id, Id);
 			Resource->Type = Type;
 
@@ -405,7 +438,7 @@ void PluginLoaderUnload(PluginId Id)
 	
 	if (Resource)
 	{
-		struct PluginLoaderType * Loader = PluginLoaderList[Resource->Type]();
+		struct PluginLoaderImplType * Loader = PluginLoaderList[Resource->Type]();
 
 		// Unload implementation
 		if (Loader->Unload(Loader, Resource->Impl))
@@ -451,7 +484,7 @@ void PluginLoaderClear()
 
 		if (Resource->Impl != NULL)
 		{
-			struct PluginLoaderType * Loader = PluginLoaderList[Resource->Type]();
+			struct PluginLoaderImplType * Loader = PluginLoaderList[Resource->Type]();
 
 			// Unload resource implementation
 			if (!Loader->Unload(Loader, Resource->Impl))
@@ -470,7 +503,7 @@ void PluginLoaderClear()
 	// For each loader
 	for (Type = 0; Type < PLUGIN_LOADER_TYPE_SIZE; ++Type)
 	{
-		struct PluginLoaderType * Loader = PluginLoaderList[Type]();
+		struct PluginLoaderImplType * Loader = PluginLoaderList[Type]();
 
 		if (Loader->Initialized)
 		{
@@ -481,4 +514,21 @@ void PluginLoaderClear()
 			HashMapClear(Loader->ResourceList);
 		}
 	}
+}
+
+////////////////////////////////////////////////////////////
+/// Get instance of plugin loader singleton
+////////////////////////////////////////////////////////////
+PluginLoaderType * PluginLoaderGetInstance()
+{
+	static PluginLoaderType PluginLoaderTypeInstance = {
+		TypeInit(Initialize, &PluginLoaderInitialize),
+		TypeInit(Destroy, &PluginLoaderDestroy),
+		TypeInit(Load, &PluginLoaderLoad),
+		TypeInit(LoadPath, &PluginLoaderLoadPath),
+		TypeInit(Unload, &PluginLoaderUnload),
+		TypeInit(Clear, &PluginLoaderClear)
+	};
+
+	return &PluginLoaderTypeInstance;
 }

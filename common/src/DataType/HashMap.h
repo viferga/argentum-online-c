@@ -30,6 +30,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Memory/General.h>
+
 #include <DataType/Operator.h>
 #include <DataType/Hash.h>
 

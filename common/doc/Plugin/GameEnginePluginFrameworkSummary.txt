@@ -1,0 +1,258 @@
+Designing and Implementing
+Plugin Framework on
+Advanced Game Engine Architecture
+
+Copyright (C) 2009 - 2015 Vicente Eduardo Ferrer García
+vic798@gmail.com
+
+Summary
+This document describes how to desing and implement successfully a plugin framework in existing game engine architecture to add robust run-time plug&play functionality system through dynamic metadata interface definition, independent from architecture, platform and compiler, serializing data to allow remote execution of code or sharing metadata.
+
+
+0. Background
+
+For understand properly this paper is need to have knowledge about architectures, operative systems and compilers, in order to understand low level, i/o management, serialization and marshaling, threading, memory management, and architecture desing for understanding tools where plugin system relies on, dynamic library loading, embedded scripting and metaprogramming and run-time class definition, for know which functionalities are needed to automatize the creation and use of plugins, and general knowledge about game engines to have a global idea about how is going to be integrated the tool in the engine architecture.
+
+1. Introduction
+
+This project is an addon for existing game engine that has been developed by a group of 20 people during 5 years, as me as CEO and CTO. The idea of the project is to create an advanced game engine for game industry oriented for massively multiplayer online 2D/3D games, to develop AAA games among multiple platforms and/or consoles.
+
+As code started growing insanely, there is the need to strongly decouple the architecture of game engine, by this way it's possible to make independent code, to be more productive without infering between programmers, being more effective in terms of cost and cheaper in terms of monetization. Not adopting this philosophy or similar ones, can be translated into additional costs in the long run lost in development area.
+
+This technique or philosophy forces developers to write generic code, independent from other modules, when we have an architecture full of modules separated by layers where each one implements a different technology targeting some functionality, growing constantly and subject to drastical changes, it becomes a trivial process for developers, instead of being a nightmare, which in fact it is. Most of modern game engines enforce to develop its arquitecture in this way.
+
+A possibility to automatize creation of code generic and decoupled from the engine architecture is a Plugin Framework. With this tool is possible to develop generic and decoupled functionalities, to define a small set of rules from the point of view of the architecture, and then attach external modules to it that fulfill at least that set of rules, adding a functionality without need to know underlaying implementation or technology. To allow that features sometimes is need to provide other functionalities where system relies on, this can be given by the game engine, but also can be provided by other third-party ones.
+
+There is a well known projects that have been using this philosophy successfully during years, like OGRE[1] that implements a Plugin model based on DLLs[2]. In that example, the system has been thought to extend the engine functionalities, as described before, but the system is being described also provides the extension and implementation of gamelogic via plugins, allowing to easily develop behavior of the game without impact the engine and game architecture, providing a powerful tool for modding, create a game and customizing it without editing directly the game architecture. An example of this other kind is Unreal Engine[3] which has a more powerful system allowing to integrate plugins on game or engine core[4].
+
+The main motivation of this project is to allow faster, better and cheaper development of games, rehusing as much as possible and automatizing the process. In this document is going to be described in depth all problems and possible solutions for adopting this philosophy in a game engine architecture and how to approach it.
+
+	[1]	Object-Oriented Graphics Rendering Engine : http://www.ogre3d.org/
+	[2]	Creating A Plugin DLL - Ogre : http://www.ogre3d.org/tikiwiki/tiki-index.php?page=Creating+A+Plugin+DLL
+	[3]	Unreal Engine : http://www.unrealengine.com/
+	[4]	Unreal Engine | Plugins : http://docs.unrealengine.com/latest/INT/Programming/Plugins/index.html
+
+
+
+1.2 Features
+
+In this system, requeriments are focused on developers end point, and in order to improve the architecture, that also it's better for developers. Starting at this point there, features are related to needs of developers and the architecture.
+
+	- Decouple particular functionalities from the game engine architecture, generate a low dependency between the game engine core and plugin functionalities.
+	- Outsource development of game engine or the game itself, allowing developers to write code faster without infering between them. Each plugin can be seen as a separated program by itself attachable to the plugin system by small set of rules that must fulfill.
+	- Automatize creation, implementation, registration and comunication between plugins and the architecture.
+	- Allow to load and unload on hot desired functionalities independent from underlaying technology.
+	- Improve the process to debug and ecapsulate errors in reduced packs of code avoding to contaminate the execution flow of the architecture.
+	- To facilitate development of game engine or game itself, make easy, fast and cheap to develop it.
+	- Enable full modding of the system with automated and secure deployment.
+	- Flexible and independent from architecture, platform and compiler or environment execution.
+
+
+
+1.3 Requeriments
+
+Based on previously defined features, 
+
+	- Must implement a generic and extendable plugin loader independent from operative system static/dynamic library loading mechanism or runtime environment.
+	- It have to provide a mechanism to easily register and unregister plugins into a manager at runtime, and handle it efficiently.
+	- It should have a runtime description framework to give posibility of define interface rules at runtime and metadata information to allow comunication between core and plugin implementation.
+	- It needs a storage manager which implements an efficient memory pool manager to provide memory resources to description framework, and provide a valid inheritable scope where plugin metadata and interfaces live and can be queried or modified and executed.
+	- Provide serializable channels to marshall metadata or the full scope, to provide a transparent way to communicate between plugins or core efficiently and in a secure manner.
+	- It must be context safe, plugins must be run in a separated execution flow and they cannot infer in core execution, and this must be transparent and safe for communications, allowing to run asynchronously.
+	- 
+	...
+
+
+
+1.4 Benefits
+
+Even game and/or game engine is distributed under open source or privative licensing, these philosophy has been successfuly implemented and tested in international games, development of plugins can be monetarized or not, and it can be distributed with or without source, or can be completely closed, in any way will generate benefits for the company, it will simplify development, and will contribute directly with money or work force and indirectly popularizing the game engine or game that is being modded.
+
+An example of this is Minecraft[5], that has generated millions in a few years, and now is played around the world. Nowadays being a freelance plugin developer for Minecraft is a job that doesn't need too much knowledge about programming and it is a profitable business.
+
+Security is also improved, from the bussiness point of view, because any programmer has access to full source code, and from technological point of view, because plugins can be provided from a trusted database and contigously deployed and updated in automatized way to improve errors and back-doors, and only allow certificated plugins to run, controlling by this way the development and use of plugins.
+
+	[5]	Minecraft : https://minecraft.net
+
+
+
+2. Desing
+
+2.1 Decoupling and Encapsulation
+
+Whole system must provide a generic way to strongly decouple functionalities over the game engine, including the system itself. What this means is that plugins will be loaded at run-time, the system doesn't know about its existence meanwhile it is not inserted in it. When system is launched it can ask for a list of functionalities that it needs, without knowing at compile-time what is going to be executed or even if that functionalities are available.
+
+To provide that strong decoupling sometimes is need to do some trickery or introduce complex systems to allow runtime metadata definition even if language where is implemented doesn't support this kind of feature, but it worth; by this way it's possible to make comunications between plugin and existing engine architecture trivial allowing to decouple from architecture, platform, language and location or technology.
+
+But apart from that, the system itself must be decoupled from its implementation. This means that system must be easy to use by a programmer hidding the implementation details, allowing also to easily extend system just by derivating abstract interface of some functionality, and for example, give multiple loaders and run-time environments for plugins for different technologies. 
+
+A possible pattern to implement that encapsulation is Opaque Pointer[6] pattern also known as Pimpl idiom, which can be used no matter structured or object-oriented language. By this way it's possible to decouple plugin framework from game engine architecture, it's possible to implement it without knowing tools it's using, so plugin framework can be seen as extern library easily implementable by wrapping game engine architecture tools. The implementation of plugin framework is not going to impact into game engine architecture, it can be seen as upper layer that wraps functionalities of engine providing a mechanism to register and implement other new functionalities.
+
+	[6]	Opaque Pointer : http://www.en.wikipedia.org/wiki/Opaque_pointer
+
+
+
+2.2 Application Programming Interface
+
+
+
+2.3 Run-time registration
+
+
+
+2.4 Metaprogramming
+
+Metaprogramming is a difficult concept to define. To understand it we need to know what programmer does. What we usually do is to develop some kind of tools to automatize some specified process, sometimes this process is really complex so we must develop the tool by parts, beginning form small pieces that they will help to make the final tool, like a factory will do when building a drill, which automatizes the work of making holes. So eventually programmers not just develop tools for doing some specific task, they also make tools for designing code faster and better with less cost. There are different kinds of tools, from text editor to debuggers, but there is a concrete type that is strongly related to metaprogramming. In multiple programming languages, always there is a some specific sugar, framework or design patterns, that it is widely used and considered good practice. For example, in C++ has STL, a powerful standard library that helps to make code, giving basic algorithms, that simplify tasks and abstract from common problems.
+
+The role of metaprogramming in that friendly tools is to give an upper level of abstraction to automatize code generation. It can be embedded inside a language, in this case the language is able to auto-generate itself, it can sound very strange, but it is possible to do. By this way is possible to develop code that generates other code, allowing programmers to increase productivity writting less lines of code. Python[N] implements features of metaprogramming embedded in the language, Reflection[X] for example, it's a mechanism that allows self-discovering of code structure of an application. Other languages like C++ don't give that features but it's possible to implement them, in this case by using some tricky template patterns hard to implement and sometimes, to use. Linux Bash[Q] is a good script language to ilustrate what metaprogramming is in an example.
+
+
+#!/bin/bash
+
+# make an echo of the header of the script, but redirect it to
+# a file we will use to execute (the autogenerated script)
+echo "#!/bin/bash" >> metaprogrammed_script.sh
+
+# insert a blank line
+echo >> metaprogrammed_script.sh
+
+# make an echo of a Hello World and and redirect it to our script
+echo "echo 'Hello World'" >> metaprogrammed_script.sh
+
+# give full permissions for the script
+chmod 777 metaprogrammed_script.sh
+
+# run the script that will show "Hello World"
+./metaprogrammed_script.sh
+
+
+The result script (metaprogrammed_script.sh) will look like:
+
+
+#!/bin/bash
+
+echo 'Hello World'
+
+
+After script execution it will generate a new script called metaprogrammed_script.sh with a "Hello World" inside, then will give permissions and then execute it, showing the message in the terminal. The script first generates at run-time the second. This is the key, run-time code generation.
+
+Using this principle it's possible to implement a practical example, automatization of task submition in the ETSINF UPV cluster Kahan[M] for testing parallel performance of an algorithm.
+
+
+
+
+/******************************** OLD
+
+
+
+Imagine that we are interested on run multiple task on the Kahan[M] cluster to test the performance of some application in parallel. Each task has their own parameter configurations, that they change for each test. For launching a script to the cluster, we must have a Bash script in a file, to let the cluster configure the context and execute the program.
+Without metaprogramming, what we may do, could be to implement a script that accepts parameters, and create a new script that calls the other script passing the parameters, and then inserting that parameters to the configuration, but this trick is not possible to Kahan's queue system. It must have a unique script giving configuration and the line to execute the program.
+With metaprogramming, this can be factible and much more efective. With Bash is possible to generate a script from an script. Let's se an example:
+
+
+#!/bin/bash
+
+# make an echo of the header of the script, but redirect it to
+# a file we will use to execute (the autogenerated script)
+echo "#!/bin/bash" >> metaprogrammed_script.sh
+
+# insert a blank line
+echo >> metaprogrammed_script.sh
+
+# make an echo of a Hello World and and redirect it to our script
+echo "echo 'Hello World'" >> metaprogrammed_script.sh
+
+# give full permissions for the script
+chmod 777 metaprogrammed_script.sh
+
+# run the script that will show "Hello World"
+./metaprogrammed_script.sh
+
+
+And the generated metaprogrammed_script.sh will look like:
+
+
+#!/bin/bash
+
+echo 'Hello World'
+
+
+And will show a Hello World message in the terminal.
+
+After executing this script, there will be two scripts, and both will be executed, but the first generates at run-time the second. This is the key, run-time code generation.
+
+This principle is used also in the automatization of script generation for launching tasks to the Kahan cluster. As we say before, we create a script that has some variables, and from that variables it makes the scripts to execute the tasks. As next code shows:
+
+(todo: kahan generation script...)
+
+(todo: explanation of the script)
+
+(todo: show result run-time script generated)
+
+(todo: show the detail of the check script)
+
+Understanding that concept, we can have the basic knowledgment of what metaprogramming is. This is a big area in fact, where there are multiple patterns, depending on the lenguaje, and sometimes implemented with multiple different ways, embedded on the standard like Python, with a complex framework, using some tricks inside the same language or using a external tool to autogenerate from a simple script to the desired language, as CORBA[O] does with IDL[P] interfaces. In most of cases there is need a lot of work to implement this if it is not present already in the langugage. To provide suitable tool is need to develop a complex framework, and it is not always easy to the programmers front-end, this means that is difficult to use. The priority at this point is to find an intermediate point to help the programmer rather than just making things difficult.
+
+
+***************************************/
+
+
+
+	[N]	Python :
+	[X]	Reflection :
+	[M]	Kahan :
+	[Q]	Bash :
+
+2.5 Serialization
+
+
+
+2.6 Thread-safe
+
+
+
+2.7 Flexibility
+
+
+
+2.8 Performance
+
+
+
+2.9 Extendable
+
+
+
+3. Implementation
+
+3.1 Low level abstraction
+
+
+
+3.2 Language agnostic
+
+
+
+3.3 Platform abstraction
+
+
+...
+
+
+4. Experimentation
+
+4.1 Hello World Plugin
+
+
+
+4.2 Assimp Model Loader Plugin
+
+
+
+4.3 Results
+
+
+
+5. Conclusions
+
+

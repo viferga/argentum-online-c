@@ -1,0 +1,117 @@
+<html><head>
+<meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1">
+<title>Plugin Framework - Parra Studios</title>
+<link rel="stylesheet" href="css/boostbook.css" type="text/css">
+<meta name="generator" content="DocBook XSL Stylesheets V1.67.2">
+<link rel="start" href="index.html" title="Plugin Framework">
+<link rel="up" href="plugin_architecture.html" title="Plugin Architecture">
+<link rel="prev" href="service_provider.html" title="Service Provider">
+<link rel="next" href="tutorials.html" title="Tutorials">
+<link rel="icon"  type="image/ico"  href="favicon.ico">
+</head>
+<body link="#0000FF" text="black" vlink="#840084" alink="#0000FF" bgcolor="white">
+<table cellpadding="2" width="100%"><tbody><tr>
+<td valign="top"><img class="corp" alt="Parra Studios" src="img/pe.png" height="86" width="86"><h1 class="title">Parra Studios</h1></td>
+<td align="center"><a href="index.html">Home</a></td>
+<td align="center"><a href="libraries">Libraries</a></td>
+<td align="center"><a href="contact.html">Contact</a></td>
+<td align="center"><a href="faq.html">FAQ</a></td>
+</tr></tbody></table>
+<hr>
+<div class="spirit-nav">
+	<a accesskey="p" href="service_provider.html"><img src="img/prev.png" alt="Service Provider"></a>
+	<a accesskey="u" href="plugin_architecture.html"><img src="img/up.png" alt="Plugin Architecture"></a>
+	<a accesskey="h" href="index.html"><img src="img/home.png" alt="Home"></a>
+	<a accesskey="n" href="tutorials.html"><img src="img/next.png" alt="Tutorials"></a>
+</div>
+<div class="section" lang="en">
+	<div class="titlepage">
+		<h2 class="title" style="clear: both"><a name="plugin_framework.plugin_architecture"></a><a href="plugin_architecture.html" title="Plugin Architecture">Plugin Architecture</a></h2>
+	</div>
+	<div><p class="copyright">Copyright © 2015 Vicente Eduardo Ferrer García</p></div>
+</div>
+<div class="con">
+<p>
+Plugin architecture encapsulates all modules named before. With <a href="metadata.html">MetaData</a> is possible to define plugin interfaces, that metadata can be serialized and marshaled by IO module. MetaData system relies on Memory module, to manage efficiently memory resources, and DataType module, for the abstract data types.
+</p>
+<p>
+Then all of them are integrated by Plugin module that integrates a loader which can implement dynamic load libraries or run-time environments such as script engines.
+</p>
+<p>
+At the end, Plugin module is able to load code independent from any platform, language, location, without knowing a priory anything about the implementations, and provides a two-way comunication to apply plugins to the game engine and also, to provide services from engine to the plugins.
+</p>
+<p>
+For game development, this is one of the best philosophies.
+</p>
+</div>
+<div class="section" lang="en">
+	<div class="titlepage">
+		<h6 class="title"><a name="plugin_framework.plugin_architecture.interface"><a href="plugin_architecture.html#plugin_framework.plugin_architecture.interface" title="Plugin Interface">Plugin Interface</a></h6>
+	</div>
+</div>
+<div class="con">
+<p>
+By using MetaData module, it's possible to encapsulate and generate plugin stubs, that can ask for predefined functionalities to run-time loaded plugins, if the interface fits with implementation already loaded, the stub is attached to the plugin implementation by means of MetaData module and then it can be used.
+</p>
+<p>
+Before plugin is loaded, engine call stub functionalities without knowing already if that implementation is going to be provide. Plugin management allows to easy check for concordance between the stub and the implementation provided, it's also fault tolerant, allowing to avoid using some functionality if it is not attached to the host application.
+</p>
+<p>
+Plugin framework provides a easy API to define stubs and load plugins from host application. An example is provided on <a href="tutorials.html#plugin_framework.tutorials.tutorial01">Tutorial 1 - Implementing a Hello World  <code class="computeroutput"><span class="identifier">Plugin</span></code></a>, but here is a piece of code showing simplicity of the system.
+</p>
+<p>
+After defining the plugin interface on plugin project:
+</p>
+<pre class="programlisting">
+<span class="comment">////////////////////////////////////////////////////////////</span>
+<span class="comment">// Define plugin connection implementation</span>
+<span class="comment">////////////////////////////////////////////////////////////</span>
+<span class="preprocessor">PLUGIN_CONNECTOR_IMPL</span><span class="special">(</span><span class="identifier">HelloWorldConnect</span><span class="special">)</span>
+<span class="special">{</span>
+	<span class="preprocessor">PLUGIN_REGISTER_CONSTRUCTOR</span><span class="special">(</span><span class="identifier">NULL</span><span class="special">)</span><span class="special">;</span>
+	<span class="preprocessor">PLUGIN_REGISTER_DESTRUCTOR</span><span class="special">(</span><span class="identifier">NULL</span><span class="special">)</span><span class="special">;</span>
+	<span class="preprocessor">PLUGIN_REGISTER_FUNCTION</span><span class="special">(</span><span class="identifier">fnHelloWorld</span><span class="special">,</span> <span class="keyword">uint32</span><span class="special">)</span><span class="special">;</span>
+
+	<span class="preprocessor">PLUGIN_REGISTER_COMMIT</span><span class="special">(</span><span class="special">)</span><span class="special">;</span>
+<span class="special">}</span>
+</pre>
+<p>
+It's possible to use as easy as this in the host application:
+</p>
+<pre class="programlisting">
+<span class="keyword">struct</span> <span class="identifier">PluginManagerType</span> <span class="special">*</span> <span class="identifier">PluginManager</span> <span class="special">=</span> <span class="identifier">PluginManagerCreate</span><span class="special">(</span><span class="special">)</span><span class="special">;</span>
+<span class="keyword">struct</span> <span class="identifier">PluginLoaderType</span> <span class="special">*</span> <span class="identifier">PluginLoader</span> <span class="special">=</span> <span class="identifier">PluginManager</span><span class="special">-></span><span class="identifier">LoaderGet</span><span class="special">(</span><span class="special">)</span><span class="special">;</span>
+<span class="keyword">struct</span> <span class="identifier">PluginType</span> <span class="special">*</span> <span class="identifier">Plugin</span> <span class="special">=</span> <span class="identifier">PluginLoader</span><span class="special">-></span><span class="identifier">Load</span><span class="special">(</span><span class="string">"HelloWorldPlugin"</span><span class="special">)</span><span class="special">;</span>
+
+<span class="identifier">Plugin</span><span class="special">-></span><span class="identifier">Execute</span><span class="special">(</span><span class="string">"fnHelloWorld"</span><span class="special">,</span> <span class="identifier">NULL</span><span class="special">,</span> <span class="number">0</span><span class="special">)</span><span class="special">;</span> <span class="comment">// will print "Hello World\n"</span>
+</pre>
+</div>
+<div class="section" lang="en">
+	<div class="titlepage">
+		<h6 class="title"><a name="plugin_framework.plugin_architecture.management"><a href="plugin_architecture.html#plugin_framework.plugin_architecture.management" title="Plugin Management">Plugin Management</a></h6>
+	</div>
+</div>
+<div class="con">
+<p>
+Plugin management is opaque for programmers. Plugins are self managed and programmer only have to choose the configuration and path where plugins are located to load it. When plugins are not need any more (this means, there is no component referencing to them), they are automatically unloaded and resources are released.
+</p>
+<p>
+Plugin system is also able to determine integrity between plugins, check towards backward compatibility, and fault tolerant, through an exception handler mechanism, which automatizes and simplifies the use of plugins.
+</p>
+<p>
+Bindings, metadata and type-safety are also managed automatically, so definitions of stubs or implementations must be implicitly safe, or otherwhise it will throw a run-time error during execution or loading.
+</p>
+</div>
+<hr>
+<div class="spirit-nav">
+	<a accesskey="p" href="service_provider.html"><img src="img/prev.png" alt="Service Provider"></a>
+	<a accesskey="u" href="plugin_architecture.html"><img src="img/up.png" alt="Plugin Architecture"></a>
+	<a accesskey="h" href="index.html"><img src="img/home.png" alt="Home"></a>
+	<a accesskey="n" href="tutorials.html"><img src="img/next.png" alt="Tutorials"></a>
+</div>
+<div><div class="legalnotice">
+	<p>
+		<a rel="license" href="http://creativecommons.org/licenses/by-nc-sa/4.0/"><img class="cc" alt="Creative Commons License" src="img/cc.png" /></a><br /><span xmlns:dct="http://purl.org/dc/terms/" href="http://purl.org/dc/dcmitype/Text" property="dct:title" rel="dct:type">Plugin Framework Documentation</span> by <a class="author" xmlns:cc="http://creativecommons.org/ns#" href="www.parrastudios.com" property="cc:attributionName" rel="cc:attributionURL"><span class="firstname">Vicente Eduardo</span> <span class="surname">Ferrer García</span></a> is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-nc-sa/4.0/">Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License</a>.
+      </p>
+</div></div>
+</body></html>

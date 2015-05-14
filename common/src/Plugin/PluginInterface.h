@@ -28,22 +28,54 @@
 
 ////////////////////////////////////////////////////////////
 // Headers
+///////////////////////////////////////////////////////////
+#include <Plugin/Provider.h>
+
 ////////////////////////////////////////////////////////////
-#include <Types.h>
+// Definitions
+////////////////////////////////////////////////////////////
+#define PLUGIN_DESCRIPTOR_FILE_LENGTH	0xFFUL
+#define PLUGIN_DESCRIPTOR_NAME_LENGTH	0xFFUL
+
+typedef char		PluginDescriptorFile[PLUGIN_DESCRIPTOR_FILE_LENGTH];
+typedef char		PluginDescriptorName[PLUGIN_DESCRIPTOR_NAME_LENGTH];
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct PluginInterfaceTypeImpl;
+enum PluginProgrammingLanguageInfo
+{
+	PLUGIN_PROGRAMMING_LANGUAGE_C,
+	PLUGIN_PROGRAMMING_LANGUAGE_CPP,
+	PLUGIN_PROGRAMMING_LANGUAGE_JS,
+	PLUGIN_PROGRAMMING_LANGUAGE_PYTHON,
+	PLUGIN_PROGRAMMING_LANGUAGE_LUA
+};
+
+typedef uint32 PluginProgrammingLanguageType;
+typedef uint32 PluginProgrammingLanguageVersion;
+
+typedef struct PluginDescriptorType PluginDescriptorType;
 
 struct PluginInterfaceType
 {
-	void * (*Initialize)(void *);
-	void (*Run)();
-	void (*Stop)();
-	void (*Destroy)();
-	struct PluginProviderType * (*Provider)();
-	struct PluginInterfaceTypeImpl * (*InterfaceImpl)();
+	PluginDescriptorType * (*Descriptor)();		//< Plugin information
+	void * (*Initialize)(void *);				//< Initialize plugin callback
+	void (*Run)();								//< Main function of a plugin
+	void (*Stop)();								//< Temporally stop functionality of the plugin
+	void (*Destroy)();							//< Destroy plugin callback
+	PluginProviderType * (*Provider)();			//< Plugin data provider (wrapper to metadata modules)
 };
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Initializes a custom descriptor for a plugin
+////////////////////////////////////////////////////////////
+PluginDescriptorType * PluginInterfaceDescriptorCreate(PluginDescriptorType * Descriptor,
+	uint32 API, PluginDescriptorFile File, PluginProgrammingLanguageType LanguageType,
+	PluginProgrammingLanguageVersion LanguageVersion, PluginDescriptorName Name, uint32 Version);
 
 #endif // PLUGIN_INTERFACE_H

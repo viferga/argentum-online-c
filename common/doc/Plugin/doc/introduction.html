@@ -1,0 +1,120 @@
+<html><head>
+<meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1">
+<title>Plugin Framework - Parra Studios</title>
+<link rel="stylesheet" href="css/boostbook.css" type="text/css">
+<meta name="generator" content="DocBook XSL Stylesheets V1.67.2">
+<link rel="start" href="index.html" title="Plugin Framework">
+<link rel="up" href="introduction.html" title="Introduction">
+<link rel="prev" href="index.html" title="Plugin Framework">
+<link rel="next" href="motivation.html" title="Motivation">
+<link rel="icon"  type="image/ico"  href="favicon.ico">
+</head>
+<body link="#0000FF" text="black" vlink="#840084" alink="#0000FF" bgcolor="white">
+<table cellpadding="2" width="100%"><tbody><tr>
+<td valign="top"><img class="corp" alt="Parra Studios" src="img/pe.png" height="86" width="86"><h1 class="title">Parra Studios</h1></td>
+<td align="center"><a href="index.html">Home</a></td>
+<td align="center"><a href="libraries">Libraries</a></td>
+<td align="center"><a href="contact.html">Contact</a></td>
+<td align="center"><a href="faq.html">FAQ</a></td>
+</tr></tbody></table>
+<hr>
+<div class="spirit-nav">
+	<a accesskey="p" href="index.html"><img src="img/prev.png" alt="Prev"></a>
+	<a accesskey="u" href="introduction.html"><img src="img/up.png" alt="Up"></a>
+	<a accesskey="h" href="index.html"><img src="img/home.png" alt="Home"></a>
+	<a accesskey="n" href="motivation.html"><img src="img/next.png" alt="Next"></a>
+</div>
+<div class="section" lang="en">
+	<div class="titlepage">
+		<h2 class="title" style="clear: both"><a name="plugin_framework.introduction"></a><a href="introduction.html" title="Introduction">Introduction</a></h2>
+	</div>
+	<div>
+		<p class="copyright">Copyright © 2015 Vicente Eduardo Ferrer García</p>
+	</div>
+</div>
+<div class="con">
+<p>
+For understand properly this paper is need to have knowledge about architectures, operative systems and compilers, in order to understand low level, i/o management, serialization and marshaling, threading, memory management, and architecture desing for understanding tools where plugin system relies on, dynamic library loading, embedded scripting and metaprogramming and run-time class definition, for know which functionalities are needed to automatize the creation and use of plugins, and general knowledge about game engines to have a global idea about how is going to be integrated the tool in the engine architecture.
+</p>
+<p>
+In this system, requeriments are focused on developers end point, and in order to improve the architecture, that also it's better for developers. Starting at this point there, features are related to needs of developers and the architecture.
+<div class="itemizedlist"><ul type="disc">
+<li>
+	Decouple particular functionalities from the game engine architecture, generate a low dependency between the game engine core and plugin functionalities.
+</li>
+<li>
+	Outsource development of game engine or the game itself, allowing developers to write code faster without infering between them. Each plugin can be seen as a separated program by itself attachable to the plugin system by small set of rules that must fulfill.
+</li>
+<li>
+	Automatize creation, implementation, registration and comunication between plugins and the architecture.
+</li>
+<li>
+	Allow to load and unload on hot desired functionalities independent from underlaying technology.
+</li>
+<li>
+	Improve the process to debug and ecapsulate errors in reduced packs of code avoding to contaminate the execution flow of the architecture.
+</li>
+<li>
+	To facilitate development of game engine or game itself, make easy, fast and cheap to develop it.
+</li>
+<li>
+	Enable full modding of the system with automated and secure deployment.
+</li>
+<li>
+	Flexible and independent from architecture, platform and compiler or environment execution.
+</li>
+</ul></div>
+</p>
+<p>
+Requeriments based on previously defined features:
+
+<div class="itemizedlist"><ul type="disc">
+<li>
+	Must implement a generic and extendable plugin loader independent from operative system static/dynamic library loading mechanism or runtime environment.
+</li>
+<li>
+	It have to provide a mechanism to easily register and unregister plugins into a manager at runtime, and handle it efficiently.
+</li>
+<li>
+	It should have a runtime description framework to give posibility of define interface rules at runtime and metadata information to allow comunication between core and plugin implementation.
+</li>
+<li>
+	It needs a storage manager which implements an efficient memory pool manager to provide memory resources to description framework, and provide a valid inheritable scope where plugin metadata and interfaces live and can be queried or modified and executed.
+</li>
+<li>
+	Provide serializable channels to marshall metadata or the full scope, to provide a transparent way to communicate between plugins or core efficiently and in a secure manner.
+</li>
+<li>
+	It must be context safe, plugins must be run in a separated execution flow and they cannot infer in core execution, and this must be transparent and safe for communications, allowing to run asynchronously.
+</li>
+</ul></div>
+</p>
+<p>
+Benefits of using this architecture:
+
+<div class="itemizedlist"><ul type="disc">
+<li>
+	Even game and/or game engine is distributed under open source or privative licensing, these philosophy has been successfuly implemented and tested in international games, development of plugins can be monetarized or not, and it can be distributed with or without source, or can be completely closed, in any way will generate benefits for the company, it will simplify development, and will contribute directly with money or work force and indirectly popularizing the game engine or game that is being modded.
+</li>
+<li>
+	An example of this is Minecraft, that has generated millions in a few years, and now is played around the world. Nowadays being a freelance plugin developer for Minecraft is a job that doesn't need too much knowledge about programming and it is a profitable business.
+</li>
+<li>
+	Security is also improved, from the bussiness point of view, because any programmer has access to full source code, and from technological point of view, because plugins can be provided from a trusted database and contigously deployed and updated in automatized way to improve errors and back-doors, and only allow certificated plugins to run, controlling by this way the development and use of plugins.
+</li>
+</ul></div>
+</p>
+</div>
+<hr>
+<div class="spirit-nav">
+	<a accesskey="p" href="index.html"><img src="img/prev.png" alt="Prev"></a>
+	<a accesskey="u" href="introduction.html"><img src="img/up.png" alt="Up"></a>
+	<a accesskey="h" href="index.html"><img src="img/home.png" alt="Home"></a>
+	<a accesskey="n" href="motivation.html"><img src="img/next.png" alt="Next"></a>
+</div>
+<div><div class="legalnotice">
+	<p>
+		<a rel="license" href="http://creativecommons.org/licenses/by-nc-sa/4.0/"><img class="cc" alt="Creative Commons License" src="img/cc.png" /></a><br /><span xmlns:dct="http://purl.org/dc/terms/" href="http://purl.org/dc/dcmitype/Text" property="dct:title" rel="dct:type">Plugin Framework Documentation</span> by <a class="author" xmlns:cc="http://creativecommons.org/ns#" href="www.parrastudios.com" property="cc:attributionName" rel="cc:attributionURL"><span class="firstname">Vicente Eduardo</span> <span class="surname">Ferrer García</span></a> is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-nc-sa/4.0/">Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License</a>.
+      </p>
+</div></div>
+</body></html>
