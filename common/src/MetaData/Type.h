@@ -37,8 +37,8 @@
 #define MetadataTypeName(TypeName) \
 	METADATA_TYPE_DATA_##TypeName
 
-#define MetadataTypeCast(TypeName) \
-	METADATA_TYPE_CAST_##TypeName
+#define MetadataTypeCast(TypeName, Expr) \
+	(METADATA_TYPE_CAST_##TypeName)(Expr)
 
 #define MetadataTypeSize(TypeName) \
 	METADATA_TYPE_SIZE_##TypeName

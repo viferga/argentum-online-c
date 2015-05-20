@@ -288,7 +288,8 @@ bool PluginLoaderRegister(struct PluginLoaderResourceType * Resource, PluginType
 	struct PluginLoaderImplType * Loader = PluginLoaderList[Resource->Type]();
 
 	// Hold a reference to the resource id
-	Plugin->Id = &Resource->Id;
+	// strncpy(Plugin->Id, Resource->Id, PLUGIN_ID_LENGTH);
+	strcpy(Plugin->Id, Resource->Id);
 
 	// ..
 

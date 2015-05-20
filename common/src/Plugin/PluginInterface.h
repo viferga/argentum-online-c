@@ -37,6 +37,11 @@
 #define PLUGIN_DESCRIPTOR_FILE_LENGTH	0xFFUL
 #define PLUGIN_DESCRIPTOR_NAME_LENGTH	0xFFUL
 
+////////////////////////////////////////////////////////////
+// Type definitions
+////////////////////////////////////////////////////////////
+typedef uint32		PluginProgrammingLanguageType;
+typedef uint32		PluginProgrammingLanguageVersion;
 typedef char		PluginDescriptorFile[PLUGIN_DESCRIPTOR_FILE_LENGTH];
 typedef char		PluginDescriptorName[PLUGIN_DESCRIPTOR_NAME_LENGTH];
 
@@ -52,12 +57,26 @@ enum PluginProgrammingLanguageInfo
 	PLUGIN_PROGRAMMING_LANGUAGE_LUA
 };
 
-typedef uint32 PluginProgrammingLanguageType;
-typedef uint32 PluginProgrammingLanguageVersion;
+typedef struct PluginDescriptorType
+{
+	uint32									API;		//< Plugin API version
+	PluginDescriptorName					File;		//< File from plugin was build
 
-typedef struct PluginDescriptorType PluginDescriptorType;
+	struct
+	{
+		PluginProgrammingLanguageType		Type;		//< Programming language plugin is coded
+		PluginProgrammingLanguageVersion	Version;	//< Programming language version plugin is coded
+	} Language;
 
-struct PluginInterfaceType
+	struct
+	{
+		PluginDescriptorName				Name;		//< Name of plugin
+		uint32								Version;	//< Version of plugin
+
+	} PluginInfo;
+} PluginDescriptorType;
+
+typedef struct PluginInterfaceType
 {
 	PluginDescriptorType * (*Descriptor)();		//< Plugin information
 	void * (*Initialize)(void *);				//< Initialize plugin callback
@@ -65,7 +84,7 @@ struct PluginInterfaceType
 	void (*Stop)();								//< Temporally stop functionality of the plugin
 	void (*Destroy)();							//< Destroy plugin callback
 	PluginProviderType * (*Provider)();			//< Plugin data provider (wrapper to metadata modules)
-};
+} PluginInterfaceType;
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -77,5 +96,16 @@ struct PluginInterfaceType
 PluginDescriptorType * PluginInterfaceDescriptorCreate(PluginDescriptorType * Descriptor,
 	uint32 API, PluginDescriptorFile File, PluginProgrammingLanguageType LanguageType,
 	PluginProgrammingLanguageVersion LanguageVersion, PluginDescriptorName Name, uint32 Version);
+
+////////////////////////////////////////////////////////////
+// Macros
+////////////////////////////////////////////////////////////
+#define PLUGIN_INTERFACE_DESCRIPTOR_IMPL(DescriptorName, LanguageType, LanguageVersion, Version) \
+	PluginDescriptorType * DescriptorName() \
+	{ \
+		static PluginDescriptorType Descriptor; \
+		\
+		return PluginInterfaceDescriptorCreate(&Descriptor, PLUGIN_API_VERSION, __FILE__, LanguageType, LanguageVersion, PREPROCESSOR_STRINGIFY(DescriptorName), Version); \
+	}
 
 #endif // PLUGIN_INTERFACE_H

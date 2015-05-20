@@ -29,9 +29,13 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <MetaData/General.h>
+
+#include <Plugin/Exports.h>
 #include <Plugin/Connector.h>
 #include <Plugin/Plugin.h>
 #include <Plugin/PluginLoader.h>
+#include <Plugin/PluginManager.h>
 
 // ...
 

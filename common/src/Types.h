@@ -52,7 +52,7 @@
 #include <float.h>
 
 // 8 bits integer types
-#if UCHAR_MAX == 0xFF
+#if UCHAR_MAX == 0xFFU
     typedef signed   char int8;
     typedef unsigned char uint8;
 #else
@@ -62,13 +62,13 @@
 cassert(sizeof(int8) == 1 && sizeof(uint8) == 1);
 
 // 16 bits integer types
-#if USHRT_MAX == 0xFFFF
+#if USHRT_MAX == 0xFFFFU
     typedef signed   short int16;
     typedef unsigned short uint16;
-#elif UINT_MAX == 0xFFFF
+#elif UINT_MAX == 0xFFFFU
     typedef signed   int int16;
     typedef unsigned int uint16;
-#elif ULONG_MAX == 0xFFFF
+#elif ULONG_MAX == 0xFFFFU
     typedef signed   long int16;
     typedef unsigned long uint16;
 #else
@@ -82,13 +82,13 @@ cassert(sizeof(int16) == 2 && sizeof(uint16) == 2);
   typedef signed   long int32;
   typedef unsigned long uint32;
 #else
-#	if USHRT_MAX == 0xFFFFFFFF
+#	if USHRT_MAX == 0xFFFFFFFFUL
 		typedef signed   short int32;
 		typedef unsigned short uint32;
-#	elif UINT_MAX == 0xFFFFFFFF
+#	elif UINT_MAX == 0xFFFFFFFFUL
 		typedef signed   int int32;
 		typedef unsigned int uint32;
-#	elif ULONG_MAX == 0xFFFFFFFF
+#	elif ULONG_MAX == 0xFFFFFFFFUL
 		typedef signed   long int32;
 		typedef unsigned long uint32;
 #	else
@@ -148,10 +148,10 @@ cassert(sizeof(float64) == 8);
 #	define bool		uint8
 #endif
 #ifndef false
-#	define false	0x00
+#	define false	0x00U
 #endif
 #ifndef true
-#	define true		0x01
+#	define true		0x01U
 #endif
 
 ////////////////////////////////////////////////////////////
@@ -176,7 +176,7 @@ cassert(sizeof(float64) == 8);
 // Generic offset evaluator macro
 ////////////////////////////////////////////////////////////
 #ifndef OffsetOf
-#	if (COMPILER_TYPE == COMPILER_GNUC && COMPILER_VERSION >= 400)
+#	if (COMPILER_TYPE == COMPILER_GNUC && COMPILER_VERSION >= CompilerVersionBuild(4, 0, 0))
 #		define OffsetOf(Type, Member) __builtin_offsetof(Type, Member)
 #	else
 #		define OffsetOf(Type, Member) ((integer) ((int8 *)&((Type *)0)->Member - (int8 *)((Type *)0)))
@@ -220,18 +220,35 @@ cassert(sizeof(float64) == 8);
 ////////////////////////////////////////////////////////////
 // Generic struct member initializer macro
 ////////////////////////////////////////////////////////////
-#ifndef TypeInit
-//	Initialization must be done in same order as
-//	in structure definition to allow backward compatibility
-#	if (LANGUAGE_VERSION_TYPE == LANGUAGE_VERSION_C99 || LANGUAGE_VERSION_TYPE == LANGUAGE_VERSION_C11)
+#if (LANGUAGE_VERSION_TYPE == LANGUAGE_VERSION_C99) || (LANGUAGE_VERSION_TYPE == LANGUAGE_VERSION_C11) || \
+	(LANGUAGE_VERSION_TYPE == LANGUAGE_VERSION_CPP11) || (LANGUAGE_VERSION_TYPE == LANGUAGE_VERSION_CPP14)
+
+	//	Initialization must be done in same order as
+	//	in structure definition to allow backward compatibility
+#	ifndef TypeInit
 #		define TypeInit(Member, Value)				.Member = Value
+#	endif
+#	ifndef ExprInit
+
 #		define ExprInit(Member, ...)				.Member = { __VA_ARGS__ }
+#	endif
+#	ifndef UnionInit
 #		define UnionInit(Name, Member, Value)		.Name.Member = Value
+#	endif
+#	ifndef ArrayInit
 #		define ArrayInit(Position, Value)			[Position] = Value
-#	else
+#	endif
+#else
+#	ifndef TypeInit
 #		define TypeInit(Member, Value)				Value
+#	endif
+#	ifndef ExprInit
 #		define ExprInit(Member, ...)				{ __VA_ARGS__ }
+#	endif
+#	ifndef UnionInit
 #		define UnionInit(Name, Member, Value)		(void *)Value
+#	endif
+#	ifndef ArrayInit
 #		define ArrayInit(Position, Value)			Value
 #	endif
 #endif

@@ -43,7 +43,23 @@
 ////////////////////////////////////////////////////////////
 // Macros
 ////////////////////////////////////////////////////////////
+#define PREPROCESSOR_ARGS_FIRST(First, ...) First
+
+#define PREPROCESSOR_ARGS_SECOND(First, Second, ...) Second
+
+////////////////////////////////////////////////////////////
+// Headers
+////////////////////////////////////////////////////////////
+#include <Preprocessor/Boolean.h>
+
+#define PREPROCESSOR_ARGS_NOT_EMPTY(...) PREPROCESSOR_BOOL(PREPROCESSOR_ARGS_FIRST(PREPROCESSOR_ARGS_END_TOKEN __VA_ARGS__)())
+
+#define PREPROCESSOR_ARGS_EMPTY(...) PREPROCESSOR_NOT(PREPROCESSOR_ARGS_NOT_EMPTY(__VA_ARGS__))
+
+#define PREPROCESSOR_ARGS_END_TOKEN() 0
+
 #define PREPROCESSOR_ARGS_STRINGIFY_IMPL(...) # __VA_ARGS__
+
 #define PREPROCESSOR_ARGS_STRINGIFY(...) PREPROCESSOR_ARGS_STRINGIFY_IMPL(__VA_ARGS__)
 
 #define PREPROCESSOR_ARG_N_IMPL( \
@@ -61,5 +77,9 @@
 #define PREPROCESSOR_ARGS_COUNT(...) \
 	(PREPROCESSOR_ARGS_COUNT_IMPL(__VA_ARGS__, PREPROCESSOR_ARGS_COUNT_SEQ_IMPL()) - \
 	(sizeof(PREPROCESSOR_ARGS_STRINGIFY(__VA_ARGS__)) == 1))
+
+#undef PREPROCESSOR_ARGS_STRINGIFY
+
+#undef PREPROCESSOR_ARGS_STRINGIFY_IMPL
 
 #endif // PREPROCESSOR_ARGUMENTS_H

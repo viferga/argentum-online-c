@@ -24,6 +24,7 @@
     <ClCompile Include="..\..\src\MetaData\Value.c" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\..\src\Debug.h" />
     <ClInclude Include="..\..\src\MetaData\Bind.h" />
     <ClInclude Include="..\..\src\MetaData\Function.h" />
     <ClInclude Include="..\..\src\MetaData\General.h" />
@@ -36,6 +37,8 @@
     <ClInclude Include="..\..\src\MetaData\Storage.h" />
     <ClInclude Include="..\..\src\MetaData\Type.h" />
     <ClInclude Include="..\..\src\MetaData\Value.h" />
+    <ClInclude Include="..\..\src\Platform.h" />
+    <ClInclude Include="..\..\src\Types.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <ProjectGuid>{1966A1B1-AD23-4DEB-A787-9EBE548208B2}</ProjectGuid>

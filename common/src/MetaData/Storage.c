@@ -32,59 +32,79 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define METADATA_STORAGE_POOL_SIZE_DEFAULT		0xFFUL
+#define METADATA_STORAGE_POOL_SIZE_DEFAULT		0x07FFUL
+#define METADATA_STORAGE_INVALID_DATA_PTR		0xFFFFFFFFUL
+#define METADATA_STORAGE_POOL_DEFRAG_RATIO		0.25f
 
-typedef uint8 *	MetadataStorageData;
-typedef uint32	MetadataStorageDataPtr;
+////////////////////////////////////////////////////////////
+// Type definitions
+////////////////////////////////////////////////////////////
+typedef uint8						MetadataStorageDataType;
+typedef MetadataStorageDataType *	MetadataStorageData;
+typedef uint32						MetadataStorageDataPtr;
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
 typedef struct MetadataStorageDataRegionType
 {
-	MetadataStorageDataPtr Ptr;
-	MetadataStorageDataSize Size;
+	MetadataStorageDataPtr			Ptr;			///< Index refering to MetadataStorageData
+	MetadataStorageDataSize			Size;			///< Size of the block
+
 } MetadataStorageDataRegionType;
+
+typedef struct MetadataStorageIndexRegionPair
+{
+	MetadataStorageIndexType		Index;			///< Index of the resource
+	MetadataStorageDataRegionType	Region;			///< Region of the resource
+} MetadataStorageIndexRegionPair;
 
 typedef struct MetadataStoragePool
 {
-	MetadataStorageData		Data;			///< Data of the pool
-	MetadataStorageDataPtr	DataCurrentPtr;	///< Current pointer of the pool
-	MetadataStorageDataSize	DataSize;		///< Size of data allocated
-	MetadataStorageDataSize	GapSize;		///< Size in bytes of gap data
-	List					GapList;		///< List of gaps in data pool (MetadataStorageDataRegionType)
-	Set						ResourceList;	///< Set containing pointers to the data (MetadataStorageIndexType -> MetadataStorageDataPtr)
-	List					FreeIdList;		///< List referencing to free ids of the set (MetadataStorageIndexType)
+	MetadataStorageData				Data;			///< Data of the pool
+	MetadataStorageDataPtr			DataCurrentPtr;	///< Current pointer of the pool
+	MetadataStorageDataSize			DataSize;		///< Size of data allocated
+	MetadataStorageDataSize			GapSize;		///< Size in bytes of gap data
+	List							GapList;		///< List of gaps in data pool (MetadataStorageDataRegionType)
+	Set								ResourceList;	///< Set containing pointers to the data (MetadataStorageIndexType -> MetadataStorageIndexRegionPair)
+	MetadataStorageIndexType		LastIndex;		///< Last unused resource index
+	List							FreeIdList;		///< List referencing to free ids of the set (MetadataStorageIndexType)
 } MetadataStoragePool;
 
 struct MetadataStorageType
 {
-	MetadataStoragePool Pool[METADATA_STORAGE_RESOURCE_SIZE];
+	MetadataStoragePool				Pool[METADATA_STORAGE_RESOURCE_SIZE];
 
 	// ...
 };
-
-static MetadataStorageType GlobalStorageInstance = NULL;
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
-/// Generate a hash for a resource
+/// Get global storage instance
 ////////////////////////////////////////////////////////////
-MetadataStorageIndexType MetadataStorageResourceHash(void * Index)
+MetadataStorageType MetadataStorageGlobalInstance()
 {
-	return (MetadataStorageIndexType)Index;
+	static MetadataStorageType GlobalStorageInstance = NULL;
+
+	if (GlobalStorageInstance == NULL)
+	{
+		GlobalStorageInstance = MetadataStorageCreate();
+	}
+
+	return GlobalStorageInstance;
 }
 
 ////////////////////////////////////////////////////////////
-/// Reallocate a storage pool
+/// Generate a hash for a resource
 ////////////////////////////////////////////////////////////
-bool MetadataStorageReallocate(MetadataStorageType Storage)
+MetadataStorageIndexType MetadataStorageResourceHash(void * IndexRegionPairPtr)
 {
+	MetadataStorageIndexRegionPair * IndexRegionPair = IndexRegionPairPtr;
 
-	return false;
+	return (MetadataStorageIndexType)IndexRegionPair->Index;
 }
 
 ////////////////////////////////////////////////////////////
@@ -100,26 +120,41 @@ MetadataStorageType MetadataStorageCreate()
 
 		for (Type = 0; Type < METADATA_STORAGE_RESOURCE_SIZE; ++Type)
 		{
-			Storage->Pool[Type].Data = MemoryAllocate(METADATA_STORAGE_POOL_SIZE_DEFAULT * sizeof(uint8));
+			MetadataStoragePool * Pool = &Storage->Pool[Type];
 
-			if (Storage->Pool[Type].Data)
+			Pool->Data = MemoryAllocate(METADATA_STORAGE_POOL_SIZE_DEFAULT * sizeof(MetadataStorageDataType));
+
+			if (Pool->Data)
 			{
-				Storage->Pool[Type].DataCurrentPtr = 0;
-				Storage->Pool[Type].DataSize = METADATA_STORAGE_POOL_SIZE_DEFAULT;
-				Storage->Pool[Type].GapSize = 0;
-				Storage->Pool[Type].GapList = ListNew(sizeof(MetadataStorageDataRegionType));
-				Storage->Pool[Type].ResourceList = SetCreateHashOnly(sizeof(MetadataStorageIndexType), &MetadataStorageResourceHash);
-				Storage->Pool[Type].FreeIdList = ListNew(sizeof(MetadataStorageIndexType));
+				Pool->DataCurrentPtr = 0;
+
+				Pool->DataSize = METADATA_STORAGE_POOL_SIZE_DEFAULT;
+
+				Pool->GapSize = 0;
+
+				Pool->GapList = ListNew(sizeof(struct MetadataStorageDataRegionType));
+				
+				Pool->ResourceList = SetCreateHashOnly(sizeof(struct MetadataStorageIndexRegionPair), &MetadataStorageResourceHash);
+
+				Pool->LastIndex = 0;
+				
+				Pool->FreeIdList = ListNew(sizeof(MetadataStorageIndexType));
 			}
 			else
 			{
-				Storage->Pool[Type].DataCurrentPtr = 0;
-				Storage->Pool[Type].DataSize = 0;
-				Storage->Pool[Type].GapSize = 0;
-				Storage->Pool[Type].GapList = NULL;
-				Storage->Pool[Type].ResourceList = NULL;
-				Storage->Pool[Type].FreeIdList = NULL;
+				Pool->DataCurrentPtr = 0;
 
+				Pool->DataSize = 0;
+
+				Pool->GapSize = 0;
+
+				Pool->GapList = NULL;
+
+				Pool->ResourceList = NULL;
+
+				Pool->LastIndex = 0;
+				
+				Pool->FreeIdList = NULL;
 			}
 		}
 
@@ -130,19 +165,301 @@ MetadataStorageType MetadataStorageCreate()
 }
 
 ////////////////////////////////////////////////////////////
-/// Allocate a resource in the storage manager
+/// Defragment a storage pool
 ////////////////////////////////////////////////////////////
-MetadataStorageIndexType MetadataStorageAllocate(MetadataStorageType Storage, MetadataStorageResourceType ResourceType, MetadataStorageDataSize Size)
+bool MetadataStorageDefragment(MetadataStorageType Storage, MetadataStorageResourceType ResourceType)
 {
 
-	return 0;
+}
+
+////////////////////////////////////////////////////////////
+/// Reallocate a storage pool
+////////////////////////////////////////////////////////////
+bool MetadataStorageReallocate(MetadataStorageType Storage, MetadataStorageResourceType ResourceType)
+{
+	if (Storage)
+	{
+		if (MetadataStorageDefragment(Storage, ResourceType))
+		{
+			MetadataStoragePool * Pool = &Storage->Pool[ResourceType];
+
+			if ((Pool->DataCurrentPtr / Pool->DataSize) >= )
+			{
+				// Reallocate
+			}
+		}
+	}
+
+	return false;
+}
+
+////////////////////////////////////////////////////////////
+/// Find a gap to fit the size in the storage pool
+////////////////////////////////////////////////////////////
+MetadataStorageDataPtr MetadataStorageFindGap(MetadataStorageType Storage, MetadataStorageResourceType ResourceType, MetadataStorageDataSize Size)
+{
+	if (Storage)
+	{
+		MetadataStoragePool * Pool = &Storage->Pool[ResourceType];
+
+		// Try to find a gap
+		if (Pool->GapSize >= Size)
+		{
+			ListIterator Iterator;
+
+			// Iterate through gap list
+			ListForEach(Pool->GapList, Iterator)
+			{
+				struct MetadataStorageDataRegionType * Gap = ListItDataPtr(Iterator, struct MetadataStorageDataRegionType);
+
+				// Check if data fits on the gap
+				if (Gap->Size >= Size)
+				{
+					MetadataStorageDataPtr DataPtr = Gap->Ptr;
+
+					// Consume block space of the gap
+					Gap->Size -= Size;
+					Gap->Ptr += Size;
+
+					// If gap becomes empty, remove it
+					if (Gap->Size == 0)
+					{
+						ListEraseIt(Pool->GapList, Iterator);
+					}
+
+					// Update global gap size counter
+					Pool->GapSize -= Size;
+
+					return DataPtr;
+				}
+			}
+		}
+	}
+
+	return METADATA_STORAGE_INVALID_DATA_PTR;
+}
+
+////////////////////////////////////////////////////////////
+/// Find a memory block on storage pool
+////////////////////////////////////////////////////////////
+MetadataStorageDataPtr MetadataStorageFindMemory(MetadataStorageType Storage, MetadataStorageResourceType ResourceType, MetadataStorageDataSize Size)
+{
+	if (Storage)
+	{
+		MetadataStoragePool * Pool = &Storage->Pool[ResourceType];
+
+		if (Pool->Data)
+		{
+			uinteger FreeSize = Pool->DataSize - Pool->DataCurrentPtr;
+
+			if (FreeSize < Size)
+			{
+				// If not enough space in the pool, find a gap
+				MetadataStorageDataPtr DataPtr = MetadataStorageFindGap(Storage, ResourceType, Size);
+
+				if (DataPtr != METADATA_STORAGE_INVALID_DATA_PTR)
+				{
+					// Return a valid memory address
+					return DataPtr;
+				}
+				else
+				{
+					// Reallocate pool, not enough space available
+					if (MetadataStorageReallocate(Storage, ResourceType))
+					{
+						// If reallocation valid, try to find memory another time
+						return MetadataStorageFindMemory(Storage, ResourceType, Size);
+					}
+					else
+					{
+						return METADATA_STORAGE_INVALID_DATA_PTR;
+					}
+				}
+			}
+			else
+			{
+				// Enough space in the pool, give next data ptr
+				MetadataStorageDataPtr DataPtr = Pool->DataCurrentPtr;
+
+				// Update data pointer
+				Pool->DataCurrentPtr += Size;
+
+				return DataPtr;
+			}
+		}
+	}
+
+	return METADATA_STORAGE_INVALID_DATA_PTR;
+}
+
+////////////////////////////////////////////////////////////
+/// Find a memory block on storage pool and free it
+////////////////////////////////////////////////////////////
+bool MetadataStorageFreeMemory(MetadataStorageType Storage, MetadataStorageResourceType ResourceType, MetadataStorageDataPtr Ptr, MetadataStorageDataSize Size)
+{
+	if (Storage)
+	{
+		MetadataStoragePool * Pool = &Storage->Pool[ResourceType];
+
+		// Check if memory iS the last block
+		if (Pool->DataCurrentPtr == (Ptr + Size))
+		{
+			// Make that memory as unused
+			Pool->DataCurrentPtr -= Size;
+		}
+		else
+		{
+			MetadataStorageDataRegionType Gap;
+
+			// Initialize gap values
+			Gap.Ptr = Ptr;
+			Gap.Size = Size;
+
+			// Insert into list
+			ListPushBack(Pool->GapList, (void *)&Gap);
+
+			// Increment global gap size
+			Pool->GapSize += Size;
+
+			// Check for defragmentation
+			if ((Pool->GapSize / Pool->DataSize) >= METADATA_STORAGE_POOL_DEFRAG_RATIO)
+			{
+				// Defragment it
+				return MetadataStorageDefragment(Storage, ResourceType);
+			}
+		}
+
+		return true;
+	}
+
+	return false;
+}
+
+////////////////////////////////////////////////////////////
+/// Find a free resource and reserve it in the storage manager
+////////////////////////////////////////////////////////////
+MetadataStorageIndexType MetadataStorageFindResource(MetadataStorageType Storage, MetadataStorageResourceType ResourceType)
+{
+	if (Storage)
+	{
+		MetadataStoragePool * Pool = &Storage->Pool[ResourceType];
+
+		if (!ListEmpty(Pool->FreeIdList))
+		{
+			MetadataStorageIndexType Index = (MetadataStorageIndexType)ListFront(Pool->FreeIdList);
+
+			return Index;
+		}
+		else
+		{
+			// Return the last index
+			return Pool->LastIndex;
+		}
+	}
+
+	return METADATA_STORAGE_INDEX_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Free a resource in the storage manager
+////////////////////////////////////////////////////////////
+void MetadataStorageFreeResource(MetadataStorageType Storage, MetadataStorageResourceType ResourceType, MetadataStorageIndexType Index)
+{
+	if (Storage)
+	{
+		MetadataStoragePool * Pool = &Storage->Pool[ResourceType];
+
+		// Remove resource from the pool
+		SetRemoveByHash(Pool->ResourceList, Index);
+
+		// Insert index into the free list
+		ListPushBack(Pool->FreeIdList, (void *)&Index);
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Insert a resource in the storage manager
+////////////////////////////////////////////////////////////
+MetadataStorageIndexType MetadataStorageInsertResource(MetadataStorageType Storage, MetadataStorageResourceType ResourceType, MetadataStorageIndexType Index, MetadataStorageDataPtr DataPtr, MetadataStorageDataSize Size)
+{
+	if (Storage)
+	{
+		MetadataStoragePool * Pool = &Storage->Pool[ResourceType];
+
+		MetadataStorageIndexRegionPair IndexRegionPair;
+
+		// Set resource bucket
+		IndexRegionPair.Index = Index;
+		IndexRegionPair.Region.Ptr = DataPtr;
+		IndexRegionPair.Region.Size = Size;
+
+		// Insert into resource list
+		if (SetInsert(Pool->ResourceList, (void *)&IndexRegionPair))
+		{
+			MetadataStorageIndexType * Front = (MetadataStorageIndexType *)ListFront(Pool->FreeIdList);
+
+			// Remove from free list if need
+			if (!ListEmpty(Pool->FreeIdList) && Index == *Front)
+			{
+				// Remove index from free list
+				ListPopFront(Pool->FreeIdList);
+			}
+			else
+			{
+				// Increment by one the last used index
+				++Pool->LastIndex;
+			}
+		}
+	}
+
+	return METADATA_STORAGE_INDEX_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Allocate a resource in the storage manager
+////////////////////////////////////////////////////////////
+MetadataStorageIndexType MetadataStorageAllocateResource(MetadataStorageType Storage, MetadataStorageResourceType ResourceType, MetadataStorageDataSize Size)
+{
+	if (Storage)
+	{
+		MetadataStoragePool * Pool = &Storage->Pool[ResourceType];
+
+		MetadataStorageDataPtr DataPtr = MetadataStorageFindMemory(Storage, ResourceType, Size);
+
+		if (DataPtr != METADATA_STORAGE_INVALID_DATA_PTR)
+		{
+			// Reserve a resource index
+			MetadataStorageIndexType Index = MetadataStorageFindResource(Storage, ResourceType);
+
+			// If there is available index
+			if (Index != METADATA_STORAGE_INDEX_INVALID)
+			{
+				// Insert resource into the set
+				return MetadataStorageInsertResource(Storage, ResourceType, Index, DataPtr, Size);
+			}
+		}
+	}
+
+	return METADATA_STORAGE_INDEX_INVALID;
 }
 
 ////////////////////////////////////////////////////////////
 /// Get a resource from the storage manager
 ////////////////////////////////////////////////////////////
-void * MetadataStorageGet(MetadataStorageType Storage, MetadataStorageResourceType ResourceType, MetadataStorageIndexType Index)
+void * MetadataStorageGetResource(MetadataStorageType Storage, MetadataStorageResourceType ResourceType, MetadataStorageIndexType Index)
 {
+	if (Storage)
+	{
+		MetadataStoragePool * Pool = &Storage->Pool[ResourceType];
+
+		// Find resource in the list
+		MetadataStorageIndexRegionPair * IndexRegionPair = (MetadataStorageIndexRegionPair *)SetGetValueByHash(Pool->ResourceList, Index);
+
+		if (IndexRegionPair)
+		{
+			return &Pool->Data[IndexRegionPair->Region.Ptr];
+		}
+	}
 
 	return NULL;
 }
@@ -150,9 +467,29 @@ void * MetadataStorageGet(MetadataStorageType Storage, MetadataStorageResourceTy
 ////////////////////////////////////////////////////////////
 /// Deallocate a resource in the storage manager
 ////////////////////////////////////////////////////////////
-void MetadataStorageDeallocate(MetadataStorageType Storage, MetadataStorageResourceType ResourceType, MetadataStorageIndexType Index)
+bool MetadataStorageDeallocateResource(MetadataStorageType Storage, MetadataStorageResourceType ResourceType, MetadataStorageIndexType Index)
 {
+	if (Storage)
+	{
+		MetadataStoragePool * Pool = &Storage->Pool[ResourceType];
 
+		// Find resource in the list
+		MetadataStorageIndexRegionPair * IndexRegionPair = (MetadataStorageIndexRegionPair *)SetGetValueByHash(Pool->ResourceList, Index);
+
+		if (IndexRegionPair)
+		{
+			MetadataStorageDataPtr Ptr = IndexRegionPair->Region.Ptr;
+			MetadataStorageDataSize Size = IndexRegionPair->Region.Size;
+
+			// Remove resource from list
+			MetadataStorageFreeResource(Storage, ResourceType, Index);
+
+			// Remove memory associated to resource index
+			return MetadataStorageFreeMemory(Storage, ResourceType, Ptr, Size);
+		}
+	}
+
+	return false;
 }
 
 ////////////////////////////////////////////////////////////
@@ -160,7 +497,34 @@ void MetadataStorageDeallocate(MetadataStorageType Storage, MetadataStorageResou
 ////////////////////////////////////////////////////////////
 void MetadataStorageClear(MetadataStorageType Storage)
 {
+	if (Storage)
+	{
+		MetadataStorageResourceType Type;
 
+		for (Type = 0; Type < METADATA_STORAGE_RESOURCE_SIZE; ++Type)
+		{
+			MetadataStoragePool * Pool = &Storage->Pool[Type];
+
+			if (Pool->Data)
+			{
+				MemoryDeallocate(Pool->Data);
+			}
+
+			Pool->DataCurrentPtr = 0;
+
+			Pool->DataSize = 0;
+
+			Pool->GapSize = 0;
+
+			ListClear(Pool->GapList);
+
+			SetClear(Pool->ResourceList);
+
+			ListClear(Pool->FreeIdList);
+
+			Pool->Data = MemoryAllocate(METADATA_STORAGE_POOL_SIZE_DEFAULT * sizeof(MetadataStorageDataType));
+		}
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -168,5 +532,29 @@ void MetadataStorageClear(MetadataStorageType Storage)
 ////////////////////////////////////////////////////////////
 void MetadataStorageDestroy(MetadataStorageType Storage)
 {
+	if (Storage)
+	{
+		MetadataStorageResourceType Type;
 
+		for (Type = 0; Type < METADATA_STORAGE_RESOURCE_SIZE; ++Type)
+		{
+			MetadataStoragePool * Pool = &Storage->Pool[Type];
+
+			Pool->DataCurrentPtr = 0;
+
+			Pool->DataSize = 0;
+
+			Pool->GapSize = 0;
+
+			ListDestroy(Pool->GapList);
+
+			SetDestroy(Pool->ResourceList);
+
+			Pool->LastIndex = 0;
+
+			ListDestroy(Pool->FreeIdList);
+
+			MemoryDeallocate(Pool->Data);
+		}
+	}
 }

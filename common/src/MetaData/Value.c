@@ -71,10 +71,10 @@ MetadataValueType MetadataValueCreate(MetadataScopeType Scope, MetadataValueName
 {
 	// Calculate the sizes
 	MetadataStorageDataSize DataImplSize = Count * MetadataTypeGetSize(Type);
-	MetadataStorageDataSize ValueSize = sizeof(struct MetadataValueType) + DataImplSize;
+	MetadataStorageDataSize ValueSize = sizeof(struct MetadataValueType);
 
 	// Allocate memory for value
-	MetadataValueType Value = MetadataStorageAllocateValue(MetadataScopeStorage(Scope), ValueSize);
+	MetadataValueType Value = MetadataStorageAllocateValue(MetadataScopeStorage(Scope), ValueSize + DataImplSize);
 
 	if (Value != METADATA_STORAGE_INDEX_INVALID)
 	{
@@ -107,6 +107,53 @@ MetadataValueType MetadataValueCreate(MetadataScopeType Scope, MetadataValueName
 	}
 
 	return Value;
+}
+
+////////////////////////////////////////////////////////////
+/// Bind a serial value
+////////////////////////////////////////////////////////////
+MetadataValueType MetadataValueBind(MetadataScopeType Scope, MetadataValueNameType Name, MetadataTypeName Type, MetadataValueCountType Count, void * Data)
+{
+	if (Data != NULL)
+	{
+		// Calculate the sizes
+		MetadataStorageDataSize DataImplSize = Count * MetadataTypeGetSize(Type);
+		MetadataStorageDataSize ValueSize = sizeof(struct MetadataValueType);
+
+		// Allocate memory for value (with no size contigously allocated)
+		MetadataValueType Value = MetadataStorageAllocateValue(MetadataScopeStorage(Scope), ValueSize);
+
+		if (Value != METADATA_STORAGE_INDEX_INVALID)
+		{
+			MetadataValueTypeImpl ValueImpl = MetadataStorageGetValue(MetadataScopeStorage(Scope), Value);
+
+			if (ValueImpl)
+			{
+				ValueImpl->Index = Value;
+				ValueImpl->Type = Type;
+				ValueImpl->Count = Count;
+				ValueImpl->DataSize = DataImplSize;
+
+				if (ValueImpl->Count > 0)
+				{
+					// Bind data to the variable
+					ValueImpl->Data = Data;
+				}
+				else
+				{
+					ValueImpl->Data = NULL;
+				}
+			}
+			else
+			{
+				MetadataStorageDeallocateValue(MetadataScopeStorage(Scope), Value);
+			}
+		}
+
+		return Value;
+	}
+
+	return METADATA_STORAGE_INDEX_INVALID;
 }
 
 ////////////////////////////////////////////////////////////

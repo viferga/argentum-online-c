@@ -60,7 +60,7 @@ bool ConnectorBind(PluginType * Plugin, ConnectorAddress Address)
 
 	if (Register)
 	{
-		Register(&Plugin->Connector.Info);
+		Register(&Plugin->Connector.Info); // todo: improve this
 
 		return true;
 	}
@@ -90,7 +90,7 @@ bool ConnectorInvoke(PluginType * Plugin)
 ////////////////////////////////////////////////////////////
 /// Initialize a connector type
 ////////////////////////////////////////////////////////////
-struct PluginConnectorType * ConnectorInitialize(struct PluginConnectorType * Connector)
+PluginConnectorType * ConnectorInitialize(PluginConnectorType * Connector)
 {
 	if (Connector)
 	{
@@ -118,7 +118,7 @@ struct PluginConnectorType * ConnectorInitialize(struct PluginConnectorType * Co
 ////////////////////////////////////////////////////////////
 /// Release a connector type
 ////////////////////////////////////////////////////////////
-void ConnectorDestroy(struct PluginConnectorType * Connector)
+void ConnectorDestroy(PluginConnectorType * Connector)
 {
 	if (Connector)
 	{

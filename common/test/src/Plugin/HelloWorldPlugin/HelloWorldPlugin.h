@@ -48,6 +48,6 @@ PLUGIN_CONNECTOR_DEFINE(HelloWorldConnect);
 ////////////////////////////////////////////////////////////
 /// Define plugin implementation
 ////////////////////////////////////////////////////////////
-PLUGIN_DEFINE_IMPLEMENTATION("HelloWorldPlugin", "1.0.0", PLUGIN_PROGRAMMING_LANGUAGE_C, HelloWorldConnect);
+// PLUGIN_DEFINE_IMPLEMENTATION("HelloWorldPlugin", "1.0.0", PLUGIN_PROGRAMMING_LANGUAGE_C, HelloWorldConnect);
 
 #endif // HELLO_WORLD_PLUGIN_H

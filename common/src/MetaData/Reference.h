@@ -48,10 +48,11 @@ enum MetadataReferenceTypeInfo
 	METADATA_REFERENCE_TYPE_INVALID = 0xFFFFFFFFUL
 };
 
-typedef MetadataStorageIndexType	MetadataReferenceType;
-typedef char *						MetadataReferenceNameType;
-typedef uint32						MetadataReferenceTypeInfo;
-typedef uint32						MetadataReferenceCountType;
+typedef MetadataStorageIndexType		MetadataReferenceType;
+typedef char *							MetadataReferenceNameType;
+typedef uint32							MetadataReferenceTypeInfo;
+typedef uint32							MetadataReferenceCountType;
+typedef struct MetadataReferenceType *	MetadataReferenceTypeImpl;
 
 ////////////////////////////////////////////////////////////
 // Methods

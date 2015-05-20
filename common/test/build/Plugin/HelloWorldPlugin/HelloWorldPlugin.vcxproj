@@ -16,6 +16,11 @@
   <ItemGroup>
     <ClCompile Include="..\..\..\src\Plugin\HelloWorldPlugin\HelloWorldPlugin.c" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\build\Plugin\Plugin.vcxproj">
+      <Project>{6a9438cc-3a6b-4c39-993c-9e3971cbcc8d}</Project>
+    </ProjectReference>
+  </ItemGroup>
   <PropertyGroup Label="Globals">
     <ProjectGuid>{B0D73827-9F9A-41AE-A36D-665882E64FBD}</ProjectGuid>
     <Keyword>Win32Proj</Keyword>
@@ -50,23 +55,24 @@
     <IncludePath>..\..\..\..\src;..\..\..\src\Plugin\HelloWorldPlugin;$(IncludePath)</IncludePath>
     <OutDir>..\..\..\bin\Plugin\HelloWorldPlugin\debug\</OutDir>
     <IntDir>..\..\..\bin\Plugin\HelloWorldPlugin\debug\</IntDir>
-    <LibraryPath>..\..\..\..\bin\Plugin\debug;$(VC_LibraryPath_x86);$(WindowsSDK_LibraryPath_x86);</LibraryPath>
+    <LibraryPath>$(VC_LibraryPath_x86);$(WindowsSDK_LibraryPath_x86);</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <LinkIncremental>false</LinkIncremental>
     <IncludePath>..\..\..\..\src;..\..\..\src\Plugin\HelloWorldPlugin;$(VC_IncludePath);$(WindowsSDK_IncludePath);</IncludePath>
     <OutDir>..\..\..\bin\Plugin\HelloWorldPlugin\release\</OutDir>
     <IntDir>..\..\..\bin\Plugin\HelloWorldPlugin\release\</IntDir>
-    <LibraryPath>..\..\..\..\bin\Plugin\release;$(VC_LibraryPath_x86);$(WindowsSDK_LibraryPath_x86);</LibraryPath>
+    <LibraryPath>$(VC_LibraryPath_x86);$(WindowsSDK_LibraryPath_x86);</LibraryPath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <WarningLevel>Level3</WarningLevel>
       <Optimization>Disabled</Optimization>
-      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_USRDLL;PLUGIN_EXPORTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>PLUGIN_EXPORTS;WIN32;_DEBUG;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PrecompiledHeaderFile />
       <PrecompiledHeaderOutputFile />
+      <CompileAs>CompileAsC</CompileAs>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -80,9 +86,10 @@
       <Optimization>MaxSpeed</Optimization>
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
-      <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;_USRDLL;PLUGIN_EXPORTS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>PLUGIN_EXPORTS;WIN32;NDEBUG;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PrecompiledHeaderFile />
       <PrecompiledHeaderOutputFile />
+      <CompileAs>CompileAsC</CompileAs>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>

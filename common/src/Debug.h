@@ -46,18 +46,24 @@
 	// Compile time assert
 #	ifndef cassert
 
-#		define cassert_paste(a, b) a##b
 
-#		define cassert_line(predicate, line, file) \
-			typedef char cassert_paste(assertion_failed_##file##_, line)[2 * !!(predicate) - 1]
+#		define cassert_paste_impl(a, b) a ## b
+#		define cassert_paste(a, b) cassert_paste_impl(a, b)
 
-#		define cassert_file(predicate, file) assert_line(predicate, __LINE__, file)
+#		define cassert_expr(predicate, expr) \
+			typedef char expr[2 * !!(predicate) - 1]
+
+		// File paste must be done inline to avoid preprocessor errors
+#		define cassert_context(predicate, line, file) cassert_expr((predicate), cassert_paste(assertion_failed_##file, line))
 
 #		ifdef __FILE__
-#			define cassert(predicate) cassert_line(predicate, __LINE__, __FILE__)
-#		else
-#			define cassert(predicate) cassert_line(predicate, __LINE__, __func__)
+#			define cassert(predicate) cassert_context((predicate), cassert_paste(_, __LINE__), __FILE__)
+#		elif defined(__FUNCTION__)
+#			define cassert(predicate) cassert_context((predicate), cassert_paste(_, __LINE__), __FUNCTION__)
+#		elif defined(__func__)
+#			define cassert(predicate) cassert_context((predicate), cassert_paste(_, __LINE__), __func__)
 #		endif
+
 #	endif
 
 	// Run time assert

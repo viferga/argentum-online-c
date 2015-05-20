@@ -37,24 +37,6 @@
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct PluginDescriptorType
-{
-	uint32									API;		//< Plugin API version
-	PluginDescriptorName					File;		//< File from plugin was build
-
-	struct
-	{
-		PluginProgrammingLanguageType		Type;		//< Programming language plugin is coded
-		PluginProgrammingLanguageVersion	Version;	//< Programming language version plugin is coded
-	} Language;
-
-	struct
-	{
-		PluginDescriptorName				Name;		//< Name of plugin
-		uint32								Version;	//< Version of plugin
-
-	} PluginInfo;
-};
 
 ////////////////////////////////////////////////////////////
 // Methods

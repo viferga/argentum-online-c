@@ -35,32 +35,34 @@
 ////////////////////////////////////////////////////////////
 int main(int argc, char * argv[])
 {
+	// Get the plugin manager instance
+	PluginManagerType * PluginManager = PluginManagerGetInstance();
+
 	// Create a plugin manager
-	struct PluginManagerType * PluginManager = PluginManagerCreate();
-
-	// Obtain plugin loader object
-	struct PluginLoaderType * PluginLoader = PluginManager->LoaderGet();
-
-	// Load a plugin
-	struct PluginType Plugin;
-	
-	if (PluginLoader->Load("HelloWorldPlugin", &Plugin))
+	if (PluginManager->Create())
 	{
-		// Execute fnHelloWorld from plugin, without arguments
-		struct MetadataReturn * HelloWorldReturn = Plugin.Execute("fnHelloWorld", NULL, 0);
+		// Obtain plugin loader object
+		PluginLoaderType * PluginLoader = PluginManager->Loader();
 
-		// Print return value
-		printf("fnHelloWorld return value: %d\n", HelloWorldReturn->Value()->UInt32());
+		// Load a plugin
+		PluginType * Plugin = PluginManager->Attach("HelloWorldPlugin");
 
-		// Unload plugin
-		PluginLoader->Unload(&Plugin);
+		// If plugin has been loaded
+		if (Plugin)
+		{
+			// Execute fnHelloWorld from plugin, without arguments
+			struct MetadataReturn * HelloWorldReturn = Plugin->Execute(Plugin, "fnHelloWorld", NULL, 0);
+
+			// Print return value
+			printf("fnHelloWorld return value: %d\n", MetadataTypeCast(UINT32, HelloWorldReturn->Value(HelloWorldReturn)));
+
+			// Unload plugin
+			PluginManager->Detach(Plugin);
+		}
+
+		// Destroy plugin manager
+		PluginManager->Destroy();
 	}
-
-	// Destroy plugin loader
-	PluginLoader->Destroy();
-
-	// Destroy plugin manager
-	PluginManagerDestroy(PluginManager);
 
 	return 0;
 }

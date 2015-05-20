@@ -44,13 +44,13 @@
     <IncludePath>..\..\..\..\src;..\..\..\src\Plugin\HelloWorld;$(VC_IncludePath);$(WindowsSDK_IncludePath);</IncludePath>
     <OutDir>..\..\..\bin\Plugin\HelloWorld\debug\</OutDir>
     <IntDir>..\..\..\bin\Plugin\HelloWorld\debug\</IntDir>
-    <LibraryPath>..\..\..\..\bin\Plugin\debug;$(VC_LibraryPath_x86);$(WindowsSDK_LibraryPath_x86);</LibraryPath>
+    <LibraryPath>$(VC_LibraryPath_x86);$(WindowsSDK_LibraryPath_x86);</LibraryPath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <LinkIncremental>false</LinkIncremental>
     <OutDir>..\..\..\bin\Plugin\HelloWorld\release\</OutDir>
     <IntDir>..\..\..\bin\Plugin\HelloWorld\release\</IntDir>
-    <LibraryPath>..\..\..\..\bin\Plugin\release;$(VC_LibraryPath_x86);$(WindowsSDK_LibraryPath_x86);</LibraryPath>
+    <LibraryPath>$(VC_LibraryPath_x86);$(WindowsSDK_LibraryPath_x86);</LibraryPath>
     <IncludePath>..\..\..\..\src;..\..\..\src\Plugin\HelloWorld;$(VC_IncludePath);$(WindowsSDK_IncludePath);</IncludePath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
@@ -62,11 +62,12 @@
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PrecompiledHeaderFile />
       <PrecompiledHeaderOutputFile />
+      <CompileAs>CompileAsC</CompileAs>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>Plugin.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -80,29 +81,23 @@
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <PrecompiledHeaderFile />
       <PrecompiledHeaderOutputFile />
+      <CompileAs>CompileAsC</CompileAs>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
-      <AdditionalDependencies>Plugin.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="..\..\..\..\src\Plugin\Connector.h" />
-    <ClInclude Include="..\..\..\..\src\Plugin\Exports.h" />
-    <ClInclude Include="..\..\..\..\src\Plugin\General.h" />
-    <ClInclude Include="..\..\..\..\src\Plugin\Plugin.h" />
-    <ClInclude Include="..\..\..\..\src\Plugin\PluginInterface.h" />
-    <ClInclude Include="..\..\..\..\src\Plugin\PluginLoader.h" />
-    <ClInclude Include="..\..\..\..\src\Plugin\PluginLoaderImplLibrary.h" />
-    <ClInclude Include="..\..\..\..\src\Plugin\PluginLoaderImplScript.h" />
-    <ClInclude Include="..\..\..\..\src\Plugin\PluginManager.h" />
-    <ClInclude Include="..\..\..\..\src\Plugin\Provider.h" />
+    <ClCompile Include="..\..\..\src\Plugin\HelloWorld\main.c" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\..\src\Plugin\HelloWorld\main.c" />
+    <ProjectReference Include="..\..\..\..\build\Plugin\Plugin.vcxproj">
+      <Project>{6a9438cc-3a6b-4c39-993c-9e3971cbcc8d}</Project>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

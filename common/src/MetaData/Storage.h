@@ -34,18 +34,21 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define METADATA_STORAGE_INDEX_INVALID	SET_HASH_INVALID
+#define METADATA_STORAGE_INDEX_INVALID		SET_HASH_INVALID
 
 enum MetadataStorageResourceInfo
 {
-	METADATA_STORAGE_RESOURCE_VALUE		= 0x00,
-	METADATA_STORAGE_RESOURCE_REFERENCE	= 0x01,
-	METADATA_STORAGE_RESOURCE_PARAMETER	= 0x02,
-	METADATA_STORAGE_RESOURCE_FUNCTION	= 0x03,
-	METADATA_STORAGE_RESOURCE_OBJECT	= 0x04,
-	METADATA_STORAGE_RESOURCE_SIZE		= 0x05
+	METADATA_STORAGE_RESOURCE_VALUE			= 0x00,
+	METADATA_STORAGE_RESOURCE_REFERENCE		= 0x01,
+	METADATA_STORAGE_RESOURCE_PARAMETER		= 0x02,
+	METADATA_STORAGE_RESOURCE_FUNCTION		= 0x03,
+	METADATA_STORAGE_RESOURCE_OBJECT		= 0x04,
+	METADATA_STORAGE_RESOURCE_SIZE			= 0x05
 };
 
+////////////////////////////////////////////////////////////
+// Type definitions
+////////////////////////////////////////////////////////////
 typedef uinteger						MetadataStorageResourceType;
 typedef struct MetadataStorageType *	MetadataStorageType;
 typedef SetHashType						MetadataStorageIndexType;
@@ -129,6 +132,11 @@ typedef uint32							MetadataStorageDataSize;
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
+/// Get global storage instance
+////////////////////////////////////////////////////////////
+MetadataStorageType MetadataStorageGlobalInstance();
+
+////////////////////////////////////////////////////////////
 /// Create a storage manager
 ////////////////////////////////////////////////////////////
 MetadataStorageType MetadataStorageCreate();
@@ -136,17 +144,17 @@ MetadataStorageType MetadataStorageCreate();
 ////////////////////////////////////////////////////////////
 /// Allocate a resource in the storage manager
 ////////////////////////////////////////////////////////////
-MetadataStorageIndexType MetadataStorageAllocate(MetadataStorageType Storage, MetadataStorageResourceType ResourceType, MetadataStorageDataSize Size);
+MetadataStorageIndexType MetadataStorageAllocateResource(MetadataStorageType Storage, MetadataStorageResourceType ResourceType, MetadataStorageDataSize Size);
 
 ////////////////////////////////////////////////////////////
 /// Get a resource from the storage manager
 ////////////////////////////////////////////////////////////
-void * MetadataStorageGet(MetadataStorageType Storage, MetadataStorageResourceType ResourceType, MetadataStorageIndexType Index);
+void * MetadataStorageGetResource(MetadataStorageType Storage, MetadataStorageResourceType ResourceType, MetadataStorageIndexType Index);
 
 ////////////////////////////////////////////////////////////
 /// Deallocate a resource in the storage manager
 ////////////////////////////////////////////////////////////
-void MetadataStorageDeallocate(MetadataStorageType Storage, MetadataStorageResourceType ResourceType, MetadataStorageIndexType Index);
+void MetadataStorageDeallocateResource(MetadataStorageType Storage, MetadataStorageResourceType ResourceType, MetadataStorageIndexType Index);
 
 ////////////////////////////////////////////////////////////
 /// Clear a storage manager

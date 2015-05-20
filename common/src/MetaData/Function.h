@@ -36,8 +36,9 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-typedef MetadataStorageIndexType	MetadataFunctionType;
-typedef char *						MetadataFunctionNameType;
+typedef MetadataStorageIndexType		MetadataFunctionType;
+typedef char *							MetadataFunctionNameType;
+typedef struct MetadataFunctionType *	MetadataFunctionTypeImpl;
 
 ////////////////////////////////////////////////////////////
 // Methods

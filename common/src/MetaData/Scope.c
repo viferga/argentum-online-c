@@ -30,12 +30,13 @@
 
 struct MetadataScopeType
 {
+
 	MetadataStorageType Storage;
 };
 
 
 
-MetadataStorageType MetadataScopeStorage(MetadataScopeType Scope)
+MetadataStorageType MetadataScopeGetStorage(MetadataScopeType Scope)
 {
 	return Scope->Storage;
 }

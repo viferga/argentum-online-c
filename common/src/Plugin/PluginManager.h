@@ -15,6 +15,8 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <DataType/HashMap.h>
+
 #include <Plugin/Plugin.h>
 #include <Plugin/PluginLoader.h>
 
@@ -23,10 +25,24 @@
 ////////////////////////////////////////////////////////////
 typedef struct PluginManagerType
 {
+	bool (*Create)();								//< Initialize plugin manager instance
+	PluginType * (*Get)(char * Name);				//< Retreive a plugin from the manager
+	PluginType * (*Attach)(char * Name);			//< Attach a plugin to the manager
+	void (*Detach)(PluginType * Plugin);			//< Detach plugin from the manager
+	void (*Destroy)();								//< Destroy plugin manager instance
+	PluginLoaderType * (*Loader)();					//< Obtain plugin loader
 
-
-	uint32 todo;
+	HashMap ResourceList;							//< Plugin container
 
 } PluginManagerType;
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Get instance of plugin manager singleton
+////////////////////////////////////////////////////////////
+PluginManagerType * PluginManagerGetInstance();
 
 #endif // PLUGIN_MANAGER_H

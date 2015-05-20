@@ -43,7 +43,7 @@ typedef char					PluginId[PLUGIN_ID_LENGTH];
 	PLUGIN_CONNECTOR_IMPL_DECL(ConnectorName); \
 	struct PluginConnectorInfoType PLUGIN_CONNECTOR_INFO_NAME = \
 	{ \
-		TypeInit(Name, PLUGIN_CONNECTOR_NAME_STRINGIFY(ConnectorName)), \
+		TypeInit(Name, PREPROCESSOR_STRINGIFY(ConnectorName)), \
 		TypeInit(Register, (ConnectorRegisterHandler)&ConnectorName) \
 	}
 
@@ -59,43 +59,33 @@ typedef char					PluginId[PLUGIN_ID_LENGTH];
 		} \
 	}
 
-/*
-
-*/
-
-#define PLUGIN_DEFINE_IMPLEMENTATION(Name, Version, Language, RegisterHandler)
-/*
-#define PLUGIN_DEFINE_IMPLEMENTATION(Name, Version, Language, RegisterHandler) \
+#define PLUGIN_DESC(Name, Version, Language, RegisterHandler) \
 	struct PluginDescriptorType Descriptor = \
 	{ \
-*/
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-/*
-struct PluginDescriptorType
-{
-	uint32							API;		//< Plugin API version
-	const char *					File;		//< File from plugin was build
-
-	PluginProgrammingLanguageType	Language;	//< Programming language plugin is coded
-
-	struct
-	{
-		const char *				Name;		//< Name of plugin
-		uint32						Version;	//< Version of plugin
-		
-	} PluginInfo;
-
-	ConnectorRegisterHandler		Register;	//< Callback for register plugin
-};*/
-
 typedef struct PluginType
 {
-	PluginId * Id;
-	struct PluginDescriptorType * Descriptor;
-	struct PluginConnectorType Connector;
+	PluginId				Id;
+	PluginInterfaceType	*	Interface;
+	PluginConnectorType		Connector;
+
 } PluginType;
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Create a plugin and initialize it
+////////////////////////////////////////////////////////////
+PluginType * PluginCreate();
+
+////////////////////////////////////////////////////////////
+/// Destroy a plugin and release its resources
+////////////////////////////////////////////////////////////
+void PluginDestroy(PluginType * Plugin);
 
 #endif // PLUGIN_PLUGIN_H
