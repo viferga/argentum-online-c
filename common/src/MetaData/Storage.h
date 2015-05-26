@@ -35,6 +35,7 @@
 // Definitions
 ////////////////////////////////////////////////////////////
 #define METADATA_STORAGE_INDEX_INVALID		SET_HASH_INVALID
+#define METADATA_STORAGE_GLOBAL_NAME		"metadata_storage_global"
 
 enum MetadataStorageResourceInfo
 {
@@ -43,7 +44,9 @@ enum MetadataStorageResourceInfo
 	METADATA_STORAGE_RESOURCE_PARAMETER		= 0x02,
 	METADATA_STORAGE_RESOURCE_FUNCTION		= 0x03,
 	METADATA_STORAGE_RESOURCE_OBJECT		= 0x04,
-	METADATA_STORAGE_RESOURCE_SIZE			= 0x05
+	METADATA_STORAGE_RESOURCE_SIZE			= 0x05,
+
+	METADATA_STORAGE_RESOURCE_INVALID
 };
 
 ////////////////////////////////////////////////////////////
@@ -62,70 +65,64 @@ typedef uint32							MetadataStorageDataSize;
 /// Allocate resource macros
 ////////////////////////////////////////////////////////////
 #define MetadataStorageAllocateValue(Storage, Size) \
-	MetadataStorageAllocate(Storage, METADATA_STORAGE_RESOURCE_VALUE, Size)
+	MetadataStorageAllocateResource(Storage, METADATA_STORAGE_RESOURCE_VALUE, Size)
 
 #define MetadataStorageAllocateReference(Storage, Size) \
-	MetadataStorageAllocate(Storage, METADATA_STORAGE_RESOURCE_REFERENCE, Size)
+	MetadataStorageAllocateResource(Storage, METADATA_STORAGE_RESOURCE_REFERENCE, Size)
 
 #define MetadataStorageAllocateParameter(Storage, Size) \
-	MetadataStorageAllocate(Storage, METADATA_STORAGE_RESOURCE_PARAMETER, Size)
+	MetadataStorageAllocateResource(Storage, METADATA_STORAGE_RESOURCE_PARAMETER, Size)
 
 #define MetadataStorageAllocateFunction(Storage, Size) \
-	MetadataStorageAllocate(Storage, METADATA_STORAGE_RESOURCE_FUNCTION, Size)
+	MetadataStorageAllocateResource(Storage, METADATA_STORAGE_RESOURCE_FUNCTION, Size)
 
 #define MetadataStorageAllocateObject(Storage, Size) \
-	MetadataStorageAllocate(Storage, METADATA_STORAGE_RESOURCE_OBJECT, Size)
+	MetadataStorageAllocateResource(Storage, METADATA_STORAGE_RESOURCE_OBJECT, Size)
 
 ////////////////////////////////////////////////////////////
 /// Access resource macros
 ////////////////////////////////////////////////////////////
+#define MetadataStorageGetImpl(Storage, ResourceTypeCast, ResourceType, Index) \
+	(ResourceTypeCast)MetadataStorageGetResource(Storage, ResourceType, Index)
+
 #define MetadataStorageGetValue(Storage, Index) \
-	(MetadataValueTypeImpl)MetadataStorageGet(Storage, METADATA_STORAGE_RESOURCE_VALUE, Index)
+	MetadataStorageGetImpl(Storage, MetadataValueTypeImpl, METADATA_STORAGE_RESOURCE_VALUE, Index)
 
 #define MetadataStorageGetReference(Storage, Index) \
-	(MetadataReferenceTypeImpl)MetadataStorageGet(Storage, METADATA_STORAGE_RESOURCE_REFERENCE, Index)
+	MetadataStorageGetImpl(Storage, MetadataReferenceTypeImpl, METADATA_STORAGE_RESOURCE_REFERENCE, Index)
 
 #define MetadataStorageGetParameter(Storage, Index) \
-	(MetadataParameterTypeImpl)MetadataStorageGet(Storage, METADATA_STORAGE_RESOURCE_PARAMETER, Index)
+	MetadataStorageGetImpl(Storage, MetadataParameterTypeImpl, METADATA_STORAGE_RESOURCE_PARAMETER, Index)
 
 #define MetadataStorageGetFunction(Storage, Index) \
-	(MetadataFunctionTypeImpl)MetadataStorageGet(Storage, METADATA_STORAGE_RESOURCE_FUNCTION, Index)
+	MetadataStorageGetImpl(Storage, MetadataFunctionTypeImpl, METADATA_STORAGE_RESOURCE_FUNCTION, Index)
 
 #define MetadataStorageGetObject(Storage, Index) \
-	(MetadataObjectTypeImpl)MetadataStorageGet(Storage, METADATA_STORAGE_RESOURCE_OBJECT, Index)
+	MetadataStorageGetImpl(Storage, MetadataObjectTypeImpl, METADATA_STORAGE_RESOURCE_OBJECT, Index)
 
 ////////////////////////////////////////////////////////////
 /// Deallocate resource macros
 ////////////////////////////////////////////////////////////
-#define MetadataStorageDeallocateValue(Storage, Index) \
+#define MetadataStorageDeallocateImpl(Storage, ResourceType, Index) \
 	do { \
-		MetadataStorageDeallocate(Storage, METADATA_STORAGE_RESOURCE_VALUE, Index); \
+		MetadataStorageDeallocateResource(Storage, ResourceType, Index); \
 		Index = METADATA_STORAGE_INDEX_INVALID; \
 	} while (0)
+
+#define MetadataStorageDeallocateValue(Storage, Index) \
+	MetadataStorageDeallocateImpl(Storage, METADATA_STORAGE_RESOURCE_VALUE, Index)
 
 #define MetadataStorageDeallocateReference(Storage, Index) \
-	do { \
-		MetadataStorageDeallocate(Storage, METADATA_STORAGE_RESOURCE_REFERENCE, Index); \
-		Index = METADATA_STORAGE_INDEX_INVALID; \
-	} while (0)
+	MetadataStorageDeallocateImpl(Storage, METADATA_STORAGE_RESOURCE_REFERENCE, Index)
 
 #define MetadataStorageDeallocateParameter(Storage, Index) \
-	do { \
-		MetadataStorageDeallocate(Storage, METADATA_STORAGE_RESOURCE_PARAMETER, Index); \
-		Index = METADATA_STORAGE_INDEX_INVALID; \
-	} while (0)
+	MetadataStorageDeallocateImpl(Storage, METADATA_STORAGE_RESOURCE_PARAMETER, Index)
 
 #define MetadataStorageDeallocateFunction(Storage, Index) \
-	do { \
-		MetadataStorageDeallocate(Storage, METADATA_STORAGE_RESOURCE_FUNCTION, Index); \
-		Index = METADATA_STORAGE_INDEX_INVALID; \
-	} while (0)
+	MetadataStorageDeallocateImpl(Storage, METADATA_STORAGE_RESOURCE_FUNCTION, Index)
 
 #define MetadataStorageDeallocateObject(Storage, Index) \
-	do { \
-		MetadataStorageDeallocate(Storage, METADATA_STORAGE_RESOURCE_OBJECT, Index); \
-		Index = METADATA_STORAGE_INDEX_INVALID; \
-	} while (0)
+	MetadataStorageDeallocateImpl(Storage, METADATA_STORAGE_RESOURCE_OBJECT, Index)
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -154,7 +151,7 @@ void * MetadataStorageGetResource(MetadataStorageType Storage, MetadataStorageRe
 ////////////////////////////////////////////////////////////
 /// Deallocate a resource in the storage manager
 ////////////////////////////////////////////////////////////
-void MetadataStorageDeallocateResource(MetadataStorageType Storage, MetadataStorageResourceType ResourceType, MetadataStorageIndexType Index);
+bool MetadataStorageDeallocateResource(MetadataStorageType Storage, MetadataStorageResourceType ResourceType, MetadataStorageIndexType Index);
 
 ////////////////////////////////////////////////////////////
 /// Clear a storage manager

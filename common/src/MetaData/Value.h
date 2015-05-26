@@ -64,66 +64,66 @@ MetadataValueType MetadataValueBind(MetadataScopeType Scope, MetadataValueNameTy
 ////////////////////////////////////////////////////////////
 /// Check if it is a valid value
 ////////////////////////////////////////////////////////////
-bool MetadataValueValid(MetadataValueType Value);
+bool MetadataValueValid(MetadataScopeType Scope, MetadataValueType Value);
 
 ////////////////////////////////////////////////////////////
 /// Check if it is an abstract value
 ////////////////////////////////////////////////////////////
-bool MetadataValueAbstract(MetadataValueType Value);
+bool MetadataValueAbstract(MetadataScopeType Scope, MetadataValueType Value);
 
 ////////////////////////////////////////////////////////////
 /// Check if a value is instanced
 ////////////////////////////////////////////////////////////
-bool MetadataValueInstanced(MetadataValueType Value);
+bool MetadataValueInstanced(MetadataScopeType Scope, MetadataValueType Value);
 
 ////////////////////////////////////////////////////////////
 /// Check if a value is an builtin type
 ////////////////////////////////////////////////////////////
-bool MetadataValueBuiltin(MetadataValueType Value);
+bool MetadataValueBuiltin(MetadataScopeType Scope, MetadataValueType Value);
 
 ////////////////////////////////////////////////////////////
 /// Check if a value is an array
 ////////////////////////////////////////////////////////////
-bool MetadataValueArray(MetadataValueType Value);
+bool MetadataValueArray(MetadataScopeType Scope, MetadataValueType Value);
 
 ////////////////////////////////////////////////////////////
 /// Get the type of a value
 ////////////////////////////////////////////////////////////
-MetadataTypeName MetadataValueTypeOf(MetadataValueType Value);
+MetadataTypeName MetadataValueTypeOf(MetadataScopeType Scope, MetadataValueType Value);
 
 ////////////////////////////////////////////////////////////
 /// Get the size of value type
 ////////////////////////////////////////////////////////////
-MetadataTypeSize MetadataValueTypeSize(MetadataValueType Value);
+MetadataTypeSize MetadataValueTypeSize(MetadataScopeType Scope, MetadataValueType Value);
 
 ////////////////////////////////////////////////////////////
 /// Get the amount of values that contains itself
 ////////////////////////////////////////////////////////////
-MetadataValueCountType MetadataValueCount(MetadataValueType Value);
+MetadataValueCountType MetadataValueCount(MetadataScopeType Scope, MetadataValueType Value);
 
 ////////////////////////////////////////////////////////////
 /// Get the data wraped by a value
 ////////////////////////////////////////////////////////////
-void * MetadataValueGetData(MetadataValueType Value);
+void * MetadataValueGetData(MetadataScopeType Scope, MetadataValueType Value);
 
 ////////////////////////////////////////////////////////////
 /// Set the internal data of a value
 ////////////////////////////////////////////////////////////
-void MetadataValueSet(MetadataValueType Value, void * Data);
+void MetadataValueSet(MetadataScopeType Scope, MetadataValueType Value, void * Data);
 
 ////////////////////////////////////////////////////////////
 /// Reference a value
 ////////////////////////////////////////////////////////////
-void MetadataValueReference(MetadataValueType Value);
+void MetadataValueReference(MetadataScopeType Scope, MetadataValueType Value);
 
 ////////////////////////////////////////////////////////////
 /// Dereference a value
 ////////////////////////////////////////////////////////////
-void MetadataValueDereference(MetadataValueType Value);
+void MetadataValueDereference(MetadataScopeType Scope, MetadataValueType Value);
 
 ////////////////////////////////////////////////////////////
 /// Destroy a value
 ////////////////////////////////////////////////////////////
-void MetadataValueDestroy(MetadataValueType Value);
+void MetadataValueDestroy(MetadataScopeType Scope, MetadataValueType Value);
 
 #endif // METADATA_VALUE_H

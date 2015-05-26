@@ -35,6 +35,8 @@
 #define METADATA_STORAGE_POOL_SIZE_DEFAULT		0x07FFUL
 #define METADATA_STORAGE_INVALID_DATA_PTR		0xFFFFFFFFUL
 #define METADATA_STORAGE_POOL_DEFRAG_RATIO		0.25f
+#define METADATA_STORAGE_POOL_CAPACITY_RATIO	0.75f
+#define METADATA_STORAGE_POOL_REALLOC_FACTOR	2
 
 ////////////////////////////////////////////////////////////
 // Type definitions
@@ -102,9 +104,14 @@ MetadataStorageType MetadataStorageGlobalInstance()
 ////////////////////////////////////////////////////////////
 MetadataStorageIndexType MetadataStorageResourceHash(void * IndexRegionPairPtr)
 {
-	MetadataStorageIndexRegionPair * IndexRegionPair = IndexRegionPairPtr;
+	if (IndexRegionPairPtr)
+	{
+		MetadataStorageIndexRegionPair * IndexRegionPair = IndexRegionPairPtr;
 
-	return (MetadataStorageIndexType)IndexRegionPair->Index;
+		return (MetadataStorageIndexType)IndexRegionPair->Index;
+	}
+
+	return METADATA_STORAGE_INDEX_INVALID;
 }
 
 ////////////////////////////////////////////////////////////
@@ -167,25 +174,84 @@ MetadataStorageType MetadataStorageCreate()
 ////////////////////////////////////////////////////////////
 /// Defragment a storage pool
 ////////////////////////////////////////////////////////////
-bool MetadataStorageDefragment(MetadataStorageType Storage, MetadataStorageResourceType ResourceType)
+bool MetadataStorageDefragment(MetadataStorageType Storage, MetadataStorageResourceType ResourceType, MetadataStorageData Dest)
 {
+	if (Storage)
+	{
+		MetadataStoragePool * Pool = &Storage->Pool[ResourceType];
 
+		SetIterator Iterator = NULL;
+
+		MetadataStorageDataPtr CurrentPtr = 0;
+
+		SetForEach(Pool->ResourceList, Iterator)
+		{
+			MetadataStorageIndexRegionPair * Pair = (MetadataStorageIndexRegionPair *)SetIteratorValue(Iterator);
+
+			if (Pair)
+			{
+				MetadataStorageDataPtr NextPtr = CurrentPtr + Pair->Region.Size;
+
+				if (NextPtr < Pool->DataSize)
+				{
+					MemoryCopy(&Dest[CurrentPtr], &Pool->Data[Pair->Region.Ptr], Pair->Region.Size);
+
+					CurrentPtr = NextPtr;
+				}
+			}
+		}
+
+		Pool->DataCurrentPtr = CurrentPtr;
+
+		return true;
+	}
+
+	return false;
 }
 
 ////////////////////////////////////////////////////////////
 /// Reallocate a storage pool
 ////////////////////////////////////////////////////////////
-bool MetadataStorageReallocate(MetadataStorageType Storage, MetadataStorageResourceType ResourceType)
+bool MetadataStorageReallocate(MetadataStorageType Storage, MetadataStorageResourceType ResourceType, MetadataStorageDataSize Request)
 {
 	if (Storage)
 	{
-		if (MetadataStorageDefragment(Storage, ResourceType))
-		{
-			MetadataStoragePool * Pool = &Storage->Pool[ResourceType];
+		MetadataStoragePool * Pool = &Storage->Pool[ResourceType];
 
-			if ((Pool->DataCurrentPtr / Pool->DataSize) >= )
+		uinteger DataSize = 0;
+
+		MetadataStorageData Data = NULL;
+
+		// Check if already used memory is greater than capacity ratio
+		if ((((Pool->DataCurrentPtr + Request) - Pool->GapSize) / Pool->DataSize) >= METADATA_STORAGE_POOL_CAPACITY_RATIO)
+		{
+			DataSize = (Pool->DataSize * METADATA_STORAGE_POOL_REALLOC_FACTOR) * sizeof(MetadataStorageDataType);
+		}
+		else
+		{
+			DataSize = Pool->DataSize;
+		}
+
+		// Allocate memory block
+		Data = (MetadataStorageData)MemoryAllocate(DataSize);
+
+		if (Data != NULL)
+		{
+			// Sort properly all memory blocks
+			if (MetadataStorageDefragment(Storage, ResourceType, Data))
 			{
-				// Reallocate
+				// Successful defragmentation, clear old data block
+				MemoryDeallocate(Pool->Data);
+
+				// Set to the new data block
+				Pool->Data = (MetadataStorageData)Data;
+				Pool->DataSize = (MetadataStorageDataSize)DataSize;
+
+				return true;
+			}
+			else
+			{
+				MemoryDeallocate(Data);
 			}
 		}
 	}
@@ -265,7 +331,7 @@ MetadataStorageDataPtr MetadataStorageFindMemory(MetadataStorageType Storage, Me
 				else
 				{
 					// Reallocate pool, not enough space available
-					if (MetadataStorageReallocate(Storage, ResourceType))
+					if (MetadataStorageReallocate(Storage, ResourceType, Size))
 					{
 						// If reallocation valid, try to find memory another time
 						return MetadataStorageFindMemory(Storage, ResourceType, Size);
@@ -324,8 +390,26 @@ bool MetadataStorageFreeMemory(MetadataStorageType Storage, MetadataStorageResou
 			// Check for defragmentation
 			if ((Pool->GapSize / Pool->DataSize) >= METADATA_STORAGE_POOL_DEFRAG_RATIO)
 			{
-				// Defragment it
-				return MetadataStorageDefragment(Storage, ResourceType);
+				MetadataStorageData Data = (MetadataStorageData)MemoryAllocate(Pool->DataSize * sizeof(MetadataStorageDataType));
+
+				// On valid allocation
+				if (Data != NULL)
+				{
+					// Defragment it
+					if (MetadataStorageDefragment(Storage, ResourceType, Data))
+					{
+						// Clear old memory block
+						MemoryDeallocate(Pool->Data);
+
+						// Assing data to the new block
+						Pool->Data = Data;
+					}
+					else
+					{
+						// Clear memory on error
+						MemoryDeallocate(Data);
+					}
+				}
 			}
 		}
 
@@ -346,9 +430,9 @@ MetadataStorageIndexType MetadataStorageFindResource(MetadataStorageType Storage
 
 		if (!ListEmpty(Pool->FreeIdList))
 		{
-			MetadataStorageIndexType Index = (MetadataStorageIndexType)ListFront(Pool->FreeIdList);
+			MetadataStorageIndexType * Index = (MetadataStorageIndexType *)ListBack(Pool->FreeIdList);
 
-			return Index;
+			return *Index;
 		}
 		else
 		{
@@ -396,19 +480,24 @@ MetadataStorageIndexType MetadataStorageInsertResource(MetadataStorageType Stora
 		// Insert into resource list
 		if (SetInsert(Pool->ResourceList, (void *)&IndexRegionPair))
 		{
-			MetadataStorageIndexType * Front = (MetadataStorageIndexType *)ListFront(Pool->FreeIdList);
-
 			// Remove from free list if need
-			if (!ListEmpty(Pool->FreeIdList) && Index == *Front)
+			if (!ListEmpty(Pool->FreeIdList))
 			{
-				// Remove index from free list
-				ListPopFront(Pool->FreeIdList);
+				MetadataStorageIndexType * Back = (MetadataStorageIndexType *)ListBack(Pool->FreeIdList);
+
+				if (Index == *Back)
+				{
+					// Remove index from free list
+					ListPopBack(Pool->FreeIdList);
+				}
 			}
 			else
 			{
 				// Increment by one the last used index
 				++Pool->LastIndex;
 			}
+
+			return Index;
 		}
 	}
 

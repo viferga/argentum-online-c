@@ -26,14 +26,68 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <MetaData/General.h>
 
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define META_FLOAT_ARRAY_SIZE			0xFFUL
 
 ////////////////////////////////////////////////////////////
 /// Application entry point
 ////////////////////////////////////////////////////////////
 int main(int argc, char * argv[])
 {
+	unsigned int i;
+	float32 j;
 
+	// Value test definition
+	MetadataStorageIndexType MetaFloatValue, MetaFloatArray;
+	float32 * FloatValue, * FloatArray;
+	
+	MetadataStorageIndexType MetaStringValue;
+	uint8 * StringValue;
+
+	MetadataStorageIndexType MetaIntegerDefinition;
+	uint32 * IntegerDefinition;
+
+	// Reference test definition
+	MetadataStorageIndexType MetaRefFloatArray;
+	float32 * RefFloatArray;
+
+	// Function test definition
+	// ..
+
+	// Object test definiton
+	// ..
+
+	// Create storage
+	MetadataStorageType Storage = MetadataStorageCreate();
+
+
+	// Test value storage
+	MetaFloatValue = MetadataStorageAllocateValue(Storage, MetadataTypeSize(FLOAT));
+	MetaFloatArray = MetadataStorageAllocateValueArray(Storage, MetadataTypeSize(FLOAT), META_FLOAT_ARRAY_SIZE);
+
+	FloatValue = MetadataStorageGetValue(Storage, MetaFloatValue);
+
+	*FloatValue = 123.0f;
+
+	FloatArray = MetadataStorageGetValueArray(Storage, MetaFloatArray);
+
+	for (i = 0, j = 0.0; i < META_FLOAT_ARRAY_SIZE; ++i, j += 1.0f)
+	{
+		FloatArray[i] = j;
+	}
+
+	// Test reference storage
+
+
+	// Clear storage
+	MetadataStorageClear(Storage);
+
+	// Destroy storage
+	MetadataStorageDestroy(Storage);
 
 	return 0;
 }

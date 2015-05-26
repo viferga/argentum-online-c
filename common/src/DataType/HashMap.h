@@ -69,12 +69,12 @@ struct HashMapType
 
 typedef struct HashMapType *	HashMap;
 
-struct HashMapIterator
+typedef struct HashMapIterator
 {
 	struct HashMapType *		HashMap;
 	uinteger					Bucket;
 	struct HashMapNodeType *	Node;
-};
+} HashMapIterator;
 
 ////////////////////////////////////////////////////////////
 // Methods

@@ -40,6 +40,19 @@
     <ClInclude Include="..\..\src\Platform.h" />
     <ClInclude Include="..\..\src\Types.h" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DataType\DataType.vcxproj">
+      <Project>{7b0460dd-ec05-4b78-a62d-feb7c21c9976}</Project>
+      <Private>false</Private>
+      <ReferenceOutputAssembly>true</ReferenceOutputAssembly>
+      <CopyLocalSatelliteAssemblies>false</CopyLocalSatelliteAssemblies>
+      <LinkLibraryDependencies>true</LinkLibraryDependencies>
+      <UseLibraryDependencyInputs>false</UseLibraryDependencyInputs>
+    </ProjectReference>
+    <ProjectReference Include="..\System\System.vcxproj">
+      <Project>{11a90571-7f6e-469f-bba7-2d1473f3a9d1}</Project>
+    </ProjectReference>
+  </ItemGroup>
   <PropertyGroup Label="Globals">
     <ProjectGuid>{1966A1B1-AD23-4DEB-A787-9EBE548208B2}</ProjectGuid>
     <Keyword>Win32Proj</Keyword>

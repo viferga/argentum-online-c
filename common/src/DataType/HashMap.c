@@ -32,8 +32,6 @@
 // Methods
 ////////////////////////////////////////////////////////////
 
-
-
 ////////////////////////////////////////////////////////////
 /// Find a node by key and hash on a hash map
 ////////////////////////////////////////////////////////////
@@ -215,6 +213,9 @@ bool HashMapRemove(struct HashMapType * HashMap, void * Key)
 					HashMap->Buckets[Bucket] = Node->Next;
 				}
 
+				// Clear node memory
+				MemoryDeallocate(Node);
+
 				return true;
 			}
 		}
@@ -234,6 +235,9 @@ bool HashMapRemove(struct HashMapType * HashMap, void * Key)
 				{
 					HashMap->Buckets[Bucket] = Node->Next;
 				}
+
+				// Clear node memory
+				MemoryDeallocate(Node);
 
 				return true;
 			}

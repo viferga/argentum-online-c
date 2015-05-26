@@ -202,7 +202,14 @@ void ListPopFront(List l)
         ListNode ln = l->Begin;
 
         l->Begin = ln->Next;
-        l->Begin->Prev = NULL;
+		if (l->Begin)
+		{
+			l->Begin->Prev = NULL;
+		}
+		else
+		{
+			l->End = NULL;
+		}
         ListNodeFree(l, ln);
 
         --l->Size;
@@ -241,7 +248,14 @@ void ListPopBack(List l)
         ListNode ln = l->End;
 
         l->End = ln->Prev;
-        l->End->Next = NULL;
+		if (l->End)
+		{
+			l->End->Next = NULL;
+		}
+		else
+		{
+			l->Begin = NULL;
+		}
         ListNodeFree(l, ln);
 
         --l->Size;

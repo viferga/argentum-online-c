@@ -26,62 +26,33 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <MetaData/General.h>
-
-////////////////////////////////////////////////////////////
-// Definitions
-////////////////////////////////////////////////////////////
-#define META_FLOAT_ARRAY_SIZE			0xFFUL
+#include <MetaData/Storage.h>
 
 ////////////////////////////////////////////////////////////
 /// Application entry point
 ////////////////////////////////////////////////////////////
 int main(int argc, char * argv[])
 {
-	unsigned int i;
-	float32 j;
-
-	// Value test definition
-	MetadataStorageIndexType MetaFloatValue, MetaFloatArray;
-	float32 * FloatValue, * FloatArray;
-	
-	MetadataStorageIndexType MetaStringValue;
-	uint8 * StringValue;
-
-	MetadataStorageIndexType MetaIntegerDefinition;
-	uint32 * IntegerDefinition;
-
-	// Reference test definition
-	MetadataStorageIndexType MetaRefFloatArray;
-	float32 * RefFloatArray;
-
-	// Function test definition
-	// ..
-
-	// Object test definiton
-	// ..
-
 	// Create storage
 	MetadataStorageType Storage = MetadataStorageCreate();
 
+	MetadataStorageIndexType Index0 = MetadataStorageAllocateResource(Storage, 0, 0xF);
+	MetadataStorageIndexType Index1 = MetadataStorageAllocateResource(Storage, 0, 0x7);
+	MetadataStorageIndexType Index2 = MetadataStorageAllocateResource(Storage, 0, 0xF);
 
-	// Test value storage
-	MetaFloatValue = MetadataStorageAllocateValue(Storage, MetadataTypeSize(FLOAT));
-	MetaFloatArray = MetadataStorageAllocateValueArray(Storage, MetadataTypeSize(FLOAT), META_FLOAT_ARRAY_SIZE);
-
-	FloatValue = MetadataStorageGetValue(Storage, MetaFloatValue);
-
-	*FloatValue = 123.0f;
-
-	FloatArray = MetadataStorageGetValueArray(Storage, MetaFloatArray);
-
-	for (i = 0, j = 0.0; i < META_FLOAT_ARRAY_SIZE; ++i, j += 1.0f)
+	if (Index0 != METADATA_STORAGE_INDEX_INVALID && Index1 != METADATA_STORAGE_INDEX_INVALID && Index2 != METADATA_STORAGE_INDEX_INVALID)
 	{
-		FloatArray[i] = j;
+		MetadataStorageDeallocateResource(Storage, 0, Index1);
+
+		Index1 = MetadataStorageAllocateResource(Storage, 0, 0x7FF);
+
+		if (Index1 != METADATA_STORAGE_INDEX_INVALID)
+		{
+			MetadataStorageDeallocateResource(Storage, 0, Index0);
+			MetadataStorageDeallocateResource(Storage, 0, Index1);
+			MetadataStorageDeallocateResource(Storage, 0, Index2);
+		}
 	}
-
-	// Test reference storage
-
 
 	// Clear storage
 	MetadataStorageClear(Storage);

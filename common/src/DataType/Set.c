@@ -40,9 +40,6 @@
 ////////////////////////////////////////////////////////////
 // Macros
 ////////////////////////////////////////////////////////////
-//#define SetGetNodeSize(SetData)	\
-//	(sizeof(struct SetNodeType) - 1 + SetData->TypeSize)
-
 #define SetGetNodeSize(SetData)	\
 	(OffsetOf(struct SetNodeType, Value) + SetData->TypeSize)
 
@@ -78,13 +75,6 @@ struct SetType
 	SetNode			Buckets;		///< Array of buckets
 	SetHashCallback	HashFunc;		///< Hash function pointer
 	CompareCallback	CompareFunc;	///< Compare function pointer
-};
-
-struct SetIteratorType
-{
-	Set				SetData;		///< Pointer to the set
-	uinteger		Bucket;			///< Id of the bucket
-	SetNode			Node;			///< Pointer to node of set
 };
 
 ////////////////////////////////////////////////////////////
@@ -335,46 +325,70 @@ void SetRehash(Set SetData)
     }
 }
 
-bool SetIteratorBegin(Set SetData, SetIterator Iterator)
+SetIterator SetIteratorBegin(Set SetData)
 {
-    if (Iterator && SetData)
-    {
-        Iterator->SetData = SetData;
-        Iterator->Bucket = 0;
-		Iterator->Node = SetGetBucket(Iterator->SetData, Iterator->Bucket);
+	if (SetData)
+	{
+		return SetGetBucket(SetData, 0);
+	}
 
-        return true;
-    }
-
-    return false;
+	return NULL;
 }
 
-bool SetIteratorNext(SetIterator Iterator)
+SetIterator SetIteratorEnd(Set SetData)
 {
-	if (Iterator->Bucket < Iterator->SetData->BucketsSize)
+	if (SetData)
+	{
+		return SetGetBucket(SetData, SetData->BucketsSize);
+	}
+
+	return NULL;
+}
+
+SetIterator SetIteratorNext(Set SetData, SetIterator Iterator)
+{
+	if (Iterator)
 	{
 		do
 		{
-			Iterator->Node = SetGetBucket(Iterator->SetData, ++Iterator->Bucket);
-		} while (SetIsNodeNotValid(Iterator->Node) && Iterator->Bucket < Iterator->SetData->BucketsSize);
+			Iterator = (SetIterator)(((uint8 *)Iterator) + SetGetNodeSize(SetData));
 
-		return SetIsNodeValid(Iterator->Node);
+		} while (SetIsNodeNotValid(Iterator) && Iterator != SetIteratorEnd(SetData));
+
+		if (SetIsNodeValid(Iterator))
+		{
+			return Iterator;
+		}
 	}
 
-    return false;
+	return NULL;
 }
 
-bool SetIteratorEnd(SetIterator Iterator)
+SetIterator SetIteratorPrev(Set SetData, SetIterator Iterator)
 {
-    return (Iterator->Node == NULL);
+	if (Iterator)
+	{
+		do
+		{
+			Iterator = (SetIterator)(((uint8 *)Iterator) - SetGetNodeSize(SetData));
+
+		} while (SetIsNodeNotValid(Iterator) && Iterator != SetIteratorBegin(SetData));
+
+		if (SetIsNodeValid(Iterator))
+		{
+			return Iterator;
+		}
+	}
+
+	return NULL;
 }
 
 void * SetIteratorValue(SetIterator Iterator)
 {
-	if (Iterator->Node && SetIsNodeValid(Iterator->Node))
-    {
-		return SetGetBucketValuePtr(Iterator->Node);
-    }
+	if (Iterator && SetIsNodeValid(Iterator))
+	{
+		return SetGetBucketValuePtr(Iterator);
+	}
 
-    return NULL;
+	return NULL;
 }

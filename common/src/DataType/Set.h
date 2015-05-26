@@ -47,7 +47,7 @@ typedef SetHashType(*SetHashCallback)(void *);
 
 typedef struct SetNodeType * SetNode;
 typedef struct SetType * Set;
-typedef struct SetIteratorType * SetIterator;
+typedef struct SetNodeType * SetIterator;
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -73,12 +73,18 @@ void * SetGetValueByHash(Set SetData, SetHashType Hash);
 
 void SetRehash(Set SetData);
 
-bool SetIteratorBegin(Set SetData, SetIterator Iterator);
+SetIterator SetIteratorBegin(Set SetData);
 
-bool SetIteratorNext(SetIterator Iterator);
+SetIterator SetIteratorEnd(Set SetData);
 
-bool SetIteratorEnd(SetIterator Iterator);
+SetIterator SetIteratorNext(Set SetData, SetIterator Iterator);
+
+SetIterator SetIteratorPrev(Set SetData, SetIterator Iterator);
 
 void * SetIteratorValue(SetIterator Iterator);
+
+#define SetForEach(SetData, Iterator) \
+	if (SetGetSize(SetData) > 0) \
+		for (Iterator = SetIteratorBegin(SetData); Iterator && Iterator != SetIteratorEnd(SetData); Iterator = SetIteratorNext(SetData, Iterator))
 
 #endif // DATATYPE_SET_H

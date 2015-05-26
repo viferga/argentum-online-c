@@ -93,8 +93,19 @@
     <ClInclude Include="..\..\..\src\MetaData\Binding\Point.h" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\..\..\build\Memory\Memory.vcxproj">
+      <Project>{6edfcddf-b6dd-4212-9718-0bdd8bf32510}</Project>
+    </ProjectReference>
     <ProjectReference Include="..\..\..\..\build\MetaData\MetaData.vcxproj">
       <Project>{1966a1b1-ad23-4deb-a787-9ebe548208b2}</Project>
+      <Private>false</Private>
+      <ReferenceOutputAssembly>true</ReferenceOutputAssembly>
+      <CopyLocalSatelliteAssemblies>false</CopyLocalSatelliteAssemblies>
+      <LinkLibraryDependencies>true</LinkLibraryDependencies>
+      <UseLibraryDependencyInputs>false</UseLibraryDependencyInputs>
+    </ProjectReference>
+    <ProjectReference Include="..\..\..\..\build\System\System.vcxproj">
+      <Project>{11a90571-7f6e-469f-bba7-2d1473f3a9d1}</Project>
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

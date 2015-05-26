@@ -33,14 +33,17 @@
 ////////////////////////////////////////////////////////////
 int main(int argc, char * argv[])
 {
+#if 0
 	// Get metadata manager instance
 	MetadataManagerType MetaManager = MetadataManagerInstance();
+
+	MetadataObjectType MetaPoint;
 
 	// Point declaration and implementation is opaque, so register it into metadata system
 	MetaPointRegister();
 
 	// Point now is available through metadata system
-	MetadataObjectType MetaPoint = MetadataManager->Create("Point", 10.0f, 5.0f);
+	MetaPoint = MetadataManager->Create("Point", 10.0f, 5.0f);
 
 	// Print information about point
 	MetadataManager->Invoke(MetaPoint, "print");
@@ -53,6 +56,7 @@ int main(int argc, char * argv[])
 
 	// Clear MetaPoint
 	MetadataManager->Destroy(MetaPoint);
+#endif
 
 	return 0;
 }

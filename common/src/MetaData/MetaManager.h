@@ -35,4 +35,60 @@
 #include <MetaData/Function.h>
 #include <MetaData/Object.h>
 
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+
+
+////////////////////////////////////////////////////////////
+// Type definitions
+////////////////////////////////////////////////////////////
+typedef char * MetadataManagerStorageName;
+
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
+typedef struct MetadataManagerType
+{
+	// Type block
+
+	// Value block
+
+	// Reference block
+
+	// Parameter block
+
+	// Function block
+
+	// Object block
+
+	// Annotation block
+
+	// Runtime block
+
+	// Scope block
+	bool (*ScopeCreate)(MetadataScopeName, MetadataManagerStorageName);
+	bool (*ScopeBegin)(MetadataScopeName);
+	bool (*ScopeEnd)(MetadataScopeName);
+	bool (*ScopeDestroy)(MetadataScopeName);
+
+	// Storage block
+	bool (*StorageCreate)(MetadataManagerStorageName);
+	bool (*StorageAttachScope)(MetadataManagerStorageName, MetadataScopeName);
+	bool (*StorageDestroy)(MetadataManagerStorageName);
+
+	// General block
+	void (*Destroy)();
+
+} * MetadataManagerType;
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Get global metadata manager instance
+////////////////////////////////////////////////////////////
+MetadataManagerType MetadataManagerGlobalInstance();
+
 #endif // METADATA_MANAGER_H

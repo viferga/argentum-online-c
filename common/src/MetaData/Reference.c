@@ -82,11 +82,11 @@ typedef struct MetadataReferenceType
 MetadataReferenceType MetadataReferenceCreate(MetadataScopeType Scope, MetadataReferenceNameType Name, MetadataStorageIndexType Index, MetadataReferenceTypeInfo Type)
 {
 	// Allocate memory for reference
-	MetadataReferenceType Reference = MetadataStorageAllocateReference(MetadataScopeStorage(Scope), sizeof(struct MetadataReferenceType));
+	MetadataReferenceType Reference = MetadataStorageAllocateReference(MetadataScopeGetStorage(Scope), sizeof(struct MetadataReferenceType));
 
 	if (Reference != METADATA_STORAGE_INDEX_INVALID)
 	{
-		MetadataReferenceTypeImpl ReferenceImpl = MetadataStorageGetReference(MetadataScopeStorage(Scope), Reference);
+		MetadataReferenceTypeImpl ReferenceImpl = MetadataStorageGetReference(MetadataScopeGetStorage(Scope), Reference);
 
 		if (ReferenceImpl)
 		{
@@ -101,7 +101,7 @@ MetadataReferenceType MetadataReferenceCreate(MetadataScopeType Scope, MetadataR
 		}
 		else
 		{
-			MetadataStorageDeallocateReference(MetadataScopeStorage(Scope), Reference);
+			MetadataStorageDeallocateReference(MetadataScopeGetStorage(Scope), Reference);
 		}
 	}
 
@@ -115,7 +115,7 @@ void MetadataReferenceSet(MetadataScopeType Scope, MetadataReferenceType Referen
 {
 	if (Index != METADATA_STORAGE_INDEX_INVALID)
 	{
-		MetadataReferenceTypeImpl ReferenceImpl = MetadataStorageGetReference(MetadataScopeStorage(Scope), Reference);
+		MetadataReferenceTypeImpl ReferenceImpl = MetadataStorageGetReference(MetadataScopeGetStorage(Scope), Reference);
 
 		if (ReferenceImpl)
 		{
@@ -136,7 +136,7 @@ void MetadataReferenceSet(MetadataScopeType Scope, MetadataReferenceType Referen
 ////////////////////////////////////////////////////////////
 MetadataStorageIndexType MetadataReferenceGet(MetadataScopeType Scope, MetadataReferenceType Reference)
 {
-	MetadataReferenceTypeImpl ReferenceImpl = MetadataStorageGetReference(MetadataScopeStorage(Scope), Reference);
+	MetadataReferenceTypeImpl ReferenceImpl = MetadataStorageGetReference(MetadataScopeGetStorage(Scope), Reference);
 
 	if (ReferenceImpl)
 	{
@@ -151,7 +151,7 @@ MetadataStorageIndexType MetadataReferenceGet(MetadataScopeType Scope, MetadataR
 ////////////////////////////////////////////////////////////
 MetadataReferenceTypeInfo MetadataReferenceTypeOf(MetadataScopeType Scope, MetadataReferenceType Reference)
 {
-	MetadataReferenceTypeImpl ReferenceImpl = MetadataStorageGetReference(MetadataScopeStorage(Scope), Reference);
+	MetadataReferenceTypeImpl ReferenceImpl = MetadataStorageGetReference(MetadataScopeGetStorage(Scope), Reference);
 
 	if (ReferenceImpl)
 	{
@@ -166,7 +166,7 @@ MetadataReferenceTypeInfo MetadataReferenceTypeOf(MetadataScopeType Scope, Metad
 ////////////////////////////////////////////////////////////
 void MetadataReferenceReference(MetadataScopeType Scope, MetadataReferenceType Reference)
 {
-	MetadataReferenceTypeImpl ReferenceImpl = MetadataStorageGetReference(MetadataScopeStorage(Scope), Reference);
+	MetadataReferenceTypeImpl ReferenceImpl = MetadataStorageGetReference(MetadataScopeGetStorage(Scope), Reference);
 
 	if (ReferenceImpl)
 	{
@@ -179,7 +179,7 @@ void MetadataReferenceReference(MetadataScopeType Scope, MetadataReferenceType R
 ////////////////////////////////////////////////////////////
 void MetadataReferenceDereference(MetadataScopeType Scope, MetadataReferenceType Reference)
 {
-	MetadataReferenceTypeImpl ReferenceImpl = MetadataStorageGetReference(MetadataScopeStorage(Scope), Reference);
+	MetadataReferenceTypeImpl ReferenceImpl = MetadataStorageGetReference(MetadataScopeGetStorage(Scope), Reference);
 
 	if (ReferenceImpl)
 	{
@@ -192,7 +192,7 @@ void MetadataReferenceDereference(MetadataScopeType Scope, MetadataReferenceType
 ////////////////////////////////////////////////////////////
 void MetadataReferenceDestroy(MetadataScopeType Scope, MetadataReferenceType Reference)
 {
-	MetadataReferenceTypeImpl ReferenceImpl = MetadataStorageGetReference(MetadataScopeStorage(Scope), Reference);
+	MetadataReferenceTypeImpl ReferenceImpl = MetadataStorageGetReference(MetadataScopeGetStorage(Scope), Reference);
 
 	if (ReferenceImpl)
 	{
@@ -206,5 +206,5 @@ void MetadataReferenceDestroy(MetadataScopeType Scope, MetadataReferenceType Ref
 		ReferenceImpl->Pointer.Index = METADATA_STORAGE_INDEX_INVALID;
 	}
 
-	MetadataStorageDeallocateReference(MetadataScopeStorage(Scope), Reference);
+	MetadataStorageDeallocateReference(MetadataScopeGetStorage(Scope), Reference);
 }

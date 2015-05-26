@@ -59,7 +59,7 @@ void PointDestroy(PointType * Point)
 {
 	if (Point)
 	{
-		MemmoryDeallocate(Point);
+		MemoryDeallocate(Point);
 	}
 }
 
