@@ -26,26 +26,30 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <MetaPoint.h>
 #include <Point.h>
+#include <MetaData/General.h>
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
-#if 0
+
 ////////////////////////////////////////////////////////////
 /// MetaPoint create register
 ////////////////////////////////////////////////////////////
 void * MetaPointCreate(MetadataParameterListType * MetaParamList)
 {
-	MetadataParameterType MetaParamX = ParamList->Get(MetaParamList, 0);
+#if 0
+	float ParamX = MetaParamList->GetFloat(MetaParamList, "x");
+	// float ParamX = MetaParamList->GetAtFloat(MetaParamList, 0);
 
-	float ParamX = MetadataTypeCast(FLOAT, MetaParamX->Value(MetaParamX));
-
-	MetadataParameterType MetaParamY = ParamList->Get(MetaParamList, 1);
-
-	float ParamY = MetadataTypeCast(FLOAT, MetaParamY->Value(MetaParamY));
+	float ParamY = MetaParamList->GetFloat(MetaParamList, "y");
+	// float ParamX = MetaParamList->GetAtFloat(MetaParamList, 1);
 
 	return PointCreate(ParamX, ParamY);
+#else
+	return NULL;
+#endif
 }
 
 ////////////////////////////////////////////////////////////
@@ -54,12 +58,19 @@ void * MetaPointCreate(MetadataParameterListType * MetaParamList)
 void MetaPointRegister()
 {
 	// Get metadata manager instance
-	MetadataManagerType MetaManager = MetadataManagerInstance();
+	MetadataManagerType MetaManager = MetadataManagerGlobalInstance();
 
+#if 0
 	// Register point object
-	MetaManager->Register("Point", &MetaPointCreate);
+	MetadataObjectType MetaPoint = MetaManager->ObjectBind("Point", &PointObject);
+
+	// Register object attributes
+	MetaManager->ObjectBindAttribute(MetaPoint, struct PointType, X, FLOAT);
+	MetaManager->ObjectBindAttribute(MetaPoint, struct PointType, Y, FLOAT);
 
 	// Register object methods
-	// ...
-}
+	MetaManager->ObjectBindMethod(MetaPoint, struct PointType, Move, (FLOAT, FLOAT));
+	MetaManager->ObjectBindMethod(MetaPoint, struct PointType, Print);
+	MetaManager->ObjectBindMethod(MetaPoint, struct PointType, Destroy);
 #endif
+}

@@ -27,29 +27,21 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <MetaData/Type.h>
+#include <Preprocessor/Arguments.h>
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-#define METADATA_TYPE_NAME_SIZE_DECL(TypeName) \
-	ArrayInit(MetadataTypeName(TypeName), MetadataTypeSize(TypeName))
-
-static const MetadataTypeSize MetadataTypeSizeInfo[METADATA_TYPE_DATA_SIZE] =
+static const MetadataTypeSize MetadataTypeSizeInfo[METADATA_TYPE_ID_SIZE] =
 {
-	METADATA_TYPE_NAME_SIZE_DECL(UINT8),
-	METADATA_TYPE_NAME_SIZE_DECL(INT8),
-	METADATA_TYPE_NAME_SIZE_DECL(UINT16),
-	METADATA_TYPE_NAME_SIZE_DECL(INT16),
-	METADATA_TYPE_NAME_SIZE_DECL(UINT32),
-	METADATA_TYPE_NAME_SIZE_DECL(INT32),
-	METADATA_TYPE_NAME_SIZE_DECL(UINT64),
-	METADATA_TYPE_NAME_SIZE_DECL(INT64),
-	METADATA_TYPE_NAME_SIZE_DECL(FLOAT),
-	METADATA_TYPE_NAME_SIZE_DECL(DOUBLE),
-	METADATA_TYPE_NAME_SIZE_DECL(STRING)
-};
+	#define MetadataTypeSizeOfDecl(Type, Name, Id) \
+		ArrayInit(MetadataTypeId(Type), MetadataTypeSizeOf(Type)),
 
-#undef METADATA_TYPE_NAME_SIZE_DECL
+		// Define metadata type declaration
+		PREPROCESSOR_ARGS_LAST_REMOVE(METADATA_TYPE_DECL(MetadataTypeSizeOfDecl))
+
+	#undef MetadataTypeSizeOfDecl
+};
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -58,11 +50,11 @@ static const MetadataTypeSize MetadataTypeSizeInfo[METADATA_TYPE_DATA_SIZE] =
 ////////////////////////////////////////////////////////////
 /// Get size of type name
 ////////////////////////////////////////////////////////////
-MetadataTypeSize MetadataTypeGetSize(MetadataTypeName TypeName)
+MetadataTypeSize MetadataTypeGetSize(MetadataType Type)
 {
-	if (TypeName < METADATA_TYPE_DATA_SIZE)
+	if (Type < METADATA_TYPE_ID_SIZE)
 	{
-		return MetadataTypeSizeInfo[TypeName];
+		return MetadataTypeSizeInfo[Type];
 	}
 
 	return METADATA_TYPE_SIZE_INVALID;

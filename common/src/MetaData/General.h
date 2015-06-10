@@ -29,10 +29,13 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <MetaData/Bind.h>
+#include <MetaData/Runtime.h>
 #include <MetaData/Value.h>
 #include <MetaData/Reference.h>
 #include <MetaData/Parameter.h>
 #include <MetaData/Function.h>
 #include <MetaData/Object.h>
+#include <MetaData/MetaManager.h>
 
 #endif // METADATA_GENERAL_H

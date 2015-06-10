@@ -27,206 +27,643 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <MetaData/MetaManager.h>
-#include <DataType/HashMap.h>
+#include <MetaData/MetaManagerImpl.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define METADATA_MANAGER_STORAGE_NAME_SIZE			0xFFUL
 
 ////////////////////////////////////////////////////////////
 // Type definitions
 ////////////////////////////////////////////////////////////
-typedef char MetadataManagerStorageNameImpl[METADATA_MANAGER_STORAGE_NAME_SIZE];
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-typedef struct MetadataManagerStorageBucketType
-{
-	MetadataManagerStorageNameImpl	Name;		//< Storage name key value
-	MetadataStorageType				Storage;	//< Storage reference
-
-} * MetadataManagerStorageBucketType;
-
-typedef struct MetadataManagerImplType
-{
-	HashMap							DataBase;	//< Map holding all instances of storage
-
-	struct MetadataScopeTypeImpl
-	{
-		MetadataScopeType			Root;		//< Root scope of the system (todo: refactor into a tree datatype)
-		MetadataScopeType			Current;	//< Current scope selected (todo: refactor into a stack datatype)
-	} Scope;
-
-} * MetadataManagerImplType;
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
+////////////////////////////////////////////////////////////
+/// Initialize metadata manager implementation singleton
+////////////////////////////////////////////////////////////
+bool MetadataManagerInitialize()
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	// Only to allow reinitialization if object is destroyed
+	return MetadataManagerInitializeImpl(MetadataManagerImpl);
+}
+////////////////////////////////////////////////////////////
+/// Create a value in the manager
+////////////////////////////////////////////////////////////
+MetadataValueType MetadataManagerValueCreate(MetadataValueNameType Name, MetadataType Type, MetadataValueCountType Count, void * Data)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+	// Create the value
+	MetadataValueType Value = MetadataValueCreate(Scope, Type, Count, Data);
+
+	// Register into scope
+	if (Value != METADATA_STORAGE_INDEX_INVALID)
+	{
+		if (MetadataScopeKeywordCreate(Scope, Name, Value, METADATA_STORAGE_RESOURCE_VALUE))
+		{
+			return Value;
+		}
+	}
+
+	return METADATA_STORAGE_INDEX_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Bind a value in the manager
+////////////////////////////////////////////////////////////
+MetadataValueType MetadataManagerValueBind(MetadataValueNameType Name, MetadataType Type, MetadataValueCountType Count, void * Data)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+	// Bind the value
+	MetadataValueType Value = MetadataValueBind(Scope, Type, Count, Data);
+
+	// Register into scope
+	if (Value != METADATA_STORAGE_INDEX_INVALID)
+	{
+		if (MetadataScopeKeywordCreate(Scope, Name, Value, METADATA_STORAGE_RESOURCE_VALUE))
+		{
+			return Value;
+		}
+	}
+
+	return METADATA_STORAGE_INDEX_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Get a value from the manager by name
+////////////////////////////////////////////////////////////
+MetadataValueType MetadataManagerValueGet(MetadataValueNameType Name)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+	// If is a correct value
+	if (MetadataScopeKeywordGetType(Scope, Name) == METADATA_STORAGE_RESOURCE_VALUE)
+	{
+		MetadataValueType Value = MetadataScopeKeywordGetIndex(Scope, Name);
+
+		// Return value index
+		return Value;
+	}
+
+	return METADATA_STORAGE_INDEX_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Check if a value in the manager is valid
+////////////////////////////////////////////////////////////
+bool MetadataManagerValueValid(MetadataValueType Value)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+	return MetadataValueValid(Scope, Value);
+}
+
+////////////////////////////////////////////////////////////
+/// Check if a value in the manager is abstract
+////////////////////////////////////////////////////////////
+bool MetadataManagerValueAbstract(MetadataValueType Value)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+	return MetadataValueAbstract(Scope, Value);
+}
+
+////////////////////////////////////////////////////////////
+/// Check if a value in the manager is instanced
+////////////////////////////////////////////////////////////
+bool MetadataManagerValueInstanced(MetadataValueType Value)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+	return MetadataValueInstanced(Scope, Value);
+}
+
+////////////////////////////////////////////////////////////
+/// Check if a value in the manager is builtin
+////////////////////////////////////////////////////////////
+bool MetadataManagerValueBuiltin(MetadataValueType Value)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+	return MetadataValueBuiltin(Scope, Value);
+}
+
+////////////////////////////////////////////////////////////
+/// Check if a value in the manager is an array
+////////////////////////////////////////////////////////////
+bool MetadataManagerValueArray(MetadataValueType Value)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+	return MetadataValueArray(Scope, Value);
+}
+
+////////////////////////////////////////////////////////////
+/// Get the type of a value in the manager
+////////////////////////////////////////////////////////////
+MetadataType MetadataManagerValueTypeOf(MetadataValueType Value)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+	return MetadataValueTypeOf(Scope, Value);
+}
+
+////////////////////////////////////////////////////////////
+/// Get the size of a value type in the manager
+////////////////////////////////////////////////////////////
+MetadataTypeSize MetadataManagerValueTypeSize(MetadataValueType Value)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+	return MetadataValueTypeSize(Scope, Value);
+}
+
+////////////////////////////////////////////////////////////
+/// Get the type count a value in the manager
+////////////////////////////////////////////////////////////
+MetadataValueCountType MetadataManagerValueCount(MetadataValueType Value)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+	return MetadataValueCount(Scope, Value);
+}
+
+////////////////////////////////////////////////////////////
+/// Get value impl as a defined type
+////////////////////////////////////////////////////////////
+#define MetadataValueModifierGetDecl(Type, Name, Id) \
+	MetadataTypeDecl(Type) MetadataManagerValueGet ## Name(MetadataValueType Value) \
+	{ \
+		MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl(); \
+		\
+		MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl); \
+		\
+		MetadataTypeDeclPtr(Type) ValueDataPtr = MetadataTypeCastPtr(Type)MetadataValueGet(Scope, Value); \
+		\
+		return (*ValueDataPtr); \
+	}
+
+	// Define metadata type declaration
+	METADATA_TYPE_DECL(MetadataValueModifierGetDecl)
+
+#undef MetadataValueModifierGetDecl
+
+////////////////////////////////////////////////////////////
+/// Get value impl by index as a defined type
+////////////////////////////////////////////////////////////
+#define MetadataValueModifierGetAtDecl(Type, Name, Id) \
+	MetadataTypeDecl(Type) MetadataManagerValueGetAt ## Name(MetadataValueType Value, MetadataValueCountType Count) \
+	{ \
+		MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl(); \
+		\
+		MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl); \
+		\
+		MetadataTypeDeclPtr(Type) ValueDataPtr = MetadataTypeCastPtr(Type)MetadataValueGet(Scope, Value); \
+		\
+		if (Count < MetadataManagerValueCount(Value)) \
+		{ \
+			return ValueDataPtr[Count]; \
+		} \
+		else \
+		{ \
+			return MetadataTypeNull(Type); \
+		} \
+	}
+
+	// Define metadata type declaration
+	METADATA_TYPE_DECL(MetadataValueModifierGetAtDecl)
+
+#undef MetadataValueModifierGetAtDecl
+
+////////////////////////////////////////////////////////////
+/// Set value impl as a defined type
+////////////////////////////////////////////////////////////
+#define MetadataValueModifierSetDecl(Type, Name, Id) \
+	void MetadataManagerValueSet ## Name(MetadataValueType Value, MetadataTypeDecl(Type) Data) \
+	{ \
+		MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl(); \
+		\
+		MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl); \
+		\
+		MetadataValueSet(Scope, Value, (void *)&Data); \
+	}
+
+	// Define metadata type declaration
+	METADATA_TYPE_DECL(MetadataValueModifierSetDecl)
+
+#undef MetadataValueModifierSetDecl
+	
+////////////////////////////////////////////////////////////
+/// Set value impl by index as a defined type
+////////////////////////////////////////////////////////////
+#define MetadataValueModifierSetAtDecl(Type, Name, Id) \
+	void MetadataManagerValueSetAt ## Name(MetadataValueType Value, MetadataValueCountType Count, MetadataTypeDecl(Type) Data) \
+	{ \
+		MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl(); \
+		\
+		MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl); \
+		\
+		MetadataTypeDeclPtr(Type) ValueDataPtr = MetadataTypeCastPtr(Type)MetadataValueGet(Scope, Value); \
+		\
+		if (MetadataValueArray(Scope, Value) && Count < MetadataValueCount(Scope, Value)) \
+		{ \
+			ValueDataPtr[Count] = Data; \
+		} \
+	}
+
+	// Define metadata type declaration
+	METADATA_TYPE_DECL(MetadataValueModifierSetAtDecl)
+
+#undef MetadataValueModifierSetAtDecl
+
+////////////////////////////////////////////////////////////
+/// Destroy a value in the metadata manager
+////////////////////////////////////////////////////////////
+void MetadataManagerValueDestroy(MetadataValueType Value)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+	
+	// Get by index and type from the scope
+	MetadataScopeKey Keyword = MetadataScopeKeywordGetName(Scope, Value, METADATA_STORAGE_RESOURCE_VALUE);
+
+	if (Keyword)
+	{
+		// Destroy in the scope
+		MetadataScopeKeywordDestroy(Scope, Keyword);
+	}
+
+	// Destroy value
+	MetadataValueDestroy(Scope, Value);
+}
+
+////////////////////////////////////////////////////////////
+/// Create a reference in the metadata manager
+////////////////////////////////////////////////////////////
+MetadataReferenceType MetadataManagerReferenceCreate(MetadataReferenceNameType Name, MetadataStorageIndexType Index, MetadataReferenceTypeInfo Type)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+	// Create the reference
+	MetadataReferenceType Reference = MetadataReferenceCreate(Scope, Index, Type);
+
+	// Register into scope
+	if (Reference != METADATA_STORAGE_INDEX_INVALID)
+	{
+		if (MetadataScopeKeywordCreate(Scope, Name, Reference, METADATA_STORAGE_RESOURCE_REFERENCE))
+		{
+			return Reference;
+		}
+	}
+
+	return METADATA_STORAGE_INDEX_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Set reference pointer in the metadata manager
+////////////////////////////////////////////////////////////
+void MetadataManagerReferenceSetPointer(MetadataReferenceType Reference, MetadataStorageIndexType Index)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+	MetadataReferenceSetPointer(Scope, Reference, Index);
+}
+
+////////////////////////////////////////////////////////////
+/// Get reference pointer from the metadata manager
+////////////////////////////////////////////////////////////
+MetadataStorageIndexType MetadataManagerReferenceGetPointer(MetadataReferenceType Reference)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+	return MetadataReferenceGetPointer(Scope, Reference);
+}
+
+////////////////////////////////////////////////////////////
+/// Get reference by name from the metadata manager
+////////////////////////////////////////////////////////////
+MetadataReferenceType MetadataManagerReferenceGet(MetadataReferenceNameType Name)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+	// If is a correct reference
+	if (MetadataScopeKeywordGetType(Scope, Name) == METADATA_STORAGE_RESOURCE_REFERENCE)
+	{
+		MetadataReferenceType Reference = MetadataScopeKeywordGetIndex(Scope, Name);
+
+		return Reference;
+	}
+
+	return METADATA_STORAGE_INDEX_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Get type which reference is pointing to in the metadata manager
+////////////////////////////////////////////////////////////
+MetadataReferenceTypeInfo MetadataManagerReferenceTypeOf(MetadataReferenceType Reference)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+	return MetadataReferenceTypeOf(Scope, Reference);
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy a reference in the metadata manager
+////////////////////////////////////////////////////////////
+void MetadataManagerReferenceDestroy(MetadataReferenceType Reference)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+	// Get by index and type from the scope
+	MetadataScopeKey Keyword = MetadataScopeKeywordGetName(Scope, Reference, METADATA_STORAGE_RESOURCE_REFERENCE);
+
+	if (Keyword)
+	{
+		// Destroy in the scope
+		MetadataScopeKeywordDestroy(Scope, Keyword);
+	}
+
+	MetadataReferenceDestroy(Scope, Reference);
+}
+
+////////////////////////////////////////////////////////////
+/// Create a function by given signature
+////////////////////////////////////////////////////////////
+MetadataFunctionType MetadataManagerFunctionCreate(MetadataFunctionNameType Name, MetadataParameterListType Signature)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+	// Create the function
+	MetadataFunctionType Function = MetadataFunctionCreate(Scope, Signature);
+
+	// Register into scope
+	if (Function != METADATA_STORAGE_INDEX_INVALID)
+	{
+		if (MetadataScopeKeywordCreate(Scope, Name, Function, METADATA_STORAGE_RESOURCE_FUNCTION))
+		{
+			return Function;
+		}
+	}
+
+	return METADATA_STORAGE_INDEX_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Binds a function to an address and given signature
+////////////////////////////////////////////////////////////
+MetadataFunctionType MetadataManagerFunctionBind(MetadataFunctionNameType Name, MetadataParameterListType Signature, void * FunctionPtr)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+	// Bind the function
+	MetadataFunctionType Function = MetadataFunctionBind(Scope, Signature, FunctionPtr);
+
+	// Register into scope
+	if (Function != METADATA_STORAGE_INDEX_INVALID)
+	{
+		if (MetadataScopeKeywordCreate(Scope, Name, Function, METADATA_STORAGE_RESOURCE_FUNCTION))
+		{
+			return Function;
+		}
+	}
+
+	return METADATA_STORAGE_INDEX_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Get function signature specification
+////////////////////////////////////////////////////////////
+MetadataParameterListType MetadataManagerFunctionGetSignature(MetadataFunctionType Function)
+{
+
+}
+
+////////////////////////////////////////////////////////////
+/// Retreive a parameter list object to access stack args
+////////////////////////////////////////////////////////////
+MetadataParameterListType MetadataManagerFunctionGetParameterList(MetadataFunctionType Function)
+{
+
+}
+
+////////////////////////////////////////////////////////////
+/// Execute a function passing dinamically the arguments
+////////////////////////////////////////////////////////////
+void MetadataManagerFunctionExecute(MetadataFunctionType Function, ...)
+{
+	/*
+	va_list Arguments;
+
+
+	va_start();
+
+	va_end(Arguments);
+	*/
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy a function instance
+////////////////////////////////////////////////////////////
+void MetadataManagerFunctionDestroy(MetadataFunctionType Function)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+	// Get by index and type from the scope
+	MetadataScopeKey Keyword = MetadataScopeKeywordGetName(Scope, Function, METADATA_STORAGE_RESOURCE_FUNCTION);
+
+	if (Keyword)
+	{
+		// Destroy in the scope
+		MetadataScopeKeywordDestroy(Scope, Keyword);
+	}
+
+	MetadataReferenceDestroy(Scope, Function);
+}
+
+////////////////////////////////////////////////////////////
+/// Creates a new scope instance associated to a name
+////////////////////////////////////////////////////////////
+bool MetadataManagerScopeCreate(MetadataScopeName ScopeName, MetadataStorageName StorageName)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataStorageType Storage = MetadataManagerStorageGetImpl(MetadataManagerImpl, StorageName);
+	
+	if (Storage)
+	{
+		MetadataScopeType Scope = MetadataManagerScopeGetImpl(MetadataManagerImpl, ScopeName);
+
+		if (Scope)
+		{
+			return true;
+		}
+		else
+		{
+			// Allocate scope
+			Scope = MetadataScopeCreate(ScopeName, Storage);
+
+			if (Scope)
+			{
+				// Insert into scope tree and reference to map
+				return MetadataManagerScopeCreateImpl(MetadataManagerImpl, ScopeName, Scope, StorageName);
+			}
+		}
+	}
+
+	return false;
+}
+
+////////////////////////////////////////////////////////////
+/// Enable a defined scope by name in the manager
+////////////////////////////////////////////////////////////
+bool MetadataManagerScopeBegin(MetadataScopeName Name)
+{
+	// todo
+
+	return false;
+}
+
+////////////////////////////////////////////////////////////
+/// Disable a defined scope by name in the manager
+////////////////////////////////////////////////////////////
+bool MetadataManagerScopeEnd(MetadataScopeName Name)
+{
+	// todo
+
+	return false;
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy a scope instance associated to a name
+////////////////////////////////////////////////////////////
+bool MetadataManagerScopeDestroy(MetadataScopeName Name)
+{
+	// todo
+
+	return false;
+}
 
 ////////////////////////////////////////////////////////////
 /// Creates a new storage instance associated to a name
 ////////////////////////////////////////////////////////////
-bool MetadataManagerStorageCreateImpl(MetadataManagerImplType MetadataManagerImpl, MetadataManagerStorageName Name, MetadataStorageType Storage)
+bool MetadataManagerStorageCreate(MetadataStorageName Name)
 {
-	if (MetadataManagerImpl && Name && Storage)
-	{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
 
+	MetadataStorageType Storage = MetadataStorageCreate();
+
+	if (Storage)
+	{
+		// Create and assing to name key
+		return MetadataManagerStorageCreateImpl(MetadataManagerImpl, Name, Storage);
 	}
 
 	return false;
 }
 
 ////////////////////////////////////////////////////////////
-/// Initialize a metadata manager implementation
+/// Associates a scope to a storage
 ////////////////////////////////////////////////////////////
-bool MetadataManagerInitializeImpl(MetadataManagerImplType MetadataManagerImpl)
+bool MetadataManagerStorageAttachScope(MetadataStorageName StorageName, MetadataScopeName ScopeName)
 {
-	if (MetadataManagerImpl)
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataStorageType Storage = MetadataManagerStorageGetImpl(MetadataManagerImpl, StorageName);
+	
+	MetadataScopeType Scope = MetadataManagerScopeGetImpl(MetadataManagerImpl, ScopeName);
+
+	if (Storage && Scope)
 	{
-		if (MetadataManagerImpl->DataBase == NULL &&
-			MetadataManagerImpl->Scope.Root == NULL &&
-			MetadataManagerImpl->Scope.Current == NULL)
-		{
-			// Initialize global scope
-			MetadataManagerImpl->Scope.Root = MetadataManagerImpl->Scope.Current = MetadataScopeGlobalInstance();
+		// Attach to storage
+		MetadataScopeSetStorage(Scope, Storage);
 
-			if (MetadataManagerImpl->Scope.Root)
-			{
-				// Initialize storage database
-				MetadataManagerImpl->DataBase = HashMapCreate();
-
-				if (MetadataManagerImpl->DataBase)
-				{
-					if (!HashMapInitializeEx(MetadataManagerImpl->DataBase, &MetadataManagerStorageHash, &MetadataManagerStorageCompare))
-					{
-						// Destroy on error
-						MetadataManagerDestroyImpl(MetadataManagerImpl);
-
-						// Invalid database initialization
-						return false;
-					}
-					else
-					{
-						// Insert global storage into database
-						if (MetadataManagerStorageCreateImpl(MetadataManagerImpl, METADATA_STORAGE_GLOBAL_NAME, MetadataStorageGlobalInstance()))
-						{
-							return true;
-						}
-						else
-						{
-							// Destroy on error
-							MetadataManagerDestroyImpl(MetadataManagerImpl);
-
-							// Invalid storage insertion
-							return false;
-						}
-					}
-				}
-			}
-			else
-			{
-				// Invalid scope
-				return false;
-			}
-		}
-
-		// Already initialized
 		return true;
 	}
 
-	// Invalid metadata manager impl instance
 	return false;
 }
 
-
 ////////////////////////////////////////////////////////////
-/// Destroy a metadata manager implementation
+/// Destroy a storage instance associated to a name
 ////////////////////////////////////////////////////////////
-void MetadataManagerDestroyImpl(MetadataManagerImplType MetadataManagerImpl)
+bool MetadataManagerStorageDestroy(MetadataStorageName Name)
 {
-	if (MetadataManagerImpl)
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataStorageType Storage = MetadataManagerStorageGetImpl(MetadataManagerImpl, Name);
+
+	if (Storage)
 	{
-		// Destroy database
-		if (MetadataManagerImpl->DataBase != NULL)
-		{
-			// Iterate through database map and delete each bucket
-			HashMapIterator Iterator;
+		// Destroy storage
+		MetadataStorageDestroy(Storage);
 
-			if (HashMapIteratorBegin(&Iterator, MetadataManagerImpl->DataBase))
-			{
-				do
-				{
-					MetadataManagerStorageBucketType Data = (MetadataManagerStorageBucketType)HashMapIteratorData(&Iterator);
-
-					if (Data)
-					{
-						// Destroy storage
-						MetadataStorageDestroy(Data->Storage);
-
-						// Clear bucket memory
-						MemoryDeallocate(Data);
-					}
-
-				} while (HashMapIteratorNext(&Iterator) && !HashMapIteratorEnd(&Iterator));
-			}
-
-
-			// Destroy hash map
-			HashMapDestroy(MetadataManagerImpl->DataBase);
-		}
-		
-		
-		if (MetadataManagerImpl->Scope.Root != NULL)
-		{
-			// Clear root scope
-			MetadataScopeDestroy(MetadataManagerImpl->Scope.Root);
-
-			// Set current to null
-			MetadataManagerImpl->Scope.Current = NULL;
-		}
-
+		// Destroy a storage associated to a key
+		return MetadataManagerStorageDestroyImpl(MetadataManagerImpl, Name);
 	}
+
+	return false;
 }
 
 ////////////////////////////////////////////////////////////
-/// Get global metadata manager instance implementation
+/// Destroy metadata manager implementation singleton
 ////////////////////////////////////////////////////////////
-MetadataManagerImplType MetadataManagerGlobalInstanceImpl()
+void MetadataManagerDestroy()
 {
-	static struct MetadataManagerImplType GlobalMetadataManagerInstanceImpl =
-	{
-		TypeInit(DataBase, NULL),
-		ExprInit(Scope,
-			TypeInit(Root, NULL),
-			TypeInit(Current, NULL)
-		)
-	};
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
 
-	// Static initialization of implementation
-	MetadataManagerInitializeImpl(&GlobalMetadataManagerInstanceImpl);
-
-	return &GlobalMetadataManagerInstanceImpl;
+	MetadataManagerDestroyImpl(MetadataManagerImpl);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 ////////////////////////////////////////////////////////////
 /// Get global metadata manager instance interface
@@ -236,14 +673,96 @@ MetadataManagerType MetadataManagerGlobalInstance()
 	static struct MetadataManagerType GlobalMetadataManagerInstance =
 	{
 		// Type block
+		TypeInit(SizeOf, &MetadataTypeGetSize),
 
 		// Value block
+		TypeInit(ValueCreateType, &MetadataManagerValueCreate),
+		
+		TypeInit(ValueBindType, &MetadataManagerValueBind),
+
+		TypeInit(ValueCopy, NULL),
+
+		TypeInit(ValueGet, &MetadataManagerValueGet),
+
+		TypeInit(ValueValid, &MetadataManagerValueValid),
+		
+		TypeInit(ValueAbstract, &MetadataManagerValueAbstract),
+		
+		TypeInit(ValueInstanced, &MetadataManagerValueInstanced),
+		
+		TypeInit(ValueBuiltin, &MetadataManagerValueBuiltin),
+
+		TypeInit(ValueArray, &MetadataManagerValueArray),
+
+		TypeInit(ValueTypeOf, &MetadataManagerValueTypeOf),
+
+		TypeInit(ValueTypeSize, &MetadataManagerValueTypeSize),
+		
+		TypeInit(ValueCount, &MetadataManagerValueCount),
+
+		#define MetadataDataModifierGetDeclImpl(Type, Name, Id) \
+			TypeInit(ValueGet ## Name, &MetadataManagerValueGet ## Name),
+
+			// Value getters
+			METADATA_TYPE_DECL(MetadataDataModifierGetDeclImpl)
+
+		#undef MetadataDataModifierGetDeclImpl
+
+		#define MetadataDataModifierGetAtDeclImpl(Type, Name, Id) \
+			TypeInit(ValueGetAt ## Name, &MetadataManagerValueGetAt ## Name),
+
+			// Value array getters
+			METADATA_TYPE_DECL(MetadataDataModifierGetAtDeclImpl)
+
+		#undef MetadataDataModifierGetAtDeclImpl
+		
+		#define MetadataDataModifierSetDeclImpl(Type, Name, Id) \
+			TypeInit(ValueSet ## Name, &MetadataManagerValueSet ## Name),
+
+			// Value setters
+			METADATA_TYPE_DECL(MetadataDataModifierSetDeclImpl)
+
+		#undef MetadataDataModifierSetDeclImpl
+		
+		#define MetadataDataModifierSetAtDeclImpl(Type, Name, Id) \
+			TypeInit(ValueSetAt ## Name, &MetadataManagerValueSetAt ## Name),
+
+			// Value array setters
+			METADATA_TYPE_DECL(MetadataDataModifierSetAtDeclImpl)
+
+		#undef MetadataDataModifierSetAtDeclImpl
+		
+		TypeInit(ValueDestroy, &MetadataManagerValueDestroy),
 
 		// Reference block
+		TypeInit(ReferenceCreate, &MetadataManagerReferenceCreate),
+
+		TypeInit(ReferenceCopy, NULL),
+
+		TypeInit(ReferenceSetPointer, &MetadataManagerReferenceSetPointer),
+
+		TypeInit(ReferenceGetPointer, &MetadataManagerReferenceGetPointer),
+
+		TypeInit(ReferenceGet, &MetadataManagerReferenceGet),
+
+		TypeInit(ReferenceTypeOf, &MetadataManagerReferenceTypeOf),
+
+		TypeInit(ReferenceDestroy, &MetadataManagerReferenceDestroy),
 
 		// Parameter block
 
 		// Function block
+		TypeInit(FunctionCreate, &MetadataManagerFunctionCreate),
+
+		TypeInit(FunctionBind, &MetadataManagerFunctionBind),
+
+		TypeInit(FunctionGetSignature, &MetadataManagerFunctionGetSignature),
+
+		TypeInit(FunctionGetParameterList, &MetadataManagerFunctionGetParameterList),
+
+		TypeInit(FunctionExecute, &MetadataManagerFunctionExecute),
+
+		TypeInit(FunctionDestroy, &MetadataManagerFunctionDestroy),
 
 		// Object block
 
@@ -252,18 +771,25 @@ MetadataManagerType MetadataManagerGlobalInstance()
 		// Runtime block
 
 		// Scope block
-		TypeInit(ScopeCreate, NULL),
-		TypeInit(ScopeBegin, NULL),
-		TypeInit(ScopeEnd, NULL),
-		TypeInit(ScopeDestroy, NULL),
+		TypeInit(ScopeCreate, &MetadataManagerScopeCreate),
+
+		TypeInit(ScopeBegin, &MetadataManagerScopeBegin),
+		
+		TypeInit(ScopeEnd, &MetadataManagerScopeEnd),
+		
+		TypeInit(ScopeDestroy, &MetadataManagerScopeDestroy),
 
 		// Storage block
-		TypeInit(StorageCreate, NULL),
-		TypeInit(StorageAttachScope, NULL),
-		TypeInit(StorageDestroy, NULL),
+		TypeInit(StorageCreate, &MetadataManagerStorageCreate),
+		
+		TypeInit(StorageAttachScope, &MetadataManagerStorageAttachScope),
+		
+		TypeInit(StorageDestroy, &MetadataManagerStorageDestroy),
 
 		// General block
-		TypeInit(Destroy, NULL)
+		TypeInit(Initialize, &MetadataManagerInitialize),
+
+		TypeInit(Destroy, &MetadataManagerDestroy)
 	};
 
 	// Perform static implementation initialization if required

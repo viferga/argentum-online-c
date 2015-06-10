@@ -34,12 +34,6 @@
 #include <MetaData/Scope.h>
 
 ////////////////////////////////////////////////////////////
-// Macros
-////////////////////////////////////////////////////////////
-#define MetadataValueGet(Value, TypeName) \
-	MetadataTypeCast(TypeName)MetadataValueGetData(Value)
-
-////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
 typedef MetadataStorageIndexType	MetadataValueType;
@@ -54,12 +48,17 @@ typedef struct MetadataValueType *	MetadataValueTypeImpl;
 ////////////////////////////////////////////////////////////
 /// Create a serial value
 ////////////////////////////////////////////////////////////
-MetadataValueType MetadataValueCreate(MetadataScopeType Scope, MetadataValueNameType Name, MetadataTypeName Type, MetadataValueCountType Count, void * Data);
+MetadataValueType MetadataValueCreate(MetadataScopeType Scope, MetadataType Type, MetadataValueCountType Count, void * Data);
 
 ////////////////////////////////////////////////////////////
 /// Bind a serial value
 ////////////////////////////////////////////////////////////
-MetadataValueType MetadataValueBind(MetadataScopeType Scope, MetadataValueNameType Name, MetadataTypeName Type, MetadataValueCountType Count, void * Data);
+MetadataValueType MetadataValueBind(MetadataScopeType Scope, MetadataType Type, MetadataValueCountType Count, void * Data);
+
+////////////////////////////////////////////////////////////
+/// Copy a value
+////////////////////////////////////////////////////////////
+MetadataValueType MetadataValueCopy(MetadataScopeType Scope, MetadataValueType Value);
 
 ////////////////////////////////////////////////////////////
 /// Check if it is a valid value
@@ -89,7 +88,7 @@ bool MetadataValueArray(MetadataScopeType Scope, MetadataValueType Value);
 ////////////////////////////////////////////////////////////
 /// Get the type of a value
 ////////////////////////////////////////////////////////////
-MetadataTypeName MetadataValueTypeOf(MetadataScopeType Scope, MetadataValueType Value);
+MetadataType MetadataValueTypeOf(MetadataScopeType Scope, MetadataValueType Value);
 
 ////////////////////////////////////////////////////////////
 /// Get the size of value type
@@ -104,7 +103,7 @@ MetadataValueCountType MetadataValueCount(MetadataScopeType Scope, MetadataValue
 ////////////////////////////////////////////////////////////
 /// Get the data wraped by a value
 ////////////////////////////////////////////////////////////
-void * MetadataValueGetData(MetadataScopeType Scope, MetadataValueType Value);
+void * MetadataValueGet(MetadataScopeType Scope, MetadataValueType Value);
 
 ////////////////////////////////////////////////////////////
 /// Set the internal data of a value
@@ -112,9 +111,24 @@ void * MetadataValueGetData(MetadataScopeType Scope, MetadataValueType Value);
 void MetadataValueSet(MetadataScopeType Scope, MetadataValueType Value, void * Data);
 
 ////////////////////////////////////////////////////////////
+/// Get the data by index wraped by a value
+////////////////////////////////////////////////////////////
+void * MetadataValueGetAt(MetadataScopeType Scope, MetadataValueType Value, MetadataValueCountType Count);
+
+////////////////////////////////////////////////////////////
+/// Set the internal data of a value by index
+////////////////////////////////////////////////////////////
+void MetadataValueSetAt(MetadataScopeType Scope, MetadataValueType Value, MetadataValueCountType Count, void * Data);
+
+////////////////////////////////////////////////////////////
 /// Reference a value
 ////////////////////////////////////////////////////////////
 void MetadataValueReference(MetadataScopeType Scope, MetadataValueType Value);
+
+////////////////////////////////////////////////////////////
+/// Check if value is referenced
+////////////////////////////////////////////////////////////
+bool MetadataValueIsReferenced(MetadataScopeType Scope, MetadataValueType Value);
 
 ////////////////////////////////////////////////////////////
 /// Dereference a value

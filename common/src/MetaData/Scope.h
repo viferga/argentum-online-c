@@ -62,9 +62,19 @@ MetadataScopeType MetadataScopeCreate(MetadataScopeName Name, MetadataStorageTyp
 MetadataScopeName MetadataScopeGetName(MetadataScopeType Scope);
 
 ////////////////////////////////////////////////////////////
+/// Set name asociated to a scope
+////////////////////////////////////////////////////////////
+void MetadataScopeSetName(MetadataScopeType Scope, MetadataScopeName Name);
+
+////////////////////////////////////////////////////////////
 /// Retreive storage asociated to a scope
 ////////////////////////////////////////////////////////////
 MetadataStorageType MetadataScopeGetStorage(MetadataScopeType Scope);
+
+////////////////////////////////////////////////////////////
+/// Set storage asociated to a scope
+////////////////////////////////////////////////////////////
+void MetadataScopeSetStorage(MetadataScopeType Scope, MetadataStorageType Storage);
 
 ////////////////////////////////////////////////////////////
 /// Create a keyword in the system and link it to storage
@@ -80,6 +90,11 @@ MetadataStorageIndexType MetadataScopeKeywordGetIndex(MetadataScopeType Scope, M
 /// Get storage type of the keyword
 ////////////////////////////////////////////////////////////
 MetadataStorageResourceType MetadataScopeKeywordGetType(MetadataScopeType Scope, MetadataScopeKey Keyword);
+
+////////////////////////////////////////////////////////////
+/// Get name of keyword by storage index and type
+////////////////////////////////////////////////////////////
+MetadataScopeKey MetadataScopeKeywordGetName(MetadataScopeType Scope, MetadataStorageIndexType Index, MetadataStorageResourceType Type);
 
 ////////////////////////////////////////////////////////////
 /// Destroy a keyword in the system and link it to storage

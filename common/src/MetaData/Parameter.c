@@ -29,6 +29,9 @@
 #include <MetaData/Parameter.h>
 #include <MetaData/Value.h>
 #include <MetaData/Reference.h>
+#include <MetaData/Function.h>
+#include <MetaData/Object.h>
+#include <MetaData/Copy.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -39,20 +42,384 @@
 ////////////////////////////////////////////////////////////
 typedef struct MetadataParameterType
 {
-	MetadataStorageIndexType Index;			///< Index of parameter
-	MetadataParameterTypeInfo Type;			///< Type of parameter
+	MetadataParameterTypeInfo		InfoType;		///< Type which parameter is passed to the function
+	MetadataStorageResourceType		ResourceType;	///< Type of resource associated to the parameter
 
 	union
 	{
-		MetadataValueType		Value;		///< Parameter as a value
-		MetadataReferenceType	Reference;	///< Parameter as a reference
+		MetadataStorageIndexType	Index;			///< Generic index
+		MetadataValueType			Value;			///< Parameter as a value
+		MetadataReferenceType		Reference;		///< Parameter as a reference
+		MetadataFunctionType		Function;		///< Parameter as a function
+		MetadataObjectType			Object;			///< Parameter as a object
+
 	} Data;
 
 } * MetadataParameterTypeImpl;
 
 typedef struct MetadataParameterListType
 {
-	MetadataParameterListCountType	Count;		///< Number of parameters
-	MetadataParameterType			List[1];	///< Contiguous allocated list of parameters
+	MetadataParameterListCountType	Count;			///< Number of parameters
+	struct MetadataParameterType	List[1];		///< Contiguous allocated list of parameters
 
 } * MetadataParameterListImpl;
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Create a parameter list
+////////////////////////////////////////////////////////////
+MetadataParameterListType MetadataParameterListCreate(MetadataScopeType Scope, MetadataParameterListCountType Count)
+{
+	if (Count > 0)
+	{
+		// Calculate size
+		MetadataStorageDataSize Size = OffsetOf(struct MetadataParameterListType, List) + (sizeof(struct MetadataParameterType) * Count);
+
+		// Allocate memory for parameter list
+		MetadataParameterListType ParameterList = MetadataStorageAllocateParameterList(MetadataScopeGetStorage(Scope), Size);
+
+		// If allocation was successful
+		if (ParameterList != METADATA_STORAGE_INDEX_INVALID)
+		{
+			MetadataParameterListImpl ParameterListImpl = MetadataStorageGetParameterList(MetadataScopeGetStorage(Scope), ParameterList);
+
+			if (ParameterListImpl)
+			{
+				// Set properties
+				ParameterListImpl->Count = Count;
+
+				// Initialize parameter slots to null
+				for (Count = 0; Count < ParameterListImpl->Count; ++Count)
+				{
+					MetadataParameterTypeImpl Parameter = &ParameterListImpl->List[Count];
+
+					// Set parameter properties
+					Parameter->InfoType = METADATA_PARAMETER_TYPE_INVALID;
+					Parameter->ResourceType = METADATA_STORAGE_RESOURCE_INVALID;
+					Parameter->Data.Index = METADATA_STORAGE_INDEX_INVALID;
+				}
+			}
+			else
+			{
+				MetadataStorageDeallocateParameterList(MetadataScopeGetStorage(Scope), ParameterList);
+			}
+		}
+
+		return ParameterList;
+	}
+	
+	return METADATA_STORAGE_INDEX_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Copy a parameter list
+////////////////////////////////////////////////////////////
+MetadataParameterListType MetadataParameterListCopy(MetadataScopeType Scope, MetadataParameterListType ParameterList)
+{
+	MetadataParameterListImpl ParameterListImpl = MetadataStorageGetParameterList(MetadataScopeGetStorage(Scope), ParameterList);
+
+	if (ParameterListImpl)
+	{
+		// Calculate size
+		MetadataStorageDataSize Size = OffsetOf(struct MetadataParameterListType, List) + (sizeof(struct MetadataParameterType) * ParameterListImpl->Count);
+
+		// Allocate memory for parameter list
+		MetadataParameterListType ParameterListCopy = MetadataStorageAllocateParameterList(MetadataScopeGetStorage(Scope), Size);
+
+		// If allocation was successful
+		if (ParameterListCopy != METADATA_STORAGE_INDEX_INVALID)
+		{
+			MetadataParameterListImpl ParameterListCopyImpl = MetadataStorageGetParameterList(MetadataScopeGetStorage(Scope), ParameterListCopy);
+
+			if (ParameterListCopyImpl)
+			{
+				MetadataParameterListCountType Count;
+
+				// Set properties
+				ParameterListCopyImpl->Count = ParameterListImpl->Count;
+
+				// Initialize parameter slots to null
+				for (Count = 0; Count < ParameterListCopyImpl->Count; ++Count)
+				{
+					MetadataParameterTypeImpl Parameter = &ParameterListImpl->List[Count];
+					MetadataParameterTypeImpl ParameterCopy = &ParameterListCopyImpl->List[Count];
+
+					// Set parameter properties
+					ParameterCopy->InfoType = Parameter->InfoType;
+					ParameterCopy->ResourceType = Parameter->ResourceType;
+					ParameterCopy->Data.Index = Parameter->Data.Index;
+				}
+			}
+			else
+			{
+				MetadataStorageDeallocateParameterList(MetadataScopeGetStorage(Scope), ParameterListCopy);
+			}
+		}
+
+		return ParameterListCopy;
+	}
+
+	return METADATA_STORAGE_INDEX_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Get size of parameter list
+////////////////////////////////////////////////////////////
+MetadataParameterListCountType MetadataParameterListSize(MetadataScopeType Scope, MetadataParameterListType ParameterList)
+{
+	if (ParameterList != METADATA_STORAGE_INDEX_INVALID)
+	{
+		MetadataParameterListTypeImpl ParameterListImpl = MetadataStorageGetParameterList(MetadataScopeGetStorage(Scope), ParameterList);
+
+		if (ParameterListImpl)
+		{
+			return ParameterListImpl->Count;
+		}
+	}
+
+	return 0;
+}
+
+////////////////////////////////////////////////////////////
+/// Get the info type of specified parameter
+////////////////////////////////////////////////////////////
+MetadataParameterTypeInfo MetadataParameterListSignatureInfoType(MetadataScopeType Scope, MetadataParameterListType ParameterList, MetadataParameterType Parameter)
+{
+	if (ParameterList != METADATA_STORAGE_INDEX_INVALID)
+	{
+		MetadataParameterListTypeImpl ParameterListImpl = MetadataStorageGetParameterList(MetadataScopeGetStorage(Scope), ParameterList);
+
+		if (ParameterListImpl && Parameter < ParameterListImpl->Count)
+		{
+			MetadataParameterTypeImpl ParameterImpl = &ParameterListImpl->List[Parameter];
+
+			return ParameterImpl->InfoType;
+		}
+	}
+
+	return METADATA_PARAMETER_TYPE_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Get the resource type of specified parameter
+////////////////////////////////////////////////////////////
+MetadataStorageResourceType MetadataParameterListSignatureResourceType(MetadataScopeType Scope, MetadataParameterListType ParameterList, MetadataParameterType Parameter)
+{
+	if (ParameterList != METADATA_STORAGE_INDEX_INVALID)
+	{
+		MetadataParameterListTypeImpl ParameterListImpl = MetadataStorageGetParameterList(MetadataScopeGetStorage(Scope), ParameterList);
+
+		if (ParameterListImpl && Parameter < ParameterListImpl->Count)
+		{
+			MetadataParameterTypeImpl ParameterImpl = &ParameterListImpl->List[Parameter];
+
+			return ParameterImpl->ResourceType;
+		}
+	}
+
+	return METADATA_STORAGE_RESOURCE_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Get the index which parameter refers to
+////////////////////////////////////////////////////////////
+MetadataStorageIndexType MetadataParameterListGetParameterIndex(MetadataScopeType Scope, MetadataParameterListType ParameterList, MetadataParameterType Parameter)
+{
+	if (ParameterList != METADATA_STORAGE_INDEX_INVALID)
+	{
+		MetadataParameterListTypeImpl ParameterListImpl = MetadataStorageGetParameterList(MetadataScopeGetStorage(Scope), ParameterList);
+
+		if (ParameterListImpl && Parameter < ParameterListImpl->Count)
+		{
+			MetadataParameterTypeImpl ParameterImpl = &ParameterListImpl->List[Parameter];
+
+			return ParameterImpl->Data.Index;
+		}
+	}
+
+	return METADATA_STORAGE_INDEX_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Define a parameter as a builtin
+////////////////////////////////////////////////////////////
+bool MetadataParameterListDefine(MetadataScopeType Scope, MetadataParameterListType Signature, MetadataParameterType Parameter, MetadataParameterTypeInfo InfoType, MetadataStorageResourceType ResourceType)
+{
+	if (Signature != METADATA_STORAGE_INDEX_INVALID)
+	{
+		MetadataParameterListTypeImpl SignatureImpl = MetadataStorageGetParameterList(MetadataScopeGetStorage(Scope), Signature);
+
+		if (SignatureImpl && Parameter < SignatureImpl->Count)
+		{
+			MetadataParameterTypeImpl ParameterImpl = &SignatureImpl->List[Parameter];
+
+			// Set parameter properties
+			ParameterImpl->InfoType = InfoType;
+			ParameterImpl->ResourceType = ResourceType;
+			ParameterImpl->Data.Index = METADATA_STORAGE_INDEX_INVALID;
+
+			return true;
+		}
+	}
+
+	return false;
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy a parameter (slot is not removed from list)
+////////////////////////////////////////////////////////////
+bool MetadataParameterListUndefine(MetadataScopeType Scope, MetadataParameterListType Signature, MetadataParameterType Parameter)
+{
+	if (Signature != METADATA_STORAGE_INDEX_INVALID)
+	{
+		MetadataParameterListTypeImpl SignatureImpl = MetadataStorageGetParameterList(MetadataScopeGetStorage(Scope), Signature);
+
+		if (SignatureImpl && Parameter < SignatureImpl->Count)
+		{
+			MetadataParameterTypeImpl ParameterImpl = &SignatureImpl->List[Parameter];
+
+			// Reset parameter properties
+			ParameterImpl->InfoType = METADATA_PARAMETER_TYPE_INVALID;
+			ParameterImpl->ResourceType = METADATA_STORAGE_RESOURCE_INVALID;
+			ParameterImpl->Data.Index = METADATA_STORAGE_INDEX_INVALID;
+
+			return true;
+		}
+	}
+
+	return false;
+}
+
+////////////////////////////////////////////////////////////
+/// Creates a signature
+////////////////////////////////////////////////////////////
+MetadataParameterListType MetadataParameterListBuildSignature(MetadataScopeType Scope, MetadataParameterListCountType Count, MetadataParameterSignatureType * ParameterSignatureList)
+{
+	if (ParameterSignatureList && Count > 0)
+	{
+		// Calculate size
+		MetadataStorageDataSize Size = OffsetOf(struct MetadataParameterListType, List) + (sizeof(struct MetadataParameterType) * Count);
+
+		// Allocate memory for parameter list
+		MetadataParameterListType Signature = MetadataStorageAllocateParameterList(MetadataScopeGetStorage(Scope), Size);
+
+		if (Signature != METADATA_STORAGE_INDEX_INVALID)
+		{
+			MetadataParameterListTypeImpl SignatureImpl = MetadataStorageGetParameterList(MetadataScopeGetStorage(Scope), Signature);
+
+			if (SignatureImpl)
+			{
+				// Set properties
+				SignatureImpl->Count = Count;
+
+				// Initialize parameter slots
+				for (Count = 0; Count < SignatureImpl->Count; ++Count)
+				{
+					// Define parameter properties
+					if (!MetadataParameterListDefine(Scope, Signature, Count, ParameterSignatureList[Count].InfoType, ParameterSignatureList[Count].ResourceType))
+					{
+						// Deallocate resource on error
+						MetadataStorageDeallocateParameterList(MetadataScopeGetStorage(Scope), Signature);
+
+						return METADATA_STORAGE_INDEX_INVALID;
+					}
+				}
+			}
+			else
+			{
+				MetadataStorageDeallocateParameterList(MetadataScopeGetStorage(Scope), Signature);
+			}
+		}
+
+		return Signature;
+	}
+
+	return METADATA_STORAGE_INDEX_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Copy a parameter list filled by given parameters
+////////////////////////////////////////////////////////////
+MetadataParameterListType MetadataParameterListGenerate(MetadataScopeType Scope, MetadataParameterListType Signature, va_list ResourceIndexList)
+{
+	if (Signature != METADATA_STORAGE_INDEX_INVALID)
+	{
+		// Copy signature to a new parameter list
+		MetadataParameterListType ParameterList = MetadataParameterListCopy(Scope, Signature);
+
+		if (ParameterList != METADATA_STORAGE_INDEX_INVALID)
+		{
+			MetadataParameterListTypeImpl ParameterListImpl = MetadataStorageGetParameterList(MetadataScopeGetStorage(Scope), ParameterList);
+
+			if (ParameterListImpl)
+			{
+				MetadataParameterListCountType Count;
+
+				for (Count = 0; Count < ParameterListImpl->Count; ++Count)
+				{
+					MetadataParameterTypeImpl Parameter = &ParameterListImpl->List[Count];
+
+					MetadataStorageIndexType Index = METADATA_STORAGE_INDEX_INVALID;
+
+					if (Parameter->InfoType == METADATA_PARAMETER_TYPE_NULL)
+					{
+						// Invalid index
+						Index = METADATA_STORAGE_INDEX_INVALID;
+					}
+					else if (Parameter->InfoType == METADATA_PARAMETER_TYPE_BY_VALUE)
+					{
+						// Copy whole resource
+						Index = MetadataCopyResource(Scope, Parameter->ResourceType, va_arg(ResourceIndexList, MetadataStorageIndexType));
+					}
+					else if (Parameter->InfoType == METADATA_PARAMETER_TYPE_BY_REFERENCE)
+					{
+						// Copy the reference
+						Index = va_arg(ResourceIndexList, MetadataStorageIndexType);
+					}
+
+					Parameter->Data.Index = Index;
+				}
+			}
+			else
+			{
+				MetadataStorageDeallocateParameterList(MetadataScopeGetStorage(Scope), ParameterList);
+			}
+		}
+
+		return ParameterList;
+	}
+
+	return METADATA_STORAGE_INDEX_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy a parameter list
+////////////////////////////////////////////////////////////
+void MetadataParameterListDestroy(MetadataScopeType Scope, MetadataParameterListType ParameterList)
+{
+	MetadataParameterListTypeImpl ParameterListImpl = MetadataStorageGetParameterList(MetadataScopeGetStorage(Scope), ParameterList);
+
+	if (ParameterListImpl)
+	{
+		MetadataParameterListCountType Count;
+
+		// Set parameter slots to null
+		for (Count = 0; Count < ParameterListImpl->Count; ++Count)
+		{
+			MetadataParameterTypeImpl Parameter = &ParameterListImpl->List[Count];
+
+			// Set parameter properties
+			Parameter->InfoType = METADATA_PARAMETER_TYPE_INVALID;
+			Parameter->ResourceType = METADATA_STORAGE_RESOURCE_INVALID;
+			Parameter->Data.Index = METADATA_STORAGE_INDEX_INVALID;
+		}
+
+		// Reset counter
+		ParameterListImpl->Count = 0;
+	}
+
+	MetadataStorageDeallocateParameterList(MetadataScopeGetStorage(Scope), ParameterList);
+}

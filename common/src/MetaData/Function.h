@@ -47,7 +47,22 @@ typedef struct MetadataFunctionType *	MetadataFunctionTypeImpl;
 ////////////////////////////////////////////////////////////
 /// Create a function
 ////////////////////////////////////////////////////////////
-MetadataFunctionType MetadataFunctionCreate(MetadataScopeType Scope, MetadataFunctionNameType Name, MetadataParameterListType ParameterList);
+MetadataFunctionType MetadataFunctionCreate(MetadataScopeType Scope, MetadataParameterListType Signature);
+
+////////////////////////////////////////////////////////////
+/// Bind a function
+////////////////////////////////////////////////////////////
+MetadataFunctionType MetadataFunctionBind(MetadataScopeType Scope, MetadataParameterListType Signature, void * Function);
+
+////////////////////////////////////////////////////////////
+/// Copy a function
+////////////////////////////////////////////////////////////
+MetadataFunctionType MetadataFunctionCopy(MetadataScopeType Scope, MetadataFunctionType Function);
+
+////////////////////////////////////////////////////////////
+/// Get signature of a function
+////////////////////////////////////////////////////////////
+MetadataParameterListType MetadataFunctionGetSignature(MetadataScopeType Scope, MetadataFunctionType Function);
 
 ////////////////////////////////////////////////////////////
 /// Get parameter list of a function
@@ -55,19 +70,9 @@ MetadataFunctionType MetadataFunctionCreate(MetadataScopeType Scope, MetadataFun
 MetadataParameterListType MetadataFunctionGetParameterList(MetadataScopeType Scope, MetadataFunctionType Function);
 
 ////////////////////////////////////////////////////////////
-/// Execute a function by index
+/// Execute a function dynamically
 ////////////////////////////////////////////////////////////
-void MetadataFunctionExecute(MetadataScopeType Scope, MetadataFunctionType Function);
-
-////////////////////////////////////////////////////////////
-/// Execute a function by name
-////////////////////////////////////////////////////////////
-void MetadataFunctionExecuteName(MetadataScopeType Scope, MetadataFunctionNameType Name);
-
-////////////////////////////////////////////////////////////
-/// Destroy a function
-////////////////////////////////////////////////////////////
-void MetadataFunctionDestroy(MetadataScopeType Scope, MetadataFunctionType Function);
+void MetadataFunctionExecute(MetadataScopeType Scope, MetadataFunctionType Function, ...);
 
 ////////////////////////////////////////////////////////////
 /// Reference a function
@@ -75,8 +80,18 @@ void MetadataFunctionDestroy(MetadataScopeType Scope, MetadataFunctionType Funct
 void MetadataFunctionReference(MetadataScopeType Scope, MetadataFunctionType Function);
 
 ////////////////////////////////////////////////////////////
+/// Check if function is referenced
+////////////////////////////////////////////////////////////
+bool MetadataFunctionIsReferenced(MetadataScopeType Scope, MetadataFunctionType Function);
+
+////////////////////////////////////////////////////////////
 /// Dereference a function
 ////////////////////////////////////////////////////////////
 void MetadataFunctionDereference(MetadataScopeType Scope, MetadataFunctionType Function);
+
+////////////////////////////////////////////////////////////
+/// Destroy a function
+////////////////////////////////////////////////////////////
+void MetadataFunctionDestroy(MetadataScopeType Scope, MetadataFunctionType Function);
 
 #endif // METADATA_FUNCTION_H

@@ -76,10 +76,18 @@
     <ClInclude Include="..\..\src\Debug.h" />
     <ClInclude Include="..\..\src\Platform.h" />
     <ClInclude Include="..\..\src\Preprocessor\Arguments.h" />
+    <ClInclude Include="..\..\src\Preprocessor\Bit.h" />
     <ClInclude Include="..\..\src\Preprocessor\Boolean.h" />
+    <ClInclude Include="..\..\src\Preprocessor\Comma.h" />
+    <ClInclude Include="..\..\src\Preprocessor\Comparison.h" />
+    <ClInclude Include="..\..\src\Preprocessor\Complement.h" />
     <ClInclude Include="..\..\src\Preprocessor\Concatenation.h" />
+    <ClInclude Include="..\..\src\Preprocessor\Detection.h" />
+    <ClInclude Include="..\..\src\Preprocessor\Empty.h" />
     <ClInclude Include="..\..\src\Preprocessor\For.h" />
     <ClInclude Include="..\..\src\Preprocessor\General.h" />
+    <ClInclude Include="..\..\src\Preprocessor\If.h" />
+    <ClInclude Include="..\..\src\Preprocessor\Recursion.h" />
     <ClInclude Include="..\..\src\Preprocessor\Stringify.h" />
     <ClInclude Include="..\..\src\Types.h" />
   </ItemGroup>
