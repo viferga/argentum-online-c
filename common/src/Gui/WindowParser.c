@@ -302,8 +302,7 @@ static bool GuiParserValue(char * Value, uint32 Length)
 	{
 		case GUI_PARAMETER_NAME :
 		{
-			strncpy(ParserWidget->Name, Value, Length);
-
+			strncpy(ParserWidget->Name, Value, Length + 1);
 			break;
 		}
 
