@@ -113,7 +113,7 @@ bool ApplicationInitialize()
         WindowShowMouseCursor(false);
     #endif
 
-	DeviceUseVerticalSync(false); // ConfigGet()->Vsync
+	DeviceUseVerticalSync(DeviceGet(), false); // ConfigGet()->Vsync
 
 	// Initialize Fonts
 	FontInitialize();
@@ -237,7 +237,7 @@ void ApplicationRun()
 	do
 	{
 		// Clear device scene
-		DeviceClear(true, false);
+		DeviceClear(DeviceGet(), true, false);
 
 		// Get the application status
 		ApplicationGetStatus(&StatusController);
@@ -247,53 +247,65 @@ void ApplicationRun()
 		{
 			case APPLICATION_INTRO :
 			{
-				DeviceBegin();
-					DeviceSetState(DEVICE_RENDERING_2D);
+				// Set orthogonal projection
+				DeviceSetMatrixOrthogonal(DeviceGet());
+
+				DeviceBegin(DeviceGet());
+					DeviceSetState(DeviceGet(), DEVICE_RENDERING_2D);
 
 					// Show intro
 					// IntroShow();
 
-				DeviceEnd();
+				DeviceEnd(DeviceGet());
 
 				break;
 			}
 
 			case APPLICATION_RUN :
 			{
-				DeviceBegin();
-					DeviceSetState(DEVICE_RENDERING_3D);
+				// Set orthogonal projection
+				DeviceSetMatrixOrthogonal(DeviceGet());
+
+				DeviceBegin(DeviceGet());
+					DeviceSetState(DeviceGet(), DEVICE_RENDERING_2D);
 
 					// Render editor main menu
 					MainMenuRender();
 
 					// ...
 
-				DeviceEnd();
+				DeviceEnd(DeviceGet());
 
 				break;
 			}
 
 			case APPLICATION_TEST :
 			{
-				DeviceBegin();
-					DeviceSetState(DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
+				// Set orthogonal projection
+				DeviceSetMatrixOrthogonal(DeviceGet());
+
+				DeviceBegin(DeviceGet());
+					DeviceSetState(DeviceGet(), DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
 
 					// Render GUI Test
 					// GuiTestRender();
 
-				DeviceEnd();
+				DeviceEnd(DeviceGet());
 
 				break;
 			}
 		}
 
-		DeviceBegin();
-			DeviceSetState(DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
+		// Set orthogonal projection
+		DeviceSetMatrixOrthogonal(DeviceGet());
+
+		DeviceBegin(DeviceGet());
+			DeviceSetState(DeviceGet(), DEVICE_RENDERING_2D | DEVICE_RENDERING_ALPHA);
 
 			// Render GUI
 			GuiRender();
 
-		DeviceEnd();
+		DeviceEnd(DeviceGet());
 
 		// Display on window handle
 		WindowDisplay();
@@ -328,7 +340,7 @@ bool ApplicationDestroy()
 	TextureManagerDestroy();
 
 	// Destroy graphical device
-	DeviceDestroy();
+	DeviceDestroy(DeviceGet());
 
 	// Destroy Sound Buffer
 	SoundBufferDestroy();
