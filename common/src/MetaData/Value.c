@@ -161,6 +161,36 @@ MetadataValueType MetadataValueBind(MetadataScopeType Scope, MetadataType Type, 
 }
 
 ////////////////////////////////////////////////////////////
+/// Create an abstract value
+////////////////////////////////////////////////////////////
+MetadataValueType MetadataValueSignature(MetadataScopeType Scope, MetadataType Type, MetadataValueCountType Count)
+{
+	// Allocate memory for value
+	MetadataValueType Value = MetadataStorageAllocateValue(MetadataScopeGetStorage(Scope), sizeof(struct MetadataValueType));
+
+	if (Value != METADATA_STORAGE_INDEX_INVALID)
+	{
+		MetadataValueTypeImpl ValueImpl = MetadataStorageGetValue(MetadataScopeGetStorage(Scope), Value);
+
+		if (ValueImpl)
+		{
+			ValueImpl->Index = Value;
+			ValueImpl->Type = Type;
+			ValueImpl->Count = Count;
+			ValueImpl->DataSize = 0;
+			ValueImpl->RefCount = 0;
+			ValueImpl->Data = NULL;
+		}
+		else
+		{
+			MetadataStorageDeallocateValue(MetadataScopeGetStorage(Scope), Value);
+		}
+	}
+
+	return Value;
+}
+
+////////////////////////////////////////////////////////////
 /// Check if it is a valid value
 ////////////////////////////////////////////////////////////
 bool MetadataValueValid(MetadataScopeType Scope, MetadataValueType Value)
@@ -177,7 +207,27 @@ bool MetadataValueAbstract(MetadataScopeType Scope, MetadataValueType Value)
 {
 	MetadataValueTypeImpl ValueImpl = MetadataStorageGetValue(MetadataScopeGetStorage(Scope), Value);
 
-	return (ValueImpl != NULL && ValueImpl->Type != METADATA_TYPE_ID_INVALID && ValueImpl->Count == 0);
+	return (ValueImpl != NULL && ValueImpl->Type != METADATA_TYPE_ID_INVALID && (ValueImpl->Data == NULL && ValueImpl->DataSize == 0));
+}
+
+////////////////////////////////////////////////////////////
+/// Check if a value is an abstract builtin type
+////////////////////////////////////////////////////////////
+bool MetadataValueAbstractBuiltin(MetadataScopeType Scope, MetadataValueType Value)
+{
+	MetadataValueTypeImpl ValueImpl = MetadataStorageGetValue(MetadataScopeGetStorage(Scope), Value);
+
+	return (ValueImpl != NULL && ValueImpl->Type != METADATA_TYPE_ID_INVALID && ValueImpl->Count == 1 && (ValueImpl->Data == NULL && ValueImpl->DataSize == 0));
+}
+
+////////////////////////////////////////////////////////////
+/// Check if a value is an abstract array
+////////////////////////////////////////////////////////////
+bool MetadataValueAbstractArray(MetadataScopeType Scope, MetadataValueType Value)
+{
+	MetadataValueTypeImpl ValueImpl = MetadataStorageGetValue(MetadataScopeGetStorage(Scope), Value);
+
+	return (ValueImpl != NULL && ValueImpl->Type != METADATA_TYPE_ID_INVALID && ValueImpl->Count > 1 && (ValueImpl->Data == NULL && ValueImpl->DataSize == 0));
 }
 
 ////////////////////////////////////////////////////////////
@@ -187,7 +237,7 @@ bool MetadataValueInstanced(MetadataScopeType Scope, MetadataValueType Value)
 {
 	MetadataValueTypeImpl ValueImpl = MetadataStorageGetValue(MetadataScopeGetStorage(Scope), Value);
 
-	return (ValueImpl != NULL && ValueImpl->Type != METADATA_TYPE_ID_INVALID && ValueImpl->Count > 0);
+	return (ValueImpl != NULL && ValueImpl->Type != METADATA_TYPE_ID_INVALID && ValueImpl->Count > 0 && (ValueImpl->Data != NULL && ValueImpl->DataSize > 0));
 }
 
 ////////////////////////////////////////////////////////////
@@ -197,7 +247,7 @@ bool MetadataValueBuiltin(MetadataScopeType Scope, MetadataValueType Value)
 {
 	MetadataValueTypeImpl ValueImpl = MetadataStorageGetValue(MetadataScopeGetStorage(Scope), Value);
 
-	return (ValueImpl != NULL && ValueImpl->Type != METADATA_TYPE_ID_INVALID && ValueImpl->Count == 1);
+	return (ValueImpl != NULL && ValueImpl->Type != METADATA_TYPE_ID_INVALID && ValueImpl->Count == 1 && (ValueImpl->Data != NULL && ValueImpl->DataSize > 0));
 }
 
 ////////////////////////////////////////////////////////////
@@ -207,7 +257,7 @@ bool MetadataValueArray(MetadataScopeType Scope, MetadataValueType Value)
 {
 	MetadataValueTypeImpl ValueImpl = MetadataStorageGetValue(MetadataScopeGetStorage(Scope), Value);
 
-	return (ValueImpl != NULL && ValueImpl->Type != METADATA_TYPE_ID_INVALID && ValueImpl->Count > 1);
+	return (ValueImpl != NULL && ValueImpl->Type != METADATA_TYPE_ID_INVALID && ValueImpl->Count > 1 && (ValueImpl->Data != NULL && ValueImpl->DataSize > 0));
 }
 
 ////////////////////////////////////////////////////////////

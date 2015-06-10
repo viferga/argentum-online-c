@@ -73,7 +73,7 @@ typedef struct MetadataParameterListType
 ////////////////////////////////////////////////////////////
 MetadataParameterListType MetadataParameterListCreate(MetadataScopeType Scope, MetadataParameterListCountType Count)
 {
-	if (Count > 0)
+	if (Count > 0 && Count < METADATA_PARAMETER_LIST_LENGTH)
 	{
 		// Calculate size
 		MetadataStorageDataSize Size = OffsetOf(struct MetadataParameterListType, List) + (sizeof(struct MetadataParameterType) * Count);
@@ -298,7 +298,7 @@ bool MetadataParameterListUndefine(MetadataScopeType Scope, MetadataParameterLis
 ////////////////////////////////////////////////////////////
 MetadataParameterListType MetadataParameterListBuildSignature(MetadataScopeType Scope, MetadataParameterListCountType Count, MetadataParameterSignatureType * ParameterSignatureList)
 {
-	if (ParameterSignatureList && Count > 0)
+	if (ParameterSignatureList && (Count > 0 && Count < METADATA_PARAMETER_LIST_LENGTH))
 	{
 		// Calculate size
 		MetadataStorageDataSize Size = OffsetOf(struct MetadataParameterListType, List) + (sizeof(struct MetadataParameterType) * Count);
@@ -343,7 +343,7 @@ MetadataParameterListType MetadataParameterListBuildSignature(MetadataScopeType 
 ////////////////////////////////////////////////////////////
 /// Copy a parameter list filled by given parameters
 ////////////////////////////////////////////////////////////
-MetadataParameterListType MetadataParameterListGenerate(MetadataScopeType Scope, MetadataParameterListType Signature, va_list ResourceIndexList)
+MetadataParameterListType MetadataParameterListGenerate(MetadataScopeType Scope, MetadataParameterListType Signature, MetadataStorageIndexType * ResourceIndexList)
 {
 	if (Signature != METADATA_STORAGE_INDEX_INVALID)
 	{
@@ -372,12 +372,12 @@ MetadataParameterListType MetadataParameterListGenerate(MetadataScopeType Scope,
 					else if (Parameter->InfoType == METADATA_PARAMETER_TYPE_BY_VALUE)
 					{
 						// Copy whole resource
-						Index = MetadataCopyResource(Scope, Parameter->ResourceType, va_arg(ResourceIndexList, MetadataStorageIndexType));
+						Index = MetadataCopyResource(Scope, Parameter->ResourceType, ResourceIndexList[Count]);
 					}
 					else if (Parameter->InfoType == METADATA_PARAMETER_TYPE_BY_REFERENCE)
 					{
 						// Copy the reference
-						Index = va_arg(ResourceIndexList, MetadataStorageIndexType);
+						Index = ResourceIndexList[Count];
 					}
 
 					Parameter->Data.Index = Index;

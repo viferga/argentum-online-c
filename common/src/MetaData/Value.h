@@ -56,6 +56,11 @@ MetadataValueType MetadataValueCreate(MetadataScopeType Scope, MetadataType Type
 MetadataValueType MetadataValueBind(MetadataScopeType Scope, MetadataType Type, MetadataValueCountType Count, void * Data);
 
 ////////////////////////////////////////////////////////////
+/// Create an abstract value
+////////////////////////////////////////////////////////////
+MetadataValueType MetadataValueSignature(MetadataScopeType Scope, MetadataType Type, MetadataValueCountType Count);
+
+////////////////////////////////////////////////////////////
 /// Copy a value
 ////////////////////////////////////////////////////////////
 MetadataValueType MetadataValueCopy(MetadataScopeType Scope, MetadataValueType Value);
@@ -69,6 +74,16 @@ bool MetadataValueValid(MetadataScopeType Scope, MetadataValueType Value);
 /// Check if it is an abstract value
 ////////////////////////////////////////////////////////////
 bool MetadataValueAbstract(MetadataScopeType Scope, MetadataValueType Value);
+
+////////////////////////////////////////////////////////////
+/// Check if a value is an abstract builtin type
+////////////////////////////////////////////////////////////
+bool MetadataValueAbstractBuiltin(MetadataScopeType Scope, MetadataValueType Value);
+
+////////////////////////////////////////////////////////////
+/// Check if a value is an abstract array
+////////////////////////////////////////////////////////////
+bool MetadataValueAbstractArray(MetadataScopeType Scope, MetadataValueType Value);
 
 ////////////////////////////////////////////////////////////
 /// Check if a value is instanced

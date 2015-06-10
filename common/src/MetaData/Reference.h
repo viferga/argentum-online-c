@@ -61,7 +61,12 @@ typedef struct MetadataReferenceType *	MetadataReferenceTypeImpl;
 ////////////////////////////////////////////////////////////
 /// Create a reference
 ////////////////////////////////////////////////////////////
-MetadataReferenceType MetadataReferenceCreate(MetadataScopeType Scope, MetadataStorageIndexType Index, MetadataReferenceTypeInfo Type);
+MetadataReferenceType MetadataReferenceCreate(MetadataScopeType Scope, MetadataReferenceTypeInfo Type, MetadataStorageIndexType Index);
+
+////////////////////////////////////////////////////////////
+/// Create a reference signature
+////////////////////////////////////////////////////////////
+MetadataReferenceType MetadataReferenceSignature(MetadataScopeType Scope, MetadataReferenceTypeInfo Type);
 
 ////////////////////////////////////////////////////////////
 /// Copy a reference

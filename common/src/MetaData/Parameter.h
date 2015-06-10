@@ -32,20 +32,20 @@
 #include <MetaData/Storage.h>
 #include <MetaData/Scope.h>
 
-#include <stdarg.h> // va_args
-
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
+#define METADATA_PARAMETER_LIST_LENGTH		0x20
+
 enum MetadataParameterTypeInfo
 {
-	METADATA_PARAMETER_TYPE_NULL				= 0x00,							///< Performs no operation
-	METADATA_PARAMETER_TYPE_BY_VALUE			= 0x01,							///< Copy the resource in a new instance
-	METADATA_PARAMETER_TYPE_BY_REFERENCE		= 0x02,							///< Copy the resource index (the reference)
+	METADATA_PARAMETER_TYPE_NULL			= 0x00,								///< Performs no operation
+	METADATA_PARAMETER_TYPE_BY_VALUE		= 0x01,								///< Copy the resource in a new instance
+	METADATA_PARAMETER_TYPE_BY_REFERENCE	= 0x02,								///< Copy the resource index (the reference)
 
 	METADATA_PARAMETER_TYPE_SIZE,
 
-	METADATA_PARAMETER_TYPE_INVALID				= 0xFFFFFFFFUL
+	METADATA_PARAMETER_TYPE_INVALID			= 0xFFFFFFFFUL
 };
 
 typedef uint32								MetadataParameterType;				///< Index refering to implicit array of parameter list
@@ -61,8 +61,9 @@ typedef MetadataStorageIndexType			MetadataParameterListType;			///< Parameter l
 ////////////////////////////////////////////////////////////
 typedef struct MetadataParameterSignatureType
 {
-	MetadataParameterTypeInfo	InfoType;
-	MetadataStorageResourceType	ResourceType;
+	MetadataParameterTypeInfo				InfoType;							///< Mode in which parameter is by-passed
+	MetadataStorageResourceType				ResourceType;						///< Type of signature's data
+	MetadataStorageIndexType				Signature;							///< Resource signature
 
 } MetadataParameterSignatureType;
 
@@ -130,7 +131,7 @@ MetadataParameterListType MetadataParameterListBuildSignature(MetadataScopeType 
 ////////////////////////////////////////////////////////////
 /// Copy a parameter list filled by given parameters
 ////////////////////////////////////////////////////////////
-MetadataParameterListType MetadataParameterListGenerate(MetadataScopeType Scope, MetadataParameterListType Signature, va_list ResourceIndexList);
+MetadataParameterListType MetadataParameterListGenerate(MetadataScopeType Scope, MetadataParameterListType Signature, MetadataStorageIndexType * ResourceIndexList);
 
 ////////////////////////////////////////////////////////////
 /// Destroy a parameter list

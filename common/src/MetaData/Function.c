@@ -27,12 +27,57 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <MetaData/Function.h>
+#include <MetaData/Parameter.h>
+#include <MetaData/Reference.h>
+
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
+typedef struct MetadataFunctionType
+{
+	MetadataStorageIndexType	Index;		///< Reference to itself
+	MetadataParameterListType	Signature;	///< Signature of function
+	MetadataReferenceCountType	RefCount;	///< References to function
+
+} * MetadataFunctionTypeImpl;
+
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
-// ..
+////////////////////////////////////////////////////////////
+/// Create a serial function
+////////////////////////////////////////////////////////////
+MetadataFunctionType MetadataFunctionCreate(MetadataScopeType Scope, MetadataParameterListType Signature)
+{
+	if (Signature != METADATA_STORAGE_INDEX_INVALID)
+	{
+		// Allocate memory for function
+		MetadataFunctionType Function = MetadataStorageAllocateFunction(MetadataScopeGetStorage(Scope), sizeof(struct MetadataFunctionType));
+
+		if (Function != METADATA_STORAGE_INDEX_INVALID)
+		{
+			MetadataFunctionTypeImpl FunctionImpl = MetadataStorageGetFunction(MetadataScopeGetStorage(Scope), Function);
+
+			if (FunctionImpl)
+			{
+				// Set properties
+				FunctionImpl->Index = Function;
+				FunctionImpl->RefCount = 0;
+				FunctionImpl->Signature = Signature;
+			}
+			else
+			{
+				MetadataStorageDeallocateFunction(MetadataScopeGetStorage(Scope), Function);
+			}
+		}
+
+		return Function;
+	}
+
+	return METADATA_STORAGE_INDEX_INVALID;
+}
 
 
 ////////////////////////////////////////////////////////////
@@ -43,13 +88,17 @@ MetadataFunctionType MetadataFunctionCopy(MetadataScopeType Scope, MetadataFunct
 
 }
 
-
 ////////////////////////////////////////////////////////////
 /// Reference a function
 ////////////////////////////////////////////////////////////
 void MetadataFunctionReference(MetadataScopeType Scope, MetadataFunctionType Function)
 {
+	MetadataFunctionTypeImpl FunctionImpl = MetadataStorageGetFunction(MetadataScopeGetStorage(Scope), Function);
 
+	if (FunctionImpl)
+	{
+		++FunctionImpl->RefCount;
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -57,6 +106,13 @@ void MetadataFunctionReference(MetadataScopeType Scope, MetadataFunctionType Fun
 ////////////////////////////////////////////////////////////
 bool MetadataFunctionIsReferenced(MetadataScopeType Scope, MetadataFunctionType Function)
 {
+	MetadataFunctionTypeImpl FunctionImpl = MetadataStorageGetFunction(MetadataScopeGetStorage(Scope), Function);
+
+	if (FunctionImpl)
+	{
+		return (FunctionImpl->RefCount > 0);
+	}
+
 	return false;
 }
 
@@ -65,5 +121,28 @@ bool MetadataFunctionIsReferenced(MetadataScopeType Scope, MetadataFunctionType 
 ////////////////////////////////////////////////////////////
 void MetadataFunctionDereference(MetadataScopeType Scope, MetadataFunctionType Function)
 {
+	MetadataFunctionTypeImpl FunctionImpl = MetadataStorageGetFunction(MetadataScopeGetStorage(Scope), Function);
 
+	if (FunctionImpl)
+	{
+		--FunctionImpl->RefCount;
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy a function
+////////////////////////////////////////////////////////////
+void MetadataFunctionDestroy(MetadataScopeType Scope, MetadataFunctionType Function)
+{
+	MetadataFunctionTypeImpl FunctionImpl = MetadataStorageGetFunction(MetadataScopeGetStorage(Scope), Function);
+
+	if (FunctionImpl)
+	{
+		// Set properties
+		FunctionImpl->Index = METADATA_STORAGE_INDEX_INVALID;
+		FunctionImpl->RefCount = 0;
+		FunctionImpl->Signature = METADATA_STORAGE_INDEX_INVALID;
+	}
+
+	MetadataStorageDeallocateFunction(MetadataScopeGetStorage(Scope), Function);
 }

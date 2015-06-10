@@ -69,8 +69,8 @@ static const ReferenceCountDecrementFunc ReferenceCountDecrement[METADATA_REFERE
 ////////////////////////////////////////////////////////////
 typedef struct MetadataReferenceType
 {
-	MetadataStorageIndexType		Index;		///< Index referencing to the data
-	MetadataReferenceCountType		RefCount;	///< References to value
+	MetadataStorageIndexType		Index;		///< Index referencing to itself
+	MetadataReferenceCountType		RefCount;	///< References to this reference
 	MetadataReferenceTypeInfo		Type;		///< Internal type of reference
 
 	union
@@ -91,7 +91,7 @@ typedef struct MetadataReferenceType
 ////////////////////////////////////////////////////////////
 /// Create a serial reference
 ////////////////////////////////////////////////////////////
-MetadataReferenceType MetadataReferenceCreate(MetadataScopeType Scope, MetadataStorageIndexType Index, MetadataReferenceTypeInfo Type)
+MetadataReferenceType MetadataReferenceCreate(MetadataScopeType Scope, MetadataReferenceTypeInfo Type, MetadataStorageIndexType Index)
 {
 	// Allocate memory for reference
 	MetadataReferenceType Reference = MetadataStorageAllocateReference(MetadataScopeGetStorage(Scope), sizeof(struct MetadataReferenceType));
@@ -110,6 +110,35 @@ MetadataReferenceType MetadataReferenceCreate(MetadataScopeType Scope, MetadataS
 
 			// Increment reference
 			ReferenceCountIncrement[ReferenceImpl->Type](Scope, ReferenceImpl->Pointer.Index);
+		}
+		else
+		{
+			MetadataStorageDeallocateReference(MetadataScopeGetStorage(Scope), Reference);
+		}
+	}
+
+	return Reference;
+}
+
+////////////////////////////////////////////////////////////
+/// Create a serial reference signature
+////////////////////////////////////////////////////////////
+MetadataReferenceType MetadataReferenceSignature(MetadataScopeType Scope, MetadataReferenceTypeInfo Type)
+{
+	// Allocate memory for reference
+	MetadataReferenceType Reference = MetadataStorageAllocateReference(MetadataScopeGetStorage(Scope), sizeof(struct MetadataReferenceType));
+
+	if (Reference != METADATA_STORAGE_INDEX_INVALID)
+	{
+		MetadataReferenceTypeImpl ReferenceImpl = MetadataStorageGetReference(MetadataScopeGetStorage(Scope), Reference);
+
+		if (ReferenceImpl)
+		{
+			// Set properties
+			ReferenceImpl->Index = Reference;
+			ReferenceImpl->RefCount = 0;
+			ReferenceImpl->Type = Type;
+			ReferenceImpl->Pointer.Index = METADATA_STORAGE_INDEX_INVALID;
 		}
 		else
 		{

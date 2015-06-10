@@ -104,6 +104,30 @@ MetadataValueType MetadataManagerValueBind(MetadataValueNameType Name, MetadataT
 }
 
 ////////////////////////////////////////////////////////////
+/// Create a value signature in the manager
+////////////////////////////////////////////////////////////
+MetadataValueType MetadataManagerValueSignature(MetadataValueNameType Name, MetadataType Type, MetadataValueCountType Count)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+	// Bind the value
+	MetadataValueType Value = MetadataValueSignature(Scope, Type, Count);
+
+	// Register into scope
+	if (Value != METADATA_STORAGE_INDEX_INVALID)
+	{
+		if (MetadataScopeKeywordCreate(Scope, Name, Value, METADATA_STORAGE_RESOURCE_VALUE))
+		{
+			return Value;
+		}
+	}
+
+	return METADATA_STORAGE_INDEX_INVALID;
+}
+
+////////////////////////////////////////////////////////////
 /// Get a value from the manager by name
 ////////////////////////////////////////////////////////////
 MetadataValueType MetadataManagerValueGet(MetadataValueNameType Name)
@@ -146,6 +170,30 @@ bool MetadataManagerValueAbstract(MetadataValueType Value)
 	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
 
 	return MetadataValueAbstract(Scope, Value);
+}
+
+////////////////////////////////////////////////////////////
+/// Check if a value in the manager is an abstract builtin
+////////////////////////////////////////////////////////////
+bool MetadataManagerValueAbstractBuiltin(MetadataValueType Value)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+	return MetadataValueAbstractBuiltin(Scope, Value);
+}
+
+////////////////////////////////////////////////////////////
+/// Check if a value in the manager is an abstract array
+////////////////////////////////////////////////////////////
+bool MetadataManagerValueAbstractArray(MetadataValueType Value)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+	return MetadataValueAbstractArray(Scope, Value);
 }
 
 ////////////////////////////////////////////////////////////
@@ -333,14 +381,38 @@ void MetadataManagerValueDestroy(MetadataValueType Value)
 ////////////////////////////////////////////////////////////
 /// Create a reference in the metadata manager
 ////////////////////////////////////////////////////////////
-MetadataReferenceType MetadataManagerReferenceCreate(MetadataReferenceNameType Name, MetadataStorageIndexType Index, MetadataReferenceTypeInfo Type)
+MetadataReferenceType MetadataManagerReferenceCreate(MetadataReferenceNameType Name, MetadataReferenceTypeInfo Type, MetadataStorageIndexType Index)
 {
 	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
 
 	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
 
 	// Create the reference
-	MetadataReferenceType Reference = MetadataReferenceCreate(Scope, Index, Type);
+	MetadataReferenceType Reference = MetadataReferenceCreate(Scope, Type, Index);
+
+	// Register into scope
+	if (Reference != METADATA_STORAGE_INDEX_INVALID)
+	{
+		if (MetadataScopeKeywordCreate(Scope, Name, Reference, METADATA_STORAGE_RESOURCE_REFERENCE))
+		{
+			return Reference;
+		}
+	}
+
+	return METADATA_STORAGE_INDEX_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Create a reference signature in the metadata manager
+////////////////////////////////////////////////////////////
+MetadataReferenceType MetadataManagerReferenceSignature(MetadataReferenceNameType Name, MetadataReferenceTypeInfo Type)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+	// Create the reference
+	MetadataReferenceType Reference = MetadataReferenceSignature(Scope, Type);
 
 	// Register into scope
 	if (Reference != METADATA_STORAGE_INDEX_INVALID)
@@ -680,6 +752,8 @@ MetadataManagerType MetadataManagerGlobalInstance()
 		
 		TypeInit(ValueBindType, &MetadataManagerValueBind),
 
+		TypeInit(ValueSignatureType, &MetadataManagerValueSignature),
+
 		TypeInit(ValueCopy, NULL),
 
 		TypeInit(ValueGet, &MetadataManagerValueGet),
@@ -687,6 +761,10 @@ MetadataManagerType MetadataManagerGlobalInstance()
 		TypeInit(ValueValid, &MetadataManagerValueValid),
 		
 		TypeInit(ValueAbstract, &MetadataManagerValueAbstract),
+
+		TypeInit(ValueAbstractBuiltin, &MetadataManagerValueAbstractBuiltin),
+
+		TypeInit(ValueeAbstractArray, &MetadataManagerValueAbstractArray),
 		
 		TypeInit(ValueInstanced, &MetadataManagerValueInstanced),
 		
@@ -736,6 +814,8 @@ MetadataManagerType MetadataManagerGlobalInstance()
 
 		// Reference block
 		TypeInit(ReferenceCreate, &MetadataManagerReferenceCreate),
+
+		TypeInit(ReferenceSignature, &MetadataManagerReferenceSignature),
 
 		TypeInit(ReferenceCopy, NULL),
 

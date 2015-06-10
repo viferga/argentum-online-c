@@ -51,6 +51,9 @@
 #define ValueBind(Name, Type, Count, Data) \
 	ValueBindType(Name, MetadataTypeId(Type), Count, Data)
 
+#define ValueSignature(Name, Type, Count) \
+	ValueSignatureType(Name, MetadataTypeId(Type), Count)
+
 #define ObjectBindAttribute(Object, Type, TypeDecl, Member) \
 	ObjectBindAttributeOffset(Object, MetadataTypeId(Type), OffsetOf(TypeDecl, Member), PPREPROCESSOR_STRINGIFY(Member))
 
@@ -74,18 +77,30 @@ typedef struct MetadataManagerType
 
 	MetadataValueType (*ValueBindType)(MetadataValueNameType, MetadataType, MetadataValueCountType, void *);
 
-	MetadataValueType (*ValueCopy)(MetadataValueType);
+	MetadataValueType (*ValueSignatureType)(MetadataValueNameType, MetadataType, MetadataValueCountType);
+
+	MetadataValueType (*ValueCopy)(MetadataValueNameType);
 
 	MetadataValueType (*ValueGet)(MetadataValueNameType);
 	
 	bool (*ValueValid)(MetadataValueType);
+
 	bool (*ValueAbstract)(MetadataValueType);
+
+	bool (*ValueAbstractBuiltin)(MetadataValueType);
+
+	bool (*ValueAbstractArray)(MetadataValueType);
+
 	bool (*ValueInstanced)(MetadataValueType);
+
 	bool (*ValueBuiltin)(MetadataValueType);
+
 	bool (*ValueArray)(MetadataValueType);
 	
 	MetadataType (*ValueTypeOf)(MetadataValueType);
+
 	MetadataTypeSize (*ValueTypeSize)(MetadataValueType);
+
 	MetadataValueCountType (*ValueCount)(MetadataValueType);
 
 	#define MetadataDataModifierGetDecl(Type, Name, Id) \
@@ -123,9 +138,11 @@ typedef struct MetadataManagerType
 	void (*ValueDestroy)(MetadataValueType);
 
 	// Reference block
-	MetadataReferenceType (*ReferenceCreate)(MetadataReferenceNameType, MetadataStorageIndexType, MetadataReferenceTypeInfo);
+	MetadataReferenceType (*ReferenceCreate)(MetadataReferenceNameType, MetadataReferenceTypeInfo, MetadataStorageIndexType);
 
-	MetadataReferenceType (*ReferenceCopy)(MetadataReferenceType);
+	MetadataReferenceType (*ReferenceSignature)(MetadataReferenceNameType, MetadataReferenceTypeInfo);
+
+	MetadataReferenceType (*ReferenceCopy)(MetadataReferenceNameType);
 
 	void (*ReferenceSetPointer)(MetadataReferenceType, MetadataStorageIndexType);
 
@@ -138,13 +155,14 @@ typedef struct MetadataManagerType
 	void (*ReferenceDestroy)(MetadataReferenceType);
 
 	// Parameter block
+	// MetadataParameterListType (*ParameterListCreate)(
 
 	// Function block
 	MetadataFunctionType (*FunctionCreate)(MetadataFunctionNameType, MetadataParameterListType);
 	
 	MetadataFunctionType (*FunctionBind)(MetadataFunctionNameType, MetadataParameterListType, void *);
 	
-	MetadataParameterListType(*FunctionGetSignature)(MetadataFunctionType);
+	MetadataParameterListType (*FunctionGetSignature)(MetadataFunctionType);
 
 	MetadataParameterListType (*FunctionGetParameterList)(MetadataFunctionType);
 
