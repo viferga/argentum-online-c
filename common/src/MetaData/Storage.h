@@ -34,28 +34,30 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define METADATA_STORAGE_INDEX_INVALID		SET_HASH_INVALID
-#define METADATA_STORAGE_GLOBAL_NAME		"metadata_storage_global"
+#define METADATA_STORAGE_INDEX_INVALID			SET_HASH_INVALID
+#define METADATA_STORAGE_GLOBAL_NAME			"metadata_storage_global"
 
 enum MetadataStorageResourceInfo
 {
-	METADATA_STORAGE_RESOURCE_VALUE			= 0x00,
-	METADATA_STORAGE_RESOURCE_REFERENCE		= 0x01,
-	METADATA_STORAGE_RESOURCE_PARAMETER		= 0x02,
-	METADATA_STORAGE_RESOURCE_FUNCTION		= 0x03,
-	METADATA_STORAGE_RESOURCE_OBJECT		= 0x04,
-	METADATA_STORAGE_RESOURCE_SIZE			= 0x05,
+	METADATA_STORAGE_RESOURCE_VALUE				= 0x00,
+	METADATA_STORAGE_RESOURCE_REFERENCE			= 0x01,
+	METADATA_STORAGE_RESOURCE_PARAMETER_LIST	= 0x02,
+	METADATA_STORAGE_RESOURCE_FUNCTION			= 0x03,
+	METADATA_STORAGE_RESOURCE_OBJECT			= 0x04,
 
-	METADATA_STORAGE_RESOURCE_INVALID
+	METADATA_STORAGE_RESOURCE_SIZE,
+
+	METADATA_STORAGE_RESOURCE_INVALID			= 0xFFFFFFFFUL
 };
 
 ////////////////////////////////////////////////////////////
 // Type definitions
 ////////////////////////////////////////////////////////////
-typedef uinteger						MetadataStorageResourceType;
-typedef struct MetadataStorageType *	MetadataStorageType;
-typedef SetHashType						MetadataStorageIndexType;
-typedef uint32							MetadataStorageDataSize;
+typedef uint32									MetadataStorageResourceType;
+typedef struct MetadataStorageType *			MetadataStorageType;
+typedef SetHashType								MetadataStorageIndexType;
+typedef uint32									MetadataStorageDataSize;
+typedef char *									MetadataStorageName;
 
 ////////////////////////////////////////////////////////////
 // Macros
@@ -70,8 +72,8 @@ typedef uint32							MetadataStorageDataSize;
 #define MetadataStorageAllocateReference(Storage, Size) \
 	MetadataStorageAllocateResource(Storage, METADATA_STORAGE_RESOURCE_REFERENCE, Size)
 
-#define MetadataStorageAllocateParameter(Storage, Size) \
-	MetadataStorageAllocateResource(Storage, METADATA_STORAGE_RESOURCE_PARAMETER, Size)
+#define MetadataStorageAllocateParameterList(Storage, Size) \
+	MetadataStorageAllocateResource(Storage, METADATA_STORAGE_RESOURCE_PARAMETER_LIST, Size)
 
 #define MetadataStorageAllocateFunction(Storage, Size) \
 	MetadataStorageAllocateResource(Storage, METADATA_STORAGE_RESOURCE_FUNCTION, Size)
@@ -91,8 +93,8 @@ typedef uint32							MetadataStorageDataSize;
 #define MetadataStorageGetReference(Storage, Index) \
 	MetadataStorageGetImpl(Storage, MetadataReferenceTypeImpl, METADATA_STORAGE_RESOURCE_REFERENCE, Index)
 
-#define MetadataStorageGetParameter(Storage, Index) \
-	MetadataStorageGetImpl(Storage, MetadataParameterTypeImpl, METADATA_STORAGE_RESOURCE_PARAMETER, Index)
+#define MetadataStorageGetParameterList(Storage, Index) \
+	MetadataStorageGetImpl(Storage, MetadataParameterListTypeImpl, METADATA_STORAGE_RESOURCE_PARAMETER_LIST, Index)
 
 #define MetadataStorageGetFunction(Storage, Index) \
 	MetadataStorageGetImpl(Storage, MetadataFunctionTypeImpl, METADATA_STORAGE_RESOURCE_FUNCTION, Index)
@@ -115,8 +117,8 @@ typedef uint32							MetadataStorageDataSize;
 #define MetadataStorageDeallocateReference(Storage, Index) \
 	MetadataStorageDeallocateImpl(Storage, METADATA_STORAGE_RESOURCE_REFERENCE, Index)
 
-#define MetadataStorageDeallocateParameter(Storage, Index) \
-	MetadataStorageDeallocateImpl(Storage, METADATA_STORAGE_RESOURCE_PARAMETER, Index)
+#define MetadataStorageDeallocateParameterList(Storage, Index) \
+	MetadataStorageDeallocateImpl(Storage, METADATA_STORAGE_RESOURCE_PARAMETER_LIST, Index)
 
 #define MetadataStorageDeallocateFunction(Storage, Index) \
 	MetadataStorageDeallocateImpl(Storage, METADATA_STORAGE_RESOURCE_FUNCTION, Index)

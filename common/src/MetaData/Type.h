@@ -30,39 +30,86 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Types.h>
+#include <Preprocessor/Concatenation.h>
+#include <Preprocessor/For.h>
 
 ////////////////////////////////////////////////////////////
 // Macros
 ////////////////////////////////////////////////////////////
-#define MetadataTypeName(TypeName) \
-	METADATA_TYPE_DATA_##TypeName
+#define MetadataTypeDecl(Type) \
+	PREPROCESSOR_CONCAT(METADATA_TYPE_, Type)
 
-#define MetadataTypeCast(TypeName, Expr) \
-	(METADATA_TYPE_CAST_##TypeName)(Expr)
+#define MetadataTypeNull(Type) \
+	PREPROCESSOR_CONCAT(METADATA_TYPE_NULL_, Type)
 
-#define MetadataTypeSize(TypeName) \
-	METADATA_TYPE_SIZE_##TypeName
+#define MetadataTypeDeclPtr(Type) \
+	MetadataTypeDecl(Type) *
+
+#define MetadataTypeId(Type) \
+	PREPROCESSOR_CONCAT(METADATA_TYPE_ID_, Type)
+
+#define MetadataTypeSizeOf(Type) \
+	PREPROCESSOR_CONCAT(METADATA_TYPE_SIZE_, Type)
+
+#define MetadataTypeCast(Type) \
+	(MetadataTypeDecl(Type))
+
+#define MetadataTypeCastPtr(Type) \
+	(MetadataTypeDeclPtr(Type))
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define METADATA_TYPE_DATA_STRING_LENGTH	0xFFUL
 
-#define METADATA_TYPE_CAST_VOID				(void)
-#define METADATA_TYPE_CAST_BOOLEAN			(bool)
-#define METADATA_TYPE_CAST_UINT8			(uint8)
-#define METADATA_TYPE_CAST_INT8				(int8)
-#define METADATA_TYPE_CAST_UINT16			(uint16)
-#define METADATA_TYPE_CAST_INT16			(int16)
-#define METADATA_TYPE_CAST_UINT32			(uint32)
-#define METADATA_TYPE_CAST_INT32			(int32)
-#define METADATA_TYPE_CAST_UINT64			(uint64)
-#define METADATA_TYPE_CAST_INT64			(int64)
-#define METADATA_TYPE_CAST_FLOAT			(float32)
-#define METADATA_TYPE_CAST_DOUBLE			(float64)
-#define METADATA_TYPE_CAST_STRING			(uint8 *)
+////////////////////////////////////////////////////////////
+/// Metadata type x macro
+////////////////////////////////////////////////////////////
+#define METADATA_TYPE_DECL(Entry) \
+	Entry(BOOLEAN, Boolean, 0x00) \
+	Entry(UINT8, UInt8, 0x01) \
+	Entry(INT8, Int8, 0x02) \
+	Entry(UINT16, UInt16, 0x03) \
+	Entry(INT16, Int16, 0x04) \
+	Entry(UINT32, UInt32, 0x05) \
+	Entry(INT32, Int32, 0x06) \
+	Entry(UINT64, UInt64, 0x07) \
+	Entry(INT64, Int64, 0x08) \
+	Entry(FLOAT, Float, 0x09) \
+	Entry(DOUBLE, Double, 0x0A)
 
-#define METADATA_TYPE_SIZE_VOID				0
+////////////////////////////////////////////////////////////
+/// Metadata implicit types
+////////////////////////////////////////////////////////////
+#define METADATA_TYPE_BOOLEAN				bool
+#define METADATA_TYPE_UINT8					uint8
+#define METADATA_TYPE_INT8					int8
+#define METADATA_TYPE_UINT16				uint16
+#define METADATA_TYPE_INT16					int16
+#define METADATA_TYPE_UINT32				uint32
+#define METADATA_TYPE_INT32					int32
+#define METADATA_TYPE_UINT64				uint64
+#define METADATA_TYPE_INT64					int64
+#define METADATA_TYPE_FLOAT					float32
+#define METADATA_TYPE_DOUBLE				float64
+
+////////////////////////////////////////////////////////////
+/// Metadata implicit null types
+////////////////////////////////////////////////////////////
+#define METADATA_TYPE_NULL_BOOLEAN				false
+#define METADATA_TYPE_NULL_UINT8				0x00U
+#define METADATA_TYPE_NULL_INT8					0x00
+#define METADATA_TYPE_NULL_UINT16				0x0000U
+#define METADATA_TYPE_NULL_INT16				0x0000
+#define METADATA_TYPE_NULL_UINT32				0x00000000U
+#define METADATA_TYPE_NULL_INT32				0x00000000
+#define METADATA_TYPE_NULL_UINT64				0x0000000000000000U
+#define METADATA_TYPE_NULL_INT64				0x0000000000000000
+#define METADATA_TYPE_NULL_FLOAT				0.0f
+#define METADATA_TYPE_NULL_DOUBLE				0.0
+
+////////////////////////////////////////////////////////////
+/// Metadata type sizes
+////////////////////////////////////////////////////////////
 #define METADATA_TYPE_SIZE_BOOLEAN			sizeof(bool)
 #define METADATA_TYPE_SIZE_UINT8			sizeof(uint8)
 #define METADATA_TYPE_SIZE_INT8				sizeof(int8)
@@ -74,44 +121,29 @@
 #define METADATA_TYPE_SIZE_INT64			sizeof(int64)
 #define METADATA_TYPE_SIZE_FLOAT			sizeof(float32)
 #define METADATA_TYPE_SIZE_DOUBLE			sizeof(float64)
-#define METADATA_TYPE_SIZE_STRING			METADATA_TYPE_DATA_STRING_LENGTH
+#define METADATA_TYPE_SIZE_INVALID			0xFFFFFFFFUL
 
 ////////////////////////////////////////////////////////////
-/// Type name definition
+/// Metadata type id declaration
 ////////////////////////////////////////////////////////////
-#define METADATA_TYPE_NAME_INFO_DECL(TypeName, Id) \
-	MetadataTypeName(TypeName) = Id
-
-typedef uint32 MetadataTypeName;
-
 enum MetadataTypeNameInfo
 {
-	METADATA_TYPE_NAME_INFO_DECL(VOID,		0x00),
-	METADATA_TYPE_NAME_INFO_DECL(BOOLEAN,	0x01),
-	METADATA_TYPE_NAME_INFO_DECL(UINT8,		0x02),
-	METADATA_TYPE_NAME_INFO_DECL(INT8,		0x03),
-	METADATA_TYPE_NAME_INFO_DECL(UINT16,	0x04),
-	METADATA_TYPE_NAME_INFO_DECL(INT16,		0x05),
-	METADATA_TYPE_NAME_INFO_DECL(UINT32,	0x06),
-	METADATA_TYPE_NAME_INFO_DECL(INT32,		0x07),
-	METADATA_TYPE_NAME_INFO_DECL(UINT64,	0x08),
-	METADATA_TYPE_NAME_INFO_DECL(INT64,		0x09),
-	METADATA_TYPE_NAME_INFO_DECL(FLOAT,		0x0A),
-	METADATA_TYPE_NAME_INFO_DECL(DOUBLE,	0x0B),
-	METADATA_TYPE_NAME_INFO_DECL(STRING,	0x0C),
+	#define MetadataTypeIdDecl(Type, Name, Id) \
+		MetadataTypeId(Type) = Id,
 
-	METADATA_TYPE_DATA_SIZE,
+	METADATA_TYPE_DECL(MetadataTypeIdDecl)
 
-	METADATA_TYPE_DATA_INVALID = 0xFFFFFFFF
+	#undef MetadataTypeIdDecl
+
+	METADATA_TYPE_ID_SIZE,
+
+	METADATA_TYPE_ID_INVALID = 0xFFFFFFFFUL
 };
 
-#undef METADATA_TYPE_NAME_INFO_DECL
-
 ////////////////////////////////////////////////////////////
-/// Type size definition
+// Type definitions
 ////////////////////////////////////////////////////////////
-#define METADATA_TYPE_SIZE_INVALID	0xFFFFFFFF
-
+typedef uint32 MetadataType;
 typedef uint32 MetadataTypeSize;
 
 ////////////////////////////////////////////////////////////
@@ -121,6 +153,6 @@ typedef uint32 MetadataTypeSize;
 ////////////////////////////////////////////////////////////
 /// Get size of type name
 ////////////////////////////////////////////////////////////
-MetadataTypeSize MetadataTypeGetSize(MetadataTypeName TypeName);
+MetadataTypeSize MetadataTypeGetSize(MetadataType Type);
 
 #endif // METADATA_TYPE_H

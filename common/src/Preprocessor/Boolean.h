@@ -29,20 +29,17 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <Preprocessor/Detection.h>
 #include <Preprocessor/Concatenation.h>
-#include <Preprocessor/Arguments.h>
+#include <Preprocessor/Complement.h>
 
 ////////////////////////////////////////////////////////////
 // Macros
 ////////////////////////////////////////////////////////////
-#define PREPROCESSOR_NOT_IMPL(...) PREPROCESSOR_ARGS_SECOND(__VA_ARGS__, 0)
+#define PREPROCESSOR_NOT_0 PREPROCESSOR_DETECT_TOKEN(~)
 
-#define PREPROCESSOR_NOT_IMPL_TOKEN() ~, 1
+#define PREPROCESSOR_NOT(Expr) PREPROCESSOR_DETECT(PREPROCESSOR_VARIDIC_CONCAT_IMPL(PREPROCESSOR_NOT_, Expr))
 
-#define PREPROCESSOR_NOT(Expr) PREPROCESSOR_NOT_IMPL(PREPROCESSOR_CONCAT(PREPROCESSOR_NOT_, Expr))
-
-#define PREPROCESSOR_NOT_0 PREPROCESSOR_NOT_IMPL_TOKEN()
-
-#define PREPROCESSOR_BOOL(Expr) PREPROCESSOR_NOT(PREPROCESSOR_NOT(Expr))
+#define PREPROCESSOR_BOOL(Expr) PREPROCESSOR_COMPL(PREPROCESSOR_NOT(Expr))
 
 #endif // PREPROCESSOR_BOOLEAN_H

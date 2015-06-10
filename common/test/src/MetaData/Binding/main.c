@@ -26,21 +26,70 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <MetaData/General.h>
 #include <MetaPoint.h>
+#include <MetaFloatArray.h>
+
+#include <System/IOHelper.h> // todo: refactor
 
 ////////////////////////////////////////////////////////////
-/// Application entry point
+/// Register tests into metadata system
 ////////////////////////////////////////////////////////////
-int main(int argc, char * argv[])
+void MetadataRegisterTests()
 {
-#if 0
-	// Get metadata manager instance
-	MetadataManagerType MetaManager = MetadataManagerInstance();
-
-	MetadataObjectType MetaPoint;
+	// Float array declaration and implementation is opaque, so register it into metadata system
+	MetaFloatArrayRegister();
 
 	// Point declaration and implementation is opaque, so register it into metadata system
 	MetaPointRegister();
+}
+
+////////////////////////////////////////////////////////////
+/// Modify and print a meta float array
+////////////////////////////////////////////////////////////
+void MetadataFloatArrayTestRunImpl(MetadataManagerType MetaManager, MetadataValueType MetaFloatValueArray, float32 FloatValue)
+{
+	MetadataValueCountType Count;
+
+	// Set float array
+	for (Count = 0; Count < MetaManager->ValueCount(MetaFloatValueArray); ++Count)
+	{
+		// FloatArray[Count] = FloatValue;
+		MetaManager->ValueSetAtFloat(MetaFloatValueArray, Count, FloatValue);
+
+		FloatValue += 1.0f;
+	}
+
+	// Print float array
+	for (Count = 0; Count < MetaManager->ValueCount(MetaFloatValueArray); ++Count)
+	{
+		// FloatValue = FloatArray[Count];
+		FloatValue = MetaManager->ValueGetAtFloat(MetaFloatValueArray, Count);
+
+		printf("%f\n", FloatValue);
+	}
+}
+
+
+////////////////////////////////////////////////////////////
+/// Execute float array test
+////////////////////////////////////////////////////////////
+void MetadataFloatArrayTestRun(MetadataManagerType MetaManager)
+{
+	// Obtain binded array and run test
+	MetadataFloatArrayTestRunImpl(MetaManager, MetaManager->ValueGet("my_float_array"), 0.0f);
+
+	// Obtain created array and run test
+	MetadataFloatArrayTestRunImpl(MetaManager, MetaManager->ValueGet("my_runtime_float_array"), -100.0f);
+}
+
+////////////////////////////////////////////////////////////
+/// Execute point test
+////////////////////////////////////////////////////////////
+void MetadataPointTestRun(MetadataManagerType MetaManager)
+{
+#if 0
+	MetadataObjectType MetaPoint;
 
 	// Point now is available through metadata system
 	MetaPoint = MetadataManager->Create("Point", 10.0f, 5.0f);
@@ -57,6 +106,27 @@ int main(int argc, char * argv[])
 	// Clear MetaPoint
 	MetadataManager->Destroy(MetaPoint);
 #endif
+}
+
+////////////////////////////////////////////////////////////
+/// Application entry point
+////////////////////////////////////////////////////////////
+int main(int argc, char * argv[])
+{
+	// Get metadata manager instance
+	MetadataManagerType MetaManager = MetadataManagerGlobalInstance();
+
+	// Initialize tests
+	MetadataRegisterTests();
+
+	// Run float array test
+	MetadataFloatArrayTestRun(MetaManager);
+
+	// Run point test
+	MetadataPointTestRun(MetaManager);
+
+	// Destroy metadata manager instance
+	MetaManager->Destroy();
 
 	return 0;
 }

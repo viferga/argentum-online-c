@@ -27,21 +27,20 @@
 #define PREPROCESSOR_CONCATENATION_H
 
 ////////////////////////////////////////////////////////////
-// Macros
-////////////////////////////////////////////////////////////
-#define PREPROCESSOR_CONCAT_IMPL(_, __) _ ## __
-
-#define PREPROCESSOR_CONCAT(_, __) PREPROCESSOR_CONCAT_IMPL(_, __)
-
-////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Preprocessor/For.h>
+#include <Preprocessor/Recursion.h>
 
 ////////////////////////////////////////////////////////////
 // Macros
 ////////////////////////////////////////////////////////////
+#define PREPROCESSOR_CONCAT_IMPL(Left, Right) Left ## Right
+
+#define PREPROCESSOR_CONCAT(Left, Right) PREPROCESSOR_CONCAT_IMPL(Left, Right)
+
+#define PREPROCESSOR_VARIDIC_CONCAT_IMPL(Left, ...) Left ## __VA_ARGS__
+
 #define PREPROCESSOR_VARIDIC_CONCAT(...) \
-	PREPROCESSOR_FOR_EACH(PREPROCESSOR_CONCAT, __VA_ARGS__)
+	PREPROCESSOR_RECURSION(PREPROCESSOR_VARIDIC_CONCAT_IMPL, __VA_ARGS__)
 
 #endif // PREPROCESSOR_CONCATENATION_H

@@ -139,9 +139,13 @@ MetadataScopeType MetadataScopeCreate(MetadataScopeName Name, MetadataStorageTyp
 
 		if (Scope != NULL)
 		{
-			// Initialize scope attributes
-			strcpy(Scope->Name, Name);
-			Scope->Storage = Storage;
+			// Set scope name
+			MetadataScopeSetName(Scope, Name);
+
+			// Set scope storage
+			MetadataScopeSetStorage(Scope, Storage);
+
+			// Initialize scope naming map
 			Scope->Naming = HashMapCreate();
 
 			if (Scope->Naming != NULL)
@@ -172,7 +176,23 @@ MetadataScopeType MetadataScopeCreate(MetadataScopeName Name, MetadataStorageTyp
 ////////////////////////////////////////////////////////////
 MetadataScopeName MetadataScopeGetName(MetadataScopeType Scope)
 {
-	return Scope->Name;
+	if (Scope)
+	{
+		return Scope->Name;
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Set name asociated to a scope
+////////////////////////////////////////////////////////////
+void MetadataScopeSetName(MetadataScopeType Scope, MetadataScopeName Name)
+{
+	if (Scope && Name)
+	{
+		strcpy(Scope->Name, Name);
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -180,7 +200,23 @@ MetadataScopeName MetadataScopeGetName(MetadataScopeType Scope)
 ////////////////////////////////////////////////////////////
 MetadataStorageType MetadataScopeGetStorage(MetadataScopeType Scope)
 {
-	return Scope->Storage;
+	if (Scope)
+	{
+		return Scope->Storage;
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Set storage asociated to a scope
+////////////////////////////////////////////////////////////
+void MetadataScopeSetStorage(MetadataScopeType Scope, MetadataStorageType Storage)
+{
+	if (Scope && Storage)
+	{
+		Scope->Storage = Storage;
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -254,6 +290,36 @@ MetadataStorageResourceType MetadataScopeKeywordGetType(MetadataScopeType Scope,
 	}
 
 	return METADATA_STORAGE_RESOURCE_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Get name of keyword by storage index and type
+////////////////////////////////////////////////////////////
+MetadataScopeKey MetadataScopeKeywordGetName(MetadataScopeType Scope, MetadataStorageIndexType Index, MetadataStorageResourceType Type)
+{
+	if (Scope && Index != METADATA_STORAGE_RESOURCE_INVALID && Type != METADATA_STORAGE_RESOURCE_INVALID)
+	{
+		HashMapIterator Iterator;
+
+		// Iterate through map and remove all naming buckets
+		if (HashMapIteratorBegin(&Iterator, Scope->Naming))
+		{
+			do
+			{
+				MetadataScopeNamingType * NamingType = (MetadataScopeNamingType *)HashMapIteratorData(&Iterator);
+
+				if (NamingType)
+				{
+					if (NamingType->Index == NamingType->Index && NamingType->ResourceType == Type)
+					{
+						return NamingType->Name;
+					}
+				}
+			} while (!HashMapIteratorEnd(&Iterator) && HashMapIteratorNext(&Iterator));
+		}
+	}
+
+	return NULL;
 }
 
 ////////////////////////////////////////////////////////////

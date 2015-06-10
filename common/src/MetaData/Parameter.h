@@ -30,62 +30,111 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <MetaData/Storage.h>
+#include <MetaData/Scope.h>
+
+#include <stdarg.h> // va_args
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define METADATA_PARAMETER_LIST_NULL			0xFFFFFFFFUL
-
 enum MetadataParameterTypeInfo
 {
-	METADATA_PARAMETER_TYPE_NULL = 0x00,
-	METADATA_PARAMETER_TYPE_BY_VALUE = 0x01,
-	METADATA_PARAMETER_TYPE_BY_REFERENCE = 0x02,
+	METADATA_PARAMETER_TYPE_NULL				= 0x00,							///< Performs no operation
+	METADATA_PARAMETER_TYPE_BY_VALUE			= 0x01,							///< Copy the resource in a new instance
+	METADATA_PARAMETER_TYPE_BY_REFERENCE		= 0x02,							///< Copy the resource index (the reference)
 
 	METADATA_PARAMETER_TYPE_SIZE,
 
-	METADATA_PARAMETER_TYPE_INVALID = 0xFFFFFFFFUL
+	METADATA_PARAMETER_TYPE_INVALID				= 0xFFFFFFFFUL
 };
 
-typedef MetadataStorageIndexType	MetadataParameterType;
-typedef uint32						MetadataParameterTypeInfo;
-typedef char *						MetadataParameterNameType;
+typedef uint32								MetadataParameterType;				///< Index refering to implicit array of parameter list
+typedef uint32								MetadataParameterTypeInfo;			///< Index refering to MetadataParameterTypeInfo
+typedef char *								MetadataParameterNameType;			///< Parameter name front-end type
 
-typedef MetadataStorageIndexType	MetadataParameterListType;
-typedef uint32						MetadataParameterListCountType;
+typedef uint32								MetadataParameterListCountType;		///< Counter for parameter list implicit array
+typedef struct MetadataParameterListType *	MetadataParameterListTypeImpl;		///< Reference to real type for populating size for compiler
+typedef MetadataStorageIndexType			MetadataParameterListType;			///< Parameter list index front-end
+
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
+typedef struct MetadataParameterSignatureType
+{
+	MetadataParameterTypeInfo	InfoType;
+	MetadataStorageResourceType	ResourceType;
+
+} MetadataParameterSignatureType;
+
+/*
+typedef struct MetadataParameterListTypeHolder
+{
+	MetadataParameterListType Index;
+
+	void (*Create)(MetadataParameterListType, MetadataParameterListCountType, ...);
+
+	void (*Destroy)(MetadataParameterListType);
+
+} MetadataParameterListTypeHolder;
+*/
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
-/// Create a parameter
-////////////////////////////////////////////////////////////
-MetadataParameterType MetadataParameterCreate(MetadataStorageIndexType Index, MetadataParameterTypeInfo Type);
-
-////////////////////////////////////////////////////////////
-/// Destroy a parameter
-////////////////////////////////////////////////////////////
-void MetadataParameterDestroy(MetadataParameterType Parameter);
-
-////////////////////////////////////////////////////////////
 /// Create a parameter list
 ////////////////////////////////////////////////////////////
-MetadataParameterListType MetadataParameterListCreate();
+MetadataParameterListType MetadataParameterListCreate(MetadataScopeType Scope, MetadataParameterListCountType Count);
 
 ////////////////////////////////////////////////////////////
-/// Appennd to a parameter list
+/// Copy a parameter list
 ////////////////////////////////////////////////////////////
-MetadataParameterListType MetadataParameterListAppend(MetadataParameterListType ParameterList, MetadataParameterNameType Name, MetadataParameterType Parameter);
+MetadataParameterListType MetadataParameterListCopy(MetadataScopeType Scope, MetadataParameterListType ParameterList);
 
 ////////////////////////////////////////////////////////////
-/// Retreive from a parameter list
+/// Get size of parameter list
 ////////////////////////////////////////////////////////////
-MetadataParameterType MetadataParameterListRetreive(MetadataParameterListType ParameterList, MetadataParameterNameType Name);
+MetadataParameterListCountType MetadataParameterListSize(MetadataScopeType Scope, MetadataParameterListType ParameterList);
+
+////////////////////////////////////////////////////////////
+/// Get the info type of specified parameter
+////////////////////////////////////////////////////////////
+MetadataParameterTypeInfo MetadataParameterListSignatureInfoType(MetadataScopeType Scope, MetadataParameterListType ParameterList, MetadataParameterType Parameter);
+
+////////////////////////////////////////////////////////////
+/// Get the resource type of specified parameter
+////////////////////////////////////////////////////////////
+MetadataStorageResourceType MetadataParameterListSignatureResourceType(MetadataScopeType Scope, MetadataParameterListType ParameterList, MetadataParameterType Parameter);
+
+////////////////////////////////////////////////////////////
+/// Get the index which parameter refers to
+////////////////////////////////////////////////////////////
+MetadataStorageIndexType MetadataParameterListGetParameterIndex(MetadataScopeType Scope, MetadataParameterListType ParameterList, MetadataParameterType Parameter);
+
+////////////////////////////////////////////////////////////
+/// Define a parameter as a builtin (signature)
+////////////////////////////////////////////////////////////
+bool MetadataParameterListDefine(MetadataScopeType Scope, MetadataParameterListType Signature, MetadataParameterType Parameter, MetadataParameterTypeInfo InfoType, MetadataStorageResourceType ResourceType);
+
+////////////////////////////////////////////////////////////
+/// Destroy a parameter (slot is not removed from list)
+////////////////////////////////////////////////////////////
+bool MetadataParameterListUndefine(MetadataScopeType Scope, MetadataParameterListType ParameterList, MetadataParameterType Parameter);
+
+////////////////////////////////////////////////////////////
+/// Creates a signature
+////////////////////////////////////////////////////////////
+MetadataParameterListType MetadataParameterListBuildSignature(MetadataScopeType Scope, MetadataParameterListCountType Count, MetadataParameterSignatureType * ParameterSignatureList);
+
+////////////////////////////////////////////////////////////
+/// Copy a parameter list filled by given parameters
+////////////////////////////////////////////////////////////
+MetadataParameterListType MetadataParameterListGenerate(MetadataScopeType Scope, MetadataParameterListType Signature, va_list ResourceIndexList);
 
 ////////////////////////////////////////////////////////////
 /// Destroy a parameter list
 ////////////////////////////////////////////////////////////
-void MetadataParameterListDestroy(MetadataParameterListType ParameterList);
+void MetadataParameterListDestroy(MetadataScopeType Scope, MetadataParameterListType ParameterList);
 
 #endif // METADATA_PARAMETER_H

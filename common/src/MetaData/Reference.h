@@ -38,14 +38,14 @@
 ////////////////////////////////////////////////////////////
 enum MetadataReferenceTypeInfo
 {
-	METADATA_REFERENCE_TYPE_VALUE = 0x00,
-	METADATA_REFERENCE_TYPE_REFERENCE = 0x01,
-	METADATA_REFERENCE_TYPE_OBJECT = 0x02,
-	METADATA_REFERENCE_TYPE_FUNCTION = 0x03,
+	METADATA_REFERENCE_TYPE_VALUE		= 0x00,
+	METADATA_REFERENCE_TYPE_REFERENCE	= 0x01,
+	METADATA_REFERENCE_TYPE_OBJECT		= 0x02,
+	METADATA_REFERENCE_TYPE_FUNCTION	= 0x03,
 
 	METADATA_REFERENCE_TYPE_SIZE,
 
-	METADATA_REFERENCE_TYPE_INVALID = 0xFFFFFFFFUL
+	METADATA_REFERENCE_TYPE_INVALID		= 0xFFFFFFFFUL
 };
 
 typedef MetadataStorageIndexType		MetadataReferenceType;
@@ -61,17 +61,22 @@ typedef struct MetadataReferenceType *	MetadataReferenceTypeImpl;
 ////////////////////////////////////////////////////////////
 /// Create a reference
 ////////////////////////////////////////////////////////////
-MetadataReferenceType MetadataReferenceCreate(MetadataScopeType Scope, MetadataReferenceNameType Name, MetadataStorageIndexType Index, MetadataReferenceTypeInfo Type);
+MetadataReferenceType MetadataReferenceCreate(MetadataScopeType Scope, MetadataStorageIndexType Index, MetadataReferenceTypeInfo Type);
 
 ////////////////////////////////////////////////////////////
-/// Set a reference to a value
+/// Copy a reference
 ////////////////////////////////////////////////////////////
-void MetadataReferenceSet(MetadataScopeType Scope, MetadataReferenceType Reference, MetadataStorageIndexType Index);
+MetadataReferenceType MetadataReferenceCopy(MetadataScopeType Scope, MetadataReferenceType Reference);
 
 ////////////////////////////////////////////////////////////
-/// Get the data that reference is pointing to
+/// Set a reference to a resource
 ////////////////////////////////////////////////////////////
-MetadataStorageIndexType MetadataReferenceGet(MetadataScopeType Scope, MetadataReferenceType Reference);
+void MetadataReferenceSetPointer(MetadataScopeType Scope, MetadataReferenceType Reference, MetadataStorageIndexType Index);
+
+////////////////////////////////////////////////////////////
+/// Get reference to a resource
+////////////////////////////////////////////////////////////
+MetadataStorageIndexType MetadataReferenceGetPointer(MetadataScopeType Scope, MetadataReferenceType Reference);
 
 ////////////////////////////////////////////////////////////
 /// Get the type of pointer (type-safety)
@@ -82,6 +87,11 @@ MetadataReferenceTypeInfo MetadataReferenceTypeOf(MetadataScopeType Scope, Metad
 /// Reference a reference
 ////////////////////////////////////////////////////////////
 void MetadataReferenceReference(MetadataScopeType Scope, MetadataReferenceType Reference);
+
+////////////////////////////////////////////////////////////
+/// Check if reference is referenced
+////////////////////////////////////////////////////////////
+bool MetadataReferenceIsReferenced(MetadataScopeType Scope, MetadataReferenceType Reference);
 
 ////////////////////////////////////////////////////////////
 /// Dereference a reference

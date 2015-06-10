@@ -29,6 +29,9 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <Preprocessor/Arguments.h>
+
+#include <MetaData/Type.h>
 #include <MetaData/Value.h>
 #include <MetaData/Reference.h>
 #include <MetaData/Parameter.h>
@@ -39,11 +42,24 @@
 // Definitions
 ////////////////////////////////////////////////////////////
 
+////////////////////////////////////////////////////////////
+// Macros
+////////////////////////////////////////////////////////////
+#define ValueCreate(Name, Type, Count, Data) \
+	ValueCreateType(Name, MetadataTypeId(Type), Count, Data)
+
+#define ValueBind(Name, Type, Count, Data) \
+	ValueBindType(Name, MetadataTypeId(Type), Count, Data)
+
+#define ObjectBindAttribute(Object, Type, TypeDecl, Member) \
+	ObjectBindAttributeOffset(Object, MetadataTypeId(Type), OffsetOf(TypeDecl, Member), PPREPROCESSOR_STRINGIFY(Member))
+
+#define ObjectBindMethod(Object, Type, Member, Args) \
+	ObjectBindMethodOffset(Object, OffsetOf(Type, Member), PPREPROCESSOR_STRINGIFY(Member), MetadataParameterListCreate(PREPROCESSOR_ARGS_COUNT_PREPREND(Args)))
 
 ////////////////////////////////////////////////////////////
 // Type definitions
 ////////////////////////////////////////////////////////////
-typedef char * MetadataManagerStorageName;
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -51,14 +67,90 @@ typedef char * MetadataManagerStorageName;
 typedef struct MetadataManagerType
 {
 	// Type block
+	MetadataTypeSize (*SizeOf)(MetadataType);
 
 	// Value block
+	MetadataValueType (*ValueCreateType)(MetadataValueNameType, MetadataType, MetadataValueCountType, void *);
+
+	MetadataValueType (*ValueBindType)(MetadataValueNameType, MetadataType, MetadataValueCountType, void *);
+
+	MetadataValueType (*ValueCopy)(MetadataValueType);
+
+	MetadataValueType (*ValueGet)(MetadataValueNameType);
+	
+	bool (*ValueValid)(MetadataValueType);
+	bool (*ValueAbstract)(MetadataValueType);
+	bool (*ValueInstanced)(MetadataValueType);
+	bool (*ValueBuiltin)(MetadataValueType);
+	bool (*ValueArray)(MetadataValueType);
+	
+	MetadataType (*ValueTypeOf)(MetadataValueType);
+	MetadataTypeSize (*ValueTypeSize)(MetadataValueType);
+	MetadataValueCountType (*ValueCount)(MetadataValueType);
+
+	#define MetadataDataModifierGetDecl(Type, Name, Id) \
+		MetadataTypeDecl(Type) (*ValueGet ## Name)(MetadataValueType);
+	
+		// Define metadata type declaration
+		METADATA_TYPE_DECL(MetadataDataModifierGetDecl)
+
+	#undef MetadataDataModifierGetDecl
+
+	#define MetadataDataModifierGetAtDecl(Type, Name, Id) \
+		MetadataTypeDecl(Type) (*ValueGetAt ## Name)(MetadataValueType, MetadataValueCountType);
+	
+		// Define metadata type declaration
+		METADATA_TYPE_DECL(MetadataDataModifierGetAtDecl)
+
+	#undef MetadataDataModifierGetAtDecl
+	
+	#define MetadataDataModifierSetDecl(Type, Name, Id) \
+		void (*ValueSet ## Name)(MetadataValueType, MetadataTypeDecl(Type));
+
+		// Define metadata type declaration
+		METADATA_TYPE_DECL(MetadataDataModifierSetDecl)
+
+	#undef MetadataDataModifierSetDecl
+
+	#define MetadataDataModifierSetAtDecl(Type, Name, Id) \
+		void (*ValueSetAt ## Name)(MetadataValueType, MetadataValueCountType, MetadataTypeDecl(Type));
+
+		// Define metadata type declaration
+		METADATA_TYPE_DECL(MetadataDataModifierSetAtDecl)
+
+	#undef MetadataDataModifierSetAtDecl
+
+	void (*ValueDestroy)(MetadataValueType);
 
 	// Reference block
+	MetadataReferenceType (*ReferenceCreate)(MetadataReferenceNameType, MetadataStorageIndexType, MetadataReferenceTypeInfo);
+
+	MetadataReferenceType (*ReferenceCopy)(MetadataReferenceType);
+
+	void (*ReferenceSetPointer)(MetadataReferenceType, MetadataStorageIndexType);
+
+	MetadataStorageIndexType (*ReferenceGetPointer)(MetadataReferenceType);
+
+	MetadataReferenceType (*ReferenceGet)(MetadataReferenceNameType);
+
+	MetadataReferenceTypeInfo (*ReferenceTypeOf)(MetadataReferenceType);
+
+	void (*ReferenceDestroy)(MetadataReferenceType);
 
 	// Parameter block
 
 	// Function block
+	MetadataFunctionType (*FunctionCreate)(MetadataFunctionNameType, MetadataParameterListType);
+	
+	MetadataFunctionType (*FunctionBind)(MetadataFunctionNameType, MetadataParameterListType, void *);
+	
+	MetadataParameterListType(*FunctionGetSignature)(MetadataFunctionType);
+
+	MetadataParameterListType (*FunctionGetParameterList)(MetadataFunctionType);
+
+	void (*FunctionExecute)(MetadataFunctionType, ...);
+
+	void (*FunctionDestroy)(MetadataFunctionType);
 
 	// Object block
 
@@ -67,17 +159,24 @@ typedef struct MetadataManagerType
 	// Runtime block
 
 	// Scope block
-	bool (*ScopeCreate)(MetadataScopeName, MetadataManagerStorageName);
+	bool (*ScopeCreate)(MetadataScopeName, MetadataStorageName);
+
 	bool (*ScopeBegin)(MetadataScopeName);
+
 	bool (*ScopeEnd)(MetadataScopeName);
+
 	bool (*ScopeDestroy)(MetadataScopeName);
 
 	// Storage block
-	bool (*StorageCreate)(MetadataManagerStorageName);
-	bool (*StorageAttachScope)(MetadataManagerStorageName, MetadataScopeName);
-	bool (*StorageDestroy)(MetadataManagerStorageName);
+	bool (*StorageCreate)(MetadataStorageName);
+
+	bool (*StorageAttachScope)(MetadataStorageName, MetadataScopeName);
+
+	bool (*StorageDestroy)(MetadataStorageName);
 
 	// General block
+	bool (*Initialize)();
+
 	void (*Destroy)();
 
 } * MetadataManagerType;

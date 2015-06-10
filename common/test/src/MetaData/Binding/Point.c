@@ -27,9 +27,13 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Point.h>
-#include <Memory/General.h>
 
 #include <System/IOHelper.h> // todo: refactor
+
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
+PointType PointObject;
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -59,21 +63,25 @@ void PointDestroy(PointType * Point)
 {
 	if (Point)
 	{
-		MemoryDeallocate(Point);
+		// Destroy point attributes if neccessary
 	}
 }
 
 ////////////////////////////////////////////////////////////
 /// Create a point instance
 ////////////////////////////////////////////////////////////
-PointType * PointCreate(float X, float Y)
+PointType * PointCreate(PointType * Point, float X, float Y)
 {
-	PointType * Point = MemoryAllocate(sizeof(struct PointType));
-
+	// Construct the point, note that metadata system is not visible at this level
 	if (Point)
 	{
+		// Set initial values
 		Point->X = X;
 		Point->Y = Y;
+
+		// Note that point is given by arguments, so or it's binded or
+		// it's allocated by metadata system and we receive a pointer to region where it belongs to.
+		// Memory is automatically managed and for the point, metadata system doesn't exists.
 		Point->Print = &PointPrint;
 		Point->Move = &PointMove;
 		Point->Destroy = &PointDestroy;

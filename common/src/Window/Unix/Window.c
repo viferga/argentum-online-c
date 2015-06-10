@@ -27,7 +27,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <System/Mutex.h>
-#include <System/Memory/General.h>
+#include <Memory/General.h>
 
 #include <Graphics/Device.h>
 

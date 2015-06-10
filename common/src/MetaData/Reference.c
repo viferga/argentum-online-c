@@ -31,17 +31,29 @@
 #include <MetaData/Function.h>
 
 ////////////////////////////////////////////////////////////
-// Definitions
+// Type definitions
 ////////////////////////////////////////////////////////////
 typedef void (*ReferenceCountIncrementFunc)(MetadataScopeType, MetadataStorageIndexType);
+typedef bool (*ReferenceCountConsultorFunc)(MetadataScopeType, MetadataStorageIndexType);
 typedef void (*ReferenceCountDecrementFunc)(MetadataScopeType, MetadataStorageIndexType);
 
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
 static const ReferenceCountIncrementFunc ReferenceCountIncrement[METADATA_REFERENCE_TYPE_SIZE] =
 {
 	ArrayInit(METADATA_REFERENCE_TYPE_VALUE, &MetadataValueReference),
 	ArrayInit(METADATA_REFERENCE_TYPE_REFERENCE, &MetadataReferenceReference),
 	ArrayInit(METADATA_REFERENCE_TYPE_OBJECT, &MetadataFunctionReference),
 	ArrayInit(METADATA_REFERENCE_TYPE_FUNCTION, &MetadataObjectReference)
+};
+
+static const ReferenceCountConsultorFunc ReferenceCountConsultor[METADATA_REFERENCE_TYPE_SIZE] =
+{
+	ArrayInit(METADATA_REFERENCE_TYPE_VALUE, &MetadataValueIsReferenced),
+	ArrayInit(METADATA_REFERENCE_TYPE_REFERENCE, &MetadataReferenceIsReferenced),
+	ArrayInit(METADATA_REFERENCE_TYPE_OBJECT, &MetadataFunctionIsReferenced),
+	ArrayInit(METADATA_REFERENCE_TYPE_FUNCTION, &MetadataObjectIsReferenced)
 };
 
 static const ReferenceCountDecrementFunc ReferenceCountDecrement[METADATA_REFERENCE_TYPE_SIZE] =
@@ -79,7 +91,7 @@ typedef struct MetadataReferenceType
 ////////////////////////////////////////////////////////////
 /// Create a serial reference
 ////////////////////////////////////////////////////////////
-MetadataReferenceType MetadataReferenceCreate(MetadataScopeType Scope, MetadataReferenceNameType Name, MetadataStorageIndexType Index, MetadataReferenceTypeInfo Type)
+MetadataReferenceType MetadataReferenceCreate(MetadataScopeType Scope, MetadataStorageIndexType Index, MetadataReferenceTypeInfo Type)
 {
 	// Allocate memory for reference
 	MetadataReferenceType Reference = MetadataStorageAllocateReference(MetadataScopeGetStorage(Scope), sizeof(struct MetadataReferenceType));
@@ -109,9 +121,9 @@ MetadataReferenceType MetadataReferenceCreate(MetadataScopeType Scope, MetadataR
 }
 
 ////////////////////////////////////////////////////////////
-/// Set a reference to a value
+/// Set a reference to a resource
 ////////////////////////////////////////////////////////////
-void MetadataReferenceSet(MetadataScopeType Scope, MetadataReferenceType Reference, MetadataStorageIndexType Index)
+void MetadataReferenceSetPointer(MetadataScopeType Scope, MetadataReferenceType Reference, MetadataStorageIndexType Index)
 {
 	if (Index != METADATA_STORAGE_INDEX_INVALID)
 	{
@@ -134,7 +146,7 @@ void MetadataReferenceSet(MetadataScopeType Scope, MetadataReferenceType Referen
 ////////////////////////////////////////////////////////////
 /// Get the data that reference is pointing to
 ////////////////////////////////////////////////////////////
-MetadataStorageIndexType MetadataReferenceGet(MetadataScopeType Scope, MetadataReferenceType Reference)
+MetadataStorageIndexType MetadataReferenceGetPointer(MetadataScopeType Scope, MetadataReferenceType Reference)
 {
 	MetadataReferenceTypeImpl ReferenceImpl = MetadataStorageGetReference(MetadataScopeGetStorage(Scope), Reference);
 
@@ -172,6 +184,21 @@ void MetadataReferenceReference(MetadataScopeType Scope, MetadataReferenceType R
 	{
 		++ReferenceImpl->RefCount;
 	}
+}
+
+////////////////////////////////////////////////////////////
+/// Check if reference is referenced
+////////////////////////////////////////////////////////////
+bool MetadataReferenceIsReferenced(MetadataScopeType Scope, MetadataReferenceType Reference)
+{
+	MetadataReferenceTypeImpl ReferenceImpl = MetadataStorageGetReference(MetadataScopeGetStorage(Scope), Reference);
+
+	if (ReferenceImpl)
+	{
+		return (ReferenceImpl->RefCount > 0);
+	}
+
+	return false;
 }
 
 ////////////////////////////////////////////////////////////

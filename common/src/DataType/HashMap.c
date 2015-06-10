@@ -153,34 +153,39 @@ void HashMapDestroy(struct HashMapType * HashMap)
 bool HashMapInsert(struct HashMapType * HashMap, void * Key, void * Data)
 {
 	uint32 Hash = HashMap->HashFunc(Key);
-	
-	uint32 Bucket = Hash % HashMap->BucketsSize;
-	
-	struct HashMapNodeType * Node = HashMapFindNode(HashMap, Key, Hash);
 
-	if (Node != NULL)
+	// On invalid hash, never insert it
+	if (Hash != HASH_MAP_HASH_INVALID)
 	{
-		Node->Pair.Data = Data;
+		uint32 Bucket = Hash % HashMap->BucketsSize;
 
-		return true;
-	}
+		struct HashMapNodeType * Node = HashMapFindNode(HashMap, Key, Hash);
 
-	Node = (struct HashMapNodeType *)MemoryAllocate(sizeof(struct HashMapNodeType));
+		if (Node != NULL)
+		{
+			// warning: what happens here? memory will be not released, and pointer lost.
+			// Node->Pair.Data = Data;
 
-	if (Node)
-	{
-		Node->Pair.Key	= Key;
-		Node->Pair.Data	= Data;
-		Node->Hash		= Hash;
-		Node->Next		= HashMap->Buckets[Bucket];
+			return true;
+		}
 
-		HashMap->Buckets[Bucket] = Node;
+		Node = (struct HashMapNodeType *)MemoryAllocate(sizeof(struct HashMapNodeType));
 
-		++HashMap->Size;
+		if (Node)
+		{
+			Node->Pair.Key = Key;
+			Node->Pair.Data = Data;
+			Node->Hash = Hash;
+			Node->Next = HashMap->Buckets[Bucket];
 
-		HashMapResize(HashMap);
+			HashMap->Buckets[Bucket] = Node;
 
-		return true;
+			++HashMap->Size;
+
+			HashMapResize(HashMap);
+
+			return true;
+		}
 	}
 
 	return false;
@@ -345,8 +350,9 @@ void HashMapResize(struct HashMapType * HashMap)
 ////////////////////////////////////////////////////////////
 bool HashMapIteratorBegin(struct HashMapIterator * Iterator, struct HashMapType * HashMap)
 {
-	if (Iterator && HashMap)
+	if (Iterator && HashMap && HashMap->Size > 0)
 	{
+
 		Iterator->HashMap = HashMap;
 		Iterator->Bucket = -1;
 		Iterator->Node = NULL;
@@ -381,7 +387,7 @@ bool HashMapIteratorNext(struct HashMapIterator * Iterator)
 		}
 	}
 
-	return (Iterator->Node == NULL);
+	return (Iterator->Node != NULL);
 }
 
 ////////////////////////////////////////////////////////////
@@ -397,7 +403,12 @@ bool HashMapIteratorEnd(struct HashMapIterator * Iterator)
 ////////////////////////////////////////////////////////////
 void * HashMapIteratorData(struct HashMapIterator * Iterator)
 {
-	return Iterator->Node->Pair.Data;
+	if (Iterator && Iterator->Node)
+	{
+		return Iterator->Node->Pair.Data;
+	}
+
+	return NULL;
 }
 
 ////////////////////////////////////////////////////////////
@@ -405,5 +416,10 @@ void * HashMapIteratorData(struct HashMapIterator * Iterator)
 ////////////////////////////////////////////////////////////
 void * HashMapIteratorKey(struct HashMapIterator * Iterator)
 {
-	return Iterator->Node->Pair.Key;
+	if (Iterator && Iterator->Node)
+	{
+		return Iterator->Node->Pair.Key;
+	}
+
+	return NULL;
 }
