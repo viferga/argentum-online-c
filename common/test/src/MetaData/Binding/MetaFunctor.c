@@ -35,6 +35,30 @@
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
+/// Auto-generated stub for float-int function
+////////////////////////////////////////////////////////////
+void MetadataFloatIntFunctionStub(MetadataParameterListType ParameterList)
+{
+	// Get metadata manager instance
+	MetadataManagerType MetaManager = MetadataManagerGlobalInstance();
+
+	// Retreive first argument
+	MetadataValueType FirstValue = MetaManager->ParameterRetrieve(ParameterList, 0);
+
+	// Retreive second argument
+	MetadataValueType SecondValue = MetaManager->ParameterRetrieve(ParameterList, 1);
+
+	// Retreive third argument
+	MetadataValueType ThirdValue = MetaManager->ParameterRetrieve(ParameterList, 2);
+
+	// Call real function
+	VoidFuncWithArgsFloatFloatIntArgs(
+		MetaManager->ValueGetFloat(FirstValue),
+		MetaManager->ValueGetFloat(SecondValue),
+		MetaManager->ValueGetUInt32(ThirdValue));
+}
+
+////////////////////////////////////////////////////////////
 /// Register float array into metadata system
 ////////////////////////////////////////////////////////////
 void MetaFunctorRegister()
@@ -42,7 +66,21 @@ void MetaFunctorRegister()
 	// Get metadata manager instance
 	MetadataManagerType MetaManager = MetadataManagerGlobalInstance();
 
-#if 0
+	// Create a signature
+	MetadataParameterSignatureListDecl(FloatIntFuncSignature, MetaManager->ParameterSignature);
+
+	MetadataFunctionType FloatIntFunction = METADATA_STORAGE_INDEX_INVALID;
+
+	// Define function signature
+	FloatIntFuncSignature[0].
+		Build(&FloatIntFuncSignature[0], METADATA_PARAMETER_TYPE_BY_VALUE, METADATA_STORAGE_RESOURCE_VALUE, MetaManager->ValueSignature("first_float", FLOAT, 1))->
+		Build(&FloatIntFuncSignature[1], METADATA_PARAMETER_TYPE_BY_VALUE, METADATA_STORAGE_RESOURCE_VALUE, MetaManager->ValueSignature("second_float", FLOAT, 1))->
+		Build(&FloatIntFuncSignature[2], METADATA_PARAMETER_TYPE_BY_VALUE, METADATA_STORAGE_RESOURCE_VALUE, MetaManager->ValueSignature("third_uint", UINT32, 1));
+
+	// Create signature on the system and pass it to the function
+	FloatIntFunction = MetaManager->FunctionBind("float_int_function", MetaManager->ParameterListSignature(3, FloatIntFuncSignature), &MetadataFloatIntFunctionStub);
+
+/*
 	// Create a void parameter list without return
 	MetadataParameterListType ParameterList = MetaManager->ParameterListCreate(("return", METADATA_PARAMETER_TYPE_NULL));
 
@@ -54,5 +92,36 @@ void MetaFunctorRegister()
 
 	// Create a meta float array at runtime
 	MetaManager->FunctionBind("my_integer_func", ParameterList, (void *)&IntegerFuncWithArgs);
-#endif
+*/
+
+/*
+#define BuildSignatureImpl(FunctionSignature, ...) \
+	(FunctionSignature)->Build((FunctionSignature), __VA_ARGS__)
+
+#define BuildSignatureExpand(InfoType, ResourceType, ResourceSignature) \
+	PREPROCESSOR_CONCAT(METADATA_PARAMETER_TYPE_, InfoType), \
+	PREPROCESSOR_CONCAT(METADATA_STORAGE_RESOURCE_, ResourceType), \
+	ResourceSignature
+
+#define BuildSignature(Signature, Count, ...) \
+	BuildSignatureImpl(&Signature[Count - 1], BuildSignatureExpand PREPROCESSOR_ARGS_FIRST(__VA_ARGS__))
+
+#define BuildSignatureListExpand(InfoType, ResourceType, ResourceSignature) \
+	BuildSignatureImpl(&Signature[Count - 1], \
+	PREPROCESSOR_CONCAT(METADATA_PARAMETER_TYPE_, InfoType), \
+	PREPROCESSOR_CONCAT(METADATA_STORAGE_RESOURCE_, ResourceType), \
+	ResourceSignature
+
+#define BuildSingatureList(Signature, Count, ...) \
+	PREPROCESSOR_FOR_EACH(BuildSignatureListExpand PREPROCESSOR_ARGS_FIRST, __VA_ARGS__)
+
+	BuildSingatureList(FloatIntFuncSignature, 3,
+	(BY_VALUE, VALUE, MetaManager->ValueSignature("first_float", FLOAT, 1)),
+	(BY_VALUE, VALUE, MetaManager->ValueSignature("second_float", FLOAT, 1)),
+	(BY_VALUE, VALUE, MetaManager->ValueSignature("third_uint", UINT32, 1)));
+
+	//
+
+	BuildSignature(FloatIntFuncSignature, 1, (BY_VALUE, VALUE, MetaManager->ValueSignature("first_float", FLOAT, 1))); 
+*/
 }

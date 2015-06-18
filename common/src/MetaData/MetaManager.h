@@ -29,6 +29,8 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <Arguments.h>
+
 #include <Preprocessor/Arguments.h>
 
 #include <MetaData/Type.h>
@@ -144,29 +146,35 @@ typedef struct MetadataManagerType
 
 	MetadataReferenceType (*ReferenceCopy)(MetadataReferenceNameType);
 
+	MetadataReferenceType (*ReferenceGet)(MetadataReferenceNameType);
+
 	void (*ReferenceSetPointer)(MetadataReferenceType, MetadataStorageIndexType);
 
 	MetadataStorageIndexType (*ReferenceGetPointer)(MetadataReferenceType);
-
-	MetadataReferenceType (*ReferenceGet)(MetadataReferenceNameType);
 
 	MetadataReferenceTypeInfo (*ReferenceTypeOf)(MetadataReferenceType);
 
 	void (*ReferenceDestroy)(MetadataReferenceType);
 
 	// Parameter block
-	// MetadataParameterListType (*ParameterListCreate)(
+	MetadataParameterSignatureType * (*ParameterSignature)(MetadataParameterSignatureType *, MetadataParameterTypeInfo, MetadataStorageResourceType, MetadataStorageIndexType);
+
+	MetadataParameterListType (*ParameterListSignature)(MetadataParameterListCountType, MetadataParameterSignatureType *);
+
+	MetadataStorageIndexType (*ParameterRetrieve)( MetadataParameterListType, MetadataParameterType);
 
 	// Function block
 	MetadataFunctionType (*FunctionCreate)(MetadataFunctionNameType, MetadataParameterListType);
 	
 	MetadataFunctionType (*FunctionBind)(MetadataFunctionNameType, MetadataParameterListType, void *);
 	
+	MetadataFunctionType (*FunctionCopy)(MetadataFunctionNameType);
+
+	MetadataFunctionType (*FunctionGet)(MetadataFunctionNameType);
+	
 	MetadataParameterListType (*FunctionGetSignature)(MetadataFunctionType);
 
-	MetadataParameterListType (*FunctionGetParameterList)(MetadataFunctionType);
-
-	void (*FunctionExecute)(MetadataFunctionType, ...);
+	void (*FunctionExecute)(MetadataFunctionNameType, ...);
 
 	void (*FunctionDestroy)(MetadataFunctionType);
 

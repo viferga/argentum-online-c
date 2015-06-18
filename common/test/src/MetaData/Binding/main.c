@@ -27,8 +27,10 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <MetaData/General.h>
-#include <MetaPoint.h>
+
 #include <MetaFloatArray.h>
+#include <MetaFunctor.h>
+#include <MetaPoint.h>
 
 #include <System/IOHelper.h> // todo: refactor
 
@@ -39,6 +41,9 @@ void MetadataRegisterTests()
 {
 	// Float array declaration and implementation is opaque, so register it into metadata system
 	MetaFloatArrayRegister();
+
+	// Function declaration and implementation is opaque, so register it into metadata system
+	MetaFunctorRegister();
 
 	// Point declaration and implementation is opaque, so register it into metadata system
 	MetaPointRegister();
@@ -70,7 +75,6 @@ void MetadataFloatArrayTestRunImpl(MetadataManagerType MetaManager, MetadataValu
 	}
 }
 
-
 ////////////////////////////////////////////////////////////
 /// Execute float array test
 ////////////////////////////////////////////////////////////
@@ -81,6 +85,14 @@ void MetadataFloatArrayTestRun(MetadataManagerType MetaManager)
 
 	// Obtain created array and run test
 	MetadataFloatArrayTestRunImpl(MetaManager, MetaManager->ValueGet("my_runtime_float_array"), -100.0f);
+}
+
+////////////////////////////////////////////////////////////
+/// Execute function test
+////////////////////////////////////////////////////////////
+void MetadataFunctionTestRun(MetadataManagerType MetaManager)
+{
+	MetaManager->FunctionExecute("float_int_function", 9923.0f, 50011.0f, 34666490);
 }
 
 ////////////////////////////////////////////////////////////
@@ -121,6 +133,9 @@ int main(int argc, char * argv[])
 
 	// Run float array test
 	MetadataFloatArrayTestRun(MetaManager);
+
+	// Run function test
+	MetadataFunctionTestRun(MetaManager);
 
 	// Run point test
 	MetadataPointTestRun(MetaManager);

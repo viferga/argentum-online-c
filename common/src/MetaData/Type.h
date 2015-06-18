@@ -39,6 +39,9 @@
 #define MetadataTypeDecl(Type) \
 	PREPROCESSOR_CONCAT(METADATA_TYPE_, Type)
 
+#define MetadataTypePromotionDecl(Type) \
+	PREPROCESSOR_CONCAT(METADATA_TYPE_PROMOTION_, Type)
+
 #define MetadataTypeNull(Type) \
 	PREPROCESSOR_CONCAT(METADATA_TYPE_NULL_, Type)
 
@@ -91,6 +94,22 @@
 #define METADATA_TYPE_INT64					int64
 #define METADATA_TYPE_FLOAT					float32
 #define METADATA_TYPE_DOUBLE				float64
+
+
+////////////////////////////////////////////////////////////
+/// Metadata implicit promotion types
+////////////////////////////////////////////////////////////
+#define METADATA_TYPE_PROMOTION_BOOLEAN			uinteger
+#define METADATA_TYPE_PROMOTION_UINT8			uinteger
+#define METADATA_TYPE_PROMOTION_INT8			integer
+#define METADATA_TYPE_PROMOTION_UINT16			uinteger
+#define METADATA_TYPE_PROMOTION_INT16			integer
+#define METADATA_TYPE_PROMOTION_UINT32			uinteger
+#define METADATA_TYPE_PROMOTION_INT32			integer
+#define METADATA_TYPE_PROMOTION_UINT64			uinteger
+#define METADATA_TYPE_PROMOTION_INT64			integer
+#define METADATA_TYPE_PROMOTION_FLOAT			float64
+#define METADATA_TYPE_PROMOTION_DOUBLE			float64
 
 ////////////////////////////////////////////////////////////
 /// Metadata implicit null types

@@ -68,6 +68,22 @@ typedef struct MetadataParameterListType
 // Methods
 ////////////////////////////////////////////////////////////
 
+
+////////////////////////////////////////////////////////////
+/// Set a parameter signature type
+////////////////////////////////////////////////////////////
+MetadataParameterSignatureType * MetadataParameterSignature(MetadataParameterSignatureType * ParameterSignature, MetadataParameterTypeInfo InfoType, MetadataStorageResourceType ResourceType, MetadataStorageIndexType Signature)
+{
+	if (ParameterSignature)
+	{
+		ParameterSignature->InfoType = InfoType;
+		ParameterSignature->ResourceType = ResourceType;
+		ParameterSignature->Signature = Signature;
+	}
+
+	return ParameterSignature;
+}
+
 ////////////////////////////////////////////////////////////
 /// Create a parameter list
 ////////////////////////////////////////////////////////////
@@ -244,9 +260,9 @@ MetadataStorageIndexType MetadataParameterListGetParameterIndex(MetadataScopeTyp
 }
 
 ////////////////////////////////////////////////////////////
-/// Define a parameter as a builtin
+/// Define a parameter as a signature
 ////////////////////////////////////////////////////////////
-bool MetadataParameterListDefine(MetadataScopeType Scope, MetadataParameterListType Signature, MetadataParameterType Parameter, MetadataParameterTypeInfo InfoType, MetadataStorageResourceType ResourceType)
+bool MetadataParameterListDefine(MetadataScopeType Scope, MetadataParameterListType Signature, MetadataParameterType Parameter, MetadataParameterTypeInfo InfoType, MetadataStorageResourceType ResourceType, MetadataStorageIndexType Index)
 {
 	if (Signature != METADATA_STORAGE_INDEX_INVALID)
 	{
@@ -259,7 +275,7 @@ bool MetadataParameterListDefine(MetadataScopeType Scope, MetadataParameterListT
 			// Set parameter properties
 			ParameterImpl->InfoType = InfoType;
 			ParameterImpl->ResourceType = ResourceType;
-			ParameterImpl->Data.Index = METADATA_STORAGE_INDEX_INVALID;
+			ParameterImpl->Data.Index = Index;
 
 			return true;
 		}
@@ -319,7 +335,7 @@ MetadataParameterListType MetadataParameterListBuildSignature(MetadataScopeType 
 				for (Count = 0; Count < SignatureImpl->Count; ++Count)
 				{
 					// Define parameter properties
-					if (!MetadataParameterListDefine(Scope, Signature, Count, ParameterSignatureList[Count].InfoType, ParameterSignatureList[Count].ResourceType))
+					if (!MetadataParameterListDefine(Scope, Signature, Count, ParameterSignatureList[Count].InfoType, ParameterSignatureList[Count].ResourceType, ParameterSignatureList[Count].Signature))
 					{
 						// Deallocate resource on error
 						MetadataStorageDeallocateParameterList(MetadataScopeGetStorage(Scope), Signature);
@@ -343,12 +359,121 @@ MetadataParameterListType MetadataParameterListBuildSignature(MetadataScopeType 
 ////////////////////////////////////////////////////////////
 /// Copy a parameter list filled by given parameters
 ////////////////////////////////////////////////////////////
-MetadataParameterListType MetadataParameterListGenerate(MetadataScopeType Scope, MetadataParameterListType Signature, MetadataStorageIndexType * ResourceIndexList)
+MetadataParameterListType MetadataParameterListGenerate(MetadataScopeType Scope, MetadataParameterListType Signature, VariableArgumentList * Arguments)
 {
 	if (Signature != METADATA_STORAGE_INDEX_INVALID)
 	{
+		// Get signature implementation
+		MetadataParameterListTypeImpl SignatureImpl = MetadataStorageGetParameterList(MetadataScopeGetStorage(Scope), Signature);
+
+		if (SignatureImpl)
+		{
+			// Create a new parameter list
+			MetadataParameterListType ParameterList = MetadataParameterListCreate(Scope, SignatureImpl->Count);
+
+			if (ParameterList != METADATA_STORAGE_INDEX_INVALID)
+			{
+				// Get parameter list implementation
+				MetadataParameterListTypeImpl ParameterListImpl = MetadataStorageGetParameterList(MetadataScopeGetStorage(Scope), ParameterList);
+
+				if (ParameterListImpl)
+				{
+					MetadataParameterType Parameter;
+
+					// Iterate through signature and build new parameter list
+					for (Parameter = 0; Parameter < SignatureImpl->Count; ++Parameter)
+					{
+						MetadataParameterTypeImpl ParameterSignature = &SignatureImpl->List[Parameter];
+						MetadataParameterTypeImpl ParameterImpl = &ParameterListImpl->List[Parameter];
+
+						MetadataStorageIndexType Index = METADATA_STORAGE_INDEX_INVALID;
+
+						// Check how argument is passed to the function
+						if (ParameterSignature->InfoType == METADATA_PARAMETER_TYPE_NULL)
+						{
+							// Invalid index
+							Index = METADATA_STORAGE_INDEX_INVALID;
+						}
+						else if (ParameterSignature->InfoType == METADATA_PARAMETER_TYPE_BY_VALUE)
+						{
+							// ...
+
+							if (ParameterSignature->ResourceType == METADATA_STORAGE_RESOURCE_VALUE)
+							{
+								// Create a value passing data pointer and signature properties
+								Index = MetadataValueCreate(Scope,
+									MetadataValueTypeOf(Scope, ParameterSignature->Data.Value),
+									MetadataValueCount(Scope, ParameterSignature->Data.Value),
+									NULL);
+
+								if (Index != METADATA_STORAGE_INDEX_INVALID)
+								{
+									// Copy argument data
+									MetadataValueArgument(Scope, Index, Arguments);
+								}
+							}
+							/*
+							else if (...)
+							{
+								...
+							}
+							*/
+						}
+						/*
+						else if (ParameterSignature->InfoType == METADATA_PARAMETER_TYPE_BY_REFERENCE)
+						{
+							// Copy the reference
+							Index = ResourceIndexList[Count];
+						}
+						*/
+
+						// Copy values from signature to real parameter
+						ParameterImpl->InfoType = ParameterSignature->InfoType;
+						ParameterImpl->ResourceType = ParameterSignature->ResourceType;
+						ParameterImpl->Data.Index = Index;
+					}
+
+					// Finally return constructed parameter list
+					return ParameterList;
+				}
+				else
+				{
+					// On parameter list creation error, destroy the instance
+					MetadataStorageDeallocateParameterList(MetadataScopeGetStorage(Scope), ParameterList);
+
+					return METADATA_STORAGE_INDEX_INVALID;
+				}
+			}
+		}
+	}
+
+	return METADATA_STORAGE_INDEX_INVALID;
+
+
+
+	/*
+	// Iterate through each argument
+	while (Count > 0)
+	{
+	// Retreive parameter info type
+	MetadataParameterTypeInfo InfoType = MetadataParameterListSignatureInfoType(Scope, Signature, Count);
+
+	if (Info)
+
+	// MetadataParameterSignatureType * ParameterSignature = va_arg(SignatureList, MetadataParameterSignatureType *);
+
+	// ...
+
+	--Count;
+	}
+	*/
+
+
+	/*
+	if (Signature != METADATA_STORAGE_INDEX_INVALID)
+	{
 		// Copy signature to a new parameter list
-		MetadataParameterListType ParameterList = MetadataParameterListCopy(Scope, Signature);
+		//MetadataParameterListType ParameterList = MetadataParameterListCopy(Scope, Signature);
 
 		if (ParameterList != METADATA_STORAGE_INDEX_INVALID)
 		{
@@ -393,6 +518,7 @@ MetadataParameterListType MetadataParameterListGenerate(MetadataScopeType Scope,
 	}
 
 	return METADATA_STORAGE_INDEX_INVALID;
+	*/
 }
 
 ////////////////////////////////////////////////////////////

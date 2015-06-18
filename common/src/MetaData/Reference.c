@@ -150,6 +150,14 @@ MetadataReferenceType MetadataReferenceSignature(MetadataScopeType Scope, Metada
 }
 
 ////////////////////////////////////////////////////////////
+/// Copy a reference
+////////////////////////////////////////////////////////////
+MetadataReferenceType MetadataReferenceCopy(MetadataScopeType Scope, MetadataReferenceType Reference)
+{
+	return METADATA_STORAGE_INDEX_INVALID;
+}
+
+////////////////////////////////////////////////////////////
 /// Set a reference to a resource
 ////////////////////////////////////////////////////////////
 void MetadataReferenceSetPointer(MetadataScopeType Scope, MetadataReferenceType Reference, MetadataStorageIndexType Index)

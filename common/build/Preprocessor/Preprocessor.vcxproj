@@ -88,6 +88,7 @@
     <ClInclude Include="..\..\src\Preprocessor\General.h" />
     <ClInclude Include="..\..\src\Preprocessor\If.h" />
     <ClInclude Include="..\..\src\Preprocessor\Recursion.h" />
+    <ClInclude Include="..\..\src\Preprocessor\Repeat.h" />
     <ClInclude Include="..\..\src\Preprocessor\Stringify.h" />
     <ClInclude Include="..\..\src\Types.h" />
   </ItemGroup>

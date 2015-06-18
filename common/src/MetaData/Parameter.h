@@ -29,13 +29,18 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <Arguments.h>
+
+#include <Preprocessor/Arguments.h>
+#include <Preprocessor/Repeat.h>
+
 #include <MetaData/Storage.h>
 #include <MetaData/Scope.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define METADATA_PARAMETER_LIST_LENGTH		0x20
+#define METADATA_PARAMETER_LIST_LENGTH		32									///< Parameter list length number (must be in decimal to allow preprocessor triks)
 
 enum MetadataParameterTypeInfo
 {
@@ -48,6 +53,23 @@ enum MetadataParameterTypeInfo
 	METADATA_PARAMETER_TYPE_INVALID			= 0xFFFFFFFFUL
 };
 
+////////////////////////////////////////////////////////////
+// Macros
+////////////////////////////////////////////////////////////
+#define MetadataParameterSignatureListDecl(Name, Builder) \
+	MetadataParameterSignatureList Name = { \
+		PREPROCESSOR_REPEAT_COMMA_VARIDIC(METADATA_PARAMETER_LIST_LENGTH, { METADATA_PARAMETER_TYPE_NULL, METADATA_STORAGE_RESOURCE_INVALID, METADATA_STORAGE_INDEX_INVALID, Builder }) \
+	}
+
+////////////////////////////////////////////////////////////
+// Forward declarations
+////////////////////////////////////////////////////////////
+struct MetadataParameterSignatureType;
+typedef struct MetadataParameterSignatureType MetadataParameterSignatureType;
+
+////////////////////////////////////////////////////////////
+// Type definitions
+////////////////////////////////////////////////////////////
 typedef uint32								MetadataParameterType;				///< Index refering to implicit array of parameter list
 typedef uint32								MetadataParameterTypeInfo;			///< Index refering to MetadataParameterTypeInfo
 typedef char *								MetadataParameterNameType;			///< Parameter name front-end type
@@ -55,6 +77,10 @@ typedef char *								MetadataParameterNameType;			///< Parameter name front-end
 typedef uint32								MetadataParameterListCountType;		///< Counter for parameter list implicit array
 typedef struct MetadataParameterListType *	MetadataParameterListTypeImpl;		///< Reference to real type for populating size for compiler
 typedef MetadataStorageIndexType			MetadataParameterListType;			///< Parameter list index front-end
+
+typedef MetadataParameterSignatureType *	(*MetadataParameterSignatureFunc)(MetadataParameterSignatureType *, MetadataParameterTypeInfo, MetadataStorageResourceType, MetadataStorageIndexType);
+
+typedef MetadataParameterSignatureType		MetadataParameterSignatureList[METADATA_PARAMETER_LIST_LENGTH];
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -64,6 +90,7 @@ typedef struct MetadataParameterSignatureType
 	MetadataParameterTypeInfo				InfoType;							///< Mode in which parameter is by-passed
 	MetadataStorageResourceType				ResourceType;						///< Type of signature's data
 	MetadataStorageIndexType				Signature;							///< Resource signature
+	MetadataParameterSignatureFunc			Build;								///< Builder pattern to allow curring with signature creation
 
 } MetadataParameterSignatureType;
 
@@ -82,6 +109,11 @@ typedef struct MetadataParameterListTypeHolder
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Set a parameter signature type
+////////////////////////////////////////////////////////////
+MetadataParameterSignatureType * MetadataParameterSignature(MetadataParameterSignatureType * ParameterSignature, MetadataParameterTypeInfo InfoType, MetadataStorageResourceType ResourceType, MetadataStorageIndexType Signature);
 
 ////////////////////////////////////////////////////////////
 /// Create a parameter list
@@ -114,9 +146,9 @@ MetadataStorageResourceType MetadataParameterListSignatureResourceType(MetadataS
 MetadataStorageIndexType MetadataParameterListGetParameterIndex(MetadataScopeType Scope, MetadataParameterListType ParameterList, MetadataParameterType Parameter);
 
 ////////////////////////////////////////////////////////////
-/// Define a parameter as a builtin (signature)
+/// Define a parameter as a signature
 ////////////////////////////////////////////////////////////
-bool MetadataParameterListDefine(MetadataScopeType Scope, MetadataParameterListType Signature, MetadataParameterType Parameter, MetadataParameterTypeInfo InfoType, MetadataStorageResourceType ResourceType);
+bool MetadataParameterListDefine(MetadataScopeType Scope, MetadataParameterListType Signature, MetadataParameterType Parameter, MetadataParameterTypeInfo InfoType, MetadataStorageResourceType ResourceType, MetadataStorageIndexType Index);
 
 ////////////////////////////////////////////////////////////
 /// Destroy a parameter (slot is not removed from list)
@@ -131,7 +163,7 @@ MetadataParameterListType MetadataParameterListBuildSignature(MetadataScopeType 
 ////////////////////////////////////////////////////////////
 /// Copy a parameter list filled by given parameters
 ////////////////////////////////////////////////////////////
-MetadataParameterListType MetadataParameterListGenerate(MetadataScopeType Scope, MetadataParameterListType Signature, MetadataStorageIndexType * ResourceIndexList);
+MetadataParameterListType MetadataParameterListGenerate(MetadataScopeType Scope, MetadataParameterListType Signature, VariableArgumentList * Arguments);
 
 ////////////////////////////////////////////////////////////
 /// Destroy a parameter list

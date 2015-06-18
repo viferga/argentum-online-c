@@ -74,6 +74,10 @@ MetadataValueType MetadataManagerValueCreate(MetadataValueNameType Name, Metadat
 		{
 			return Value;
 		}
+		else
+		{
+			MetadataValueDestroy(Scope, Value);
+		}
 	}
 
 	return METADATA_STORAGE_INDEX_INVALID;
@@ -98,6 +102,10 @@ MetadataValueType MetadataManagerValueBind(MetadataValueNameType Name, MetadataT
 		{
 			return Value;
 		}
+		else
+		{
+			MetadataValueDestroy(Scope, Value);
+		}
 	}
 
 	return METADATA_STORAGE_INDEX_INVALID;
@@ -121,6 +129,10 @@ MetadataValueType MetadataManagerValueSignature(MetadataValueNameType Name, Meta
 		if (MetadataScopeKeywordCreate(Scope, Name, Value, METADATA_STORAGE_RESOURCE_VALUE))
 		{
 			return Value;
+		}
+		else
+		{
+			MetadataValueDestroy(Scope, Value);
 		}
 	}
 
@@ -397,6 +409,10 @@ MetadataReferenceType MetadataManagerReferenceCreate(MetadataReferenceNameType N
 		{
 			return Reference;
 		}
+		else
+		{
+			MetadataReferenceDestroy(Scope, Reference);
+		}
 	}
 
 	return METADATA_STORAGE_INDEX_INVALID;
@@ -421,6 +437,31 @@ MetadataReferenceType MetadataManagerReferenceSignature(MetadataReferenceNameTyp
 		{
 			return Reference;
 		}
+		else
+		{
+			MetadataReferenceDestroy(Scope, Reference);
+		}
+	}
+
+	return METADATA_STORAGE_INDEX_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Get reference by name from the metadata manager
+////////////////////////////////////////////////////////////
+MetadataReferenceType MetadataManagerReferenceGet(MetadataReferenceNameType Name)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+	// If is a correct reference
+	if (MetadataScopeKeywordGetType(Scope, Name) == METADATA_STORAGE_RESOURCE_REFERENCE)
+	{
+		MetadataReferenceType Reference = MetadataScopeKeywordGetIndex(Scope, Name);
+
+		// Return reference index
+		return Reference;
 	}
 
 	return METADATA_STORAGE_INDEX_INVALID;
@@ -448,26 +489,6 @@ MetadataStorageIndexType MetadataManagerReferenceGetPointer(MetadataReferenceTyp
 	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
 
 	return MetadataReferenceGetPointer(Scope, Reference);
-}
-
-////////////////////////////////////////////////////////////
-/// Get reference by name from the metadata manager
-////////////////////////////////////////////////////////////
-MetadataReferenceType MetadataManagerReferenceGet(MetadataReferenceNameType Name)
-{
-	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
-
-	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
-
-	// If is a correct reference
-	if (MetadataScopeKeywordGetType(Scope, Name) == METADATA_STORAGE_RESOURCE_REFERENCE)
-	{
-		MetadataReferenceType Reference = MetadataScopeKeywordGetIndex(Scope, Name);
-
-		return Reference;
-	}
-
-	return METADATA_STORAGE_INDEX_INVALID;
 }
 
 ////////////////////////////////////////////////////////////
@@ -504,6 +525,36 @@ void MetadataManagerReferenceDestroy(MetadataReferenceType Reference)
 }
 
 ////////////////////////////////////////////////////////////
+/// Create a signature given by resource signatures
+////////////////////////////////////////////////////////////
+MetadataParameterListType MetadataManagerParameterListSignature(MetadataParameterListCountType Count, MetadataParameterSignatureList SignatureList)
+{
+	if (Count > 0 && Count < METADATA_PARAMETER_LIST_LENGTH)
+	{
+		MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+		MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+		// Return parameter list signature without naming it
+		return MetadataParameterListBuildSignature(Scope, Count, SignatureList);
+	}
+
+	return METADATA_STORAGE_INDEX_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Retreive a parameter by id from parameter list
+////////////////////////////////////////////////////////////
+MetadataStorageIndexType MetadataManagerParameterRetrieve(MetadataParameterListType ParameterList, MetadataParameterType Parameter)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+	return MetadataParameterListGetParameterIndex(Scope, ParameterList, Parameter);
+}
+
+////////////////////////////////////////////////////////////
 /// Create a function by given signature
 ////////////////////////////////////////////////////////////
 MetadataFunctionType MetadataManagerFunctionCreate(MetadataFunctionNameType Name, MetadataParameterListType Signature)
@@ -521,6 +572,10 @@ MetadataFunctionType MetadataManagerFunctionCreate(MetadataFunctionNameType Name
 		if (MetadataScopeKeywordCreate(Scope, Name, Function, METADATA_STORAGE_RESOURCE_FUNCTION))
 		{
 			return Function;
+		}
+		else
+		{
+			MetadataFunctionDestroy(Scope, Function);
 		}
 	}
 
@@ -546,6 +601,31 @@ MetadataFunctionType MetadataManagerFunctionBind(MetadataFunctionNameType Name, 
 		{
 			return Function;
 		}
+		else
+		{
+			MetadataFunctionDestroy(Scope, Function);
+		}
+	}
+
+	return METADATA_STORAGE_INDEX_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Get function by name
+////////////////////////////////////////////////////////////
+MetadataFunctionType MetadataManagerFunctionGet(MetadataFunctionNameType Name)
+{
+	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
+
+	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+	// If is a correct function
+	if (MetadataScopeKeywordGetType(Scope, Name) == METADATA_STORAGE_RESOURCE_FUNCTION)
+	{
+		MetadataFunctionType Function = MetadataScopeKeywordGetIndex(Scope, Name);
+
+		// Return function index
+		return Function;
 	}
 
 	return METADATA_STORAGE_INDEX_INVALID;
@@ -556,30 +636,68 @@ MetadataFunctionType MetadataManagerFunctionBind(MetadataFunctionNameType Name, 
 ////////////////////////////////////////////////////////////
 MetadataParameterListType MetadataManagerFunctionGetSignature(MetadataFunctionType Function)
 {
+	if (Function != METADATA_STORAGE_INDEX_INVALID)
+	{
+		MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
 
-}
+		MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
 
-////////////////////////////////////////////////////////////
-/// Retreive a parameter list object to access stack args
-////////////////////////////////////////////////////////////
-MetadataParameterListType MetadataManagerFunctionGetParameterList(MetadataFunctionType Function)
-{
+		return MetadataFunctionGetSignature(Scope, Function);
+	}
 
+	return METADATA_STORAGE_INDEX_INVALID;
 }
 
 ////////////////////////////////////////////////////////////
 /// Execute a function passing dinamically the arguments
 ////////////////////////////////////////////////////////////
-void MetadataManagerFunctionExecute(MetadataFunctionType Function, ...)
+void MetadataManagerFunctionExecute(MetadataFunctionNameType Name, ...)
 {
-	/*
-	va_list Arguments;
+	// Retreive function associated to name
+	MetadataFunctionType Function = MetadataManagerFunctionGet(Name);
 
+	if (Function != METADATA_STORAGE_INDEX_INVALID)
+	{
+		// Retreive function signature
+		MetadataParameterListType Signature = MetadataManagerFunctionGetSignature(Function);
 
-	va_start();
+		if (Signature != METADATA_STORAGE_INDEX_INVALID)
+		{
+			MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
 
-	va_end(Arguments);
-	*/
+			MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
+
+			MetadataParameterListType ParameterList = METADATA_STORAGE_INDEX_INVALID;
+
+			// Retreive the number of arguments
+			MetadataParameterListCountType Count = MetadataParameterListSize(Scope, Signature);
+
+			// Parse arguments
+			if (Count > 0)
+			{
+				VariableArgumentList Arguments;
+
+				// Initialize variable argument list
+				va_start(Arguments.List, Name);
+
+				// Create parameter list from arguments that fits signature
+				// Note: Not sure if passig va_list by reference is valid on multiple platforms
+				// using an intermediate structure by now (tested on x86)
+				ParameterList = MetadataParameterListGenerate(Scope, Signature, &Arguments);
+
+				va_end(Arguments.List);
+			}
+
+			// Make the call to metadata function stub
+			MetadataFunctionExecute(Scope, Function, ParameterList);
+
+			// Destroy parameter list
+			if (ParameterList != METADATA_STORAGE_INDEX_INVALID)
+			{
+				MetadataParameterListDestroy(Scope, ParameterList);
+			}
+		}
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -819,26 +937,33 @@ MetadataManagerType MetadataManagerGlobalInstance()
 
 		TypeInit(ReferenceCopy, NULL),
 
+		TypeInit(ReferenceGet, &MetadataManagerReferenceGet),
+
 		TypeInit(ReferenceSetPointer, &MetadataManagerReferenceSetPointer),
 
 		TypeInit(ReferenceGetPointer, &MetadataManagerReferenceGetPointer),
-
-		TypeInit(ReferenceGet, &MetadataManagerReferenceGet),
 
 		TypeInit(ReferenceTypeOf, &MetadataManagerReferenceTypeOf),
 
 		TypeInit(ReferenceDestroy, &MetadataManagerReferenceDestroy),
 
 		// Parameter block
+		TypeInit(ParameterSignature, MetadataParameterSignature),
+
+		TypeInit(ParameterListSignature, &MetadataManagerParameterListSignature),
+
+		TypeInit(ParameterRetrieve, &MetadataManagerParameterRetrieve),
 
 		// Function block
 		TypeInit(FunctionCreate, &MetadataManagerFunctionCreate),
 
 		TypeInit(FunctionBind, &MetadataManagerFunctionBind),
 
-		TypeInit(FunctionGetSignature, &MetadataManagerFunctionGetSignature),
+		TypeInit(FunctionCopy, NULL),
 
-		TypeInit(FunctionGetParameterList, &MetadataManagerFunctionGetParameterList),
+		TypeInit(FunctionGet, &MetadataManagerFunctionGet),
+
+		TypeInit(FunctionGetSignature, &MetadataManagerFunctionGetSignature),
 
 		TypeInit(FunctionExecute, &MetadataManagerFunctionExecute),
 

@@ -33,15 +33,18 @@
 ////////////////////////////////////////////////////////////
 /// A void function without arguments
 ////////////////////////////////////////////////////////////
-void VoidFuncWithoutArgs()
+void VoidFuncWithArgsFloatFloatIntArgs(float32 First, float32 Second, uint32 Third)
 {
-	printf("void function!\n");
+	printf("void function with args!\n" \
+		"\tFirst = %f\n" \
+		"\tSecond = %f\n" \
+		"\tThird = %d\n", First, Second, Third);
 }
 
 ////////////////////////////////////////////////////////////
 /// A integer function with arguments
 ////////////////////////////////////////////////////////////
-uint32 IntegerFuncWithArgs(uint32 First, float32 Second)
+uint32 IntegerFuncWithIntFloatArgs(uint32 First, float32 Second)
 {
 	uint32 Result = First * 3;
 

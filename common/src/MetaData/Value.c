@@ -33,20 +33,32 @@
 // Member data
 ////////////////////////////////////////////////////////////
 typedef union MetadataValueImpl
-{
-	bool		Boolean;
-	uint8		UInt8;
-	int8		Int8;
-	uint16		UInt16;
-	int16		Int16;
-	uint32		UInt32;
-	int32		Int32;
-	uint64		UInt64;
-	int64		Int64;
-	float32		Float32;
-	float64		Float64;
-	uint8		Buffer[1];
+{	
+	#define MetadataValueImplDecl(Type, Name, Id) \
+		MetadataTypeDecl(Type) Name;
+
+		// Define metadata type declaration
+		METADATA_TYPE_DECL(MetadataValueImplDecl)
+
+	#undef MetadataValueImplDecl
+
+	uint8 Buffer[1];
+
 } * MetadataValueDataImpl;
+
+typedef union MetadataValueImplPtr
+{
+	#define MetadataValueImplPtrDecl(Type, Name, Id) \
+		MetadataTypeDecl(Type) * Name;
+
+		// Define metadata type declaration
+		METADATA_TYPE_DECL(MetadataValueImplPtrDecl)
+
+	#undef MetadataValueImplPtrDecl
+
+	void * Buffer;
+
+} * MetadataValueImplPtr;
 
 typedef struct MetadataValueType
 {
@@ -58,6 +70,13 @@ typedef struct MetadataValueType
 	MetadataValueDataImpl		Data;		///< Data implementation of the value
 
 } * MetadataValueTypeImpl;
+
+typedef struct MetadataValueArgType
+{
+	union MetadataValueImpl		Data;
+	union MetadataValueImplPtr	Ptr;
+
+} MetadataValueArgType;
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -188,6 +207,72 @@ MetadataValueType MetadataValueSignature(MetadataScopeType Scope, MetadataType T
 	}
 
 	return Value;
+}
+
+////////////////////////////////////////////////////////////
+/// Copy a value
+////////////////////////////////////////////////////////////
+MetadataValueType MetadataValueCopy(MetadataScopeType Scope, MetadataValueType Value)
+{
+	return METADATA_STORAGE_INDEX_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Copy data into value from current parameter arg list
+////////////////////////////////////////////////////////////
+void MetadataValueArgument(MetadataScopeType Scope, MetadataValueType Value, VariableArgumentList * Arguments)
+{
+	if (MetadataValueInstanced(Scope, Value))
+	{
+		MetadataValueTypeImpl ValueImpl = MetadataStorageGetValue(MetadataScopeGetStorage(Scope), Value);
+
+		if (ValueImpl)
+		{
+			MetadataValueArgType Argument;
+
+			// Set data
+			if (ValueImpl->Count == 1)
+			{
+				switch (ValueImpl->Type)
+				{
+					#define MetadataValueArgCastDecl(Type, Name, Id) \
+						case Id: \
+						{ \
+							PREPROCESSOR_CONCAT(Argument.Data., Name) = MetadataTypeCast(Type) va_arg(Arguments->List, MetadataTypePromotionDecl(Type)); \
+						} \
+						break;
+
+						// Define metadata type declaration
+						METADATA_TYPE_DECL(MetadataValueArgCastDecl)
+
+					#undef MetadataValueArgCastDecl
+				}
+
+				// Copy argument parameter to value memory
+				MemoryCopy(ValueImpl->Data, &Argument.Data.Buffer[0], ValueImpl->DataSize);
+			}
+			else if (ValueImpl->Count > 1)
+			{
+				switch (ValueImpl->Type)
+				{
+					#define MetadataValueArgCastPtrDecl(Type, Name, Id) \
+						case Id: \
+						{ \
+							PREPROCESSOR_CONCAT(Argument.Ptr., Name) = va_arg(Arguments->List, MetadataTypeDecl(Type) *); \
+						} \
+						break;
+
+							// Define metadata type declaration
+							METADATA_TYPE_DECL(MetadataValueArgCastPtrDecl)
+
+						#undef MetadataValueArgCastPtrDecl
+				}
+
+				// Copy argument parameter to value memory
+				MemoryCopy(ValueImpl->Data, Argument.Ptr.Buffer, ValueImpl->DataSize);
+			}
+		}
+	}
 }
 
 ////////////////////////////////////////////////////////////

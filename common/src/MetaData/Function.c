@@ -38,6 +38,7 @@ typedef struct MetadataFunctionType
 	MetadataStorageIndexType	Index;		///< Reference to itself
 	MetadataParameterListType	Signature;	///< Signature of function
 	MetadataReferenceCountType	RefCount;	///< References to function
+	MetadataFunctionPtr			FuncPtr;	///< Function stub pointer
 
 } * MetadataFunctionTypeImpl;
 
@@ -66,6 +67,7 @@ MetadataFunctionType MetadataFunctionCreate(MetadataScopeType Scope, MetadataPar
 				FunctionImpl->Index = Function;
 				FunctionImpl->RefCount = 0;
 				FunctionImpl->Signature = Signature;
+				FunctionImpl->FuncPtr = NULL;
 			}
 			else
 			{
@@ -79,13 +81,77 @@ MetadataFunctionType MetadataFunctionCreate(MetadataScopeType Scope, MetadataPar
 	return METADATA_STORAGE_INDEX_INVALID;
 }
 
+////////////////////////////////////////////////////////////
+/// Bind a function
+////////////////////////////////////////////////////////////
+MetadataFunctionType MetadataFunctionBind(MetadataScopeType Scope, MetadataParameterListType Signature, MetadataFunctionPtr FunctionPtr)
+{
+	if (Signature != METADATA_STORAGE_INDEX_INVALID)
+	{
+		// Allocate memory for function
+		MetadataFunctionType Function = MetadataStorageAllocateFunction(MetadataScopeGetStorage(Scope), sizeof(struct MetadataFunctionType));
+
+		if (Function != METADATA_STORAGE_INDEX_INVALID)
+		{
+			MetadataFunctionTypeImpl FunctionImpl = MetadataStorageGetFunction(MetadataScopeGetStorage(Scope), Function);
+
+			if (FunctionImpl)
+			{
+				// Set properties
+				FunctionImpl->Index = Function;
+				FunctionImpl->RefCount = 0;
+				FunctionImpl->Signature = Signature;
+				FunctionImpl->FuncPtr = FunctionPtr;
+			}
+			else
+			{
+				MetadataStorageDeallocateFunction(MetadataScopeGetStorage(Scope), Function);
+			}
+		}
+
+		return Function;
+	}
+
+	return METADATA_STORAGE_INDEX_INVALID;
+}
 
 ////////////////////////////////////////////////////////////
 /// Copy a function
 ////////////////////////////////////////////////////////////
 MetadataFunctionType MetadataFunctionCopy(MetadataScopeType Scope, MetadataFunctionType Function)
 {
+	return METADATA_STORAGE_INDEX_INVALID;
+}
 
+////////////////////////////////////////////////////////////
+/// Get signature of a function
+////////////////////////////////////////////////////////////
+MetadataParameterListType MetadataFunctionGetSignature(MetadataScopeType Scope, MetadataFunctionType Function)
+{
+	MetadataFunctionTypeImpl FunctionImpl = MetadataStorageGetFunction(MetadataScopeGetStorage(Scope), Function);
+
+	if (FunctionImpl)
+	{
+		return FunctionImpl->Signature;
+	}
+
+	return METADATA_STORAGE_INDEX_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Execute a function dynamically
+////////////////////////////////////////////////////////////
+void MetadataFunctionExecute(MetadataScopeType Scope, MetadataFunctionType Function, MetadataParameterListType ParameterList)
+{
+	MetadataFunctionTypeImpl FunctionImpl = MetadataStorageGetFunction(MetadataScopeGetStorage(Scope), Function);
+
+	if (FunctionImpl)
+	{
+		if (FunctionImpl->FuncPtr)
+		{
+			FunctionImpl->FuncPtr(ParameterList);
+		}
+	}
 }
 
 ////////////////////////////////////////////////////////////

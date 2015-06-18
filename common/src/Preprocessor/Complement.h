@@ -40,6 +40,6 @@
 ////////////////////////////////////////////////////////////
 // Macros
 ////////////////////////////////////////////////////////////
-#define PREPROCESSOR_COMPL(Expr) PREPROCESSOR_VARIDIC_CONCAT_IMPL(PREPROCESSOR_COMPL_IMPL_, Expr)
+#define PREPROCESSOR_COMPL(Expr) PREPROCESSOR_CONCAT_VARIDIC_IMPL(PREPROCESSOR_COMPL_IMPL_, Expr)
 
 #endif // PREPROCESSOR_COMPLEMENT_H

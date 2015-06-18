@@ -34,11 +34,12 @@
 #include <MetaData/Parameter.h>
 
 ////////////////////////////////////////////////////////////
-// Definitions
+// Type definitions
 ////////////////////////////////////////////////////////////
 typedef MetadataStorageIndexType		MetadataFunctionType;
 typedef char *							MetadataFunctionNameType;
 typedef struct MetadataFunctionType *	MetadataFunctionTypeImpl;
+typedef void (*MetadataFunctionPtr)(MetadataParameterListType);
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -52,7 +53,7 @@ MetadataFunctionType MetadataFunctionCreate(MetadataScopeType Scope, MetadataPar
 ////////////////////////////////////////////////////////////
 /// Bind a function
 ////////////////////////////////////////////////////////////
-MetadataFunctionType MetadataFunctionBind(MetadataScopeType Scope, MetadataParameterListType Signature, void * Function);
+MetadataFunctionType MetadataFunctionBind(MetadataScopeType Scope, MetadataParameterListType Signature, MetadataFunctionPtr FunctionPtr);
 
 ////////////////////////////////////////////////////////////
 /// Copy a function
@@ -65,14 +66,9 @@ MetadataFunctionType MetadataFunctionCopy(MetadataScopeType Scope, MetadataFunct
 MetadataParameterListType MetadataFunctionGetSignature(MetadataScopeType Scope, MetadataFunctionType Function);
 
 ////////////////////////////////////////////////////////////
-/// Get parameter list of a function
-////////////////////////////////////////////////////////////
-MetadataParameterListType MetadataFunctionGetParameterList(MetadataScopeType Scope, MetadataFunctionType Function);
-
-////////////////////////////////////////////////////////////
 /// Execute a function dynamically
 ////////////////////////////////////////////////////////////
-void MetadataFunctionExecute(MetadataScopeType Scope, MetadataFunctionType Function, ...);
+void MetadataFunctionExecute(MetadataScopeType Scope, MetadataFunctionType Function, MetadataParameterListType ParameterList);
 
 ////////////////////////////////////////////////////////////
 /// Reference a function

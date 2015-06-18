@@ -40,6 +40,6 @@
 ////////////////////////////////////////////////////////////
 #define PREPROCESSOR_EMPTY_EXPANSION(Expr)
 
-#define PREPROCESSOR_EMPTY_VARIDIC_EXPANSION(...)
+#define PREPROCESSOR_EMPTY_EXPANSION_VARIDIC(...)
 
 #endif // PREPROCESSOR_EMPTY_H

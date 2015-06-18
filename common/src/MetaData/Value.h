@@ -29,6 +29,8 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <Arguments.h>
+
 #include <MetaData/Type.h>
 #include <MetaData/Storage.h>
 #include <MetaData/Scope.h>
@@ -36,10 +38,10 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-typedef MetadataStorageIndexType	MetadataValueType;
-typedef char *						MetadataValueNameType;
-typedef uint32						MetadataValueCountType;
-typedef struct MetadataValueType *	MetadataValueTypeImpl;
+typedef MetadataStorageIndexType		MetadataValueType;
+typedef char *							MetadataValueNameType;
+typedef uint32							MetadataValueCountType;
+typedef struct MetadataValueType *		MetadataValueTypeImpl;
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -64,6 +66,11 @@ MetadataValueType MetadataValueSignature(MetadataScopeType Scope, MetadataType T
 /// Copy a value
 ////////////////////////////////////////////////////////////
 MetadataValueType MetadataValueCopy(MetadataScopeType Scope, MetadataValueType Value);
+
+////////////////////////////////////////////////////////////
+/// Copy data into value from current parameter arg list
+////////////////////////////////////////////////////////////
+void MetadataValueArgument(MetadataScopeType Scope, MetadataValueType Value, VariableArgumentList * Arguments);
 
 ////////////////////////////////////////////////////////////
 /// Check if it is a valid value
