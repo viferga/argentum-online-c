@@ -126,32 +126,35 @@ const struct ComponentImplType ComponentCollisionFrustumImpl = {
 ////////////////////////////////////////////////////////////
 bool EntityCollisionComponentCollide(struct EntityType * Entity, struct ComponentCollisionData * Collider, uint32 DataType)
 {
-	struct ComponentType * Component = NULL;
+    if (Entity && Collider)
+    {
+        struct ComponentType * Component = NULL;
 
-	if (EntityComponentDataType(Entity, COMPONENT_DATA_COLLISION))
-	{
-		Component = EntityComponentCollision(Entity);
-	}
-	else if (EntityComponentDataType(Entity, COMPONENT_DATA_COLLISION_BOX))
-	{
-		Component = EntityComponentCollisionBox(Entity);
-	}
-	else if (EntityComponentDataType(Entity, COMPONENT_DATA_COLLISION_SPHERE))
-	{
-		Component = EntityComponentCollisionSphere(Entity);
-	}
+        if (EntityComponentDataType(Entity, COMPONENT_DATA_COLLISION))
+        {
+            Component = EntityComponentCollision(Entity);
+        }
+        else if (EntityComponentDataType(Entity, COMPONENT_DATA_COLLISION_BOX))
+        {
+            Component = EntityComponentCollisionBox(Entity);
+        }
+        else if (EntityComponentDataType(Entity, COMPONENT_DATA_COLLISION_SPHERE))
+        {
+            Component = EntityComponentCollisionSphere(Entity);
+        }
 
-	else if (EntityComponentDataType(Entity, COMPONENT_DATA_COLLISION_FRUSTUM))
-	{
-		Component = EntityComponentCollisionFrustum(Entity);
-	}
+        else if (EntityComponentDataType(Entity, COMPONENT_DATA_COLLISION_FRUSTUM))
+        {
+            Component = EntityComponentCollisionFrustum(Entity);
+        }
 
-	if (Component)
-	{
-		struct ComponentCollisionType * EntityComponentType = ComponentTypeCollision(Component);
+        if (Component)
+        {
+            struct ComponentCollisionType * EntityComponentType = ComponentTypeCollision(Component);
 
-		return EntityComponentType->Impl.Collide[ComponentTypeGetImpl(DataType)](Component, Collider);
-	}
+            return EntityComponentType->Impl.Collide[ComponentTypeGetImpl(DataType)](Component, Collider);
+        }
+    }
 
 	return false;
 }
@@ -250,7 +253,7 @@ struct EntityType * EntityCollisionSphereCreate(struct EntityType * Entity)
 {
 	struct ComponentType * Collision = EntityComponentCollisionSphere(Entity);
 	struct ComponentCollisionSphereData * CollisionData = ComponentDataCollisionSphere(Collision);
-	
+
 	// CollisionData->Sphere = BoundingSphereCreate();
 
 	BoundingSphereInitialize(&CollisionData->Sphere);

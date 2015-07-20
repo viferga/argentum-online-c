@@ -57,7 +57,7 @@ enum MetadataParameterTypeInfo
 // Macros
 ////////////////////////////////////////////////////////////
 #define MetadataParameterSignatureListDecl(Name, Builder) \
-	MetadataParameterSignatureList Name = { \
+	MetadataParameterSignatureType Name[METADATA_PARAMETER_LIST_LENGTH] = { \
 		PREPROCESSOR_REPEAT_COMMA_VARIDIC(METADATA_PARAMETER_LIST_LENGTH, { METADATA_PARAMETER_TYPE_NULL, METADATA_STORAGE_RESOURCE_INVALID, METADATA_STORAGE_INDEX_INVALID, Builder }) \
 	}
 
@@ -80,7 +80,7 @@ typedef MetadataStorageIndexType			MetadataParameterListType;			///< Parameter l
 
 typedef MetadataParameterSignatureType *	(*MetadataParameterSignatureFunc)(MetadataParameterSignatureType *, MetadataParameterTypeInfo, MetadataStorageResourceType, MetadataStorageIndexType);
 
-typedef MetadataParameterSignatureType		MetadataParameterSignatureList[METADATA_PARAMETER_LIST_LENGTH];
+typedef MetadataParameterSignatureType *	MetadataParameterSignatureList;
 
 ////////////////////////////////////////////////////////////
 // Member data

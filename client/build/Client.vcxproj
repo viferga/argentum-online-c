@@ -191,7 +191,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="..\..\common\src\DataType\BinaryTree.c" />
-    <ClCompile Include="..\..\common\src\DataType\Bitset.c" />
+    <ClCompile Include="..\..\common\src\DataType\BitSet.c" />
     <ClCompile Include="..\..\common\src\DataType\Hash.c" />
     <ClCompile Include="..\..\common\src\DataType\HashMap.c" />
     <ClCompile Include="..\..\common\src\DataType\List.c" />
@@ -332,7 +332,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\common\src\DataType\BinaryTree.h" />
-    <ClInclude Include="..\..\common\src\DataType\Bitset.h" />
+    <ClInclude Include="..\..\common\src\DataType\BitSet.h" />
     <ClInclude Include="..\..\common\src\DataType\Hash.h" />
     <ClInclude Include="..\..\common\src\DataType\HashMap.h" />
     <ClInclude Include="..\..\common\src\DataType\List.h" />
@@ -487,6 +487,10 @@
     <ClInclude Include="..\..\common\src\World\TerrainPhysics.h" />
     <ClInclude Include="..\..\common\src\World\TerrainRender.h" />
     <ClInclude Include="..\..\common\src\World\Trigger.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="ClassDiagram.cd" />
+    <None Include="ClassDiagram1.cd" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

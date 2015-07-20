@@ -33,7 +33,7 @@
 // Member data
 ////////////////////////////////////////////////////////////
 typedef union MetadataValueImpl
-{	
+{
 	#define MetadataValueImplDecl(Type, Name, Id) \
 		MetadataTypeDecl(Type) Name;
 
@@ -386,7 +386,7 @@ MetadataValueCountType MetadataValueCount(MetadataScopeType Scope, MetadataValue
 
 		return ValueImpl->Count;
 	}
-	
+
 	return 0;
 }
 

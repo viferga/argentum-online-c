@@ -75,6 +75,13 @@ After defining the plugin interface on plugin project:
 	<span class="preprocessor">PLUGIN_REGISTER_COMMIT</span><span class="special">(</span><span class="special">)</span><span class="special">;</span>
 <span class="special">}</span>
 </pre>
+
+<pre class="programlisting">
+<span class="comment">////////////////////////////////////////////////////////////</span>
+<span class="comment">/// Define plugin declaration</span>
+<span class="comment">////////////////////////////////////////////////////////////</span>
+<span class="preprocessor">PLUGIN_DEFINE_IMPLEMENTATION</span><span class="special">(</span><span class="string">"HelloWorldPlugin"</span><span class="special">,</span> <span class="string">"1.0.0"</span><span class="special">,</span> <span class="preprocessor">PLUGIN_PROGRAMMING_LANGUAGE_C</span><span class="special">,</span> <span class="identifier">HelloWorldConnect</span><span class="special">)</span><span class="special">;</span>
+</pre>
 <p>
 It's possible to use as easy as this in the host application:
 </p>

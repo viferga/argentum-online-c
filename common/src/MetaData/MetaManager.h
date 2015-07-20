@@ -106,7 +106,7 @@ typedef struct MetadataManagerType
 	MetadataValueCountType (*ValueCount)(MetadataValueType);
 
 	#define MetadataDataModifierGetDecl(Type, Name, Id) \
-		MetadataTypeDecl(Type) (*ValueGet ## Name)(MetadataValueType);
+		MetadataTypeDecl(Type) (*PREPROCESSOR_CONCAT(ValueGet, Name))(MetadataValueType);
 	
 		// Define metadata type declaration
 		METADATA_TYPE_DECL(MetadataDataModifierGetDecl)
@@ -114,7 +114,7 @@ typedef struct MetadataManagerType
 	#undef MetadataDataModifierGetDecl
 
 	#define MetadataDataModifierGetAtDecl(Type, Name, Id) \
-		MetadataTypeDecl(Type) (*ValueGetAt ## Name)(MetadataValueType, MetadataValueCountType);
+		MetadataTypeDecl(Type) (*PREPROCESSOR_CONCAT(ValueGetAt, Name))(MetadataValueType, MetadataValueCountType);
 	
 		// Define metadata type declaration
 		METADATA_TYPE_DECL(MetadataDataModifierGetAtDecl)
@@ -122,7 +122,7 @@ typedef struct MetadataManagerType
 	#undef MetadataDataModifierGetAtDecl
 	
 	#define MetadataDataModifierSetDecl(Type, Name, Id) \
-		void (*ValueSet ## Name)(MetadataValueType, MetadataTypeDecl(Type));
+		void (*PREPROCESSOR_CONCAT(ValueSet, Name))(MetadataValueType, MetadataTypeDecl(Type));
 
 		// Define metadata type declaration
 		METADATA_TYPE_DECL(MetadataDataModifierSetDecl)
@@ -130,7 +130,7 @@ typedef struct MetadataManagerType
 	#undef MetadataDataModifierSetDecl
 
 	#define MetadataDataModifierSetAtDecl(Type, Name, Id) \
-		void (*ValueSetAt ## Name)(MetadataValueType, MetadataValueCountType, MetadataTypeDecl(Type));
+		void (*PREPROCESSOR_CONCAT(ValueSetAt, Name))(MetadataValueType, MetadataValueCountType, MetadataTypeDecl(Type));
 
 		// Define metadata type declaration
 		METADATA_TYPE_DECL(MetadataDataModifierSetAtDecl)
@@ -157,11 +157,11 @@ typedef struct MetadataManagerType
 	void (*ReferenceDestroy)(MetadataReferenceType);
 
 	// Parameter block
-	MetadataParameterSignatureType * (*ParameterSignature)(MetadataParameterSignatureType *, MetadataParameterTypeInfo, MetadataStorageResourceType, MetadataStorageIndexType);
+	MetadataParameterSignatureType * (*ParameterSignature)(MetadataParameterSignatureType *,MetadataParameterTypeInfo, MetadataStorageResourceType, MetadataStorageIndexType);
 
 	MetadataParameterListType (*ParameterListSignature)(MetadataParameterListCountType, MetadataParameterSignatureType *);
 
-	MetadataStorageIndexType (*ParameterRetrieve)( MetadataParameterListType, MetadataParameterType);
+	MetadataStorageIndexType (*ParameterRetrieve)(MetadataParameterListType, MetadataParameterType);
 
 	// Function block
 	MetadataFunctionType (*FunctionCreate)(MetadataFunctionNameType, MetadataParameterListType);

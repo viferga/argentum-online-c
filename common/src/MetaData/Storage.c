@@ -26,7 +26,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Metadata/Storage.h>
+#include <MetaData/Storage.h>
 #include <DataType/List.h>
 
 ////////////////////////////////////////////////////////////
@@ -140,11 +140,11 @@ MetadataStorageType MetadataStorageCreate()
 				Pool->GapSize = 0;
 
 				Pool->GapList = ListNew(sizeof(struct MetadataStorageDataRegionType));
-				
+
 				Pool->ResourceList = SetCreateHashOnly(sizeof(struct MetadataStorageIndexRegionPair), &MetadataStorageResourceHash);
 
 				Pool->LastIndex = 0;
-				
+
 				Pool->FreeIdList = ListNew(sizeof(MetadataStorageIndexType));
 			}
 			else
@@ -160,7 +160,7 @@ MetadataStorageType MetadataStorageCreate()
 				Pool->ResourceList = NULL;
 
 				Pool->LastIndex = 0;
-				
+
 				Pool->FreeIdList = NULL;
 			}
 		}
