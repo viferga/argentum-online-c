@@ -1,7 +1,7 @@
 /////////////////////////////////////////////////////////////////////////////
 //  Argentum Online C by Parra Studios
 //
-//	Copyright (C) 2009-2015 Vicente Eduardo Ferrer García (vic798@gmail.com)
+//	Copyright (C) 2009-2015 Vicente Eduardo Ferrer Garcia (vic798@gmail.com)
 //
 //	A cross-platform mmorpg which keeps the original essence of
 //	Argentum Online as combats, magics, guilds, although it has new
@@ -29,9 +29,9 @@
 //  Licensed under the Apache License, Version 2.0 (the "License");
 //  you may not use this file except in compliance with the License.
 //  You may obtain a copy of the License at
-//  
+//
 //      http://www.apache.org/licenses/LICENSE-2.0
-//  
+//
 //  Unless required by applicable law or agreed to in writing, software
 //  distributed under the License is distributed on an "AS IS" BASIS,
 //  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -80,7 +80,7 @@
 
 #include <World/SceneManager.h>		///< World includes
 #include <World/Camera.h>
-#include <World/PointRender.h>
+#include <World/Point.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -213,7 +213,7 @@ bool GameInitialize()
 		GameSetStatus(GAME_INTRO);
 	#else
 		//GameSetStatus(GAME_LOGIN);
-		
+
 		GameSetStatus(GAME_RUN);
 		{
 			struct Vector3f Target = { 0.0f, 0.0f, 0.0f };
@@ -226,7 +226,7 @@ bool GameInitialize()
 			// Initialize scene
 			if (!Camera || !SceneManagerCreate(0))
 				return false;
-			
+
 			// Initialize user entity (todo: temporary, must go on packet entity creation)
 			UserGetData()->Entity = 0;
 			{
@@ -241,8 +241,11 @@ bool GameInitialize()
 				// Set initial position
 				TransformType->Move(Entity, &Target);
 
+                // Initialize point collision component
+                Entity = PointCollisionInitialize(Entity, 5.0f);
+
 				// Set custom color
-				Color4ubSet(&Color, 0, 255, 255, 255);
+				Color4ubSet(&Color, 0x7F, 0x00, 0xFF, 0xFF);
 
 				// Initialize point render component
 				Entity = PointRenderInitialize(Entity, &Color);

@@ -29,6 +29,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <Preprocessor/If.h>
 #include <Preprocessor/Detection.h>
 #include <Preprocessor/Concatenation.h>
 #include <Preprocessor/Bit.h>
@@ -45,8 +46,7 @@
 
 #define PREPROCESSOR_NOT_EQUAL(Left, Right) \
 	PREPROCESSOR_IF_IMPL( \
-		PREPROCESSOR_BIT_AND(PREPROCESSOR_DETECT_COMPARABLE(Left))(PREPROCESSOR_DETECT_COMPARABLE(Right))) \
-	( \
+		PREPROCESSOR_BIT_AND(PREPROCESSOR_DETECT_COMPARABLE(Left))(PREPROCESSOR_DETECT_COMPARABLE(Right)), \
 		PREPROCESSOR_COMPARE_IMPL, \
 		1 PREPROCESSOR_EMPTY_EXPANSION_VARIDIC \
 	)(Left, Right)

@@ -45,7 +45,6 @@
 			<Add option="-Wall" />
 			<Add directory="../src" />
 			<Add directory="../include/Linux" />
-			<Add directory="/usr/include" />
 			<Add directory="../../common/src" />
 		</Compiler>
 		<Linker>
@@ -351,6 +350,59 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/Memory/Pool.h" />
+		<Unit filename="../../common/src/MetaData/Bind.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/MetaData/Bind.h" />
+		<Unit filename="../../common/src/MetaData/Copy.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/MetaData/Copy.h" />
+		<Unit filename="../../common/src/MetaData/Function.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/MetaData/Function.h" />
+		<Unit filename="../../common/src/MetaData/General.h" />
+		<Unit filename="../../common/src/MetaData/MetaManager.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/MetaData/MetaManager.h" />
+		<Unit filename="../../common/src/MetaData/MetaManagerImpl.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/MetaData/MetaManagerImpl.h" />
+		<Unit filename="../../common/src/MetaData/Object.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/MetaData/Object.h" />
+		<Unit filename="../../common/src/MetaData/Parameter.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/MetaData/Parameter.h" />
+		<Unit filename="../../common/src/MetaData/Reference.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/MetaData/Reference.h" />
+		<Unit filename="../../common/src/MetaData/Runtime.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/MetaData/Runtime.h" />
+		<Unit filename="../../common/src/MetaData/Scope.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/MetaData/Scope.h" />
+		<Unit filename="../../common/src/MetaData/Storage.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/MetaData/Storage.h" />
+		<Unit filename="../../common/src/MetaData/Type.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/MetaData/Type.h" />
+		<Unit filename="../../common/src/MetaData/Value.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/MetaData/Value.h" />
 		<Unit filename="../../common/src/Network/ProtocolDef.h" />
 		<Unit filename="../../common/src/Network/Socket.c">
 			<Option compilerVar="CC" />
@@ -361,6 +413,41 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/Platform.h" />
+		<Unit filename="../../common/src/Plugin/Connector.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/Plugin/Connector.h" />
+		<Unit filename="../../common/src/Plugin/Exports.h" />
+		<Unit filename="../../common/src/Plugin/General.h" />
+		<Unit filename="../../common/src/Plugin/Plugin.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/Plugin/Plugin.h" />
+		<Unit filename="../../common/src/Plugin/PluginInterface.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/Plugin/PluginInterface.h" />
+		<Unit filename="../../common/src/Plugin/PluginLoader.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/Plugin/PluginLoader.h" />
+		<Unit filename="../../common/src/Plugin/PluginLoaderImpl.h" />
+		<Unit filename="../../common/src/Plugin/PluginLoaderImplLibrary.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/Plugin/PluginLoaderImplLibrary.h" />
+		<Unit filename="../../common/src/Plugin/PluginLoaderImplScript.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/Plugin/PluginLoaderImplScript.h" />
+		<Unit filename="../../common/src/Plugin/PluginManager.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/Plugin/PluginManager.h" />
+		<Unit filename="../../common/src/Plugin/Provider.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/Plugin/Provider.h" />
 		<Unit filename="../../common/src/Preprocessor/Arguments.h" />
 		<Unit filename="../../common/src/Preprocessor/Bit.h" />
 		<Unit filename="../../common/src/Preprocessor/Boolean.h" />
@@ -462,6 +549,7 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/World/Component.h" />
+		<Unit filename="../../common/src/World/ComponentDef.h" />
 		<Unit filename="../../common/src/World/Entity.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -470,6 +558,7 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/World/EntityCollision.h" />
+		<Unit filename="../../common/src/World/EntityDef.h" />
 		<Unit filename="../../common/src/World/EntityManager.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -539,10 +628,26 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/World/Point.h" />
+		<Unit filename="../../common/src/World/PointBase.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/PointBase.h" />
+		<Unit filename="../../common/src/World/PointCollision.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/PointCollision.h" />
+		<Unit filename="../../common/src/World/PointPhysics.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/PointPhysics.h" />
 		<Unit filename="../../common/src/World/PointRender.c">
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/World/PointRender.h" />
+		<Unit filename="../../common/src/World/PointTransform.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/PointTransform.h" />
 		<Unit filename="../../common/src/World/Scene.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -567,6 +672,10 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/World/Terrain.h" />
+		<Unit filename="../../common/src/World/TerrainBase.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/TerrainBase.h" />
 		<Unit filename="../../common/src/World/TerrainCollision.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -591,6 +700,14 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/World/TerrainRender.h" />
+		<Unit filename="../../common/src/World/TerrainSound.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/TerrainSound.h" />
+		<Unit filename="../../common/src/World/TerrainTransform.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/TerrainTransform.h" />
 		<Unit filename="../../common/src/World/Trigger.c">
 			<Option compilerVar="CC" />
 		</Unit>

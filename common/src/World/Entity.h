@@ -29,95 +29,39 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <DataType/Vector.h>
-#include <DataType/Set.h>
-#include <DataType/List.h>
-#include <DataType/HashMap.h>
+#include <World/EntityDef.h>
 
-#include <World/Build.h>
-#include <World/Component.h>
+#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_BASE)
 
-#include <World/EntityTransform.h>
-#include <World/EntityCollision.h>
-#include <World/EntityPhysics.h>
+#endif
 
-////////////////////////////////////////////////////////////
-// Definitions
-////////////////////////////////////////////////////////////
-#define ENTITY_TYPE_TERRAIN			0x00
-#define ENTITY_TYPE_TRIGGER			0x01
-#define ENTITY_TYPE_MODEL			0x02
-#define ENTITY_TYPE_LIGHT			0x03
-#define ENTITY_TYPE_PARTICLE		0x04
-#define ENTITY_TYPE_POINT			0x05
+#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_TRANSFORM)
+#   include <World/EntityTransform.h>
+#endif
 
-#define ENTITY_TYPE_COUNT			0x06
+#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_COLLISION)
+#   include <World/EntityCollision.h>
+#endif
 
-#define ENTITY_INDEX_INVALID		SET_HASH_INVALID
+#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_PHYSICS)
+#   include <World/EntityPhysics.h>
+#endif
+
+#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
+#   include <World/EntityRender.h>
+#endif
+
+#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_OCCLUSION)
+
+#endif
+
+#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_SOUND)
+
+#endif
 
 ////////////////////////////////////////////////////////////
 // Data structure
 ////////////////////////////////////////////////////////////
-struct ComponentTypesImplElement;
-
-typedef struct ComponentTypesImplElement ComponentTypesImpl[COMPONENT_DATA_SIZE];
-
-struct ComponentPoolType
-{
-	Vector				Components;								//< Vector holding contigously all components
-	Vector				Table;									//< Table mapping static ids to dynamic ids (elements of component vector)
-	List				FreeIds;								//< List holding free static ids of the index table
-};
-
-struct EntityFactoryType
-{
-	uint32				Type;									//< Entity factory type
-	struct EntityType *	(*Create)(struct EntityType * Entity);	//< Attaches all components to an entity	
-	void				(*Destroy)(struct EntityType * Entity);	//< Deataches all components of an entity
-	bool				(*InitializeImpl)();					//< Initialize pool of vectors of entity entity factory
-	void				(*DestroyImpl)();						//< Destroy pool of vectors of entity factory
-	Set					EntityPool;								//< Container holding entity data
-	List				EntityFreeIds;							//< Container holding free ids
-	HashMap				ComponentMap;							//< Holds arrays of components (pool) sorted by data type
-	uint32				ComponentDataMask;						//< Holds the mask of component data types
-	ComponentTypesImpl	ComponentTypes;							//< Pointer to derived component types
-};
-
-extern struct EntityFactoryType * EntityFactoryList[ENTITY_TYPE_COUNT];
-
-////////////////////////////////////////////////////////////
-/// Entity can be seen as this example {
-///
-/// #define TERRAIN_COMPONENT_DATA	COMPONENT_DATA_TRANSFORM |
-///									COMPONENT_DATA_COLLISION | COMPONENT_DATA_COLLISION_BOX |
-///									COMPONENT_DATA_RENDER |
-///									COMPONENT_DATA_OCCLUSION |
-///									COMPONENT_DATA_SOUND
-/// 
-/// struct TerrainType
-/// {
-/// 	struct ComponentTransformData	Transform;
-/// 	struct ComponentCollisionData	Collision;
-/// 	struct ComponentRenderData		Render;
-/// 	struct ComponentOcclusionData	Occlusion;
-/// 	struct ComponentSoundData		Sound;
-/// };
-/// 
-/// struct EntityType Terrain = {
-///		Index, TERRAIN_COMPONENT_DATA, [ struct TerrainType ]
-/// };
-/// 
-/// }
-///
-/// This would be the typical hierarchical model now removed by
-///	composition model. Now entity is only a container holding
-///	a map to its attached components that can be managed
-///	by a factory (or manager).
-///
-////////////////////////////////////////////////////////////
-
-typedef SetHashType EntityIdType;
-
 struct EntityIdPairType
 {
 	uint32			Type;
@@ -149,9 +93,8 @@ struct EntityType
 #define EntityComponentOcclusion(Entity)			EntityComponent(Entity, COMPONENT_DATA_OCCLUSION)
 #define EntityComponentSound(Entity)				EntityComponent(Entity, COMPONENT_DATA_SOUND)
 
-
-#define EntityFactoryComponentDataSet(Type)			0x01 << Type
-#define EntityFactoryComponentDataGet(Mask, Type)	Mask & (EntityFactoryComponentDataSet(Type))
+#define EntityFactoryComponentDataSet(Type)			(0x01 << Type)
+#define EntityFactoryComponentDataGet(Mask, Type)	(Mask & (EntityFactoryComponentDataSet(Type)))
 
 #define EntityComponentDataType(Entity, Type)		EntityFactoryComponentDataGet(Entity->Factory->ComponentDataMask, Type)
 
@@ -207,17 +150,17 @@ bool EntityFactoryDestroyEntity(struct EntityType * Entity);
 ////////////////////////////////////////////////////////////
 /// Create an entity
 ////////////////////////////////////////////////////////////
-EntityIdType EntityCreate(uint32 Type);
+EntityIdType EntityCreate(uinteger Type);
 
 ////////////////////////////////////////////////////////////
 /// Get entity from factory
 ////////////////////////////////////////////////////////////
-struct EntityType * EntityGet(uint32 Type, EntityIdType EntityId);
+struct EntityType * EntityGet(uinteger Type, EntityIdType EntityId);
 
 ////////////////////////////////////////////////////////////
 /// Destroy an entity
 ////////////////////////////////////////////////////////////
-void EntityDestroy(uint32 Type, EntityIdType EntityId);
+void EntityDestroy(uinteger Type, EntityIdType EntityId);
 
 ////////////////////////////////////////////////////////////
 /// Creates a component in the factory

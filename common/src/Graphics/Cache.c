@@ -33,8 +33,9 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define CacheAvailable(Cache)			((Cache)->Size - ((uint8*)(Cache)->Rover - (uint8*)(Cache)->Base))
+#define CacheAvailable(Cache)			((Cache)->Size - ((uint8 *)(Cache)->Rover - (uint8 *)(Cache)->Base))
 #define CacheFatalError(Cache, Error)	do { /* ... */ } while (0)
+#define CacheDebugMsg(Message, ...)		do { /* printf(Message, __VA_ARGS__); */ } while (0)
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -73,9 +74,13 @@ struct CacheType * CacheCreate(uinteger Size, bool Fast)
 ////////////////////////////////////////////////////////////
 void CacheInitialize(struct CacheType * Cache, uinteger Size)
 {
-	if (Cache->Fast && Cache->FastBase)
+	if (Cache->Fast && Cache->FastBase && DeviceGet()->Info.Support.VARFence)
 	{
-		DeviceGetExt()->wglFreeMemoryNV(Cache->FastBase);
+		#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
+			DeviceGetExt()->wglFreeMemoryNV(Cache->FastBase);
+		#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
+			DeviceGetExt()->glXFreeMemoryNV(Cache->FastBase);
+		#endif
 	}
 
 	if (Cache->Base)
@@ -91,7 +96,7 @@ void CacheInitialize(struct CacheType * Cache, uinteger Size)
 
 	if (Size > 0)
 	{
-		SYSTEM_MEMORY_ALIGN_SIZE(Size, CACHE_PAGE_SIZE);
+		MemoryAlignSize(uinteger, Size, CACHE_PAGE_SIZE);
 
 		Cache->Base = (struct CacheObjectType *)MemoryAllocate(Size);
 
@@ -104,7 +109,11 @@ void CacheInitialize(struct CacheType * Cache, uinteger Size)
 
 			if (Cache->Fast && DeviceGetInfo()->Support.VARFence)
 			{
-				Cache->FastBase = (uint8*)DeviceGetExt()->wglAllocateMemoryNV(Size, 0.0f, 0.0f, 1.0f);
+				#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
+					Cache->FastBase = (uint8*)DeviceGetExt()->wglAllocateMemoryNV(Size, 0.0f, 0.0f, 1.0f);
+				#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
+					Cache->FastBase = (uint8*)DeviceGetExt()->glXAllocateMemoryNV(Size, 0.0f, 0.0f, 1.0f);
+				#endif
 
 				if (!Cache->FastBase)
 				{
@@ -130,7 +139,7 @@ void CacheClear(struct CacheType * Cache)
 
 		for (Object = Cache->Base; Object != NULL; Object = Object->Next)
 		{
-			if (Cache->Fast)
+			if (Cache->Fast && DeviceGet()->Info.Support.VARFence)
 			{
 				if (!DeviceGetExt()->glTestFenceNV(Object->Fence))
 				{
@@ -173,7 +182,7 @@ struct CacheObjectType * CacheAllocateImpl(struct CacheType * Cache, uinteger Si
 
 	Size += sizeof(struct CacheObjectType);
 
-	SYSTEM_MEMORY_ALIGN_SIZE(Size, CACHE_OBJECT_ALIGN);
+	MemoryAlignSize(uinteger, Size, CACHE_OBJECT_ALIGN);
 
 	if (Size > Cache->Size)
 	{
@@ -193,7 +202,7 @@ struct CacheObjectType * CacheAllocateImpl(struct CacheType * Cache, uinteger Si
 
 	Object = Cache->Rover;
 
-	if (Cache->Fast)
+	if (Cache->Fast && DeviceGet()->Info.Support.VARFence)
 	{
 		if (!DeviceGetExt()->glTestFenceNV(Cache->Rover->Fence))
 		{
@@ -212,7 +221,7 @@ struct CacheObjectType * CacheAllocateImpl(struct CacheType * Cache, uinteger Si
 	{
 		Cache->Rover = Cache->Rover->Next;
 
-		if (Cache->Fast)
+		if (Cache->Fast && DeviceGet()->Info.Support.VARFence)
 		{
 			if (!DeviceGetExt()->glTestFenceNV(Cache->Rover->Fence))
 			{
@@ -233,7 +242,7 @@ struct CacheObjectType * CacheAllocateImpl(struct CacheType * Cache, uinteger Si
 
 	if (Object->Size - Size > CACHE_FRAGMENT_SIZE)
 	{
-		Cache->Rover = (struct CacheObjectType *)(((uint8*)Object) + Size);
+		Cache->Rover = (struct CacheObjectType *)(((uint8 *)Object) + Size);
 		Cache->Rover->Size = Object->Size - Size;
 		Cache->Rover->Next = Object->Next;
 		Cache->Rover->Owner = NULL;
@@ -248,7 +257,7 @@ struct CacheObjectType * CacheAllocateImpl(struct CacheType * Cache, uinteger Si
 	*Owner = Object;
 	Object->Owner = Owner;
 
-	if (Cache->Fast)
+	if (Cache->Fast && DeviceGet()->Info.Support.VARFence)
 	{
 		DeviceGetExt()->glGenFencesNV(1, &Object->Fence);
 	}
@@ -267,11 +276,11 @@ struct CacheObjectType * CacheAllocateImpl(struct CacheType * Cache, uinteger Si
 
 	if (Cache->Fast)
 	{
-		Object->Data = (((uint8*)(Object + 1)) - (uint8*)Cache->Base) + Cache->FastBase;
+		Object->Data = (((uint8 *)(Object + 1)) - (uint8 *)Cache->Base) + Cache->FastBase;
 	}
 	else
 	{
-		Object->Data = (uint8*)(Object + 1);
+		Object->Data = (uint8 *)(Object + 1);
 	}
 
 	return Object;
@@ -286,7 +295,7 @@ void * CacheAllocate(struct CacheType * Cache, uinteger Size, struct CacheObject
 
 	if (Object)
 	{
-		return (void*)Object->Data;
+		return (void *)Object->Data;
 	}
 
 	return NULL;
@@ -311,10 +320,10 @@ void CacheDebug(struct CacheType * Cache)
 	{
 		if (Object == Cache->Rover)
 		{
-			// printf("Rover:\n");
+			CacheDebugMsg("Rover:\n");
 		}
 
-		// printf("%p : %i bytes\n", Object, Object->Size);
+		CacheDebugMsg("%p : %i bytes\n", Object, Object->Size);
 	}
 }
 
@@ -323,9 +332,13 @@ void CacheDebug(struct CacheType * Cache)
 ////////////////////////////////////////////////////////////
 void CacheDestroy(struct CacheType * Cache)
 {
-	if (Cache->Fast && Cache->FastBase)
+	if (Cache->Fast && Cache->FastBase && DeviceGet()->Info.Support.VARFence)
 	{
-		DeviceGetExt()->wglFreeMemoryNV(Cache->FastBase);
+		#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
+			DeviceGetExt()->wglFreeMemoryNV(Cache->FastBase);
+		#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
+			DeviceGetExt()->glXFreeMemoryNV(Cache->FastBase);
+		#endif
 	}
 
 	if (Cache->Base)

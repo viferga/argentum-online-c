@@ -106,7 +106,7 @@ const struct ComponentCollisionType ComponentCollisionFrustumAttr = {
 		ExprInit(Collide,
 			ArrayInit(COMPONENT_TYPE_COLLISION_IMPL_BOX, &CollisionFrustumCollideImplBox),
 			ArrayInit(COMPONENT_TYPE_COLLISION_IMPL_SPHERE, &CollisionFrustumCollideImplSphere),
-			ArrayInit(COMPONENT_TYPE_COLLISION_IMPL_FRUSTUM, NULL)
+			ArrayInit(COMPONENT_TYPE_COLLISION_IMPL_FRUSTUM, NULL) // todo
 		)
 	)
 };
@@ -152,7 +152,7 @@ bool EntityCollisionComponentCollide(struct EntityType * Entity, struct Componen
         {
             struct ComponentCollisionType * EntityComponentType = ComponentTypeCollision(Component);
 
-            return EntityComponentType->Impl.Collide[ComponentTypeGetImpl(DataType)](Component, Collider);
+			return EntityComponentType->Impl.Collide[ComponentCollisionTypeGetImpl(DataType)](Component, Collider);
         }
     }
 
@@ -190,9 +190,17 @@ void EntityCollisionBoxDestroy(struct EntityType * Entity)
 ////////////////////////////////////////////////////////////
 void EntityCollisionBoxUpdate(struct EntityType * Entity, float ElapsedTime)
 {
+	struct ComponentType * Collision = EntityComponentCollisionBox(Entity);
+	struct ComponentCollisionBoxData * CollisionData = ComponentDataCollisionBox(Collision);
+
+	struct ComponentType * Transform = EntityComponentTransform(Entity);
+	struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
+
 	// todo:
 	//		get physics component, update from velocity and new position
 	//		the new center of the bounding box, and update all
+
+	BoundingBoxMove(&CollisionData->Box, &TransformData->Position);
 }
 
 ////////////////////////////////////////////////////////////
@@ -202,7 +210,7 @@ bool ComponentCollideBoxImpl(struct ComponentType * Collider, struct ComponentTy
 {
 	struct ComponentCollisionType * TargetType = ComponentTypeCollision(Target);
 
-	return TargetType->Impl.Collide[ComponentTypeGetImpl(Collider->DataImpl.Type)](Target, (struct ComponentCollisionData *)ComponentDataCollisionBox(Collider));
+	return TargetType->Impl.Collide[ComponentCollisionTypeGetImpl(Collider->DataImpl.Type)](Target, (struct ComponentCollisionData *)ComponentDataCollisionBox(Collider));
 }
 
 ////////////////////////////////////////////////////////////
@@ -277,9 +285,17 @@ void EntityCollisionSphereDestroy(struct EntityType * Entity)
 ////////////////////////////////////////////////////////////
 void EntityCollisionSphereUpdate(struct EntityType * Entity, float ElapsedTime)
 {
+	struct ComponentType * Collision = EntityComponentCollisionSphere(Entity);
+	struct ComponentCollisionSphereData * CollisionData = ComponentDataCollisionSphere(Collision);
+
+	struct ComponentType * Transform = EntityComponentTransform(Entity);
+	struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
+
 	// todo:
 	//		get physics component, update from velocity and new position
 	//		the new center of the bounding sphere, and update all
+
+	BoundingSphereMove(&CollisionData->Sphere, &TransformData->Position);
 }
 
 ////////////////////////////////////////////////////////////
@@ -289,7 +305,7 @@ bool ComponentCollideSphereImpl(struct ComponentType * Collider, struct Componen
 {
 	struct ComponentCollisionType * TargetType = ComponentTypeCollision(Target);
 
-	return TargetType->Impl.Collide[ComponentTypeGetImpl(Collider->DataImpl.Type)](Target, (struct ComponentCollisionData *)ComponentDataCollisionSphere(Collider));
+	return TargetType->Impl.Collide[ComponentCollisionTypeGetImpl(Collider->DataImpl.Type)](Target, (struct ComponentCollisionData *)ComponentDataCollisionSphere(Collider));
 }
 
 ////////////////////////////////////////////////////////////
@@ -360,7 +376,12 @@ void EntityCollisionFrustumDestroy(struct EntityType * Entity)
 ////////////////////////////////////////////////////////////
 void EntityCollisionFrustumUpdate(struct EntityType * Entity, float ElapsedTime)
 {
+	struct ComponentType * Collision = EntityComponentCollisionFrustum(Entity);
+	struct ComponentCollisionFrustumData * CollisionData = ComponentDataCollisionFrustum(Collision);
 
+
+	// todo:
+	//		update properly from the camera, what if to hold a pointer to the camera from the frustum?
 }
 
 ////////////////////////////////////////////////////////////
@@ -370,7 +391,7 @@ bool ComponentCollideFrustumImpl(struct ComponentType * Collider, struct Compone
 {
 	struct ComponentCollisionType * TargetType = ComponentTypeCollision(Target);
 
-	return TargetType->Impl.Collide[ComponentTypeGetImpl(Collider->DataImpl.Type)](Target, (struct ComponentCollisionData *)ComponentDataCollisionFrustum(Collider));
+	return TargetType->Impl.Collide[ComponentCollisionTypeGetImpl(Collider->DataImpl.Type)](Target, (struct ComponentCollisionData *)ComponentDataCollisionFrustum(Collider));
 }
 
 ////////////////////////////////////////////////////////////

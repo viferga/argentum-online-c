@@ -479,7 +479,7 @@ void ProcessEvent(XEvent * WinEvent)
             break;
         }
 
-        // Key down event
+        // Keydown event
         case KeyPress :
         {
             // Get the keysym of the key that has been pressed
@@ -508,12 +508,15 @@ void ProcessEvent(XEvent * WinEvent)
                 }
             }
 
+            // Set the key status
+            KeyboardSetKeyPressed(WindowEvent.Key.Code);
+
             EventUpdated = true;
             MutexUnlock(&WindowEventMutex);
             break;
         }
 
-        // Key up event
+        // Keyup event
         case KeyRelease :
         {
             // Get the keysym of the key that has been pressed
@@ -528,6 +531,10 @@ void ProcessEvent(XEvent * WinEvent)
             WindowEvent.Key.Alt     = WinEvent->xkey.state & Mod1Mask;
             WindowEvent.Key.Control = WinEvent->xkey.state & ControlMask;
             WindowEvent.Key.Shift   = WinEvent->xkey.state & ShiftMask;
+
+            // Release the key status
+            KeyboardSetKeyReleased(WindowEvent.Key.Code);
+
             EventUpdated = true;
             MutexUnlock(&WindowEventMutex);
             break;
@@ -1058,5 +1065,5 @@ void WindowClearEvent()
         EventUpdated = false;
     }
 
-    KeyboardClearEvents();
+    // KeyboardClearEvents();
 }

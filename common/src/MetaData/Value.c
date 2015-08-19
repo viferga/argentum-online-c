@@ -238,7 +238,7 @@ void MetadataValueArgument(MetadataScopeType Scope, MetadataValueType Value, Var
 					#define MetadataValueArgCastDecl(Type, Name, Id) \
 						case Id: \
 						{ \
-							PREPROCESSOR_CONCAT(Argument.Data., Name) = MetadataTypeCast(Type) va_arg(Arguments->List, MetadataTypePromotionDecl(Type)); \
+							Argument.Data.Name = MetadataTypeCast(Type) va_arg(Arguments->List, MetadataTypePromotionDecl(Type)); \
 						} \
 						break;
 
@@ -258,7 +258,7 @@ void MetadataValueArgument(MetadataScopeType Scope, MetadataValueType Value, Var
 					#define MetadataValueArgCastPtrDecl(Type, Name, Id) \
 						case Id: \
 						{ \
-							PREPROCESSOR_CONCAT(Argument.Ptr., Name) = va_arg(Arguments->List, MetadataTypeDecl(Type) *); \
+							Argument.Ptr.Name = va_arg(Arguments->List, MetadataTypeDecl(Type) *); \
 						} \
 						break;
 

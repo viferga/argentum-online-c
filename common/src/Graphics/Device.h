@@ -583,22 +583,27 @@ struct DeviceExtensionType
 			PFNWGLALLOCATEMEMORYNVPROC			wglAllocateMemoryNV;
 			PFNWGLFREEMEMORYNVPROC				wglFreeMemoryNV;
 
-			// GL_NV_FENCE
-			PFNGLDELETEFENCESNVPROC				glDeleteFencesNV;
-			PFNGLGENFENCESNVPROC				glGenFencesNV;
-			PFNGLISFENCENVPROC					glIsFenceNV;
-			PFNGLTESTFENCENVPROC				glTestFenceNV;
-			PFNGLGETFENCEIVNVPROC				glGetFenceivNV;
-			PFNGLFINISHFENCENVPROC				glFinishFenceNV;
-			PFNGLSETFENCENVPROC					glSetFenceNV;
 #		elif PLATFORM_TYPE == PLATFORM_LINUX
-			// TODO
+
+			// GL_NV_VERTEX_ARRAY_RANGE
+			PFNGLXALLOCATEMEMORYNVPROC			glXAllocateMemoryNV;
+			PFNGLXFREEMEMORYNVPROC				glXFreeMemoryNV;
+
 #		else
 #			error TODO OpenGL SO Implementations
 #		endif
 #	elif DEVICE_SYSTEM_TYPE == DEVICE_SYSTEM_DIRECTX
 //		Nothing here?
 #	endif
+
+        // GL_NV_FENCE
+        PFNGLDELETEFENCESNVPROC				glDeleteFencesNV;
+        PFNGLGENFENCESNVPROC				glGenFencesNV;
+        PFNGLISFENCENVPROC					glIsFenceNV;
+        PFNGLTESTFENCENVPROC				glTestFenceNV;
+        PFNGLGETFENCEIVNVPROC				glGetFenceivNV;
+        PFNGLFINISHFENCENVPROC				glFinishFenceNV;
+        PFNGLSETFENCENVPROC					glSetFenceNV;
 };
 
 struct DeviceType

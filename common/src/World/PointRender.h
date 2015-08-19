@@ -40,9 +40,9 @@
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-const struct ComponentRenderType ComponentPointRenderAttr;
+extern const struct ComponentRenderType ComponentPointRenderAttr;
 
-const struct ComponentImplType ComponentPointRenderImpl;
+extern const struct ComponentImplType ComponentPointRenderImpl;
 
 struct PointComponentRenderData
 {

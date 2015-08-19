@@ -39,7 +39,5 @@ int main(int argc, char *argv[])
 
 	// Application destroy
     return ApplicationDestroy();
-
-	return 0;
 }
 

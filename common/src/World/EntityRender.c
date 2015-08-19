@@ -26,28 +26,64 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <World/Entity.h>
 #include <World/EntityRender.h>
 #include <Graphics/Device.h>
+
+////////////////////////////////////////////////////////////
+// Forward declarations
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Default entity render
+////////////////////////////////////////////////////////////
+void EntityRenderDefault(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+const struct ComponentRenderType ComponentRenderAttr = {
+	TypeInit(Draw, &EntityRenderDefault)
+};
+
+const struct ComponentImplType ComponentRenderImpl = {
+	ExprInit(Base, TypeInit(Create, NULL), TypeInit(Destroy, NULL)),
+	TypeInit(Type, COMPONENT_TYPE_RENDER),
+	UnionInit(Attributes, Render, &ComponentRenderAttr)
+};
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
-/// Render an entity
+/// Default entity render
+////////////////////////////////////////////////////////////
+void EntityRenderDefault(struct EntityType * Entity)
+{
+    // Do nothing
+}
+
+////////////////////////////////////////////////////////////
+/// Render an entity (general function, not the overridden one)
 ////////////////////////////////////////////////////////////
 void EntityRender(struct EntityType * Entity)
 {
-	struct ComponentType * TransformComponent = EntityComponentTransform(Entity);
-	struct ComponentType * RenderComponent = EntityComponentRender(Entity);
+    // Get transform component
+	struct ComponentType * Transform = EntityComponentTransform(Entity);
+    struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
+
+	// Get render component
+	struct ComponentType * Render = EntityComponentRender(Entity);
+    struct ComponentRenderType * RenderType = ComponentTypeRender(Render);
 
 	glPushMatrix();
 
 	// Load entity transform world matrix
-	glLoadMatrixf(&ComponentDataTransform(TransformComponent)->WorldMatrix.m[0][0]);
+	glLoadMatrixf(&TransformData->WorldMatrix.m[0][0]);
 
 	// Render entity
-	ComponentTypeRender(RenderComponent)->Draw(Entity);
+	RenderType->Draw(Entity);
 
 	glPopMatrix();
 }

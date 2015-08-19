@@ -38,17 +38,9 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
+typedef struct EntityFactoryType * (*EntityFactorySingleton)();
 
 // todo: move to respective modules and implement it
-
-struct EntityFactoryType EntityTerrainFactory = {
-	ENTITY_TYPE_TERRAIN,
-	TypeInit(Create, /*&EntityTerrainCreate*/ NULL),
-	TypeInit(Destroy, /*&EntityTerrainDestroy*/ NULL),
-	NULL,
-	NULL,
-	0
-};
 
 struct EntityFactoryType EntityTriggerFactory = {
 	ENTITY_TYPE_TRIGGER,
@@ -86,14 +78,14 @@ struct EntityFactoryType EntityParticleFactory = {
 	0
 };
 
-struct EntityFactoryType *
+EntityFactorySingleton
 	EntityFactoryList[ENTITY_TYPE_COUNT] = {
-		&EntityTerrainFactory,
-		&EntityTriggerFactory,
-		&EntityLightFactory,
-		&EntityModelFactory,
-		&EntityParticleFactory,
-		&EntityPointFactory
+		&TerrainFactoryGet,
+		&TriggerFactoryGet,
+		&ModelFactoryGet,
+		&LightFactoryGet,
+		&ParticleFactoryGet,
+		&PointFactoryGet
 };
 
 ////////////////////////////////////////////////////////////
@@ -120,7 +112,7 @@ void EntitySystemInitialize()
 	// Initialize all factories
 	for (i = 0; i < ENTITY_TYPE_COUNT; ++i)
 	{
-		EntityFactoryInitialize(EntityFactoryList[i]);
+		EntityFactoryInitialize(EntityFactoryList[i]());
 	}
 }
 
@@ -134,7 +126,7 @@ void EntitySystemDestroy()
 	// Destroy all factories
 	for (i = 0; i < ENTITY_TYPE_COUNT; ++i)
 	{
-		EntityFactoryDestroy(EntityFactoryList[i]);
+		EntityFactoryDestroy(EntityFactoryList[i]());
 	}
 }
 
@@ -216,7 +208,7 @@ bool EntityFactoryCreateComponents(struct EntityFactoryType * EntityFactory, uin
 		{
 			// Create the component
 			ComponentPool = (struct ComponentPoolType *)MemoryAllocate(sizeof(struct ComponentPoolType));
-			
+
 			if (ComponentPool)
 			{
 				// Allocate vector with component + derived data size
@@ -262,7 +254,7 @@ bool EntityFactoryCreateComponents(struct EntityFactoryType * EntityFactory, uin
 ////////////////////////////////////////////////////////////
 void EntityFactoryBindComponents(struct EntityFactoryType * EntityFactory, struct EntityType * Entity)
 {
-	uint32 DataType;
+	uinteger DataType;
 
 	for (DataType = 0; DataType < COMPONENT_DATA_SIZE; ++DataType)
 	{
@@ -309,7 +301,7 @@ void EntityFactoryDestroyComponents(struct EntityFactoryType * EntityFactory, ui
 {
 	if (EntityFactory && EntityFactory->ComponentMap)
 	{
-		// Get component pool 
+		// Get component pool
 		struct ComponentPoolType * ComponentPool = (struct ComponentPoolType *)HashMapGet(EntityFactory->ComponentMap, (void *)DataType);
 
 		if (ComponentPool)
@@ -339,6 +331,10 @@ struct EntityType * EntityFactoryCreateEntity(struct EntityFactoryType * EntityF
 	if (EntityFactory && EntityFactory->EntityPool && EntityFactory->EntityFreeIds)
 	{
 		bool ClearFreeId;
+
+		// Set to null the entity values and find a free index
+		EmptyEntity.Factory = NULL;
+		EmptyEntity.Components = NULL;
 
 		// Get free entry
 		if (!ListEmpty(EntityFactory->EntityFreeIds))
@@ -392,7 +388,7 @@ bool EntityFactoryDestroyEntity(struct EntityType * Entity)
 	if (Entity && Entity->Factory)
 	{
 		EntityIdType EntityId = Entity->Index;
-		
+
 		struct HashMapIterator ComponentsIterator;
 
 		// Remove components of the entity from factory
@@ -429,21 +425,24 @@ bool EntityFactoryDestroyEntity(struct EntityType * Entity)
 ////////////////////////////////////////////////////////////
 /// Create an entity
 ////////////////////////////////////////////////////////////
-EntityIdType EntityCreate(uint32 Type)
+EntityIdType EntityCreate(uinteger Type)
 {
-	if (Type < ENTITY_TYPE_COUNT && EntityFactoryList[Type] != NULL)
+	if (Type < ENTITY_TYPE_COUNT && EntityFactoryList[Type]() != NULL)
 	{
-		struct EntityType * Entity = EntityFactoryCreateEntity(EntityFactoryList[Type]);
+		struct EntityType * Entity = EntityFactoryCreateEntity(EntityFactoryList[Type]());
 
 		if (Entity)
 		{
 			Entity->Components = HashMapCreate();
 
-			EntityFactoryBindComponents(EntityFactoryList[Type], Entity);
+            if (Entity->Components)
+            {
+                EntityFactoryBindComponents(EntityFactoryList[Type](), Entity);
 
-			Entity = Entity->Factory->Create(Entity);
+                Entity = Entity->Factory->Create(Entity);
 
-			return Entity->Index;
+                return Entity->Index;
+            }
 		}
 	}
 
@@ -453,11 +452,11 @@ EntityIdType EntityCreate(uint32 Type)
 ////////////////////////////////////////////////////////////
 /// Get entity from factory
 ////////////////////////////////////////////////////////////
-struct EntityType * EntityGet(uint32 Type, EntityIdType EntityId)
+struct EntityType * EntityGet(uinteger Type, EntityIdType EntityId)
 {
-	if (Type < ENTITY_TYPE_COUNT && EntityFactoryList[Type] != NULL)
+	if (Type < ENTITY_TYPE_COUNT && EntityFactoryList[Type]() != NULL)
 	{
-		struct EntityType * Entity = SetGetValueByHash(EntityFactoryList[Type]->EntityPool, EntityId);
+		struct EntityType * Entity = SetGetValueByHash(EntityFactoryList[Type]()->EntityPool, EntityId);
 
 		return Entity;
 	}
@@ -468,7 +467,7 @@ struct EntityType * EntityGet(uint32 Type, EntityIdType EntityId)
 ////////////////////////////////////////////////////////////
 /// Destroy an entity
 ////////////////////////////////////////////////////////////
-void EntityDestroy(uint32 Type, EntityIdType EntityId)
+void EntityDestroy(uinteger Type, EntityIdType EntityId)
 {
 	struct EntityType * Entity = EntityGet(Type, EntityId);
 
@@ -536,7 +535,7 @@ ComponentIdType EntityCreateComponent(struct EntityType * Entity, uint32 DataTyp
 			{
 				struct ComponentType * Component;
 
-				// Get dynamic id refering to component vector id
+				// Get dynamic id referring to component vector id
 				ComponentIdType * DynamicComponentId = (ComponentIdType *)VectorAt(ComponentPool->Table, ComponentId);
 
 				// Insert the new component in the pool and update its dynamic id reference
@@ -554,7 +553,9 @@ ComponentIdType EntityCreateComponent(struct EntityType * Entity, uint32 DataTyp
 				// Link data to component data type holder
 				Component->DataImpl.Type = DataType;
 				Component->DataImpl.Size = VectorTypeSize(ComponentPool->Components);
-				Component->DataImpl.Attributes = ComponentGetDataImpl(Component);
+
+				// Set attributes to null because pointer will be recalculated each time
+				Component->DataImpl.Attributes = NULL; //ComponentGetDataImpl(Component);
 
 				// Link data type to component and component to entity
 				Component = ComponentInitialize(Component, Entity, &Component->DataImpl, NULL);
@@ -606,12 +607,12 @@ bool EntityDestroyComponent(struct EntityType * Entity, uint32 DataType, Compone
 
 					// Remove from component pool
 					VectorErase(ComponentPool->Components, *DynamicComponentId);
-					
+
 					// Reindex table of dynamic ids
 					for (Id = *DynamicComponentId; Id < VectorSize(ComponentPool->Components); ++Id)
 					{
 						struct ComponentType * Component = (struct ComponentType *)VectorAt(ComponentPool->Components, Id);
-						
+
 						ComponentIdType * Iterator = (ComponentIdType *)VectorAt(ComponentPool->Table, Component->Index);
 
 						*Iterator = Id;
@@ -641,7 +642,10 @@ void EntityAttachComponent(struct EntityType * Entity, struct ComponentType * Co
 	if (Entity && Component)
 	{
 		// Set entity reference
-		Component->Entity = Entity;
+		Component->EntityId = Entity->Index;
+
+		// Set entity factory reference
+		Component->EntityFactory = Entity->Factory->Type;
 
 		if (Component->Managed)
 		{
@@ -661,12 +665,17 @@ void EntityAttachComponent(struct EntityType * Entity, struct ComponentType * Co
 ////////////////////////////////////////////////////////////
 void EntityDetachComponent(struct EntityType * Entity, struct ComponentType * Component)
 {
-	if (Component->Entity)
-	{
+    if (Entity && Component->EntityId != ENTITY_INDEX_INVALID &&
+        Entity->Index == Component->EntityId &&
+        Entity->Factory && Entity->Factory->Type == Component->EntityFactory)
+    {
 		// Remove from component map
 		HashMapRemove(Entity->Components, (void *)Component->DataImpl.Type);
 
 		// Set entity reference
-		Component->Entity = NULL;
+		Component->EntityId = ENTITY_INDEX_INVALID;
+
+		// Set entity factory reference
+        Component->EntityFactory = ENTITY_TYPE_INVALID;
 	}
 }

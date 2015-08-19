@@ -29,6 +29,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <World/Entity.h>
 #include <Math/Geometry/Vector.h>
 
 ////////////////////////////////////////////////////////////
@@ -39,6 +40,10 @@
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
+extern const struct ComponentRenderType ComponentTerrainOcclusionAttr;
+
+extern const struct ComponentImplType ComponentTerrainOcclusionImpl;
+
 struct TerrainOcclusionNode
 {
 	struct Vector2i					Start;
@@ -47,7 +52,7 @@ struct TerrainOcclusionNode
 	struct TerrainOcclusionNode *	Next;
 };
 
-struct TerrainOcclusionType
+struct TerrainComponentOcclusionData
 {
 	uinteger						Sectors;
 	uinteger						SubSectors;
@@ -62,44 +67,119 @@ struct TerrainOcclusionType
 	uinteger						MaxPointsRequired;
 };
 
+/*
 struct TerrainOcclusionResourceStreamType
 {
 	bool (*Load)(struct TerrainOcclusionType * Occlusion, uinteger Id);
 	bool (*Store)(struct TerrainOcclusionType * Occlusion, uinteger Id);
 };
+*/
 
-////////////////////////////////////////////////////////////
-// Terrain include
-////////////////////////////////////////////////////////////
-#include <World/Terrain.h>
+// TODO: lets see what functions are private and what not, in order to make
+//          them opaque and also to speedup the calls avoiding to pass the entity
+//          by arguments, and passing directly the pointer to the component if need
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
-void TerrainOcclusionBuildTrigTables(struct TerrainOcclusionType * Occlusion);
+////////////////////////////////////////////////////////////
+/// Initialize occlusion components
+////////////////////////////////////////////////////////////
+bool TerrainFactoryInitializeOcclusion();
 
-void TerrainOcclusionPerpProject(struct TerrainOcclusionType * Occlusion, struct Vector2i * Point,
+////////////////////////////////////////////////////////////
+/// Destroy occlusion component pool of terrain factory
+////////////////////////////////////////////////////////////
+void TerrainFactoryDestroyOcclusion();
+
+////////////////////////////////////////////////////////////
+/// Create a occlusion component of a terrain
+////////////////////////////////////////////////////////////
+struct EntityType * TerrainOcclusionCreate(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Initialize terrain occlusion properties
+////////////////////////////////////////////////////////////
+struct EntityType * TerrainOcclusionInitialize(struct EntityType * Entity /*, ... */);
+
+////////////////////////////////////////////////////////////
+/// Destroy a terrain occlusion component
+////////////////////////////////////////////////////////////
+void TerrainOcclusionDestroy(struct EntityType * Entity);
+
+
+
+
+
+
+
+
+
+////////////////////////////////////////////////////////////
+///	Build sector and sub-sector sine & cosine tables
+///
+///	Sine and cosine are the sector plane coefficients
+///	defined by:
+///
+///		Ax + By + Cz + D = 0
+///
+///	where C = D = 0; A = sin(Theta); B = -cos(Theta) and
+///	Theta is the angle between the plane and the X axis
+////////////////////////////////////////////////////////////
+void TerrainOcclusionBuildTrigTables(struct TerrainComponentOcclusionData * Occlusion);
+
+////////////////////////////////////////////////////////////
+///	Perpendicular project a 3D point into a 2D point
+///	in the plane of a specified sector
+////////////////////////////////////////////////////////////
+void TerrainOcclusionPerpProject(struct TerrainComponentOcclusionData * Occlusion, struct Vector3i * Point,
 								 uinteger Sector, struct Vector2i * Result);
 
-void TerrainOcclusionFindHorizon(struct TerrainType * Terrain, struct Vector3i * Point, struct Vector2i * Direction,
+////////////////////////////////////////////////////////////
+///	Find the horizon point for a point in specified direction
+///	using a Bresenham type DDA walk down the center of the
+///	sub-sector, so there may be undersampling artifacts
+///	if the sub - sectors are too wide
+///
+///	Returns the distance, elevation and coordinates of the
+///	horizon
+///
+///	Assuming that heightmap is repeated in x-y so that the
+///	view at the right edge of the heightmap wraps back to
+///	the left edge, etc. and the heightmap size is power of two
+////////////////////////////////////////////////////////////
+void TerrainOcclusionFindHorizon(struct EntityType * Entity, struct Vector3i * Point, struct Vector2i * Direction,
 								 float * Distance, float * Elevation, struct Vector3i * Coordinates);
 
-void TerrainOcclusionFindSectorHorizon(struct TerrainType * Terrain, struct Vector3i * Point,
+////////////////////////////////////////////////////////////
+///	Find the minimum horizon point for a point in a sector
+///
+/// Returns horizon distance, elevation and coordinates
+////////////////////////////////////////////////////////////
+void TerrainOcclusionFindSectorHorizon(struct EntityType * Entity, struct Vector3i * Point,
 									   uinteger Sector, float * Distance, float * Elevation,
 									   struct Vector3i * MinHorizonPoint);
 
-void TerrainOcclusionCalcHorizonPoints(struct TerrainType * Terrain, struct Vector2i * Point, uinteger Sector);
+////////////////////////////////////////////////////////////
+///	For each point in a patch for sector calculate and store
+///	the perpendicular projection of the point and minimum
+///	horizon point onto the sectors plane
+///
+///	The patch is defined by the 2D point and the patch size
+///	The result is stored into TerrainOcclusion HorizonPoints
+////////////////////////////////////////////////////////////
+void TerrainOcclusionCalcHorizonPoints(struct EntityType * Entity, struct Vector2i * Point, uinteger Sector);
 
-void TerrainOcclusionBuildList(struct TerrainType * Terrain, struct Vector2i * Point, integer * OcclusionPoints);
+void TerrainOcclusionBuildList(struct EntityType * Entity, struct Vector2i * Point, integer * OcclusionPoints);
 
-uinteger TerrainOcclusionMergeRegions(struct TerrainType * Terrain, struct Vector2i * Point,
+uinteger TerrainOcclusionMergeRegions(struct EntityType * Entity, struct Vector2i * Point,
 									  integer * OcclusionPoints);
 
-void TerrainOcclusionMergePatchRegions(struct TerrainType * Terrain, integer ** OcclusionPatchPoints,
+void TerrainOcclusionMergePatchRegions(struct EntityType * Entity, integer ** OcclusionPatchPoints,
 									   integer * OcclusionPoints);
 
-void TerrainOcclusionGenerateQuadtree(struct TerrainType * Terrain, uinteger Level,
+void TerrainOcclusionGenerateQuadtree(struct EntityType * Entity, uinteger Level,
 									  struct Vector2f);
 
 #endif // WORLD_TERRAIN_OCCLUSION_H

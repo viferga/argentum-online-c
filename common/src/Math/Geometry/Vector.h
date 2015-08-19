@@ -79,16 +79,17 @@ VectorDefineDim(float, f);
 VectorDefineDim(double, d);
 
 // Define unsigned integer vectors
-VectorDefine(2, uint32, ui);
-VectorDefine(3, uint32, ui);
+VectorDefine(2, uinteger, ui);
+VectorDefine(3, uinteger, ui);
 
 // Define integer vectors
-VectorDefine(2, int32, i);
-VectorDefine(3, int32, i);
+VectorDefine(2, integer, i);
+VectorDefine(3, integer, i);
 
 ////////////////////////////////////////////////////////////
 // Constants
 ////////////////////////////////////////////////////////////
+static struct Vector3f Vector3fIdentity = { 1.0f, 1.0f, 1.0f };
 static struct Vector3f Vector3fAxisX = { 1.0f, 0.0f, 0.0f };
 static struct Vector3f Vector3fAxisY = { 0.0f, 1.0f, 0.0f };
 static struct Vector3f Vector3fAxisZ = { 0.0f, 0.0f, 1.0f };

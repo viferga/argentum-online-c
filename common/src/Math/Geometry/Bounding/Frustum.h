@@ -105,7 +105,7 @@ bool FrustumCheckSphere(struct FrustumType * Frustum, struct Vector3f * Position
 ////////////////////////////////////////////////////////////
 /// Checks if a sphere is in the viewing volume (indicating where is it)
 ////////////////////////////////////////////////////////////
-uint32 FrustumCheckSpherePosition(struct FrustumType * Frustum, struct Vector3f * Position, float Radius);
+uinteger FrustumCheckSpherePosition(struct FrustumType * Frustum, struct Vector3f * Position, float Radius);
 
 ////////////////////////////////////////////////////////////
 /// Checks if a sphere is in the viewing volume, return
@@ -121,7 +121,7 @@ bool FrustumCheckCube(struct FrustumType * Frustum, struct Vector3f * Position, 
 ////////////////////////////////////////////////////////////
 /// Checks if a cube is in the viewing volume (indicating where is it)
 ////////////////////////////////////////////////////////////
-uint32 FrustumCheckCubePosition(struct FrustumType * Frustum, struct Vector3f * Position, float Radius);
+uinteger FrustumCheckCubePosition(struct FrustumType * Frustum, struct Vector3f * Position, float Radius);
 
 ////////////////////////////////////////////////////////////
 /// Checks if a rectangle is in the viewing volume
@@ -131,7 +131,7 @@ bool FrustumCheckRectangle(struct FrustumType * Frustum, struct Vector3f * Posit
 ////////////////////////////////////////////////////////////
 /// Checks if a polygon is in the viewing volume
 ////////////////////////////////////////////////////////////
-bool FrustumCheckPolygon(struct FrustumType * Frustum, struct Vector3f * Points, uint32 PointSize);
+bool FrustumCheckPolygon(struct FrustumType * Frustum, struct Vector3f * Points, uinteger PointSize);
 
 ////////////////////////////////////////////////////////////
 /// Check if a bounding box is colliding with a view frustum volume
@@ -147,7 +147,7 @@ bool FrustumCheckPolygon(struct FrustumType * Frustum, struct Vector3f * Points,
 ///     near       4         0x20
 ///     far        5         0x40
 ////////////////////////////////////////////////////////////
-uint32 FrustumCheckBoundingBox(struct FrustumType * Frustum, struct BoundingBox * Box, uint32 ClipFlags);
+uinteger FrustumCheckBoundingBox(struct FrustumType * Frustum, struct BoundingBox * Box, uinteger ClipFlags);
 
 ////////////////////////////////////////////////////////////
 /// Update frustum using a view projection matrix

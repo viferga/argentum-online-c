@@ -31,11 +31,11 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define SCENE_RANDOM_ENTITIES_SIZE		0x200 // 0x20
+#define SCENE_DEFAULT_ENTITIES_SIZE		0x0200
 #define SCENE_DEFAULT_SIZE				1024.0f
 #define SCENE_DEFAULT_SIZE_HALF			SCENE_DEFAULT_SIZE / 2.0f
 
-cassert((OCTREE_MAX_ENTITY_SIZE >= (SCENE_RANDOM_ENTITIES_SIZE / 2)));
+cassert((OCTREE_MAX_ENTITY_SIZE >= (SCENE_DEFAULT_ENTITIES_SIZE / 2)));
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -63,13 +63,13 @@ bool SceneLoad(struct SceneType * Scene, uint32 Index)
 
 	if (OctreeInitialize(Scene->Octree, NULL, &OctreeBounds, 0, OCTREE_NODE_TYPE_ROOT))
 	{
-		uint32 i;
+		uinteger i;
 
 		// Initialize entity manager
 		Scene->EntityManager = EntityManagerCreate();
 
 		// Copy entities to the scene
-		for (i = 0; i < SCENE_RANDOM_ENTITIES_SIZE; ++i)
+		for (i = 0; i < SCENE_DEFAULT_ENTITIES_SIZE; ++i)
 		{
 			EntityIdType EntityId = EntityCreate(ENTITY_TYPE_POINT);
 
@@ -89,6 +89,10 @@ bool SceneLoad(struct SceneType * Scene, uint32 Index)
 			else
 			{
 				// Error
+
+				// Clear
+
+				return false;
 			}
 		}
 

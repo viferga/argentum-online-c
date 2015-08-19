@@ -93,6 +93,15 @@ void BoundingSphereSetNull(struct BoundingSphere * Sphere)
 }
 
 ////////////////////////////////////////////////////////////
+/// Move bounding sphere into specified position as a center
+////////////////////////////////////////////////////////////
+void BoundingSphereMove(struct BoundingSphere * Sphere, struct Vector3f * Center)
+{
+    // Update the current center to the new one
+    Vector3fCopy(&Sphere->Center, Center);
+}
+
+////////////////////////////////////////////////////////////
 /// Check if two bounding box are colliding
 ////////////////////////////////////////////////////////////
 bool BoundingSphereCollision(struct BoundingSphere * Sphere, struct BoundingSphere * Other)

@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef SYSTEM_MEMORY_GENERAL_H
-#define SYSTEM_MEMORY_GENERAL_H
+#ifndef MEMORY_GENERAL_H
+#define MEMORY_GENERAL_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -73,4 +73,4 @@
 #	error Invalid memory system
 #endif
 
-#endif // SYSTEM_MEMORY_GENERAL_H
+#endif // MEMORY_GENERAL_H

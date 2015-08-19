@@ -112,16 +112,34 @@ cassert(sizeof(int32) == 4 && sizeof(uint32) == 4);
 
 cassert(sizeof(int64) == 8 && sizeof(uint64) == 8);
 
-// Generic integer types
+// Generic pointer - integer types
 #if ARCH_FAMILY == ARCHITECTURE_32
 	typedef int32	integer;
+	typedef int32	integerptr;
 	typedef uint32	uinteger;
+	typedef uint32	uintegerptr;
+
+#   define INTEGER_MAX_RANGE    0x7FFFFFFFL
+#   define INTEGER_MIN_RANGE    0x80000000L
+#   define UINTEGER_MAX_RANGE   0xFFFFFFFFUL
+#   define UINTEGER_MIN_RANGE   0x00000000UL
+
 #elif ARCH_FAMILY == ARCHITECTURE_64
 	typedef int64	integer;
+	typedef int64	integerptr;
 	typedef uint64	uinteger;
+	typedef uint64	uintegerptr;
+
+#   define INTEGER_MAX_RANGE    0x7FFFFFFFFFFFFFFFLL
+#   define INTEGER_MIN_RANGE    0x8000000000000000LL
+#   define UINTEGER_MAX_RANGE   0xFFFFFFFFFFFFFFFFULL
+#   define UINTEGER_MIN_RANGE   0x0000000000000000ULL
+
 #else
 #	error No integer type for this platform
 #endif
+
+cassert(sizeof(void *) == sizeof(integerptr) && sizeof(void *) == sizeof(uintegerptr));
 
 // Floating point types
 typedef float	float32;
@@ -214,7 +232,7 @@ cassert(sizeof(float64) == 8);
 // Generic function parameter evaluator macro (avoid warning)
 ////////////////////////////////////////////////////////////
 #ifndef UnusedParam
-#	define UnusedParam(arg) do { (void)arg; } while (0)
+#	define UnusedParam(arg) do { (void)(arg); } while (0)
 #endif
 
 ////////////////////////////////////////////////////////////

@@ -53,7 +53,7 @@ void FrustumCopy(struct FrustumType * Dest, struct FrustumType * Src)
 {
 	if (Dest && Src)
 	{
-		uint32 i;
+		uinteger i;
 
 		for (i = 0; i < FRUSTUM_PLANES_SIZE; i++)
 		{
@@ -90,7 +90,7 @@ bool FrustumCheckPoint(struct FrustumType * Frustum, struct Vector3f * Point)
 {
 	if (Frustum)
 	{
-		uint32 i;
+		uinteger i;
 
 		// Check if the point is inside all six planes of the view frustum
 		for (i = 0; i < FRUSTUM_PLANES_SIZE; i++)
@@ -102,7 +102,7 @@ bool FrustumCheckPoint(struct FrustumType * Frustum, struct Vector3f * Point)
 
 		return true;
 	}
-	
+
 	return false;
 }
 
@@ -113,7 +113,7 @@ bool FrustumCheckSphere(struct FrustumType * Frustum, struct Vector3f * Position
 {
 	if (Frustum && Position)
 	{
-		uint32 i;
+		uinteger i;
 
 		// Check if the radius of the sphere is inside the view frustum
 		for (i = 0; i < FRUSTUM_PLANES_SIZE; i++)
@@ -131,11 +131,11 @@ bool FrustumCheckSphere(struct FrustumType * Frustum, struct Vector3f * Position
 ////////////////////////////////////////////////////////////
 /// Checks if a sphere is in the viewing volume
 ////////////////////////////////////////////////////////////
-uint32 FrustumCheckSpherePosition(struct FrustumType * Frustum, struct Vector3f * Position, float Radius)
+uinteger FrustumCheckSpherePosition(struct FrustumType * Frustum, struct Vector3f * Position, float Radius)
 {
 	if (Frustum && Position)
 	{
-		uint32 i, Count;
+		uinteger i, Count;
 		float Distance;
 
 		// Check if the radius of the sphere is inside the view frustum
@@ -164,7 +164,7 @@ float FrustumCheckSphereDistance(struct FrustumType * Frustum, struct Vector3f *
 {
 	if (Frustum && Position)
 	{
-		uint32 i;
+		uinteger i;
 		float Distance;
 
 		// Check if the radius of the sphere is inside the view frustum
@@ -188,7 +188,7 @@ bool FrustumCheckCube(struct FrustumType * Frustum, struct Vector3f * Position, 
 {
 	if (Frustum && Position)
 	{
-		uint32 i;
+		uinteger i;
 
 		// Check if any one point of the cube is in the view frustum
 		for (i = 0; i < FRUSTUM_PLANES_SIZE; i++)
@@ -247,11 +247,11 @@ bool FrustumCheckCube(struct FrustumType * Frustum, struct Vector3f * Position, 
 ////////////////////////////////////////////////////////////
 /// Checks if a cube is in the viewing volume (indicating where is it)
 ////////////////////////////////////////////////////////////
-uint32 FrustumCheckCubePosition(struct FrustumType * Frustum, struct Vector3f * Position, float Radius)
+uinteger FrustumCheckCubePosition(struct FrustumType * Frustum, struct Vector3f * Position, float Radius)
 {
 	if (Frustum && Position)
 	{
-		uint32 i, j, k;
+		uinteger i, j, k;
 
 		// Check if any one point of the cube is in the view frustum
 		for (i = 0, j = 0; i < FRUSTUM_PLANES_SIZE; i++)
@@ -320,7 +320,7 @@ bool FrustumCheckRectangle(struct FrustumType * Frustum, struct Vector3f * Posit
 {
 	if (Frustum && Position && Size)
 	{
-		uint32 i;
+		uinteger i;
 
 		// Check if any of the 6 planes of the rectangle are inside the view frustum
 		for (i = 0; i < FRUSTUM_PLANES_SIZE; i++)
@@ -379,11 +379,11 @@ bool FrustumCheckRectangle(struct FrustumType * Frustum, struct Vector3f * Posit
 ////////////////////////////////////////////////////////////
 /// Checks if a polygon is in the viewing volume
 ////////////////////////////////////////////////////////////
-bool FrustumCheckPolygon(struct FrustumType * Frustum, struct Vector3f * Points, uint32 PointSize)
+bool FrustumCheckPolygon(struct FrustumType * Frustum, struct Vector3f * Points, uinteger PointSize)
 {
 	if (Frustum && Points)
 	{
-		uint32 i, j;
+		uinteger i, j;
 
 		// Check if the polygon is inside the view frustum
 		for (i = 0; i < FRUSTUM_PLANES_SIZE; i++)
@@ -407,14 +407,14 @@ bool FrustumCheckPolygon(struct FrustumType * Frustum, struct Vector3f * Points,
 ////////////////////////////////////////////////////////////
 /// Check if a bounding box is colliding with a view frustum volume
 ////////////////////////////////////////////////////////////
-uint32 FrustumCheckBoundingBox(struct FrustumType * Frustum, struct BoundingBox * Box, uint32 ClipFlags)
+uinteger FrustumCheckBoundingBox(struct FrustumType * Frustum, struct BoundingBox * Box, uinteger ClipFlags)
 {
 	if (Frustum && Box)
 	{
 		// If parent box is wholly inside the frustum there is no need to test again
 		if (ClipFlags)
 		{
-			uint32 Side, i;
+			uinteger Side, i;
 
 			// For each clip plane
 			for (i = 0; i < FRUSTUM_PLANES_SIZE; i++)
@@ -454,7 +454,7 @@ void FrustumUpdate(struct FrustumType * Frustum, struct Matrix4f * ViewProj, flo
 {
 	if (Frustum && ViewProj)
 	{
-		uint32 i;
+		uinteger i;
 
 		// Calculate the left plane of frustum
 		Frustum->Planes[FRUSTUM_LEFT].a = ViewProj->v[3] + ViewProj->v[0];
@@ -509,7 +509,7 @@ void FrustumUpdateEx(struct FrustumType * Frustum, struct Matrix4f * View,
 	if (Frustum && View && Proj && ViewProj)
 	{
 		float MinZ, Result;
-		uint32 i;
+		uinteger i;
 
 		// Calculate the minimum z distance in the frustum
 		MinZ = -Proj->v[14] / Proj->v[10];

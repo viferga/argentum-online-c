@@ -62,6 +62,7 @@
 #define COMPILER_TENDRA				0x19
 #define COMPILER_USLC				0x1A
 #define COMPILER_XLC				0x1B
+#define COMPILER_EDG				0x1C
 
 #define CompilerVersionBuild(Major, Minor, Micro) (((Major) << 24) + ((Minor) << 16) + (Micro))
 
@@ -196,6 +197,18 @@
 #		define COMPILER_VERSION __xlC__
 #	else
 #		define COMPILER_VERSION 0
+#	endif
+#elif (defined(__EDG__) || defined(__EDG_VERSION__))
+#	if (defined(_MSC_VER) && (defined(__INTELLISENSE__) || __EDG_VERSION__ >= 308))
+#		define COMPILER_TYPE COMPILER_MSVC
+#		if defined(_MSC_FULL_VER)
+#			define COMPILER_VERSION CompilerVersionBuild(_MSC_FULL_VER / 1000000, (_MSC_FULL_VER % 1000000) / 10000, _MSC_FULL_VER % 10000)
+#		else
+#			define COMPILER_VERSION CompilerVersionBuild(_MSC_VER / 100, _MSC_VER % 100, 0)
+#		endif
+#	else
+#		define COMPILER_TYPE COMPILER_EDG
+#		define COMPILER_VERSION CompilerVersionBuild(__EDG_VERSION__ / 100, __EDG_VERSION__ % 100, 0)
 #	endif
 #else
 #	error This compiler is not supported

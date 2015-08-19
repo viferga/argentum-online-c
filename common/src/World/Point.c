@@ -26,38 +26,38 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Memory/General.h>
-#include <System/IOHelper.h>
-
 #include <World/Point.h>
+
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define POINT_COMPONENT_MASK \
+		EntityComponentMaskDefine( \
+			(WORLD_BUILD_TYPE_BASE, COMPONENT_DATA_BASE), \
+			(WORLD_BUILD_TYPE_TRANSFORM, COMPONENT_DATA_TRANSFORM), \
+			(WORLD_BUILD_TYPE_COLLISION, COMPONENT_DATA_COLLISION_SPHERE), \
+			(WORLD_BUILD_TYPE_PHYSICS, COMPONENT_DATA_PHYSICS), \
+			(WORLD_BUILD_TYPE_RENDER, COMPONENT_DATA_RENDER) \
+		)
+
+#define POINT_COMPONENT_TYPES \
+		EntityComponentTypesDefine( \
+			(WORLD_BUILD_TYPE_BASE, COMPONENT_DATA_BASE, &ComponentPointBaseImpl), \
+			(WORLD_BUILD_TYPE_TRANSFORM, COMPONENT_DATA_TRANSFORM, &ComponentPointTransformImpl), \
+			(WORLD_BUILD_TYPE_COLLISION, COMPONENT_DATA_COLLISION, NULL), \
+			(WORLD_BUILD_TYPE_COLLISION, COMPONENT_DATA_COLLISION_BOX, NULL), \
+			(WORLD_BUILD_TYPE_COLLISION, COMPONENT_DATA_COLLISION_SPHERE, &ComponentPointCollisionSphereImpl), \
+			(WORLD_BUILD_TYPE_COLLISION, COMPONENT_DATA_COLLISION_FRUSTUM, NULL), \
+			(WORLD_BUILD_TYPE_ANIMATION, COMPONENT_DATA_ANIMATION, NULL), \
+			(WORLD_BUILD_TYPE_PHYSICS, COMPONENT_DATA_PHYSICS, &ComponentPointPhysicsImpl), \
+			(WORLD_BUILD_TYPE_RENDER, COMPONENT_DATA_RENDER, &ComponentPointRenderImpl), \
+			(WORLD_BUILD_TYPE_OCCLUSION, COMPONENT_DATA_OCCLUSION, NULL), \
+			(WORLD_BUILD_TYPE_SOUND, COMPONENT_DATA_SOUND, NULL) \
+		)
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-const struct ComponentImplType ComponentPointBaseImpl = {
-	ExprInit(Base, TypeInit(Create, &PointBaseCreate), TypeInit(Destroy, &PointBaseDestroy)),
-	TypeInit(Type, COMPONENT_TYPE_BASE),
-	UnionInit(Attributes, Base, &(ComponentPointBaseImpl.Base))
-};
-
-const struct ComponentImplType ComponentPointTransformImpl = {
-	ExprInit(Base, TypeInit(Create, &PointTransformCreate), TypeInit(Destroy, &PointTransformDestroy)),
-	TypeInit(Type, COMPONENT_TYPE_TRANSFORM),
-	UnionInit(Attributes, Collision, &ComponentTransformAttr)
-};
-
-const struct ComponentImplType ComponentPointCollisionSphereImpl = {
-	ExprInit(Base, TypeInit(Create, &PointCollisionSphereCreate), TypeInit(Destroy, &PointCollisionSphereDestroy)),
-	TypeInit(Type, COMPONENT_TYPE_COLLISION),
-	UnionInit(Attributes, Collision, &ComponentCollisionSphereAttr)
-};
-
-const struct ComponentImplType ComponentPointPhysicsImpl = {
-	ExprInit(Base, TypeInit(Create, &PointPhysicsCreate), TypeInit(Destroy, &PointPhysicsDestroy)),
-	TypeInit(Type, COMPONENT_TYPE_PHYSICS),
-	UnionInit(Attributes, Physics, &ComponentPhysicsAttr)
-};
-
 struct EntityFactoryType EntityPointFactory = {
 	ENTITY_TYPE_POINT,
 	TypeInit(Create, &PointCreate),
@@ -67,52 +67,8 @@ struct EntityFactoryType EntityPointFactory = {
 	TypeInit(EntityPool, NULL),
 	TypeInit(EntityFreeIds, NULL),
 	TypeInit(ComponentMap, NULL),
-
-
-#	if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
-		TypeInit(ComponentDataMask,
-			EntityFactoryComponentDataSet(COMPONENT_DATA_BASE) |
-			EntityFactoryComponentDataSet(COMPONENT_DATA_TRANSFORM) |
-			EntityFactoryComponentDataSet(COMPONENT_DATA_COLLISION_SPHERE) |
-			EntityFactoryComponentDataSet(COMPONENT_DATA_PHYSICS) |
-			EntityFactoryComponentDataSet(COMPONENT_DATA_RENDER)
-		),
-
-		ExprInit(ComponentTypes,
-			{ &ComponentPointBaseImpl },
-			{ &ComponentPointTransformImpl },
-			{ NULL },
-			{ NULL },
-			{ &ComponentPointCollisionSphereImpl },
-			{ NULL },
-			{ NULL },
-			{ &ComponentPointPhysicsImpl },
-			{ &ComponentPointRenderImpl },
-			{ NULL },
-			{ NULL }
-		)
-#	else
-		TypeInit(ComponentDataMask,
-			EntityFactoryComponentDataSet(COMPONENT_DATA_BASE) |
-			EntityFactoryComponentDataSet(COMPONENT_DATA_TRANSFORM) |
-			EntityFactoryComponentDataSet(COMPONENT_DATA_COLLISION_SPHERE) |
-			EntityFactoryComponentDataSet(COMPONENT_DATA_PHYSICS)
-		),
-
-		ExprInit(ComponentTypes,
-			{ &ComponentPointBaseImpl },
-			{ &ComponentPointTransformImpl },
-			{ NULL },
-			{ NULL },
-			{ &ComponentPointCollisionSphereImpl },
-			{ NULL },
-			{ NULL },
-			{ &ComponentPointPhysicsImpl },
-			{ NULL },
-			{ NULL },
-			{ NULL }
-		)
-#	endif
+	TypeInit(ComponentDataMask, POINT_COMPONENT_MASK),
+    ExprInit(ComponentTypes, POINT_COMPONENT_TYPES)
 };
 
 ////////////////////////////////////////////////////////////
@@ -125,36 +81,40 @@ struct EntityFactoryType EntityPointFactory = {
 bool PointFactoryInitialize()
 {
 	// Initialize base components
-	if (!EntityFactoryCreateComponents(&EntityPointFactory,
-		COMPONENT_DATA_BASE, sizeof(struct PointComponentBaseData)))
-	{
-		// Error: Invalid base allocation
-		return false;
-	}
+	#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_BASE)
+		if (!PointFactoryInitializeBase())
+		{
+			// Error: Invalid base allocation
+			return false;
+		}
+	#endif
 
 	// Initialize transform components
-	if (!EntityFactoryCreateComponents(&EntityPointFactory,
-		COMPONENT_DATA_TRANSFORM, COMPONENT_DATA_LENGTH_DEFAULT))
-	{
-		// Error: Invalid transform allocation
-		return false;
-	}
+	#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_TRANSFORM)
+		if (!PointFactoryInitializeTransform())
+		{
+			// Error: Invalid transform allocation
+			return false;
+		}
+	#endif
 
 	// Initialize collision components
-	if (!EntityFactoryCreateComponents(&EntityPointFactory,
-		COMPONENT_DATA_COLLISION_SPHERE, COMPONENT_DATA_LENGTH_DEFAULT))
-	{
-		// Error: Invalid collision allocation
-		return false;
-	}
+	#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_COLLISION)
+		if (!PointFactoryInitializeCollision())
+		{
+			// Error: Invalid collision allocation
+			return false;
+		}
+	#endif
 
 	// Initialize physics components
-	if (!EntityFactoryCreateComponents(&EntityPointFactory,
-		COMPONENT_DATA_PHYSICS, COMPONENT_DATA_LENGTH_DEFAULT))
-	{
-		// Error: Invalid physics allocation
-		return false;
-	}
+	#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_PHYSICS)
+		if (!PointFactoryInitializePhysics())
+		{
+			// Error: Invalid physics allocation
+			return false;
+		}
+	#endif
 
 	// Initialize render components
 	#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
@@ -169,21 +129,37 @@ bool PointFactoryInitialize()
 }
 
 ////////////////////////////////////////////////////////////
+/// Get point factory instance
+////////////////////////////////////////////////////////////
+struct EntityFactoryType * PointFactoryGet()
+{
+	return &EntityPointFactory;
+}
+
+////////////////////////////////////////////////////////////
 /// Destroy component pool of point factory
 ////////////////////////////////////////////////////////////
 void PointFactoryDestroy()
 {
 	// Destroy base components
-	EntityFactoryDestroyComponents(&EntityPointFactory, COMPONENT_DATA_BASE);
+	#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_BASE)
+		PointFactoryDestroyBase();
+	#endif
 
 	// Destroy transform components
-	EntityFactoryDestroyComponents(&EntityPointFactory, COMPONENT_DATA_TRANSFORM);
+	#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_TRANSFORM)
+		PointFactoryDestroyTransform();
+	#endif
 
 	// Destroy collision components
-	EntityFactoryDestroyComponents(&EntityPointFactory, COMPONENT_DATA_COLLISION_SPHERE);
+	#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_COLLISION)
+		PointFactoryDestroyCollision();
+	#endif
 
 	// Destroy physics components
-	EntityFactoryDestroyComponents(&EntityPointFactory, COMPONENT_DATA_PHYSICS);
+	#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_PHYSICS)
+		PointFactoryDestroyPhysics();
+	#endif
 
 	// Destroy render components
 	#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
@@ -199,144 +175,11 @@ struct EntityType * PointCreate(struct EntityType * Entity)
 	if (Entity)
 	{
 
-		return Entity;
-	}
-
-	return NULL;
-}
-
-////////////////////////////////////////////////////////////
-/// Create a base component of a point
-////////////////////////////////////////////////////////////
-struct EntityType * PointBaseCreate(struct EntityType * Entity)
-{
-	if (Entity)
-	{
-		// Obtain base component data reference
-		struct ComponentType * Base = EntityComponentBase(Entity);
-		struct PointComponentBaseData * BaseData = ComponentDataBase(Base, struct PointComponentBaseData);
-
-		// Initialize components
-
-		// Set default base name for point
-		sprintf(BaseData->Name, "Point <%d>", Entity->Index);
-
-		// Set default base size for point
-		BaseData->Size = POINT_SIZE_DEFAULT;
 
 		return Entity;
 	}
 
 	return NULL;
-}
-
-////////////////////////////////////////////////////////////
-/// Create a transform component of a point
-////////////////////////////////////////////////////////////
-struct EntityType * PointTransformCreate(struct EntityType * Entity)
-{
-	if (Entity)
-	{
-		// Default range
-		const float DefaultRange = 512.0f;
-
-		// Obtain base component data reference
-		struct ComponentTransformData * TransformData = ComponentDataTransform(EntityComponentTransform(Entity));
-
-		// Randomize position
-		#define FloatRandom(Range)	((float)rand() / (float)(RAND_MAX)) * Range
-
-		TransformData->Position.x = FloatRandom(DefaultRange);
-		TransformData->Position.y = FloatRandom(DefaultRange);
-		TransformData->Position.z = FloatRandom(DefaultRange);
-
-		#undef FloatRandom
-
-		return Entity;
-	}
-
-	return NULL;
-}
-
-////////////////////////////////////////////////////////////
-/// Create a collision shapere component of a point
-////////////////////////////////////////////////////////////
-struct EntityType * PointCollisionSphereCreate(struct EntityType * Entity)
-{
-	if (Entity)
-	{
-		// Create transform component data reference
-		struct ComponentTransformData * TransformData = ComponentDataTransform(EntityComponentTransform(Entity));
-
-		// Create collision component data reference
-		struct ComponentCollisionSphereData * CollisionData = ComponentDataCollisionSphere(EntityComponentCollisionSphere(Entity));
-
-		// Set default bounding sphere size
-		CollisionData->Sphere.Radius = POINT_SIZE_DEFAULT;
-
-		// Set default bounding sphere position
-		Vector3fCopy(&CollisionData->Sphere.Center, &TransformData->Position);
-
-		return Entity;
-	}
-
-	return NULL;
-}
-
-////////////////////////////////////////////////////////////
-/// Create a physics component of a point
-////////////////////////////////////////////////////////////
-struct EntityType * PointPhysicsCreate(struct EntityType * Entity)
-{
-	if (Entity)
-	{
-		// Create physics component data reference
-		struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(EntityComponentPhysics(Entity));
-
-		// Set defaut physics values
-		PhysicsData->Mass = POINT_MASS_DEFAULT;
-
-		return Entity;
-	}
-
-	return NULL;
-}
-
-////////////////////////////////////////////////////////////
-/// Initialize point properties
-////////////////////////////////////////////////////////////
-struct EntityType * PointInitialize(struct EntityType * Entity, char * Name, float Size)
-{
-	if (Entity)
-	{
-		// Get base component and obtain data reference
-		struct ComponentType * Base = EntityComponentBase(Entity);
-		struct PointComponentBaseData * BaseData = ComponentDataBase(Base, struct PointComponentBaseData);
-
-		// Set base name for point
-		if (Name)
-		{
-			sprintf(BaseData->Name, "%s <%d>", Name, Entity->Index);
-		}
-
-		if (Size <= 0.0f)
-		{
-			// Set default base size for point
-			BaseData->Size = POINT_SIZE_DEFAULT;
-		}
-		else
-		{
-			// Set base size for point
-			BaseData->Size = Size;
-		}
-
-		// Initialize render component by default
-		#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
-			Entity = PointRenderInitialize(Entity, NULL);
-		#endif
-	}
-
-	return Entity;
 }
 
 ////////////////////////////////////////////////////////////
@@ -350,66 +193,3 @@ void PointDestroy(struct EntityType * Entity)
 	}
 }
 
-////////////////////////////////////////////////////////////
-/// Destroy a point base component
-////////////////////////////////////////////////////////////
-void PointBaseDestroy(struct EntityType * Entity)
-{
-	if (Entity)
-	{
-		// Get base component
-		struct ComponentType * Base = EntityComponentBase(Entity);
-
-		// ..
-	}
-}
-
-////////////////////////////////////////////////////////////
-/// Destroy a point transform component
-////////////////////////////////////////////////////////////
-void PointTransformDestroy(struct EntityType * Entity)
-{
-	if (Entity)
-	{
-		// Get transform component
-		struct ComponentType * Transform = EntityComponentTransform(Entity);
-
-		// ..
-	}
-}
-
-////////////////////////////////////////////////////////////
-/// Destroy a point collision sphere component
-////////////////////////////////////////////////////////////
-void PointCollisionSphereDestroy(struct EntityType * Entity)
-{
-	if (Entity)
-	{
-		// Get collision component
-		struct ComponentType * Collision = EntityComponentCollisionSphere(Entity);
-
-		// ..
-	}
-}
-
-////////////////////////////////////////////////////////////
-/// Destroy a point physics component
-////////////////////////////////////////////////////////////
-void PointPhysicsDestroy(struct EntityType * Entity)
-{
-	if (Entity)
-	{
-		// Get physics component
-		struct ComponentType * Physics = EntityComponentPhysics(Entity);
-
-		// ..
-	}
-}
-
-////////////////////////////////////////////////////////////
-/// Update a point
-////////////////////////////////////////////////////////////
-void PointUpdate(struct EntityType * Entity, float ElapsedTime)
-{
-	// Nothing to update in base component
-}

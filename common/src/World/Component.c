@@ -95,16 +95,6 @@ const struct ComponentImplType ComponentBaseImpl = {
 	UnionInit(Attributes, Base, &(ComponentBaseImpl.Base))
 };
 
-const struct ComponentRenderType ComponentRenderAttr = {
-	TypeInit(Draw, NULL)
-};
-
-const struct ComponentImplType ComponentRenderImpl = {
-	ExprInit(Base, TypeInit(Create, NULL), TypeInit(Destroy, NULL)),
-	TypeInit(Type, COMPONENT_TYPE_RENDER),
-	UnionInit(Attributes, Render, &ComponentRenderAttr)
-};
-
 ////////////////////////////////////////////////////////////
 /// Table of component types
 ////////////////////////////////////////////////////////////
@@ -143,7 +133,7 @@ struct ComponentType * ComponentCreate(	struct EntityType * Entity,
 		if (DataImpl->Attributes == NULL)
 		{
 			// Calculate the size of component (component size, data type size, derived data size)
-			uint32 Size = ComponentGetSize(DataImpl->Type, DataImpl->Size);
+			uinteger Size = ComponentGetSize(DataImpl->Type, DataImpl->Size);
 
 			// Allocate it automatically by default
 			Component = (struct ComponentType *)MemoryAllocate(Size);
@@ -153,9 +143,8 @@ struct ComponentType * ComponentCreate(	struct EntityType * Entity,
 				// Copy the data type
 				Component->DataImpl.Type = DataImpl->Type;
 
-				// Set the attributes
-				Component->DataImpl.Attributes = (union ComponentAttributesData *)
-												((&Component) + sizeof(struct ComponentType));
+                // Set the attributes (set to null because pointer must be recalculated each access)
+                Component->DataImpl.Attributes = NULL; // ComponentGetDataImpl(Component);
 
 				// Deallocation done automatically
 				Component->Managed = false;
@@ -218,7 +207,7 @@ struct ComponentType * ComponentInitialize(	struct ComponentType * Component,
 			if (DataImpl->Attributes == NULL && Component == NULL)
 			{
 				// Calculate the size of component (component size, data type size, derived data size)
-				uint32 Size = ComponentGetSize(DataImpl->Type, DataImpl->Size);
+				uinteger Size = ComponentGetSize(DataImpl->Type, DataImpl->Size);
 
 				// Allocate it automatically by default
 				Component = (struct ComponentType *)MemoryAllocate(Size);
@@ -228,8 +217,8 @@ struct ComponentType * ComponentInitialize(	struct ComponentType * Component,
 					// Copy the data type
 					Component->DataImpl.Type = DataImpl->Type;
 
-					// Set the attributes
-					Component->DataImpl.Attributes = ComponentGetDataImpl(Component);
+					// Set the attributes (set to null because pointer must be recalculated each access)
+					Component->DataImpl.Attributes = NULL; // ComponentGetDataImpl(Component);
 
 					// Deallocation done automatically
 					Component->Managed = false;
@@ -343,9 +332,31 @@ struct ComponentType * ComponentCreateType(	struct ComponentType * Component,
 ////////////////////////////////////////////////////////////
 /// Get the size of a component including its data block
 ////////////////////////////////////////////////////////////
-uint32 ComponentGetSize(uint32 DataType, uint32 DerivedSize)
+uinteger ComponentGetSize(uinteger DataType, uinteger DerivedSize)
 {
 	return sizeof(struct ComponentType) + ComponentDataSize[DataType] + DerivedSize;
+}
+
+////////////////////////////////////////////////////////////
+/// Get attributes of a component as a generic pointer
+////////////////////////////////////////////////////////////
+union ComponentAttributesData * ComponentGetAttributes(struct ComponentType * Component)
+{
+    if (Component)
+    {
+        if (Component->DataImpl.Attributes)
+        {
+            // Custom management
+            return Component->DataImpl.Attributes;
+        }
+        else
+        {
+            // Automatically managed
+            return ComponentGetDataImpl(Component);
+        }
+    }
+
+    return NULL;
 }
 
 ////////////////////////////////////////////////////////////
@@ -356,23 +367,28 @@ void ComponentDestroy(struct ComponentType * Component)
 	if (Component)
 	{
 		// Detach from entity
-		if (Component->Entity)
+		if (Component->EntityId != ENTITY_INDEX_INVALID)
 		{
-			// Destroy component
-			if (Component->TypeImpl->Base.Destroy)
-			{
-				Component->TypeImpl->Base.Destroy(Component->Entity);
-			}
+		    struct EntityType * Entity = EntityGet(Component->EntityFactory, Component->EntityId);
 
-			// Destroy base component
-			if (ComponentTypesDefault[Component->DataImpl.Type].Impl->Base.Destroy &&
-				ComponentTypesDefault[Component->DataImpl.Type].Impl->Base.Destroy != Component->TypeImpl->Base.Destroy)
-			{
-				ComponentTypesDefault[Component->DataImpl.Type].Impl->Base.Destroy(Component->Entity);
-			}
+		    if (Entity)
+            {
+                // Destroy component
+                if (Component->TypeImpl->Base.Destroy)
+                {
+                    Component->TypeImpl->Base.Destroy(Entity);
+                }
 
-			// Detach from entity
-			EntityDetachComponent(Component->Entity, Component);
+                // Destroy base component
+                if (ComponentTypesDefault[Component->DataImpl.Type].Impl->Base.Destroy &&
+                    ComponentTypesDefault[Component->DataImpl.Type].Impl->Base.Destroy != Component->TypeImpl->Base.Destroy)
+                {
+                    ComponentTypesDefault[Component->DataImpl.Type].Impl->Base.Destroy(Entity);
+                }
+
+                // Detach from entity
+                EntityDetachComponent(Entity, Component);
+            }
 		}
 
 		// Set tag reference

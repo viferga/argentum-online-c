@@ -232,15 +232,15 @@ struct PacketLoginPlayer		// Client -> Server
 struct PacketInventoryPlayer	// Server -> Client
 {
 
-	SYSTEM_MEMORY_PACK_ENABLE(1)
+	MEMORY_PACK_ENABLE(1)
 
 	struct
 	{
 		uint32	Index;
 		uint16	Amount;
-	} Objects[PLAYER_INV_MAX_SLOTS] SYSTEM_MEMORY_PACK;
+	} Objects[PLAYER_INV_MAX_SLOTS] MEMORY_PACK;
 
-	SYSTEM_MEMORY_PACK_DISABLE()
+	MEMORY_PACK_DISABLE()
 
 	uint32 Count;
 };
@@ -467,15 +467,15 @@ union ClientToServerPacket
 
 union ClientToServerPacketData
 {
-	SYSTEM_MEMORY_PACK_ENABLE(1)
+	MEMORY_PACK_ENABLE(1)
 
 	struct
 	{
 		struct PacketHeader			Header;
 		union ClientToServerPacket	Packet;
-	} SYSTEM_MEMORY_PACK;
+	} MEMORY_PACK;
 
-	SYSTEM_MEMORY_PACK_DISABLE()
+	MEMORY_PACK_DISABLE()
 
     char 							Buffer[NETWORK_PACKET_LENGTH];
 };
@@ -518,15 +518,15 @@ union ServerToClientPacket
 
 union ServerToClientPacketData
 {
-	SYSTEM_MEMORY_PACK_ENABLE(1)
+	MEMORY_PACK_ENABLE(1)
 
 	struct
 	{
 		struct PacketHeader			Header;
 		union ServerToClientPacket	Packet;
-	} SYSTEM_MEMORY_PACK;
+	} MEMORY_PACK;
 
-	SYSTEM_MEMORY_PACK_DISABLE()
+	MEMORY_PACK_DISABLE()
 
     char 							Buffer[NETWORK_PACKET_LENGTH];
 };

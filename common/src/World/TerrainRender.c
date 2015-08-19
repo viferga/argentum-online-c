@@ -26,8 +26,140 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <World/TerrainRender.h>
+#include <World/Terrain.h>
+#include <Graphics/Device.h>
+
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+
+
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
+const struct ComponentRenderType ComponentTerrainRenderAttr = {
+	TypeInit(Draw, &TerrainRender)
+};
+
+const struct ComponentImplType ComponentTerrainRenderImpl = {
+	ExprInit(Base, TypeInit(Create, &TerrainRenderCreate), TypeInit(Destroy, &TerrainRenderDestroy)),
+	TypeInit(Type, COMPONENT_TYPE_RENDER),
+	UnionInit(Attributtes, Render, &ComponentTerrainRenderAttr)
+};
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Initialize terrain render components
+////////////////////////////////////////////////////////////
+bool TerrainFactoryInitializeRender()
+{
+	if (!EntityFactoryCreateComponents(TerrainFactoryGet(),
+		COMPONENT_DATA_RENDER, sizeof(struct TerrainComponentRenderData)))
+	{
+		// Error: Invalid render allocation
+		return false;
+	}
+
+	return true;
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy render component pool of terrain factory
+////////////////////////////////////////////////////////////
+void TerrainFactoryDestroyRender()
+{
+	// Destroy render components
+	EntityFactoryDestroyComponents(TerrainFactoryGet(), COMPONENT_DATA_RENDER);
+}
+
+////////////////////////////////////////////////////////////
+/// Create render component in a entity terrain
+////////////////////////////////////////////////////////////
+struct EntityType * TerrainRenderCreate(struct EntityType * Entity)
+{
+	if (Entity)
+	{
+		// Obtain render component data reference
+		struct ComponentType * Render = EntityComponentRender(Entity);
+		struct TerrainComponentRenderData * RenderData = ComponentDataRender(Render, struct TerrainComponentRenderData);
+
+
+        // ...
+
+
+		return Entity;
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Initialize terrain render properties
+////////////////////////////////////////////////////////////
+struct EntityType * TerrainRenderInitialize(struct EntityType * Entity /*, ... */ )
+{
+	if (Entity)
+	{
+		// Get base component and obtain data reference
+		struct ComponentType * Render = EntityComponentRender(Entity);
+		struct TerrainComponentRenderData * RenderData = ComponentDataRender(Render, struct TerrainComponentRenderData);
+
+
+		// ...
+
+
+	}
+
+	return Entity;
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy a terrain render component
+////////////////////////////////////////////////////////////
+void TerrainRenderDestroy(struct EntityType * Entity)
+{
+	if (Entity)
+	{
+		// Get render component
+		struct ComponentType * Render = EntityComponentRender(Entity);
+		struct TerrainComponentRenderData * RenderData = ComponentDataRender(Render, struct TerrainComponentRenderData);
+
+
+		// ...
+
+
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Render a terrain
+////////////////////////////////////////////////////////////
+void TerrainRender(struct EntityType * Entity)
+{
+	if (Entity)
+	{
+		// Get base component and obtain data reference
+		struct ComponentType * Base = EntityComponentBase(Entity);
+		struct TerrainComponentBaseData * BaseData = ComponentDataBase(Base, struct TerrainComponentBaseData);
+
+		// Get render component and obtain data reference
+		struct ComponentType * Render = EntityComponentRender(Entity);
+		struct TerrainComponentRenderData * RenderData = ComponentDataRender(Render, struct TerrainComponentRenderData);
+
+		// Get transform component and obtain data reference
+		struct ComponentType * Transform = EntityComponentTransform(Entity);
+		struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
+
+		// Get collision sphere component and obtain data reference
+		struct ComponentType * Collision = EntityComponentCollision(Entity);
+        struct TerrainComponentCollisionData * CollisionData = ComponentDataCollision(Collision, struct TerrainComponentCollisionData);
+
+
+        // ...
+
+
+	}
+}

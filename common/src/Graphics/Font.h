@@ -30,9 +30,11 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Types.h>
+
 #include <ft2build.h>			///< FreeType library includes
 #include <freetype/freetype.h>
 #include <freetype/ftglyph.h>
+
 #include <Graphics/Device.h>
 #include <Graphics/Color.h>
 

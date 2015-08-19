@@ -38,9 +38,9 @@
 ////////////////////////////////////////////////////////////
 /// Physics type definition
 ////////////////////////////////////////////////////////////
-extern struct ComponentPhysicsType		ComponentPhysicsAttr;
+extern const struct ComponentPhysicsType ComponentPhysicsAttr;
 
-extern struct ComponentImplType			ComponentPhysicsImpl;
+extern const struct ComponentImplType ComponentPhysicsImpl;
 
 ////////////////////////////////////////////////////////////
 // Methods

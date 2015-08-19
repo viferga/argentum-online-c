@@ -23,34 +23,69 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef SYSTEM_MEMORY_ALIGNMENT_H
-#define SYSTEM_MEMORY_ALIGNMENT_H
+#ifndef MEMORY_ALIGNMENT_H
+#define MEMORY_ALIGNMENT_H
 
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Platform.h>
+#include <Types.h>
+#include <Preprocessor/Concatenation.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Memory pack alignment macros
+////////////////////////////////////////////////////////////
 #if COMPILER_TYPE == COMPILER_MSVC
 
-#	define SYSTEM_MEMORY_PACK_ENABLE(align)	__pragma(pack(push)) \
-											__pragma(pack(align))
-#	define SYSTEM_MEMORY_PACK_DISABLE()		__pragma(pack(pop))
-#	define SYSTEM_MEMORY_PACK
+#	define MEMORY_PACK_ENABLE(Align)	__pragma(pack(push)) \
+											__pragma(pack(Align))
+#	define MEMORY_PACK_DISABLE()		__pragma(pack(pop))
+#	define MEMORY_PACK
 
 #elif COMPILER_TYPE == COMPILER_GNUC || COMPILER_TYPE == COMPILER_MINGW
 
-#	define SYSTEM_MEMORY_PACK_ENABLE(align)
-#	define SYSTEM_MEMORY_PACK_DISABLE()
-#	define SYSTEM_MEMORY_PACK				__attribute__((packed))
+#	define MEMORY_PACK_ENABLE(Align)
+#	define MEMORY_PACK_DISABLE()
+#	define MEMORY_PACK				__attribute__((packed))
 
+#else
+//	todo: add implementations for more compilers
+#	error This compiler does not support explicit memory alignment
 #endif
 
-#define SYSTEM_MEMORY_ALIGN_SIZE(Size, Align) do { Size = (Size + (Align - 1)) & ~(Align - 1); } while (0)
+////////////////////////////////////////////////////////////
+/// Memory size alignment macros
+////////////////////////////////////////////////////////////
+#define MEMORY_ALIGN_SIZE_TEMPLATE(Expr) \
+	Expr(integer) \
+	Expr(uinteger)
 
-// todo: add implementations for more compilers
+////////////////////////////////////////////////////////////
+/// Memory size alignment macros for method declaration
+////////////////////////////////////////////////////////////
+#define MEMORY_ALIGN_SIZE_DECL(Type) \
+	Type PREPROCESSOR_CONCAT(MemoryAlginSize, Type)(Type Size, PREPROCESSOR_CONCAT(Type, ptr) Algin);
 
-#endif // SYSTEM_MEMORY_ALIGNMENT_H
+	// Declare memory align size functions
+	MEMORY_ALIGN_SIZE_TEMPLATE(MEMORY_ALIGN_SIZE_DECL)
+
+#undef MEMORY_ALIGN_SIZE_DECL
+
+////////////////////////////////////////////////////////////
+/// Memory size alignment macro wrapper
+////////////////////////////////////////////////////////////
+#define MemoryAlignSize(Type, Size, Align) \
+	PREPROCESSOR_CONCAT(MemoryAlginSize, Type)(Size, Align)
+
+////////////////////////////////////////////////////////////
+/// Memory pointer alignment wrapper macro
+////////////////////////////////////////////////////////////
+#define MemoryAlginPointer(Type, Ptr, Align) \
+	(Type *)MemoryAlignPointerImpl(Ptr, Align)
+
+#endif // MEMORY_ALIGNMENT_H

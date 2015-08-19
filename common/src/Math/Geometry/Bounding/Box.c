@@ -111,6 +111,7 @@ void BoundingBoxSetRadius(struct BoundingBox * Box, struct Vector3f * Center, fl
 	if (Box && Center)
 	{
 		Vector3fCopy(&Box->Center, Center);
+
 		Vector3fSet(&Box->Bounds[BOUNDING_BOX_MIN], Center->x - Radius, Center->y - Radius, Center->z - Radius);
 		Vector3fSet(&Box->Bounds[BOUNDING_BOX_MAX], Center->x + Radius, Center->y + Radius, Center->z + Radius);
 	}
@@ -133,11 +134,29 @@ void BoundingBoxUpdateCenter(struct BoundingBox * Box)
 }
 
 ////////////////////////////////////////////////////////////
+/// Move bounding box into specified position as a center
+////////////////////////////////////////////////////////////
+void BoundingBoxMove(struct BoundingBox * Box, struct Vector3f * Center)
+{
+    struct Vector3f Difference;
+
+    // Subtract to the new center, the old center in order to obtain the difference vector
+    Vector3fSubtractEx(&Difference, Center, &Box->Center);
+
+    // Increment to the bounds the difference
+    Vector3fAdd(&Box->Bounds[BOUNDING_BOX_MIN], &Difference);
+    Vector3fAdd(&Box->Bounds[BOUNDING_BOX_MAX], &Difference);
+
+    // Update the current center to the new one
+    Vector3fCopy(&Box->Center, Center);
+}
+
+////////////////////////////////////////////////////////////
 /// Create a bounding box from a list of vertices
 ////////////////////////////////////////////////////////////
-void BoundingBoxGenerate(struct BoundingBox * Box, struct Vector3f * VertList, uint32 Size)
+void BoundingBoxGenerate(struct BoundingBox * Box, struct Vector3f * VertList, uinteger Size)
 {
-	uint32 i;
+	uinteger i;
 
 	// Get the minimum and maximum position
 	for (i = 0; i < Size; i++)
@@ -171,7 +190,7 @@ void BoundingBoxGenerate(struct BoundingBox * Box, struct Vector3f * VertList, u
 ////////////////////////////////////////////////////////////
 /// Check if two bounding box are colliding
 ////////////////////////////////////////////////////////////
-uint32 BoundingBoxCollision(struct BoundingBox * Box, struct BoundingBox * Other)
+uinteger BoundingBoxCollision(struct BoundingBox * Box, struct BoundingBox * Other)
 {
 	// Check if it is outside
 	if (Box->Bounds[BOUNDING_BOX_MAX].x < Other->Bounds[BOUNDING_BOX_MIN].x ||
@@ -191,14 +210,14 @@ uint32 BoundingBoxCollision(struct BoundingBox * Box, struct BoundingBox * Other
 		Box->Bounds[BOUNDING_BOX_MIN].z >= Other->Bounds[BOUNDING_BOX_MIN].z)
 		return BOUNDING_BOX_INSIDE;
 
-	// If it aren't outside and inside, so overlap (collision)
+	// If it are not outside and inside, so overlap (collision)
 	return BOUNDING_BOX_OVERLAP;
 }
 
 ////////////////////////////////////////////////////////////
 /// Check if a bounding box is colliding with a cube
 ////////////////////////////////////////////////////////////
-uint32 BoundingBoxCollisionCube(struct BoundingBox * Box, struct Vector3f * Center, float Radius)
+uinteger BoundingBoxCollisionCube(struct BoundingBox * Box, struct Vector3f * Center, float Radius)
 {
 	// Check if it is outside
 	if (Box->Bounds[BOUNDING_BOX_MAX].x < Center->x - Radius || Box->Bounds[BOUNDING_BOX_MIN].x > Center->x + Radius ||
@@ -212,14 +231,14 @@ uint32 BoundingBoxCollisionCube(struct BoundingBox * Box, struct Vector3f * Cent
 		Box->Bounds[BOUNDING_BOX_MAX].z <= Center->z + Radius && Box->Bounds[BOUNDING_BOX_MIN].z >= Center->z - Radius)
 		return BOUNDING_BOX_INSIDE;
 
-	// If it aren't outside and inside, so overlap (collision)
+	// If it are not outside and inside, so overlap (collision)
 	return BOUNDING_BOX_OVERLAP;
 }
 
 ////////////////////////////////////////////////////////////
 /// Check if a bounding box is colliding with a sphere (qri algorithm)
 ////////////////////////////////////////////////////////////
-uint32 BoundingBoxCollisionSphere(struct BoundingBox * Box, struct Vector3f * Center, double Radius)
+uinteger BoundingBoxCollisionSphere(struct BoundingBox * Box, struct Vector3f * Center, double Radius)
 {
 	// TODO:
 	//	http://www.mrtc.mdh.se/projects/3Dgraphics/paperF.pdf
@@ -279,12 +298,12 @@ uint32 BoundingBoxCollisionSphere(struct BoundingBox * Box, struct Vector3f * Ce
 ///       Points inside (behind) the plane are defined by  ax + by + cz + d < 0
 ///  Points ouside (in front of) the plane are defined by  ax + by + cz + d > 0
 ////////////////////////////////////////////////////////////
-uint32 BoundingBoxCollisionPlane(struct BoundingBox * Box, struct PlaneType * Plane)
+uinteger BoundingBoxCollisionPlane(struct BoundingBox * Box, struct PlaneType * Plane)
 {
 	// Assemble accept / reject points
 	struct Vector3f Accept, Reject;
-	uint32 i;
-	
+	uinteger i;
+
 	for (i = 0; i < 3; i++)
 	{
 		if (Plane->SignBits & (8 << i))
@@ -314,13 +333,13 @@ uint32 BoundingBoxCollisionPlane(struct BoundingBox * Box, struct PlaneType * Pl
 /// Check if a bounding box is colliding with a line
 ///
 ///  Returns
-///  
+///
 ///	false if no intersection -	line segment is parallel to and outside box,
 ///								or stops before box, or starts after box.
 ///	true if intersection -		some or all of line segment is inside box.
 ///
 ///  If intersection
-///  
+///
 ///	s0 and s1 are set to the fractional distance along the line segment to
 ///	the intersection points. If s0 < 0, the line segment starts inside the
 ///	box, if s1 > 1, the line segment ends inside the box.
@@ -328,7 +347,7 @@ uint32 BoundingBoxCollisionPlane(struct BoundingBox * Box, struct PlaneType * Pl
 ////////////////////////////////////////////////////////////
 bool BoundingBoxCollisionLine(struct BoundingBox * Box, struct Vector3f * p0, struct Vector3f * p1, float * s0, float * s1)
 {
-	uint32 i;
+	uinteger i;
 	float d, t0, t1, temp;
 
 	*s0 = -(float)INT_MAX;
@@ -406,9 +425,9 @@ double BoundingBoxDistance(struct BoundingBox * Box, struct Vector3f * Point)
 ////////////////////////////////////////////////////////////
 /// Longest axis of the bounding box
 ////////////////////////////////////////////////////////////
-uint32 BoundingBoxLongestAxis(struct BoundingBox * Box, double * Distance)
+uinteger BoundingBoxLongestAxis(struct BoundingBox * Box, double * Distance)
 {
-	uint32 i, Dimension = 0;
+	uinteger i, Dimension = 0;
 	double Distances[3] = { (double)fabs(Box->Bounds[BOUNDING_BOX_MIN].x - Box->Bounds[BOUNDING_BOX_MAX].x),
 						    (double)fabs(Box->Bounds[BOUNDING_BOX_MIN].y - Box->Bounds[BOUNDING_BOX_MAX].y),
 						    (double)fabs(Box->Bounds[BOUNDING_BOX_MIN].z - Box->Bounds[BOUNDING_BOX_MAX].z) };
@@ -418,7 +437,7 @@ uint32 BoundingBoxLongestAxis(struct BoundingBox * Box, double * Distance)
     for (i = 1; i < 3; i++)
 	{
 		double Dist = max(Distances[i], Temp);
-		
+
 		if (Dist > Temp)
 		{
 			Temp = Dist;
@@ -435,9 +454,9 @@ uint32 BoundingBoxLongestAxis(struct BoundingBox * Box, double * Distance)
 ////////////////////////////////////////////////////////////
 /// Shortest axis of the bounding box
 ////////////////////////////////////////////////////////////
-uint32 BoundingBoxShortestAxis(struct BoundingBox * Box, double * Distance)
+uinteger BoundingBoxShortestAxis(struct BoundingBox * Box, double * Distance)
 {
-	uint32 i, Dimension = 0;
+	uinteger i, Dimension = 0;
 	double Distances[3] = { (double)fabs(Box->Bounds[BOUNDING_BOX_MIN].x - Box->Bounds[BOUNDING_BOX_MAX].x),
 						    (double)fabs(Box->Bounds[BOUNDING_BOX_MIN].y - Box->Bounds[BOUNDING_BOX_MAX].y),
 						    (double)fabs(Box->Bounds[BOUNDING_BOX_MIN].z - Box->Bounds[BOUNDING_BOX_MAX].z) };
@@ -446,7 +465,7 @@ uint32 BoundingBoxShortestAxis(struct BoundingBox * Box, double * Distance)
     for (i = 1; i < 3; i++)
 	{
 		double Dist = min(Distances[i], Temp);
-		
+
 		if (Dist < Temp)
 		{
 			Temp = Dist;
@@ -463,7 +482,7 @@ uint32 BoundingBoxShortestAxis(struct BoundingBox * Box, double * Distance)
 ////////////////////////////////////////////////////////////
 /// Return the distance of an axis of the bounding box
 ////////////////////////////////////////////////////////////
-double BoundingBoxAxisDistance(struct BoundingBox * Box, uint32 Axis)
+double BoundingBoxAxisDistance(struct BoundingBox * Box, uinteger Axis)
 {
 	if (Box && Axis < 3)
 	{

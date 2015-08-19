@@ -204,12 +204,41 @@
     <ClCompile Include="..\..\common\src\DataType\String\Parser.c" />
     <ClCompile Include="..\..\common\src\DataType\String\String.c" />
     <ClCompile Include="..\..\common\src\DataType\VectorType.c" />
+    <ClCompile Include="..\..\common\src\Memory\Alignment.c" />
     <ClCompile Include="..\..\common\src\Memory\Allocator.c" />
     <ClCompile Include="..\..\common\src\Memory\Pool.c" />
+    <ClCompile Include="..\..\common\src\MetaData\Bind.c" />
+    <ClCompile Include="..\..\common\src\MetaData\Copy.c" />
+    <ClCompile Include="..\..\common\src\MetaData\Function.c" />
+    <ClCompile Include="..\..\common\src\MetaData\MetaManager.c" />
+    <ClCompile Include="..\..\common\src\MetaData\MetaManagerImpl.c" />
+    <ClCompile Include="..\..\common\src\MetaData\Object.c" />
+    <ClCompile Include="..\..\common\src\MetaData\Parameter.c" />
+    <ClCompile Include="..\..\common\src\MetaData\Reference.c" />
+    <ClCompile Include="..\..\common\src\MetaData\Runtime.c" />
+    <ClCompile Include="..\..\common\src\MetaData\Scope.c" />
+    <ClCompile Include="..\..\common\src\MetaData\Storage.c" />
+    <ClCompile Include="..\..\common\src\MetaData\Type.c" />
+    <ClCompile Include="..\..\common\src\MetaData\Value.c" />
+    <ClCompile Include="..\..\common\src\Plugin\Connector.c" />
+    <ClCompile Include="..\..\common\src\Plugin\Plugin.c" />
+    <ClCompile Include="..\..\common\src\Plugin\PluginInterface.c" />
+    <ClCompile Include="..\..\common\src\Plugin\PluginLoader.c" />
+    <ClCompile Include="..\..\common\src\Plugin\PluginLoaderImplLibrary.c" />
+    <ClCompile Include="..\..\common\src\Plugin\PluginLoaderImplScript.c" />
+    <ClCompile Include="..\..\common\src\Plugin\PluginManager.c" />
+    <ClCompile Include="..\..\common\src\Plugin\Provider.c" />
     <ClCompile Include="..\..\common\src\System\Library.c" />
     <ClCompile Include="..\..\common\src\System\Win32\LibraryImpl.c" />
+    <ClCompile Include="..\..\common\src\World\PointBase.c" />
+    <ClCompile Include="..\..\common\src\World\PointCollision.c" />
+    <ClCompile Include="..\..\common\src\World\PointPhysics.c" />
+    <ClCompile Include="..\..\common\src\World\PointTransform.c" />
     <ClCompile Include="..\..\common\src\World\SceneCollision.c" />
     <ClCompile Include="..\..\common\src\World\SceneRender.c" />
+    <ClCompile Include="..\..\common\src\World\TerrainBase.c" />
+    <ClCompile Include="..\..\common\src\World\TerrainSound.c" />
+    <ClCompile Include="..\..\common\src\World\TerrainTransform.c" />
     <ClCompile Include="..\src\main.c" />
     <ClCompile Include="..\..\common\src\Audio\OpenALHelper.c" />
     <ClCompile Include="..\..\common\src\Audio\Sound.c" />
@@ -316,12 +345,20 @@
     <ClCompile Include="..\..\common\src\World\Particle.c" />
     <ClCompile Include="..\..\common\src\World\ParticleEmitter.c" />
     <ClCompile Include="..\..\common\src\World\Patch.c" />
-    <ClCompile Include="..\..\common\src\World\Point.c" />
+    <ClCompile Include="..\..\common\src\World\Point.c">
+      <PreprocessToFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</PreprocessToFile>
+      <PreprocessSuppressLineNumbers Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</PreprocessSuppressLineNumbers>
+      <PreprocessKeepComments Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</PreprocessKeepComments>
+    </ClCompile>
     <ClCompile Include="..\..\common\src\World\PointRender.c" />
     <ClCompile Include="..\..\common\src\World\Scene.c" />
     <ClCompile Include="..\..\common\src\World\SceneLoader.c" />
     <ClCompile Include="..\..\common\src\World\SceneManager.c" />
-    <ClCompile Include="..\..\common\src\World\Terrain.c" />
+    <ClCompile Include="..\..\common\src\World\Terrain.c">
+      <PreprocessToFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</PreprocessToFile>
+      <PreprocessSuppressLineNumbers Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</PreprocessSuppressLineNumbers>
+      <PreprocessKeepComments Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</PreprocessKeepComments>
+    </ClCompile>
     <ClCompile Include="..\..\common\src\World\TerrainCollision.c" />
     <ClCompile Include="..\..\common\src\World\TerrainLoader.c" />
     <ClCompile Include="..\..\common\src\World\TerrainManager.c" />
@@ -349,10 +386,59 @@
     <ClInclude Include="..\..\common\src\Memory\Allocator.h" />
     <ClInclude Include="..\..\common\src\Memory\General.h" />
     <ClInclude Include="..\..\common\src\Memory\Pool.h" />
+    <ClInclude Include="..\..\common\src\MetaData\Bind.h" />
+    <ClInclude Include="..\..\common\src\MetaData\Copy.h" />
+    <ClInclude Include="..\..\common\src\MetaData\Function.h" />
+    <ClInclude Include="..\..\common\src\MetaData\General.h" />
+    <ClInclude Include="..\..\common\src\MetaData\MetaManager.h" />
+    <ClInclude Include="..\..\common\src\MetaData\MetaManagerImpl.h" />
+    <ClInclude Include="..\..\common\src\MetaData\Object.h" />
+    <ClInclude Include="..\..\common\src\MetaData\Parameter.h" />
+    <ClInclude Include="..\..\common\src\MetaData\Reference.h" />
+    <ClInclude Include="..\..\common\src\MetaData\Runtime.h" />
+    <ClInclude Include="..\..\common\src\MetaData\Scope.h" />
+    <ClInclude Include="..\..\common\src\MetaData\Storage.h" />
+    <ClInclude Include="..\..\common\src\MetaData\Type.h" />
+    <ClInclude Include="..\..\common\src\MetaData\Value.h" />
+    <ClInclude Include="..\..\common\src\Plugin\Connector.h" />
+    <ClInclude Include="..\..\common\src\Plugin\Exports.h" />
+    <ClInclude Include="..\..\common\src\Plugin\General.h" />
+    <ClInclude Include="..\..\common\src\Plugin\Plugin.h" />
+    <ClInclude Include="..\..\common\src\Plugin\PluginInterface.h" />
+    <ClInclude Include="..\..\common\src\Plugin\PluginLoader.h" />
+    <ClInclude Include="..\..\common\src\Plugin\PluginLoaderImpl.h" />
+    <ClInclude Include="..\..\common\src\Plugin\PluginLoaderImplLibrary.h" />
+    <ClInclude Include="..\..\common\src\Plugin\PluginLoaderImplScript.h" />
+    <ClInclude Include="..\..\common\src\Plugin\PluginManager.h" />
+    <ClInclude Include="..\..\common\src\Plugin\Provider.h" />
+    <ClInclude Include="..\..\common\src\Preprocessor\Arguments.h" />
+    <ClInclude Include="..\..\common\src\Preprocessor\Bit.h" />
+    <ClInclude Include="..\..\common\src\Preprocessor\Boolean.h" />
+    <ClInclude Include="..\..\common\src\Preprocessor\Comma.h" />
+    <ClInclude Include="..\..\common\src\Preprocessor\Comparison.h" />
+    <ClInclude Include="..\..\common\src\Preprocessor\Complement.h" />
+    <ClInclude Include="..\..\common\src\Preprocessor\Concatenation.h" />
+    <ClInclude Include="..\..\common\src\Preprocessor\Detection.h" />
+    <ClInclude Include="..\..\common\src\Preprocessor\Empty.h" />
+    <ClInclude Include="..\..\common\src\Preprocessor\For.h" />
+    <ClInclude Include="..\..\common\src\Preprocessor\General.h" />
+    <ClInclude Include="..\..\common\src\Preprocessor\If.h" />
+    <ClInclude Include="..\..\common\src\Preprocessor\Recursion.h" />
+    <ClInclude Include="..\..\common\src\Preprocessor\Repeat.h" />
+    <ClInclude Include="..\..\common\src\Preprocessor\Stringify.h" />
     <ClInclude Include="..\..\common\src\System\Library.h" />
     <ClInclude Include="..\..\common\src\System\Win32\LibraryImpl.h" />
+    <ClInclude Include="..\..\common\src\World\ComponentDef.h" />
+    <ClInclude Include="..\..\common\src\World\EntityDef.h" />
+    <ClInclude Include="..\..\common\src\World\PointBase.h" />
+    <ClInclude Include="..\..\common\src\World\PointCollision.h" />
+    <ClInclude Include="..\..\common\src\World\PointPhysics.h" />
+    <ClInclude Include="..\..\common\src\World\PointTransform.h" />
     <ClInclude Include="..\..\common\src\World\SceneCollision.h" />
     <ClInclude Include="..\..\common\src\World\SceneRender.h" />
+    <ClInclude Include="..\..\common\src\World\TerrainBase.h" />
+    <ClInclude Include="..\..\common\src\World\TerrainSound.h" />
+    <ClInclude Include="..\..\common\src\World\TerrainTransform.h" />
     <ClInclude Include="..\src\Config.h" />
     <ClInclude Include="..\..\common\src\Debug.h" />
     <ClInclude Include="..\..\common\src\Platform.h" />
@@ -487,10 +573,6 @@
     <ClInclude Include="..\..\common\src\World\TerrainPhysics.h" />
     <ClInclude Include="..\..\common\src\World\TerrainRender.h" />
     <ClInclude Include="..\..\common\src\World\Trigger.h" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="ClassDiagram.cd" />
-    <None Include="ClassDiagram1.cd" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

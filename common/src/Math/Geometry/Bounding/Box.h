@@ -62,7 +62,7 @@ struct BoundingBox
 struct BoundingBox * BoundingBoxCreate();
 
 ////////////////////////////////////////////////////////////
-/// Initiaize a bounding box
+/// Initialize a bounding box
 ////////////////////////////////////////////////////////////
 struct BoundingBox * BoundingBoxInitialize(struct BoundingBox * Box);
 
@@ -97,34 +97,39 @@ void BoundingBoxSetRadius(struct BoundingBox * Box, struct Vector3f * Center, fl
 void BoundingBoxUpdateCenter(struct BoundingBox * Box);
 
 ////////////////////////////////////////////////////////////
+/// Move bounding box into specified position as a center
+////////////////////////////////////////////////////////////
+void BoundingBoxMove(struct BoundingBox * Box, struct Vector3f * Center);
+
+////////////////////////////////////////////////////////////
 /// Create a bounding box from a list of vertices
 ////////////////////////////////////////////////////////////
-void BoundingBoxGenerate(struct BoundingBox * Box, struct Vector3f * VertList, uint32 Size);
+void BoundingBoxGenerate(struct BoundingBox * Box, struct Vector3f * VertList, uinteger Size);
 
 ////////////////////////////////////////////////////////////
 /// Check if two bounding box are colliding
 ////////////////////////////////////////////////////////////
-uint32 BoundingBoxCollision(struct BoundingBox * Box, struct BoundingBox * Other);
+uinteger BoundingBoxCollision(struct BoundingBox * Box, struct BoundingBox * Other);
 
 ////////////////////////////////////////////////////////////
 /// Check if a bounding box is colliding with a cube
 ////////////////////////////////////////////////////////////
-uint32 BoundingBoxCollisionCube(struct BoundingBox * Box, struct Vector3f * Center, float Radius);
+uinteger BoundingBoxCollisionCube(struct BoundingBox * Box, struct Vector3f * Center, float Radius);
 
 ////////////////////////////////////////////////////////////
 /// Check if a bounding box is colliding with a sphere (qri algorithm)
 ////////////////////////////////////////////////////////////
-uint32 BoundingBoxCollisionSphere(struct BoundingBox * Box, struct Vector3f * Center, double Radius);
+uinteger BoundingBoxCollisionSphere(struct BoundingBox * Box, struct Vector3f * Center, double Radius);
 
 ////////////////////////////////////////////////////////////
 /// Check if a bounding box is colliding with a plane
 ////////////////////////////////////////////////////////////
-uint32 BoundingBoxCollisionPlane(struct BoundingBox * Box, struct PlaneType * Plane);
+uinteger BoundingBoxCollisionPlane(struct BoundingBox * Box, struct PlaneType * Plane);
 
 ////////////////////////////////////////////////////////////
 /// Check if a bounding box is colliding with a view frustum volume
 ////////////////////////////////////////////////////////////
-uint32 BoundingBoxCollisionFrustum(struct BoundingBox * Box, struct FrustumType * Frustum, uint32 ClipFlags);
+uinteger BoundingBoxCollisionFrustum(struct BoundingBox * Box, struct FrustumType * Frustum, uinteger ClipFlags);
 
 ////////////////////////////////////////////////////////////
 /// Check if a bounding box is colliding with a line
@@ -149,16 +154,16 @@ double BoundingBoxDistance(struct BoundingBox * Box, struct Vector3f * Point);
 ////////////////////////////////////////////////////////////
 /// Longest axis of the bounding box
 ////////////////////////////////////////////////////////////
-uint32 BoundingBoxLongestAxis(struct BoundingBox * Box, double * Distance);
+uinteger BoundingBoxLongestAxis(struct BoundingBox * Box, double * Distance);
 
 ////////////////////////////////////////////////////////////
 /// Shortest axis of the bounding box
 ////////////////////////////////////////////////////////////
-uint32 BoundingBoxShortestAxis(struct BoundingBox * Box, double * Distance);
+uinteger BoundingBoxShortestAxis(struct BoundingBox * Box, double * Distance);
 
 ////////////////////////////////////////////////////////////
 /// Return the distance of an axis of the bounding box
 ////////////////////////////////////////////////////////////
-double BoundingBoxAxisDistance(struct BoundingBox * Box, uint32 Axis);
+double BoundingBoxAxisDistance(struct BoundingBox * Box, uinteger Axis);
 
 #endif // MATH_GEOMETRY_BOUNDINGVOLUME_BOX_H

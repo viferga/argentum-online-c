@@ -115,13 +115,13 @@ void OctreeRender(struct OctreeType * Octree, struct FrustumType * Frustum)
 		}
 		else
 		{
-			uint32 Result = FrustumCheckBoundingBox(Frustum, Octree->Box,
+			uinteger Result = FrustumCheckBoundingBox(Frustum, Octree->Box,
 				FRUSTUM_OVERLAP_TOP | FRUSTUM_OVERLAP_BOTTOM | FRUSTUM_OVERLAP_RIGHT |
 				FRUSTUM_OVERLAP_LEFT | FRUSTUM_OVERLAP_NEAR | FRUSTUM_OVERLAP_FAR);
 
 			if (FrustumInside(Result) || FrustumOverlap(Result))
 			{
-				uint32 i;
+				uinteger i;
 
 				for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
 				{
@@ -134,7 +134,7 @@ void OctreeRender(struct OctreeType * Octree, struct FrustumType * Frustum)
 				#if COMPILE_TYPE == DEBUG_MODE
 				{
 					double Radius = 0.0;
-					
+
 					BoundingBoxLongestAxis(Octree->Box, &Radius);
 
 					if (Octree->EntityIdRefList && !ListEmpty(Octree->EntityIdRefList))

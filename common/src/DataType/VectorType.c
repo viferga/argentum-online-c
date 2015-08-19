@@ -182,8 +182,8 @@ void VectorSet(Vector v, uinteger Position, void * Element)
 	MemoryCopy(VectorTypeDataPosbytes(v, Position * v->TypeSize), Element, v->TypeSize);
 }
 
-// Adds an object to the end of the vector whithout initializing them
-//   (Increments the allocated memory if necesary)
+// Adds an object to the end of the vector without initializing them
+//   (Increments the allocated memory if necessary)
 //   (The new element could contain garbage)
 void VectorPushBackEmpty(Vector v)
 {
@@ -193,7 +193,7 @@ void VectorPushBackEmpty(Vector v)
 }
 
 // Adds an object to the end of the vector
-//   (Increments the allocated memory if necesary)
+//   (Increments the allocated memory if necessary)
 void VectorPushBack(Vector v, void * Element)
 {
 	if (v->Size == v->Capacity)

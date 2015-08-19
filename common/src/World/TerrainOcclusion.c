@@ -26,32 +26,161 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Memory/General.h>
-#include <World/TerrainOcclusion.h>
-#include <World/TerrainLoader.h>
+#include <World/Terrain.h>
+
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
+const struct ComponentRenderType ComponentTerrainOcclusionAttr = {
+
+    // ...
+
+	{ NULL }
+};
+
+const struct ComponentImplType ComponentTerrainOcclusionImpl = {
+	ExprInit(Base, TypeInit(Create, &TerrainOcclusionCreate), TypeInit(Destroy, &TerrainOcclusionDestroy)),
+	TypeInit(Type, COMPONENT_TYPE_OCCLUSION),
+	UnionInit(Attributes, Occlusion, (&ComponentTerrainOcclusionAttr))
+};
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
+////////////////////////////////////////////////////////////
+/// Initialize occlusion components
+////////////////////////////////////////////////////////////
+bool TerrainFactoryInitializeOcclusion()
+{
+	// Initialize occlusion components
+	if (!EntityFactoryCreateComponents(TerrainFactoryGet(),
+		COMPONENT_DATA_OCCLUSION, sizeof(struct TerrainComponentOcclusionData)))
+	{
+		// Error: Invalid occlusion allocation
+		return false;
+	}
+
+	return true;
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy occlusion component pool of terrain factory
+////////////////////////////////////////////////////////////
+void TerrainFactoryDestroyOcclusion()
+{
+	// Destroy occlusion components
+	EntityFactoryDestroyComponents(TerrainFactoryGet(), COMPONENT_DATA_OCCLUSION);
+}
+
+////////////////////////////////////////////////////////////
+/// Create a occlusion component of a terrain
+////////////////////////////////////////////////////////////
+struct EntityType * TerrainOcclusionCreate(struct EntityType * Entity)
+{
+	if (Entity)
+	{
+		// Create occlusion component data reference
+        struct ComponentType * Occlusion = EntityComponentOcclusion(Entity);
+        struct TerrainComponentOcclusionData * OcclusionData = ComponentDataOcclusion(Occlusion, struct TerrainComponentOcclusionData);
+
+
+        // ...
+
+
+		return Entity;
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Initialize terrain occlusion properties
+////////////////////////////////////////////////////////////
+struct EntityType * TerrainOcclusionInitialize(struct EntityType * Entity /*, ... */)
+{
+	if (Entity)
+	{
+		// Create occlusion component data reference
+        struct ComponentType * Occlusion = EntityComponentOcclusion(Entity);
+        struct TerrainComponentOcclusionData * OcclusionData = ComponentDataOcclusion(Occlusion, struct TerrainComponentOcclusionData);
+
+
+		// ...
+
+
+		return Entity;
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy a terrain occlusion component
+////////////////////////////////////////////////////////////
+void TerrainOcclusionDestroy(struct EntityType * Entity)
+{
+	if (Entity)
+	{
+		// Create occlusion component data reference
+        struct ComponentType * Occlusion = EntityComponentOcclusion(Entity);
+        struct TerrainComponentOcclusionData * OcclusionData = ComponentDataOcclusion(Occlusion, struct TerrainComponentOcclusionData);
+
+
+		// ...
+
+
+	}
+}
+
+
+
+
+
+
+
+
+
+
+/*
+////////////////////////////////////////////////////////////
+// Headers
+////////////////////////////////////////////////////////////
+#include <Memory/General.h>
+#include <World/TerrainOcclusion.h>
+#include <World/TerrainLoader.h>
+
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define OcclusionSectorTrigTableSin(Table, Sector) \
+	Table[(Sector) * 2]
+
+#define OcclusionSectorTrigTableCos(Table, Sector) \
+	Table[((Sector) * 2) + 1]
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+///	Build sector and sub-sector sine & cosine tables
+////////////////////////////////////////////////////////////
 void TerrainOcclusionBuildTrigTables(struct TerrainOcclusionType * Occlusion)
 {
-	uinteger Count;
-
 	// Sector table
-	Count = Occlusion->Sectors;
+	uinteger Count = Occlusion->Sectors;
 
 	if (Occlusion->SectorTrigTable)
 	{
-		float Degrees;
-		uinteger i;
+		uinteger Sector;
 
-		for (i = 0; i < Count; i++)
+		for (Sector = 0; Sector < Count; ++Sector)
 		{
-			Degrees = 2 * MATH_PI * ((float)i + 0.5f) / (float)Count;
+			float Azimuth = 2 * MATH_PI * ((float)Sector + 0.5f) / (float)Count;
 
-			Occlusion->SectorTrigTable[i * 2] = (float)sin(Degrees);
-			Occlusion->SectorTrigTable[i * 2 + 1] = (float)cos(Degrees);
+			OcclusionSectorTrigTableSin(Occlusion->SectorTrigTable, Sector) = (float)sin(Azimuth);
+			OcclusionSectorTrigTableCos(Occlusion->SectorTrigTable, Sector) = (float)cos(Azimuth);
 		}
 	}
 
@@ -62,26 +191,34 @@ void TerrainOcclusionBuildTrigTables(struct TerrainOcclusionType * Occlusion)
 
 	if (Occlusion->SubSectorTrigTable)
 	{
-		float Degrees;
-		uinteger i;
+		uinteger Sector;
 
-		for (i = 0; i < Count; i++)
+		for (Sector = 0; Sector < Count; ++Sector)
 		{
-			Degrees = 2 * MATH_PI * ((float)i + 0.5f) / (float)Count;
+			float Azimuth = 2 * MATH_PI * ((float)Sector + 0.5f) / (float)Count;
 
-			Occlusion->SubSectorTrigTable[i * 2] = (float)sin(Degrees);
-			Occlusion->SubSectorTrigTable[i * 2 + 1] = (float)cos(Degrees);
+			OcclusionSectorTrigTableSin(Occlusion->SubSectorTrigTable, Sector) = (float)sin(Azimuth);
+			OcclusionSectorTrigTableCos(Occlusion->SubSectorTrigTable, Sector) = (float)cos(Azimuth);
 		}
 	}
 }
 
-void TerrainOcclusionPerpProject(struct TerrainOcclusionType * Occlusion, struct Vector2i * Point, uinteger Sector, struct Vector2i * Result)
+////////////////////////////////////////////////////////////
+///	Perpendicular project a 3D point into a 2D point
+///	in the plane of a specified sector
+////////////////////////////////////////////////////////////
+void TerrainOcclusionPerpProject(struct TerrainOcclusionType * Occlusion, struct Vector3i * Point, uinteger Sector, struct Vector2i * Result)
 {
-	Result->x = (integer)floor(Point->x * Occlusion->SectorTrigTable[2 * Sector + 1] +
-						   Point->y * Occlusion->SectorTrigTable[2 * Sector] + 0.5f);
-	Result->y = Point->y;
+	float Sin = OcclusionSectorTrigTableSin(Occlusion->SectorTrigTable, Sector);
+	float Cos = OcclusionSectorTrigTableCos(Occlusion->SectorTrigTable, Sector);
+
+	Result->x = (integer)floor(Point->x * Cos + Point->y * Sin + 0.5f);
+	Result->y = Point->z;
 }
 
+////////////////////////////////////////////////////////////
+///	Find the horizon point for a point in specified direction
+////////////////////////////////////////////////////////////
 void TerrainOcclusionFindHorizon(struct TerrainType * Terrain, struct Vector3i * Point, struct Vector2i * Direction,
 								 float * Distance, float * Elevation, struct Vector3i * Coordinates)
 {
@@ -147,7 +284,7 @@ void TerrainOcclusionFindHorizon(struct TerrainType * Terrain, struct Vector3i *
 
 			Vector.x += Increment.x;
 			D += M;
-			
+
 			if (D > Direction->x)
 			{
 				Vector.y += Increment.y;
@@ -160,7 +297,7 @@ void TerrainOcclusionFindHorizon(struct TerrainType * Terrain, struct Vector3i *
 		C = 2 * Direction->y;
 		D = M = 2 * Direction->x;
 		Vector.y += Increment.y;
-		
+
 		if (D > Direction->y)
 		{
 			Vector.x += Increment.x;
@@ -174,7 +311,7 @@ void TerrainOcclusionFindHorizon(struct TerrainType * Terrain, struct Vector3i *
 			Vector.z = Terrain->HeightMap[X + Y * (Terrain->HeightMapSize + 1)];
 			Dist = (float)sqrt(sqr(Vector.x - Vector0.x) + sqr(Vector.y - Vector0.y));
 			Elev = (Vector.z - Vector0.z) / Dist;
-			
+
 			if (Elev > *Elevation)
 			{
 				*Distance = Dist;
@@ -196,31 +333,34 @@ void TerrainOcclusionFindHorizon(struct TerrainType * Terrain, struct Vector3i *
 	}
 }
 
+////////////////////////////////////////////////////////////
+///	Find the minimum horizon point for a point in a sector
+////////////////////////////////////////////////////////////
 void TerrainOcclusionFindSectorHorizon(struct TerrainType * Terrain, struct Vector3i * Point,
 									   uinteger Sector, float * Distance, float * Elevation,
 									   struct Vector3i * MinHorizonPoint)
 {
 	struct TerrainOcclusionType * Occlusion = TerrainOcclusion(Terrain);
-	uinteger i;
-	struct Vector2i Direction;
-	float S, C, Dist, Elev;
-	struct Vector3i Coordinates;
+	uinteger SubSector;
 
 	// For each sub-sector
-	for (i = 0; i < Occlusion->SubSectors; i++)
+	for (SubSector = 0; SubSector < Occlusion->SubSectors; ++SubSector)
 	{
+		struct Vector2i Direction;
+		struct Vector3i Coordinates;
+		float Dist, Elev;
 
 		// Find the horizon point
-		S = Occlusion->SubSectorTrigTable[2 * (Sector * Occlusion->SubSectors + i) + 0];
-		C = Occlusion->SubSectorTrigTable[2 * (Sector * Occlusion->SubSectors + i) + 1];
+		float Sin = OcclusionSectorTrigTableSin(Occlusion->SubSectorTrigTable, Sector * Occlusion->SubSectors + SubSector);
+		float Cos = OcclusionSectorTrigTableCos(Occlusion->SubSectorTrigTable, Sector * Occlusion->SubSectors + SubSector);
 
-		Vector2iSet(&Direction, (int32)floor(C * Terrain->HeightMapSize + 0.5f),
-								(int32)floor(S * Terrain->HeightMapSize + 0.5f));
+		Vector2iSet(&Direction, (int32)floor(Cos * Terrain->HeightMapSize + 0.5f),
+								(int32)floor(Sin * Terrain->HeightMapSize + 0.5f));
 
 		TerrainOcclusionFindHorizon(Terrain, Point, &Direction, &Dist, &Elev, &Coordinates);
 
 		// Save the minimum elevation horizon point at the greatest distance in the return variables
-		if (!i)
+		if (!SubSector)
 		{
 			*Elevation = Elev;
 			*Distance = Dist;
@@ -247,31 +387,36 @@ void TerrainOcclusionFindSectorHorizon(struct TerrainType * Terrain, struct Vect
 	MinHorizonPoint->z = (int32)floor((*Distance) * (*Elevation) + Point->z);
 }
 
+////////////////////////////////////////////////////////////
+///	For each point in a patch for sector calculate and store
+///	the perpendicular projection of the point and minimum
+///	horizon point onto the sectors plane
+////////////////////////////////////////////////////////////
 void TerrainOcclusionCalcHorizonPoints(struct TerrainType * Terrain, struct Vector2i * Point, uinteger Sector)
 {
 	struct TerrainOcclusionType * Occlusion = TerrainOcclusion(Terrain);
-	integer X, Y, * HorizonPoints;
-	struct Vector3i TempPoint, HeightMin;
-	float Distance, Elevation;
+	struct Vector3i PatchPoint;
+	integer * HorizonPoints = Occlusion->HorizonPoints;
 
-	HorizonPoints = Occlusion->HorizonPoints;
-
-	// Foreach point in the patch
-	for (TempPoint.y = Point->y; TempPoint.y <= (int32)(Point->y + Terrain->PatchSize); Point->y++)
+	// For each point in the patch
+	for (PatchPoint.y = Point->y; PatchPoint.y <= (int32)(Point->y + Terrain->PatchSize); ++PatchPoint.y)
 	{
-		Y = TempPoint.y & (Terrain->HeightMapSize - 1);
+		integer Y = PatchPoint.y & (Terrain->HeightMapSize - 1);
 
-		for (TempPoint.x = Point->x; TempPoint.x <= (int32)(Point->x + Terrain->PatchSize); Point->x++)
+		for (PatchPoint.x = Point->x; PatchPoint.x <= (int32)(Point->x + Terrain->PatchSize); ++PatchPoint.x)
 		{
-			X = TempPoint.x & (Terrain->HeightMapSize - 1);
+			integer X = PatchPoint.x & (Terrain->HeightMapSize - 1);
 
-			TempPoint.z = Terrain->HeightMap[X + Y * (Terrain->HeightMapSize + 1)];
+			struct Vector3i HeightMin;
+			float Distance, Elevation;
+
+			PatchPoint.z = Terrain->HeightMap[X + Y * (Terrain->HeightMapSize + 1)];
 
 			// Find the minimum elevation horizon point for the sector
-			TerrainOcclusionFindSectorHorizon(Terrain, &TempPoint, Sector, &Distance, &Elevation, &HeightMin);
+			TerrainOcclusionFindSectorHorizon(Terrain, &PatchPoint, Sector, &Distance, &Elevation, &HeightMin);
 
 			// Save the projected heightmap point
-			TerrainOcclusionPerpProject(Occlusion, &TempPoint, Sector, HorizonPoints);
+			TerrainOcclusionPerpProject(Occlusion, &PatchPoint, Sector, HorizonPoints);
 			HorizonPoints += 2;
 
 			// Save the projected minimum horizon point
@@ -280,3 +425,4 @@ void TerrainOcclusionCalcHorizonPoints(struct TerrainType * Terrain, struct Vect
 		}
 	}
 }
+*/

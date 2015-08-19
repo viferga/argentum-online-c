@@ -58,7 +58,7 @@ struct SceneActionAck
 struct SceneActionEventType
 {
 	uint32							Index;		//< Index of the entity
-	
+
 	union
 	{
 		struct SceneActionQuery		Query;		//< Query to apply in the world
@@ -158,7 +158,7 @@ void SceneManagerEventQueryAttach(struct SceneActionQueueType * ActionQueue,
 								  uint32 Index, uint8 Movement, bool Pressed)
 {
 	struct SceneActionQuery Query = { Movement, Pressed };
-	
+
 	SceneManagerEventAttach(ActionQueue, Index, (void *)&Query);
 }
 
@@ -167,7 +167,7 @@ void SceneManagerEventAckAttach(struct SceneActionQueueType * ActionQueue,
 								struct Vector3f * Position, struct Vector3f * Rotation)
 {
 	struct SceneActionAck Ack = { Movement, { 0 }, { 0 } };
-	
+
 	Vector3fCopy(&Ack.Position, Position);
 
 	Vector3fCopy(&Ack.Rotation, Rotation);
@@ -215,7 +215,7 @@ TickFuncRet SceneActionEventHandler(TickData Data)
 		// Clear list
 		ListClear(WitnessList);
 	}
-	
+
 	// Destroy witness list
 	ListDestroy(WitnessList);
 
@@ -231,7 +231,7 @@ TickFuncRet SceneActionEventHandler(TickData Data)
 		// Send world update packet
 		// PacketSendWorldUpdate(User);
 	}
-	
+
 	// Destroy lists
 	ListDestroy(UpdateEntityList);
 

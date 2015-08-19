@@ -33,6 +33,9 @@
 #include <Math/Geometry/Quaternion.h>
 #include <Math/Geometry/Bounding/Box.h>
 
+#include <World/Build.h>
+#include <World/Entity.h>
+
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
@@ -95,7 +98,7 @@ struct ModelMesh
 
 	struct ModelWeight *	Weights;
 	uint32					WeightCount;
-	
+
 	char					Shader[0xFF];
 	struct ModelMaterial *	Material;
 };
@@ -104,12 +107,12 @@ struct ModelAnimation
 {
 	struct ModelJoint **	Joints;
 	uint32					JointCount;
-	
+
 	struct ModelJoint *		BaseFrame;
 	uint32					BaseFrameCount;
 	uint32					FrameCount;
 	uint32					FrameRate;
-	
+
 	float **				Frames;
 
 	struct ModelJointInfo *	Hierarchy;
@@ -163,5 +166,10 @@ bool ModelLoad(struct ModelType * Model, char * MeshPath, char * AnimationPath);
 void ModelUpdate(struct ModelType * Model, float ElapsedTime);
 
 #endif
+
+////////////////////////////////////////////////////////////
+/// Get model factory instance
+////////////////////////////////////////////////////////////
+struct EntityFactoryType * ModelFactoryGet();
 
 #endif // WORLD_MODEL_H

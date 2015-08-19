@@ -32,14 +32,12 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-
-//< Generic collision type definition
-struct ComponentPhysicsType ComponentPhysicsAttr = {
+const struct ComponentPhysicsType ComponentPhysicsAttr = {
 	TypeInit(Generate, &EntityPhysicsGenerate),
 	TypeInit(Velocity, &EntityPhysicsVelocity)
 };
 
-struct ComponentImplType ComponentPhysicsImpl = {
+const struct ComponentImplType ComponentPhysicsImpl = {
 	ExprInit(Base, TypeInit(Create, &EntityPhysicsCreate), TypeInit(Destroy, &EntityPhysicsDestroy)),
 	TypeInit(Type, COMPONENT_TYPE_PHYSICS),
 	UnionInit(Attributes, Physics, &ComponentPhysicsAttr)
@@ -95,6 +93,6 @@ void EntityPhysicsVelocity(struct EntityType * Entity, struct Vector3f * Velocit
 {
 	struct ComponentType * Physics = EntityComponentPhysics(Entity);
 	struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(Physics);
-	
+
 	Vector3fCopy(&PhysicsData->Velocity, Velocity);
 }

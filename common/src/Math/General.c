@@ -52,7 +52,7 @@
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-float SinCosAngleTable[ANGLE_CIRCLE_SIZE]; ///< Fast sinus and cosinus table
+float SinCosAngleTable[ANGLE_CIRCLE_SIZE]; ///< Fast sine and cosine table
 
 ////////////////////////////////////////////////////////////
 /// Square root SSE function
@@ -124,7 +124,7 @@ void MathInitialize()
 		MathSqrt = (float(*)(float))&sqrt;
 	}
 
-	// Create de sinus and cosinus table
+	// Create de sine and cosine table
 	for (i = 0; i < ANGLE_CIRCLE_SIZE; i++)
 	{
 		SinCosAngleTable[i] = (float)sin((float)i * MATH_PI / ANGLE_CIRCLE_HALF_SIZE);
@@ -133,7 +133,7 @@ void MathInitialize()
 }
 
 ////////////////////////////////////////////////////////////
-/// Sinus fast function
+/// Sine fast function
 ////////////////////////////////////////////////////////////
 float MathSin(float Radians)
 {
@@ -152,7 +152,7 @@ float MathSin(float Radians)
 }
 
 ////////////////////////////////////////////////////////////
-/// Cosinus fast function
+/// Cosine fast function
 ////////////////////////////////////////////////////////////
 float MathCos(float Radians)
 {

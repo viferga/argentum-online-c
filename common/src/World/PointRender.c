@@ -30,6 +30,12 @@
 #include <Graphics/Device.h>
 
 ////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define POINT_RENDER_RADIUS_LIMIT   		15.0f
+#define POINT_RENDER_RADIUS_DEFAULT         1.0f
+
+////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
 const struct ComponentRenderType ComponentPointRenderAttr = {
@@ -51,7 +57,7 @@ const struct ComponentImplType ComponentPointRenderImpl = {
 ////////////////////////////////////////////////////////////
 bool PointFactoryInitializeRender()
 {
-	if (!EntityFactoryCreateComponents(&EntityPointFactory,
+	if (!EntityFactoryCreateComponents(PointFactoryGet(),
 		COMPONENT_DATA_RENDER, sizeof(struct PointComponentRenderData)))
 	{
 		// Error: Invalid render allocation
@@ -67,7 +73,7 @@ bool PointFactoryInitializeRender()
 void PointFactoryDestroyRender()
 {
 	// Destroy render components
-	EntityFactoryDestroyComponents(&EntityPointFactory, COMPONENT_DATA_RENDER);
+	EntityFactoryDestroyComponents(PointFactoryGet(), COMPONENT_DATA_RENDER);
 }
 
 ////////////////////////////////////////////////////////////
@@ -101,13 +107,13 @@ struct EntityType * PointRenderInitialize(struct EntityType * Entity, struct Col
 		struct ComponentType * Render = EntityComponentRender(Entity);
 		struct PointComponentRenderData * RenderData = ComponentDataRender(Render, struct PointComponentRenderData);
 
-		if (!Color)
+		if (Color != NULL)
 		{
-			Color4ubSet(&RenderData->Color, POINT_RENDER_COLOR_DEFAULT);
+			Color4ubCopy(&RenderData->Color, Color);
 		}
 		else
 		{
-			Color4ubCopy(&RenderData->Color, Color);
+			Color4ubSet(&RenderData->Color, POINT_RENDER_COLOR_DEFAULT);
 		}
 	}
 
@@ -137,7 +143,7 @@ void PointRender(struct EntityType * Entity)
 	{
 		// Get base component and obtain data reference
 		struct ComponentType * Base = EntityComponentBase(Entity);
-		struct PointComponentBaseData * BaseData = (struct PointComponentBaseData *)ComponentDataBase(Base, struct PointComponentBaseData);
+		struct PointComponentBaseData * BaseData = ComponentDataBase(Base, struct PointComponentBaseData);
 
 		// Get render component and obtain data reference
 		struct ComponentType * Render = EntityComponentRender(Entity);
@@ -147,14 +153,31 @@ void PointRender(struct EntityType * Entity)
 		struct ComponentType * Transform = EntityComponentTransform(Entity);
 		struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
 
+		// Get collision sphere component and obtain data reference
+		struct ComponentType * Collision = EntityComponentCollisionSphere(Entity);
+		struct ComponentCollisionSphereData * CollisionData = ComponentDataCollisionSphere(Collision);
+
 		// Render color declaration
 		GLubyte Color[4] = { RenderData->Color.r, RenderData->Color.g, RenderData->Color.b, RenderData->Color.a };
 
-		glPointSize(BaseData->Size);
+        if (CollisionData->Sphere.Radius <= 0.0f || CollisionData->Sphere.Radius > POINT_RENDER_RADIUS_LIMIT)
+        {
+            // Set the radius
+            glPointSize(POINT_RENDER_RADIUS_DEFAULT);
+        }
+        else
+        {
+            // Set the radius
+            glPointSize(CollisionData->Sphere.Radius);
+        }
 
+		// Render point with specified color
 		glBegin(GL_POINTS);
 			glColor4ubv((GLubyte*)Color);
 			glVertex3fv((GLfloat*)&TransformData->Position.v[0]);
 		glEnd();
+
+		// Render point name text
+		// ..
 	}
 }

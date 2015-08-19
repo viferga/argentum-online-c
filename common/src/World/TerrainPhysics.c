@@ -26,8 +26,108 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <World/TerrainPhysics.h>
+#include <World/Terrain.h>
+
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
+const struct ComponentImplType ComponentTerrainPhysicsImpl = {
+	ExprInit(Base, TypeInit(Create, &TerrainPhysicsCreate), TypeInit(Destroy, &TerrainPhysicsDestroy)),
+	TypeInit(Type, COMPONENT_TYPE_PHYSICS),
+	UnionInit(Attributes, Physics, &ComponentPhysicsAttr)
+};
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Initialize physics components
+////////////////////////////////////////////////////////////
+bool TerrainFactoryInitializePhysics()
+{
+	// Initialize physics components
+	if (!EntityFactoryCreateComponents(TerrainFactoryGet(),
+		COMPONENT_DATA_PHYSICS, COMPONENT_DATA_LENGTH_DEFAULT))
+	{
+		// Error: Invalid physics allocation
+		return false;
+	}
+
+	return true;
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy physics component pool of terrain factory
+////////////////////////////////////////////////////////////
+void TerrainFactoryDestroyPhysics()
+{
+	// Destroy physics components
+	EntityFactoryDestroyComponents(TerrainFactoryGet(), COMPONENT_DATA_PHYSICS);
+}
+
+////////////////////////////////////////////////////////////
+/// Create a physics component of a terrain
+////////////////////////////////////////////////////////////
+struct EntityType * TerrainPhysicsCreate(struct EntityType * Entity)
+{
+	if (Entity)
+	{
+		// Create physics component data reference
+		struct ComponentType * Physics = EntityComponentPhysics(Entity);
+		struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(Physics);
+
+		// Set default physics values
+		PhysicsData->Mass = TERRAIN_PHYSICS_MASS_DEFAULT;
+
+		return Entity;
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Initialize terrain physics properties
+////////////////////////////////////////////////////////////
+struct EntityType * TerrainPhysicsInitialize(struct EntityType * Entity, float Mass)
+{
+	if (Entity)
+	{
+		// Create physics component data reference
+		struct ComponentType * Physics = EntityComponentPhysics(Entity);
+		struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(Physics);
+
+		if (Mass <= 0.0f)
+		{
+			// Set default physics values
+			PhysicsData->Mass = TERRAIN_PHYSICS_MASS_DEFAULT;
+		}
+		else
+		{
+			// Set physics values
+			PhysicsData->Mass = Mass;
+		}
+
+		return Entity;
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy a terrain physics component
+////////////////////////////////////////////////////////////
+void TerrainPhysicsDestroy(struct EntityType * Entity)
+{
+	if (Entity)
+	{
+		// Get physics component
+		struct ComponentType * Physics = EntityComponentPhysics(Entity);
+		struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(Physics);
+
+
+		// ...
+
+
+	}
+}

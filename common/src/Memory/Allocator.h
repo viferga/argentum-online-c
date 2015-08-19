@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef SYSTEM_MEMORY_ALLOCATOR_H
-#define SYSTEM_MEMORY_ALLOCATOR_H
+#ifndef MEMORY_ALLOCATOR_H
+#define MEMORY_ALLOCATOR_H
 
 ////////////////////////////////////////////////////////////
 //	If N byte alignment is required then the minimum size to
@@ -81,4 +81,4 @@ void MemoryChunkFooterInsert(struct MemoryChunk * Chunk);
 uint32 * MemoryChunkFooterRead(struct MemoryChunk * Chunk);
 void * MemoryChunkGetData(struct MemoryChunk * Chunk);
 
-#endif // SYSTEM_MEMORY_ALLOCATOR_H
+#endif // MEMORY_ALLOCATOR_H
