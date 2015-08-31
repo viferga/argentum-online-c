@@ -37,5 +37,11 @@
 ////////////////////////////////////////////////////////////
 void SceneUpdate(struct SceneType * Scene, float ElapsedTime)
 {
+	/*
+	// Look at new target
+	CameraLookAtTarget(Camera, &TransformData->Position);
 
+	// Update camera
+	CameraUpdate(Camera, ElapsedTime);
+	*/
 }

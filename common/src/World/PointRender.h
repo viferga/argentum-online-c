@@ -40,13 +40,15 @@
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-extern const struct ComponentRenderType ComponentPointRenderAttr;
-
-extern const struct ComponentImplType ComponentPointRenderImpl;
-
 struct PointComponentRenderData
 {
 	struct Color4ub	Color;
+};
+
+struct PointComponentRenderType
+{
+	//< Set point render color
+	void (*Color)(struct EntityType * Entity, struct Color4ub * Color);
 };
 
 ////////////////////////////////////////////////////////////
@@ -64,23 +66,13 @@ bool PointFactoryInitializeRender();
 void PointFactoryDestroyRender();
 
 ////////////////////////////////////////////////////////////
-/// Create render component in a entity point
+/// Return the point render implementation attributes
 ////////////////////////////////////////////////////////////
-struct EntityType * PointRenderCreate(struct EntityType * Entity);
+const struct ComponentRenderType * PointComponentRenderAttr();
 
 ////////////////////////////////////////////////////////////
-/// Initialize point render properties
+/// Return the point render implementation
 ////////////////////////////////////////////////////////////
-struct EntityType * PointRenderInitialize(struct EntityType * Entity, struct Color4ub * Color);
-
-////////////////////////////////////////////////////////////
-/// Destroy a point render component
-////////////////////////////////////////////////////////////
-void PointRenderDestroy(struct EntityType * Entity);
-
-////////////////////////////////////////////////////////////
-/// Render a point
-////////////////////////////////////////////////////////////
-void PointRender(struct EntityType * Entity);
+const struct ComponentImplType * PointComponentRenderImpl();
 
 #endif // WORLD_POINT_RENDER_H

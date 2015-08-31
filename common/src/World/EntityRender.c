@@ -28,29 +28,8 @@
 ////////////////////////////////////////////////////////////
 #include <World/Entity.h>
 #include <World/EntityRender.h>
+
 #include <Graphics/Device.h>
-
-////////////////////////////////////////////////////////////
-// Forward declarations
-////////////////////////////////////////////////////////////
-
-////////////////////////////////////////////////////////////
-/// Default entity render
-////////////////////////////////////////////////////////////
-void EntityRenderDefault(struct EntityType * Entity);
-
-////////////////////////////////////////////////////////////
-// Definitions
-////////////////////////////////////////////////////////////
-const struct ComponentRenderType ComponentRenderAttr = {
-	TypeInit(Draw, &EntityRenderDefault)
-};
-
-const struct ComponentImplType ComponentRenderImpl = {
-	ExprInit(Base, TypeInit(Create, NULL), TypeInit(Destroy, NULL)),
-	TypeInit(Type, COMPONENT_TYPE_RENDER),
-	UnionInit(Attributes, Render, &ComponentRenderAttr)
-};
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -65,25 +44,56 @@ void EntityRenderDefault(struct EntityType * Entity)
 }
 
 ////////////////////////////////////////////////////////////
+/// Return the entity render implementation attributes
+////////////////////////////////////////////////////////////
+const struct ComponentRenderType * EntityComponentRenderAttr()
+{
+	static const struct ComponentRenderType ComponentRenderAttr = {
+		TypeInit(Draw, &EntityRenderDefault)
+	};
+
+	return (const struct ComponentRenderType *)&ComponentRenderAttr;
+}
+
+////////////////////////////////////////////////////////////
+/// Return the entity render implementation
+////////////////////////////////////////////////////////////
+const struct ComponentImplType * EntityComponentRenderImpl()
+{
+	static const struct ComponentImplType ComponentRenderTypeImpl = {
+		ExprInit(Base, TypeInit(Create, NULL), TypeInit(Destroy, NULL)),
+		TypeInit(Type, COMPONENT_TYPE_RENDER),
+		UnionInit(Attributes, Render, &EntityComponentRenderAttr)
+	};
+
+	return &ComponentRenderTypeImpl;
+}
+
+// todo: move entity render (general func) to upper abstraction layer
+
+////////////////////////////////////////////////////////////
 /// Render an entity (general function, not the overridden one)
 ////////////////////////////////////////////////////////////
 void EntityRender(struct EntityType * Entity)
 {
-    // Get transform component
-	struct ComponentType * Transform = EntityComponentTransform(Entity);
-    struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
+    if (Entity)
+    {
+        // Get transform component
+        struct ComponentType * Transform = EntityComponentTransform(Entity);
+        struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
 
-	// Get render component
-	struct ComponentType * Render = EntityComponentRender(Entity);
-    struct ComponentRenderType * RenderType = ComponentTypeRender(Render);
+        // Get render component
+        struct ComponentType * Render = EntityComponentRender(Entity);
+        struct ComponentRenderType * RenderType = ComponentTypeRender(Render);
 
-	glPushMatrix();
+        glPushMatrix();
 
-	// Load entity transform world matrix
-	glLoadMatrixf(&TransformData->WorldMatrix.m[0][0]);
+        // Load entity transform world matrix
+        glLoadMatrixf(&TransformData->WorldMatrix.m[0][0]);
 
-	// Render entity
-	RenderType->Draw(Entity);
+        // Render entity
+        RenderType->Draw(Entity);
 
-	glPopMatrix();
+        glPopMatrix();
+    }
 }

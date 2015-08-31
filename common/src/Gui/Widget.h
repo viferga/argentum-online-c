@@ -37,6 +37,8 @@
 #include <GUI/Label.h>
 #include <GUI/Console.h>
 #include <GUI/List.h>
+#include <GUI/Shape.h>
+#include <GUI/Table.h>
 
 ////////////////////////////////////////////////////////////
 // Widget type definitions
@@ -51,7 +53,9 @@
 #define GUI_WIDGET_SCROLL				0x05
 #define GUI_WIDGET_LABEL				0x06
 #define GUI_WIDGET_LIST					0x07
-#define GUI_WIDGET_IMAGE                0x08
+#define GUI_WIDGET_IMAGE				0x08
+#define GUI_WIDGET_SHAPE				0x09
+#define GUI_WIDGET_TABLE				0x0A
 
 #define GUI_WIDGET_NAME_LENGTH			0x40
 #define GUI_WIDGET_TEXT_LENGTH			0x40
@@ -66,14 +70,15 @@ struct GuiWidget
 {
 	char		Name[GUI_WIDGET_NAME_LENGTH];	///< Name
 	char		Text[GUI_WIDGET_TEXT_LENGTH];	///< Text
-	uint32		Length;							///< Length of characters in the text
-	uint32		FontSize;						///< Font size
+	uinteger	Length;							///< Length of characters in the text
+	uinteger	FontSize;						///< Font size
 
-	int32		X, Y;							///< Position
-	int32		Width, Height;					///< Size
+	integer		X, Y;							///< Position
+	integer		Width, Height;					///< Size
 
 	bool		Enabled;						///< If it's available or not
 	bool		Visible;						///< If it's visible or not
+	bool		Border;							///< If it has border or not
 
 	void (*KeyPressed)(struct KeyEvent*);
 	void (*KeyReleased)(struct KeyEvent*);
@@ -86,17 +91,19 @@ struct GuiWidget
 
 	union										///< Widget data
 	{
-		struct GuiForm			Form;
+		struct GuiForm		Form;
 		struct GuiButton		Button;
-		struct GuiTextBox		TextBox;
+		struct GuiTextBox	TextBox;
 		struct GuiConsole		Console;
 		//struct GuiScroll		Scroll;			// TODO: We have to finish all widgets
 		//struct GuiCheckBox	CheckBox;
 		//struct GuiImage		Image;
 		struct GuiList			List;
+		struct GuiShape		Shape;
+		struct GuiTable		Table;
 	} Attributes;
 
-	uint32 Type;								///< Widget attribute type
+	uinteger Type;								///< Widget attribute type
 
 	struct GuiWidget * Next;					///< Next widget data
 	struct GuiWidget * Previous;				///< Previous widget data
@@ -105,12 +112,12 @@ struct GuiWidget
 ////////////////////////////////////////////////////////////
 // Allocate memory widget
 ////////////////////////////////////////////////////////////
-struct GuiWidget * GuiWidgetCreate(int32 Type, int32 X, int32 Y, uint32 FontSize, char * Text);
+struct GuiWidget * GuiWidgetCreate(uinteger Type, integer X, integer Y, uinteger FontSize, char * Text);
 
 ////////////////////////////////////////////////////////////
 // Create widget without allocating memory by default
 ////////////////////////////////////////////////////////////
-struct GuiWidget * GuiWidgetCreateDefault(int32 Type);
+struct GuiWidget * GuiWidgetCreateDefault(uinteger Type);
 
 ////////////////////////////////////////////////////////////
 // Copy the events of the widget

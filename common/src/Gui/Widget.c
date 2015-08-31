@@ -32,69 +32,75 @@
 ////////////////////////////////////////////////////////////
 // Alloc memory widget
 ////////////////////////////////////////////////////////////
-struct GuiWidget * GuiWidgetCreate(int32 Type, int32 X, int32 Y, uint32 FontSize, char * Text)
+struct GuiWidget * GuiWidgetCreate(uinteger Type, integer X, integer Y, uinteger FontSize, char * Text)
 {
-	struct GuiWidget * Widget = (struct GuiWidget*)MemoryAllocate(sizeof(struct GuiWidget));
+	struct GuiWidget * Widget = (struct GuiWidget *)MemoryAllocate(sizeof(struct GuiWidget));
 
-	if (!Widget)
-		return NULL;
-
-	Widget->Enabled	= true;
-	Widget->Visible = true;
-	Widget->FontSize = FontSize;
-	Widget->X = X;
-	Widget->Y = Y;
-	Widget->Close = Widget->Open = NULL;
-	Widget->KeyPressed = NULL;
-	Widget->KeyReleased = NULL;
-	Widget->TextEntered = NULL;
-	Widget->MouseMove = NULL;
-	Widget->ButtonPressed = Widget->ButtonReleased = NULL;
-	Widget->Next = Widget->Previous = NULL;
-	Widget->Type = Type;
-
-	// Set the text
-	if (Text != NULL)
+	if (Widget)
 	{
-		strcpy(Widget->Text, Text);
-		Widget->Length = strlen(Text);
-	}
-	else
-	{
-		Widget->Text[0]	= NULLCHAR;
-		Widget->Length = 0;
+		Widget->Enabled = true;
+		Widget->Visible = true;
+		Widget->Border = true;
+		Widget->FontSize = FontSize;
+		Widget->X = X;
+		Widget->Y = Y;
+		Widget->Close = Widget->Open = NULL;
+		Widget->KeyPressed = NULL;
+		Widget->KeyReleased = NULL;
+		Widget->TextEntered = NULL;
+		Widget->MouseMove = NULL;
+		Widget->ButtonPressed = Widget->ButtonReleased = NULL;
+		Widget->Next = Widget->Previous = NULL;
+		Widget->Type = Type;
+
+		// Set the text
+		if (Text != NULL)
+		{
+			strcpy(Widget->Text, Text);
+			Widget->Length = strlen(Text);
+		}
+		else
+		{
+			Widget->Text[0] = NULLCHAR;
+			Widget->Length = 0;
+		}
+
+		return Widget;
 	}
 
-	return Widget;
+	return NULL;
 }
 
 ////////////////////////////////////////////////////////////
 // Create widget without allocating memory by default
 ////////////////////////////////////////////////////////////
-struct GuiWidget * GuiWidgetCreateDefault(int32 Type)
+struct GuiWidget * GuiWidgetCreateDefault(uinteger Type)
 {
-	struct GuiWidget * Widget = (struct GuiWidget*)MemoryAllocate(sizeof(struct GuiWidget));
+	struct GuiWidget * Widget = (struct GuiWidget *)MemoryAllocate(sizeof(struct GuiWidget));
 
-	if (!Widget)
-		return NULL;
+	if (Widget)
+	{
+		Widget->Enabled = true;
+		Widget->Visible = true;
+		Widget->Border = true;
+		Widget->FontSize = 8;
+		Widget->X = GUI_FORM_CENTERED;
+		Widget->Y = GUI_FORM_CENTERED;
+		Widget->Close = Widget->Open = NULL;
+		Widget->KeyPressed = NULL;
+		Widget->KeyReleased = NULL;
+		Widget->TextEntered = NULL;
+		Widget->MouseMove = NULL;
+		Widget->ButtonPressed = Widget->ButtonReleased = NULL;
+		Widget->Next = Widget->Previous = NULL;
+		Widget->Type = Type;
+		Widget->Text[0] = NULLCHAR;
+		Widget->Length = 0;
 
-	Widget->Enabled	= true;
-	Widget->Visible = true;
-	Widget->FontSize = 8;
-	Widget->X = GUI_FORM_CENTERED;
-	Widget->Y = GUI_FORM_CENTERED;
-	Widget->Close = Widget->Open = NULL;
-	Widget->KeyPressed = NULL;
-	Widget->KeyReleased = NULL;
-	Widget->TextEntered = NULL;
-	Widget->MouseMove = NULL;
-	Widget->ButtonPressed = Widget->ButtonReleased = NULL;
-	Widget->Next = Widget->Previous = NULL;
-	Widget->Type = Type;
-	Widget->Text[0]	= NULLCHAR;
-	Widget->Length = 0;
+		return Widget;
+	}
 
-	return Widget;
+	return NULL;
 }
 
 ////////////////////////////////////////////////////////////

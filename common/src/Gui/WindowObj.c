@@ -191,6 +191,16 @@ void GuiWindowRender(struct GuiWindow * Window, bool Focused)
 					GuiListRender(Window->First, Iterator, &Color, &ColorBlack);
 					break;
 
+				case GUI_WIDGET_SHAPE :
+					// Render shape
+					GuiShapeRender(Window->First, Iterator, &Color, &ColorBlack);
+					break;
+
+				case GUI_WIDGET_TABLE :
+					// Render the list
+					GuiTableRender(Window->First, Iterator, &Color, &ColorBlack);
+					break;
+
 				default : break;
 			}
 		}
@@ -213,17 +223,19 @@ uint32 GuiWindowStatus(struct GuiWindow * Window)
 ////////////////////////////////////////////////////////////
 struct GuiWidget * GuiWindowGetWidget(struct GuiWindow * Window, char * Name)
 {
-	struct GuiWidget * Iterator;
+    if (Window && Name)
+    {
+        struct GuiWidget * Iterator;
 
-	// Iterate through widget list starting by the second one
-	for (Iterator = Window->First->Next; Iterator != NULL; Iterator = Iterator->Next)
-	{
-		if (strcmp(Iterator->Name, Name) == 0)
-		{
-			return Iterator;
-		}
-	}
-
+        // Iterate through widget list starting by the second one
+        for (Iterator = Window->First->Next; Iterator != NULL; Iterator = Iterator->Next)
+        {
+            if (strcmp(Iterator->Name, Name) == 0)
+            {
+                return Iterator;
+            }
+        }
+    }
 	return NULL;
 }
 

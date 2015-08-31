@@ -231,16 +231,11 @@ struct PacketLoginPlayer		// Client -> Server
 
 struct PacketInventoryPlayer	// Server -> Client
 {
-
-	MEMORY_PACK_ENABLE(1)
-
 	struct
 	{
 		uint32	Index;
 		uint16	Amount;
 	} Objects[PLAYER_INV_MAX_SLOTS] MEMORY_PACK;
-
-	MEMORY_PACK_DISABLE()
 
 	uint32 Count;
 };

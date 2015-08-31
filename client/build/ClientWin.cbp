@@ -123,10 +123,70 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/Debug.h" />
+		<Unit filename="../../common/src/GUI/Button.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/GUI/Button.h" />
+		<Unit filename="../../common/src/GUI/Clipboard.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/GUI/Clipboard.h" />
+		<Unit filename="../../common/src/GUI/Console.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/GUI/Console.h" />
+		<Unit filename="../../common/src/GUI/EventHandler.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/GUI/EventHandler.h" />
+		<Unit filename="../../common/src/GUI/Form.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/GUI/Form.h" />
+		<Unit filename="../../common/src/GUI/Label.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/GUI/Label.h" />
+		<Unit filename="../../common/src/GUI/List.h" />
+		<Unit filename="../../common/src/GUI/ListBox.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/GUI/Shape.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/GUI/Shape.h" />
+		<Unit filename="../../common/src/GUI/Table.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/GUI/Table.h" />
+		<Unit filename="../../common/src/GUI/TextBox.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/GUI/TextBox.h" />
+		<Unit filename="../../common/src/GUI/Widget.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/GUI/Widget.h" />
+		<Unit filename="../../common/src/GUI/WindowManager.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/GUI/WindowManager.h" />
+		<Unit filename="../../common/src/GUI/WindowObj.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/GUI/WindowObj.h" />
+		<Unit filename="../../common/src/GUI/WindowParser.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/GUI/WindowParser.h" />
 		<Unit filename="../../common/src/Graphics/Batch.c">
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/Graphics/Batch.h" />
+		<Unit filename="../../common/src/Graphics/Cache.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/Graphics/Cache.h" />
 		<Unit filename="../../common/src/Graphics/Color.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -216,61 +276,9 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/Graphics/View.h" />
-		<Unit filename="../../common/src/Graphics/Win32/DeviceGLImpl.c">
-			<Option compilerVar="CC" />
-		</Unit>
-		<Unit filename="../../common/src/Graphics/Win32/DeviceGLImpl.h" />
-		<Unit filename="../../common/src/Graphics/Win32/DeviceImpl.c">
-			<Option compilerVar="CC" />
-		</Unit>
-		<Unit filename="../../common/src/Graphics/Win32/DeviceImpl.h" />
 		<Unit filename="../../common/src/Graphics/Win32/VideoRender.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="../../common/src/Gui/Button.c">
-			<Option compilerVar="CC" />
-		</Unit>
-		<Unit filename="../../common/src/Gui/Button.h" />
-		<Unit filename="../../common/src/Gui/Clipboard.c">
-			<Option compilerVar="CC" />
-		</Unit>
-		<Unit filename="../../common/src/Gui/Clipboard.h" />
-		<Unit filename="../../common/src/Gui/EventHandler.c">
-			<Option compilerVar="CC" />
-		</Unit>
-		<Unit filename="../../common/src/Gui/EventHandler.h" />
-		<Unit filename="../../common/src/Gui/Form.c">
-			<Option compilerVar="CC" />
-		</Unit>
-		<Unit filename="../../common/src/Gui/Form.h" />
-		<Unit filename="../../common/src/Gui/Label.c">
-			<Option compilerVar="CC" />
-		</Unit>
-		<Unit filename="../../common/src/Gui/Label.h" />
-		<Unit filename="../../common/src/Gui/List.c">
-			<Option compilerVar="CC" />
-		</Unit>
-		<Unit filename="../../common/src/Gui/List.h" />
-		<Unit filename="../../common/src/Gui/TextBox.c">
-			<Option compilerVar="CC" />
-		</Unit>
-		<Unit filename="../../common/src/Gui/TextBox.h" />
-		<Unit filename="../../common/src/Gui/Widget.c">
-			<Option compilerVar="CC" />
-		</Unit>
-		<Unit filename="../../common/src/Gui/Widget.h" />
-		<Unit filename="../../common/src/Gui/WindowManager.c">
-			<Option compilerVar="CC" />
-		</Unit>
-		<Unit filename="../../common/src/Gui/WindowManager.h" />
-		<Unit filename="../../common/src/Gui/WindowObj.c">
-			<Option compilerVar="CC" />
-		</Unit>
-		<Unit filename="../../common/src/Gui/WindowObj.h" />
-		<Unit filename="../../common/src/Gui/WindowParser.c">
-			<Option compilerVar="CC" />
-		</Unit>
-		<Unit filename="../../common/src/Gui/WindowParser.h" />
 		<Unit filename="../../common/src/Math/General.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -312,6 +320,9 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/Math/Geometry/Vector.h" />
+		<Unit filename="../../common/src/Memory/Alignment.c">
+			<Option compilerVar="CC" />
+		</Unit>
 		<Unit filename="../../common/src/Memory/Alignment.h" />
 		<Unit filename="../../common/src/Memory/Allocator.c">
 			<Option compilerVar="CC" />
@@ -516,6 +527,26 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/World/Camera.h" />
+		<Unit filename="../../common/src/World/CameraBase.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/CameraBase.h" />
+		<Unit filename="../../common/src/World/CameraCollision.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/CameraCollision.h" />
+		<Unit filename="../../common/src/World/CameraPhysics.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/CameraPhysics.h" />
+		<Unit filename="../../common/src/World/CameraRender.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/CameraRender.h" />
+		<Unit filename="../../common/src/World/CameraTransform.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/CameraTransform.h" />
 		<Unit filename="../../common/src/World/Component.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -542,6 +573,10 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/World/EntityRender.h" />
+		<Unit filename="../../common/src/World/EntitySound.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/EntitySound.h" />
 		<Unit filename="../../common/src/World/EntityTransform.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -700,9 +735,6 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../src/Game/Display.h" />
-		<Unit filename="../src/Game/Index.c">
-			<Option compilerVar="CC" />
-		</Unit>
 		<Unit filename="../src/Game/Index.h" />
 		<Unit filename="../src/Game/Intro.c">
 			<Option compilerVar="CC" />
@@ -716,6 +748,14 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../src/Game/Login.h" />
+		<Unit filename="../src/Game/MainBars.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../src/Game/MainBars.h" />
+		<Unit filename="../src/Game/Shortcuts.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../src/Game/Shortcuts.h" />
 		<Unit filename="../src/Game/User.c">
 			<Option compilerVar="CC" />
 		</Unit>

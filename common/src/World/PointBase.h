@@ -39,11 +39,15 @@
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-extern const struct ComponentImplType ComponentPointBaseImpl;
-
 struct PointComponentBaseData
 {
 	char	Name[POINT_BASE_NAME_LENGTH];
+};
+
+struct PointComponentBaseType
+{
+	//< Set base point name
+	void (*Name)(struct EntityType * Entity, char * Name);
 };
 
 ////////////////////////////////////////////////////////////
@@ -61,18 +65,13 @@ bool PointFactoryInitializeBase();
 void PointFactoryDestroyBase();
 
 ////////////////////////////////////////////////////////////
-/// Create a base component of a point
+/// Return the point base implementation attributes
 ////////////////////////////////////////////////////////////
-struct EntityType * PointBaseCreate(struct EntityType * Entity);
+const void * PointComponentBaseAttr();
 
 ////////////////////////////////////////////////////////////
-/// Initialize base point properties
+/// Return the point base implementation
 ////////////////////////////////////////////////////////////
-struct EntityType * PointBaseInitialize(struct EntityType * Entity, char * Name);
-
-////////////////////////////////////////////////////////////
-/// Destroy a point base component
-////////////////////////////////////////////////////////////
-void PointBaseDestroy(struct EntityType * Entity);
+const struct ComponentImplType * PointComponentBaseImpl();
 
 #endif // WORLD_POINT_BASE_H

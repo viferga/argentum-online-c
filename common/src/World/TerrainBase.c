@@ -32,65 +32,40 @@
 // Definitions
 ////////////////////////////////////////////////////////////
 
-////////////////////////////////////////////////////////////
-/// Terrain implicit quadtree macros
-////////////////////////////////////////////////////////////
-#define TerrainQuadtreeBottomLeft(Node)             (((Node) << 2) + 1)
-#define TerrainQuadtreeBottomRight(Node)            (((Node) << 2) + 2)
-#define TerrainQuadtreeTopLeft(Node)                (((Node) << 2) + 3)
-#define TerrainQuadtreeTopRight(Node)               (((Node) << 2) + 4)
-
-#define TerrainQuadtreeGetClipFlags(Node)           ((Node) & 0xFF)
-#define TerrainQuadtreeGetMinZ(Node)                (((Node) >> 8) & 0xFF)
-#define TerrainQuadtreeGetMaxZ(Node)                (((Node) >> 16) & 0xFF)
-
-#define TerrainQuadtreeSetClipFlags(Node, Flags)    (((Node) & 0xFFFFFF00) | (Flags))
-#define TerrainQuadtreeSetMinZ(Node, MinZ)          (((Node) & 0xFFFF00FF) | (MinZ) << 8)
-#define TerrainQuadtreeSetMaxZ(Node, MaxZ)          (((Node) & 0xFF00FFFF) | (MaxZ) << 16)
-
-/*
-
-// Return a pointer to the patch
-#define lsc_getPatch(l,px,py)	\
-	(&l->patches[px + py * l->patchTile * l->hmTile])
-
-// Return a pointer to the index array for a patch
-#define lsc_getPatchIdxPtr(l,n)	(l->patchIdxPtr + n)
-unsigned short *lsc_getPatchIdxArr(lsc l, int n, int L, int nL);
-unsigned short *lsc_getPatchIdxArrCollisionDetect(lsc l, int n);
-
-// Return a pointer to the vertex array for a patch
-#define lsc_getPatchVtxPtr(l,m)	(l->patchVtxPtr + m)
-float *lsc_getPatchVtxArr(lsc l, int m,
-						  int x0, int x1, int y0, int y1);
-float *lsc_getPatchVtxArrCollisionDetect(lsc l, int m,
-										 int x0, int x1, int y0, int y1);
-
-// Return a pointer to the error array for a patch
-#define lsc_getPatchErrArr(l,m)	\
-	((float*)(((unsigned char*)l->patchErrArr) + m * l->patchErrArrSz))
-*/
 
 ////////////////////////////////////////////////////////////
-// Member data
+// Method prototypes
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
-/// Function pointers to base terrain methods
+/// Create a base component of a terrain
 ////////////////////////////////////////////////////////////
-const struct ComponentTerrainBaseType ComponentTerrainBaseAttr = {
+struct EntityType * TerrainBaseCreate(struct EntityType * Entity);
 
-    // ...
+////////////////////////////////////////////////////////////
+/// Initialize base terrain properties
+////////////////////////////////////////////////////////////
+struct EntityType * TerrainBaseInitialize(struct EntityType * Entity, struct Vector3f * Scale/*,  ... */);
 
-	{ NULL }
+////////////////////////////////////////////////////////////
+/// Destroy a terrain base component
+////////////////////////////////////////////////////////////
+void TerrainBaseDestroy(struct EntityType * Entity);
 
-};
+////////////////////////////////////////////////////////////
+/// Calculate quadtree nodes for a given patch size
+////////////////////////////////////////////////////////////
+uinteger TerrainBasePatchNodes(struct TerrainComponentBaseData * TerrainBase, uinteger Size);
 
-const struct ComponentImplType ComponentTerrainBaseImpl = {
-	ExprInit(Base, TypeInit(Create, &TerrainBaseCreate), TypeInit(Destroy, &TerrainBaseDestroy)),
-	TypeInit(Type, COMPONENT_TYPE_BASE),
-	UnionInit(Attributes, Derived, (void *)(&ComponentTerrainBaseAttr))
-};
+////////////////////////////////////////////////////////////
+/// Return number of quadtree nodes for the heightmap
+////////////////////////////////////////////////////////////
+uinteger TerrainBaseHeightMapNodesSize(struct TerrainComponentBaseData * TerrainBase);
+
+////////////////////////////////////////////////////////////
+/// Return number of quadtree nodes for the terrain
+////////////////////////////////////////////////////////////
+uinteger TerrainBaseNodesSize(struct TerrainComponentBaseData * TerrainBase);
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -122,6 +97,35 @@ void TerrainFactoryDestroyBase()
 }
 
 ////////////////////////////////////////////////////////////
+/// Return the terrain base implementation attributes
+////////////////////////////////////////////////////////////
+const void * TerrainComponentBaseAttr()
+{
+	static const struct TerrainComponentBaseType TerrainComponentBaseAttr = {
+		TypeInit(Initialize, &TerrainBaseInitialize),
+		TypeInit(PatchNodes, &TerrainBasePatchNodes),
+		TypeInit(HeightMapNodesSize, &TerrainBaseHeightMapNodesSize),
+		TypeInit(NodesSize, &TerrainBaseNodesSize)
+	};
+
+	return (const void *)&TerrainComponentBaseAttr;
+}
+
+////////////////////////////////////////////////////////////
+/// Return the terrain base implementation
+////////////////////////////////////////////////////////////
+const struct ComponentImplType * TerrainComponentBaseImpl()
+{
+	static const struct ComponentImplType TerrainComponentBaseTypeImpl = {
+		ExprInit(Base, TypeInit(Create, &TerrainBaseCreate), TypeInit(Destroy, &TerrainBaseDestroy)),
+		TypeInit(Type, COMPONENT_TYPE_BASE),
+		UnionInit(Attributes, Derived, &TerrainComponentBaseAttr)
+	};
+
+	return &TerrainComponentBaseTypeImpl;
+}
+
+////////////////////////////////////////////////////////////
 /// Create a base component of a terrain
 ////////////////////////////////////////////////////////////
 struct EntityType * TerrainBaseCreate(struct EntityType * Entity)
@@ -130,7 +134,16 @@ struct EntityType * TerrainBaseCreate(struct EntityType * Entity)
 	{
 		// Obtain base component data reference
 		struct ComponentType * Base = EntityComponentBase(Entity);
-		struct TerrainComponentBaseData * BaseData = ComponentDataBase(Base, struct TerrainComponentBaseData);
+		struct TerrainComponentBaseData * BaseData = ComponentDataDerived(Base, struct TerrainComponentBaseData);
+
+		/*
+		uinteger HeightmapPatchCount = sqr(BaseData->PatchTile);
+		uinteger TerrainNodeCount = TerrainBaseNodesSize(BaseData);
+		uinteger HeightmapNodesCount = TerrainBaseHeightMapNodesSize(BaseData);
+		uinteger TerrainPatchCount = sqr(BaseData->HeightMapTile * BaseData->PatchTile);
+		uinteger PatchIndexCount = TerrainPatchVertexSize(BaseData->PatchSize, 0);
+		uinteger Levels = BaseData->Levels;
+		*/
 
         // Set default scale of the terrain
         Vector3fCopy(&BaseData->Scale, &Vector3fIdentity);
@@ -154,7 +167,7 @@ struct EntityType * TerrainBaseInitialize(struct EntityType * Entity, struct Vec
 	{
 		// Obtain base component data reference
 		struct ComponentType * Base = EntityComponentBase(Entity);
-		struct TerrainComponentBaseData * BaseData = ComponentDataBase(Base, struct TerrainComponentBaseData);
+		struct TerrainComponentBaseData * BaseData = ComponentDataDerived(Base, struct TerrainComponentBaseData);
 
         // Set scale of the terrain
         if (Scale)
@@ -185,7 +198,7 @@ void TerrainBaseDestroy(struct EntityType * Entity)
 	{
 		// Obtain base component data reference
 		struct ComponentType * Base = EntityComponentBase(Entity);
-		struct TerrainComponentBaseData * BaseData = ComponentDataBase(Base, struct TerrainComponentBaseData);
+		struct TerrainComponentBaseData * BaseData = ComponentDataDerived(Base, struct TerrainComponentBaseData);
 
 
         // ...
@@ -194,153 +207,83 @@ void TerrainBaseDestroy(struct EntityType * Entity)
 	}
 }
 
-
-
-/*
-
 ////////////////////////////////////////////////////////////
 /// Calculate the geomipmap level for a patch
 ////////////////////////////////////////////////////////////
-uinteger TerrainPatchLevel(struct TerrainType * Terrain);
-
-////////////////////////////////////////////////////////////
-/// Calculate quadtree nodes for a given patch size
-////////////////////////////////////////////////////////////
-uinteger TerrainPatchNodes(struct TerrainType * Terrain, uinteger Size);
-
-////////////////////////////////////////////////////////////
-/// Return number of vertex for a patch size at desired mip level
-////////////////////////////////////////////////////////////
-uinteger TerrainPatchVertexSize(uinteger PatchSize, uinteger Level);
-
-////////////////////////////////////////////////////////////
-/// Return number of triangles for a patch size at desired mip level
-////////////////////////////////////////////////////////////
-uinteger TerrainPatchTriangleSize(uinteger PatchSize, uinteger Level);
-
-////////////////////////////////////////////////////////////
-/// Return number of quadtree nodes for the heightmap
-////////////////////////////////////////////////////////////
-uinteger TerrainHeightMapNodesSize(struct TerrainType * Terrain);
-
-////////////////////////////////////////////////////////////
-/// Return number of quadtree nodes for the terrain
-////////////////////////////////////////////////////////////
-uinteger TerrainNodesSize(struct TerrainType * Terrain);
-
-////////////////////////////////////////////////////////////
-/// Create a terrain
-////////////////////////////////////////////////////////////
-struct TerrainType * TerrainCreate()
+uinteger TerrainBasePatchLevel(struct TerrainComponentBaseData * TerrainBase)
 {
-	struct TerrainType * Terrain = (struct TerrainType *)MemoryAllocate(SIZEOF_TERRAIN);
+	if (TerrainBase)
+	{
+		uinteger Level = 0;
+		uinteger PatchSizeIt = TerrainBase->PatchSize;
 
-	// Initialize terrain
-	if (Terrain)
-    {
-        uinteger HeightmapPatchCount = sqr(Terrain->PatchTile);
-        uinteger TerrainNodeCount = TerrainNodesSize(Terrain);
-        uinteger HeightmapNodesCount = TerrainHeightMapNodesSize(Terrain);
-        uinteger TerrainPatchCount = sqr(Terrain->HeightMapTile * Terrain->PatchTile);
-        uinteger PatchIndexCount = TerrainPatchVertexSize(Terrain->PatchSize, 0);
-        uinteger Levels = Terrain->Levels;
-		uinteger DataSize = 16;
+		while (PatchSizeIt > 0)
+		{
+			// Iterate to the next patch level
+			PatchSizeIt >>= 1;
 
+			// Count the level
+			++Level;
+		}
 
-        // ...
+		return Level;
+	}
 
-
-        return Terrain;
-    }
-
-    return NULL;
-}
-
-
-////////////////////////////////////////////////////////////
-/// Calculate the geomipmap level for a patch
-////////////////////////////////////////////////////////////
-uinteger TerrainPatchLevel(struct TerrainType * Terrain)
-{
-    if (Terrain)
-    {
-        uinteger Level = 0;
-        uinteger PatchSizeIt = Terrain->PatchSize;
-
-        while (PatchSizeIt > 0)
-        {
-            // Iterate to the next patch level
-            PatchSizeIt >>= 1;
-
-            // Count the level
-            ++Level;
-        }
-
-        return Level;
-    }
-
-    return TERRAIN_PATCH_LEVEL_INVALID;
+	return TERRAIN_BASE_PATCH_LEVEL_INVALID;
 }
 
 ////////////////////////////////////////////////////////////
 /// Calculate quadtree nodes for a given patch size
 ////////////////////////////////////////////////////////////
-uinteger TerrainPatchNodes(struct TerrainType * Terrain, uinteger Size)
+uinteger TerrainBasePatchNodes(struct TerrainComponentBaseData * TerrainBase, uinteger Size)
 {
-    if (Terrain)
-    {
-        // At least one node in a quadtree
-        uinteger Nodes = 1;
-        uinteger NodesAtLevel = 1;
-        uinteger PatchSizeIt = Terrain->PatchSize;
+	if (TerrainBase)
+	{
+		// At least one node in a quadtree
+		uinteger Nodes = 1;
+		uinteger NodesAtLevel = 1;
+		uinteger PatchSizeIt = TerrainBase->PatchSize;
 
-        while (Size > PatchSizeIt)
-        {
-            // Calculate nodes at current level
-            NodesAtLevel <<= 2;
+		while (Size > PatchSizeIt)
+		{
+			// Calculate nodes at current level
+			NodesAtLevel <<= 2;
 
-            // Increment them to the current counter
-            Nodes += NodesAtLevel;
+			// Increment them to the current counter
+			Nodes += NodesAtLevel;
 
-            // Iterate to the next patch level
-            Size >>= 1;
-        }
+			// Iterate to the next patch level
+			Size >>= 1;
+		}
 
-        return Nodes;
-    }
+		return Nodes;
+	}
 
-    return TERRAIN_NODES_SIZE_INVALID;
-}
-
-////////////////////////////////////////////////////////////
-/// Return number of vertex for a patch size at desired mip level
-////////////////////////////////////////////////////////////
-uinteger TerrainPatchVertexSize(uinteger PatchSize, uinteger Level)
-{
-    return sqr((PatchSize >> Level) + 1);
-}
-
-////////////////////////////////////////////////////////////
-/// Return number of triangles for a patch size at desired mip level
-////////////////////////////////////////////////////////////
-uinteger TerrainPatchTriangleSize(uinteger PatchSize, uinteger Level)
-{
-    return sqr(PatchSize >> Level) * 2;
+	return TERRAIN_BASE_NODES_SIZE_INVALID;
 }
 
 ////////////////////////////////////////////////////////////
 /// Return number of quadtree nodes for the heightmap
 ////////////////////////////////////////////////////////////
-uinteger TerrainHeightMapNodesSize(struct TerrainType * Terrain)
+uinteger TerrainBaseHeightMapNodesSize(struct TerrainComponentBaseData * TerrainBase)
 {
-    return TerrainPatchNodes(Terrain, Terrain->HeightMapSize);
+	if (TerrainBase)
+	{
+		return TerrainBasePatchNodes(TerrainBase, TerrainBase->HeightMapSize);
+	}
+
+	return TERRAIN_BASE_NODES_SIZE_INVALID;
 }
 
 ////////////////////////////////////////////////////////////
 /// Return number of quadtree nodes for the terrain
 ////////////////////////////////////////////////////////////
-uinteger TerrainNodesSize(struct TerrainType * Terrain)
+uinteger TerrainBaseNodesSize(struct TerrainComponentBaseData * TerrainBase)
 {
-    return TerrainPatchNodes(Terrain, Terrain->HeightMapSize * Terrain->HeightMapTile);
+	if (TerrainBase)
+	{
+		return TerrainBasePatchNodes(TerrainBase, TerrainBase->HeightMapSize * TerrainBase->HeightMapTile);
+	}
+
+	return TERRAIN_BASE_NODES_SIZE_INVALID;
 }
-*/

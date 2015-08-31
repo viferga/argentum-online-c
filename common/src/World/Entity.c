@@ -34,6 +34,7 @@
 #include <World/Light.h>
 #include <World/Particle.h>
 #include <World/Point.h>
+#include <World/Camera.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -85,7 +86,8 @@ EntityFactorySingleton
 		&ModelFactoryGet,
 		&LightFactoryGet,
 		&ParticleFactoryGet,
-		&PointFactoryGet
+		&PointFactoryGet,
+		&CameraFactoryGet
 };
 
 ////////////////////////////////////////////////////////////

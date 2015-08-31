@@ -79,6 +79,16 @@ void BoundingSphereCopy(struct BoundingSphere * Dest, struct BoundingSphere * So
 void BoundingSphereSetNull(struct BoundingSphere * Sphere);
 
 ////////////////////////////////////////////////////////////
+/// Set the data of a bounding sphere
+////////////////////////////////////////////////////////////
+void BoundingSphereSet(struct BoundingSphere * Sphere, struct Vector3f * Center, float Radius);
+
+////////////////////////////////////////////////////////////
+/// Set the radius of a bounding sphere
+////////////////////////////////////////////////////////////
+void BoundingSphereSetRadius(struct BoundingSphere * Sphere, float Radius);
+
+////////////////////////////////////////////////////////////
 /// Move bounding sphere into specified position as a center
 ////////////////////////////////////////////////////////////
 void BoundingSphereMove(struct BoundingSphere * Sphere, struct Vector3f * Center);

@@ -274,6 +274,7 @@
 #define PLATFORM_VMS				0x23
 #define PLATFORM_UNKNOWN_UNIX		0x24
 #define PLATFORM_VXWORKS			0x25
+#define PLATFORM_PALMOS				0x26
 
 #if (defined(linux) || defined(__linux) || defined(__linux__) || defined(__TOS_LINUX__))
 #	define PLATFORM_TYPE PLATFORM_LINUX
@@ -392,8 +393,11 @@
 #elif defined(unix) || defined(__unix) || defined(__unix__)
 #	define PLATFORM_TYPE PLATFORM_UNKNOWN_UNIX
 #	define PLATFORM_FAMILY_UNIX
-#elif defined(USING_VXWORKS_PLATFORM) // explicit declaration
+#elif (defined(__VXWORKS__) || defined(__vxworks) || (defined(__RTP__) || defined(__WRS_KERNEL)))
 #	define PLATFORM_TYPE PLATFORM_VXWORKS
+#	define PLATFORM_FAMILY_UNIX
+#elif defined(__palmos__)
+#	define PLATFORM_TYPE PLATFORM_PALMOS
 #	define PLATFORM_FAMILY_UNIX
 #else
 #	error This operating system is not supported

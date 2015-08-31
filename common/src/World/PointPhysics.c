@@ -29,13 +29,18 @@
 #include <World/Point.h>
 
 ////////////////////////////////////////////////////////////
-// Member data
+// Method prototypes
 ////////////////////////////////////////////////////////////
-const struct ComponentImplType ComponentPointPhysicsImpl = {
-	ExprInit(Base, TypeInit(Create, &PointPhysicsCreate), TypeInit(Destroy, &PointPhysicsDestroy)),
-	TypeInit(Type, COMPONENT_TYPE_PHYSICS),
-	UnionInit(Attributes, Physics, &ComponentPhysicsAttr)
-};
+
+////////////////////////////////////////////////////////////
+/// Create a physics component of a point
+////////////////////////////////////////////////////////////
+struct EntityType * PointPhysicsCreate(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Destroy a point physics component
+////////////////////////////////////////////////////////////
+void PointPhysicsDestroy(struct EntityType * Entity);
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -67,6 +72,20 @@ void PointFactoryDestroyPhysics()
 }
 
 ////////////////////////////////////////////////////////////
+/// Return the point physics implementation
+////////////////////////////////////////////////////////////
+const struct ComponentImplType * PointComponentPhysicsImpl()
+{
+	static const struct ComponentImplType PointComponentPhysicsTypeImpl = {
+		ExprInit(Base, TypeInit(Create, &PointPhysicsCreate), TypeInit(Destroy, &PointPhysicsDestroy)),
+		TypeInit(Type, COMPONENT_TYPE_PHYSICS),
+		UnionInit(Attributes, Physics, &EntityComponentPhysicsAttr)
+	};
+
+	return &PointComponentPhysicsTypeImpl;
+}
+
+////////////////////////////////////////////////////////////
 /// Create a physics component of a point
 ////////////////////////////////////////////////////////////
 struct EntityType * PointPhysicsCreate(struct EntityType * Entity)
@@ -75,38 +94,10 @@ struct EntityType * PointPhysicsCreate(struct EntityType * Entity)
 	{
 		// Create physics component data reference
 		struct ComponentType * Physics = EntityComponentPhysics(Entity);
-		struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(Physics);
+		struct ComponentPhysicsType * PhysicsType = ComponentTypePhysics(Physics);
 
 		// Set defaut physics values
-		PhysicsData->Mass = POINT_PHYSICS_MASS_DEFAULT;
-
-		return Entity;
-	}
-
-	return NULL;
-}
-
-////////////////////////////////////////////////////////////
-/// Initialize point physics properties
-////////////////////////////////////////////////////////////
-struct EntityType * PointPhysicsInitialize(struct EntityType * Entity, float Mass)
-{
-	if (Entity)
-	{
-		// Create physics component data reference
-		struct ComponentType * Physics = EntityComponentPhysics(Entity);
-		struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(Physics);
-
-		if (Mass <= 0.0f)
-		{
-			// Set defaut physics values
-			PhysicsData->Mass = POINT_PHYSICS_MASS_DEFAULT;
-		}
-		else
-		{
-			// Set physics values
-			PhysicsData->Mass = Mass;
-		}
+		PhysicsType->Mass(Entity, POINT_PHYSICS_MASS_DEFAULT);
 
 		return Entity;
 	}

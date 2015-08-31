@@ -32,6 +32,7 @@
 #include <Math/Geometry/Plane.h>
 #include <Math/Geometry/Matrix.h>
 #include <Math/Geometry/Bounding/Box.h>
+#include <Math/Geometry/Bounding/Sphere.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -100,18 +101,18 @@ bool FrustumCheckPoint(struct FrustumType * Frustum, struct Vector3f * Point);
 ////////////////////////////////////////////////////////////
 /// Checks if a sphere is in the viewing volume
 ////////////////////////////////////////////////////////////
-bool FrustumCheckSphere(struct FrustumType * Frustum, struct Vector3f * Position, float Radius);
+bool FrustumCheckSphere(struct FrustumType * Frustum, struct BoundingSphere * Sphere);
 
 ////////////////////////////////////////////////////////////
 /// Checks if a sphere is in the viewing volume (indicating where is it)
 ////////////////////////////////////////////////////////////
-uinteger FrustumCheckSpherePosition(struct FrustumType * Frustum, struct Vector3f * Position, float Radius);
+uinteger FrustumCheckSpherePosition(struct FrustumType * Frustum, struct BoundingSphere * Sphere);
 
 ////////////////////////////////////////////////////////////
 /// Checks if a sphere is in the viewing volume, return
 /// the distance to the frustum on success
 ////////////////////////////////////////////////////////////
-float FrustumCheckSphereDistance(struct FrustumType * Frustum, struct Vector3f * Position, float Radius);
+float FrustumCheckSphereDistance(struct FrustumType * Frustum, struct BoundingSphere * Sphere);
 
 ////////////////////////////////////////////////////////////
 /// Checks if a cube is in the viewing volume

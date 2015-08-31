@@ -37,9 +37,11 @@
 #define GUI_FORM_SOUND_OPEN				"data/audio/ui/window_open.ogg"
 #define GUI_FORM_SOUND_CLOSE			"data/audio/ui/window_close.ogg"
 #define GUI_FORM_SOUND_FOCUS			"data/audio/ui/window_focus.ogg"
-#define GUI_FORM_STYLE_1		0x00
-#define GUI_FORM_STYLE_2		0x01
-#define GUI_FORM_BACKGROUND		0x5C63
+
+#define GUI_FORM_STYLE_1		0x01
+#define GUI_FORM_STYLE_2		0x02
+
+#define GUI_FORM_BACKGROUND		0x5C62
 #define GUI_FORM_HBORDER		0x5C65
 #define GUI_FORM_VBORDER		0x5C67
 #define GUI_FORM_EDGE			0x5C69

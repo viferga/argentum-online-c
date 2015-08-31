@@ -91,12 +91,10 @@
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-uint32	GameStatus		= GAME_DESTROY;	///< Game status controller
-Mutex   GameStatusMutex;                ///< Game status mutex
-Thread  GameEventsThread;               ///< Game event update thread
-
-struct Timer		AppTimer;
-struct CameraType *	Camera;
+uint32				GameStatus		= GAME_DESTROY;	///< Game status controller
+Mutex				GameStatusMutex;                ///< Game status mutex
+Thread				GameEventsThread;               ///< Game event update thread
+struct Timer		GameTimer;						///< Game timer (todo: remove this)
 
 ////////////////////////////////////////////////////////////
 /// Initialize the application
@@ -106,7 +104,7 @@ bool GameInitialize()
 	struct VideoMode		DefaultMode;
 	struct WindowSettings	Settings;
 
-	TimerReset(&AppTimer);
+	TimerReset(&GameTimer);
 
 	// Initialize math library
 	MathInitialize();
@@ -216,47 +214,36 @@ bool GameInitialize()
 
 		GameSetStatus(GAME_RUN);
 		{
-			struct Vector3f Target = { 0.0f, 0.0f, 0.0f };
-			struct Vector3f Eye = { 0.0f, 400.0f, 400.0f };
-			struct Vector3f Up = { 0.0f, 1.0f, 0.0f };
-
-			// Create camera
-			Camera = CameraCreate();
-
 			// Initialize scene
-			if (!Camera || !SceneManagerCreate(0))
+			if (!SceneManagerCreate(0))
 				return false;
 
 			// Initialize user entity (todo: temporary, must go on packet entity creation)
-			UserGetData()->Entity = 0;
+			UserGetData()->Entity = 1; // use 1 as hardcoded value, 0 is the camera
 			{
 				struct EntityType * Entity = EntityGet(ENTITY_TYPE_POINT, UserGetData()->Entity);
 
 				struct ComponentType * Transform = EntityComponentTransform(Entity);
 				struct ComponentTransformType * TransformType = ComponentTypeTransform(Transform);
 
-				struct Vector3f Position = { 0.0f, 1.0f + 20.f, 0.0f };
-				struct Color4ub Color;
+				struct ComponentType * Collision = EntityComponentCollisionSphere(Entity);
+				struct ComponentCollisionSphereType * CollisionType = ComponentTypeCollisionSphere(Collision);
+
+				struct ComponentType * Render = EntityComponentRender(Entity);
+				struct PointComponentRenderType * RenderType = ComponentTypeRenderDerived(Render, struct PointComponentRenderType);
+
+				struct Vector3f Position = { 0.0f, 0.0f, 0.0f };
+				struct Color4ub Color = { 0x7F, 0x00, 0xFF, 0xFF };
 
 				// Set initial position
-				TransformType->Move(Entity, &Target);
+				TransformType->Move(Entity, &Position);
 
                 // Initialize point collision component
-                Entity = PointCollisionInitialize(Entity, 5.0f);
-
-				// Set custom color
-				Color4ubSet(&Color, 0x7F, 0x00, 0xFF, 0xFF);
+				CollisionType->SetBounds(Entity, &Position, 5.0f);
 
 				// Initialize point render component
-				Entity = PointRenderInitialize(Entity, &Color);
+				RenderType->Color(Entity, &Color);
 			}
-
-			// Reset camera
-			CameraPerspective(Camera, CAMERA_DEFAULT_FOVX, (float)(WindowWidth) / (float)(WindowHeight), CAMERA_DEFAULT_ZNEAR, CAMERA_DEFAULT_ZFAR);
-
-			CameraLookAt(Camera, &Eye, &Target, &Up);
-
-			CameraUpdate(Camera, 1.0f);
 		}
 
 	#endif
@@ -316,7 +303,7 @@ void GameEvents()
 
 			case GAME_RUN :
 			{
-				float ElapsedTime = TimerGetTime(&AppTimer);
+				float ElapsedTime = TimerGetTime(&GameTimer);
 
 				if (Evt.Key.Code == F12)
 				{
@@ -332,6 +319,12 @@ void GameEvents()
 
 					if (UserGetData()->Character.Movement != MoveNot)
 					{
+						// Get the camera
+						struct EntityType * Camera = SceneCameraGet(SceneManagerGet(0));
+
+						struct ComponentType * CameraTransform = EntityComponentTransform(Camera);
+						struct CameraComponentTransformType * CameraTransformType = ComponentTypeDerived(CameraTransform, struct CameraComponentTransformType);
+
 						// Get entity (use entity point by now)
 						struct EntityType * Entity = EntityGet(ENTITY_TYPE_POINT, UserGetData()->Entity);
 
@@ -363,17 +356,17 @@ void GameEvents()
 						// Update transform position with elapsed time
 						TransformType->Update(Entity, ElapsedTime);
 
-						// Look at new target
-						CameraLookAtTarget(Camera, &TransformData->Position);
+						// Reset camera view
+						CameraTransformType->Move(Camera, &TransformData->Position);
 
-						// Update camera
-						CameraUpdate(Camera, ElapsedTime);
+						// First update
+						CameraTransformType->Update(Camera, ElapsedTime);
 
 						// Update scene
 						SceneUpdate(SceneManagerGet(0), ElapsedTime);
 					}
 
-					TimerReset(&AppTimer);
+					TimerReset(&GameTimer);
 				}
 
 				if (Evt.Key.Code == F1)
@@ -468,23 +461,23 @@ void GameRun()
 
 			case GAME_RUN :
 			{
-				struct Matrix4f ViewProjectionMatrix;
-				struct FrustumType Frustum;
+				// Get the camera
+				struct EntityType * Camera = SceneCameraGet(SceneManagerGet(0));
 
-				// Get camera view projection
-				CameraGetMatrix(Camera, &ViewProjectionMatrix);
+				struct ComponentType * CameraTransform = EntityComponentTransform(Camera);
+				struct CameraComponentTransformData * CameraTransformData = ComponentDataDerived(CameraTransform, struct CameraComponentTransformData);
 
-				// Get camera frustum
-				CameraGetFrustum(Camera, &Frustum);
+				struct ComponentType * CameraCollision = EntityComponentCollision(Camera);
+				struct ComponentCollisionFrustumData * CameraCollisionData = ComponentDataCollisionFrustum(CameraTransform);
 
 				// Apply matrix
-				DeviceSetMatrix(DeviceGet(), &ViewProjectionMatrix);
+				DeviceSetMatrix(DeviceGet(), &CameraTransformData->ViewProjectionMatrix);
 
 				DeviceBegin(DeviceGet());
 					DeviceSetState(DeviceGet(), DEVICE_RENDERING_3D);
 
 					// Render scene
-					SceneRender(SceneManagerGet(0), &Frustum);
+					SceneRender(SceneManagerGet(0), &CameraCollisionData->Frustum);
 
 				DeviceEnd(DeviceGet());
 
@@ -547,10 +540,6 @@ bool GameDestroy()
 
 	// World destruction block
 	{
-
-		// Destroy camera
-		CameraDestroy(Camera);
-
 		// Destroy entity system
 		EntitySystemDestroy();
 

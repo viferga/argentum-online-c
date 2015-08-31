@@ -107,7 +107,8 @@ void OctreeRender(struct OctreeType * Octree, struct FrustumType * Frustum)
 
 				struct EntityType * EntityRef = EntityGet(EntityPairRef->Type, EntityPairRef->Id);
 
-				if (EntityCollisionComponentCollide(EntityRef, (struct ComponentCollisionData *)Frustum, COMPONENT_DATA_COLLISION_FRUSTUM))
+                // todo: check bounding sphere vs frustum, not working properly
+                // if (EntityCollisionComponentCollide(EntityRef, (struct ComponentCollisionData *)Frustum, COMPONENT_DATA_COLLISION_FRUSTUM))
 				{
 					EntityRender(EntityRef);
 				}
@@ -115,9 +116,7 @@ void OctreeRender(struct OctreeType * Octree, struct FrustumType * Frustum)
 		}
 		else
 		{
-			uinteger Result = FrustumCheckBoundingBox(Frustum, Octree->Box,
-				FRUSTUM_OVERLAP_TOP | FRUSTUM_OVERLAP_BOTTOM | FRUSTUM_OVERLAP_RIGHT |
-				FRUSTUM_OVERLAP_LEFT | FRUSTUM_OVERLAP_NEAR | FRUSTUM_OVERLAP_FAR);
+			uinteger Result = FrustumCheckBoundingBox(Frustum, Octree->Box, FRUSTUM_OVERLAP);
 
 			if (FrustumInside(Result) || FrustumOverlap(Result))
 			{

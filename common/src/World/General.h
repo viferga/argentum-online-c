@@ -36,6 +36,8 @@
 ////////////////////////////////////////////////////////////
 #if WORLD_BUILD()
 
+#	include <World/Camera.h>
+
 #	include <World/Point.h>
 
 #	include <World/Light.h>

@@ -32,8 +32,162 @@
 #include <Platform.h>
 
 ////////////////////////////////////////////////////////////
+// Define portable fixed-size types
+////////////////////////////////////////////////////////////
+#include <limits.h>
+
+// 8 bits integer types
+#if UCHAR_MAX == 0xFF
+#	define INT8_SUFFIX(Value)		Value
+#	define UINT8_SUFFIX(Value)		Value ## U
+
+	typedef signed   char			int8;
+	typedef unsigned char			uint8;
+#else
+#	error No 8 bits integer type for this platform
+#endif
+
+#define INT8_MAX_RANGE				INT8_SUFFIX(0x7F)
+#define INT8_MIN_RANGE				INT8_SUFFIX(0x80)
+#define UINT8_MAX_RANGE				UINT8_SUFFIX(0xFF)
+#define UINT8_MIN_RANGE				UINT8_SUFFIX(0x00)
+
+cassert(sizeof(int8) == 1 && sizeof(uint8) == 1);
+
+// 16 bits integer types
+#if USHRT_MAX == 0xFFFF
+#	define INT16_SUFFIX(Value)		Value
+#	define UINT16_SUFFIX(Value)		Value ## U
+
+    typedef signed short			int16;
+    typedef unsigned short			uint16;
+#elif UINT_MAX == 0xFFFF
+#	define INT16_SUFFIX(Value)		Value
+#	define UINT16_SUFFIX(Value)		Value ## U
+
+	typedef signed int				int16;
+	typedef unsigned int			uint16;
+#elif ULONG_MAX == 0xFFFF
+#	define INT16_SUFFIX(Value)		Value ## L
+#	define UINT16_SUFFIX(Value)		Value ## UL
+
+    typedef signed long				int16;
+    typedef unsigned long			uint16;
+#else
+#	error No 16 bits integer type for this platform
+#endif
+
+#define INT16_MAX_RANGE				INT16_SUFFIX(0x7FFF)
+#define INT16_MIN_RANGE				INT16_SUFFIX(0x8000)
+#define UINT16_MAX_RANGE			UINT16_SUFFIX(0xFFFF)
+#define UINT16_MIN_RANGE			UINT16_SUFFIX(0x0000)
+
+cassert(sizeof(int16) == 2 && sizeof(uint16) == 2);
+
+// 32 bits integer types
+#if PLATFORM_TYPE == PLATFORM_PALMOS
+#	define INT32_SUFFIX(Value)		Value ## L
+#	define UINT32_SUFFIX(Value)		Value ## UL
+
+	typedef signed long				int32;
+	typedef unsigned long			uint32;
+#else
+#	if USHRT_MAX == 0xFFFFFFFF
+#		define INT32_SUFFIX(Value)	Value
+#		define UINT32_SUFFIX(Value)	Value ## U
+
+		typedef signed short		int32;
+		typedef unsigned short		uint32;
+#	elif UINT_MAX == 0xFFFFFFFF
+#		define INT32_SUFFIX(Value)	Value
+#		define UINT32_SUFFIX(Value)	Value ## U
+
+		typedef signed int			int32;
+		typedef unsigned int		uint32;
+#	elif ULONG_MAX == 0xFFFFFFFF
+#		define INT32_SUFFIX(Value)	Value ## L
+#		define UINT32_SUFFIX(Value)	Value ## UL
+
+		typedef signed long			int32;
+		typedef unsigned long		uint32;
+#	else
+#		error No 32 bits integer type for this platform
+#	endif
+#endif
+
+#define INT32_MAX_RANGE				INT32_SUFFIX(0x7FFFFFFF)
+#define INT32_MIN_RANGE				INT32_SUFFIX(0x80000000)
+#define UINT32_MAX_RANGE			UINT32_SUFFIX(0xFFFFFFFF)
+#define UINT32_MIN_RANGE			UINT32_SUFFIX(0x00000000)
+
+cassert(sizeof(int32) == 4 && sizeof(uint32) == 4);
+
+// 64 bits integer types
+#if COMPILER_TYPE == COMPILER_MSVC || COMPILER_TYPE == COMPILER_WATCOM || COMPILER_TYPE == COMPILER_BORLAND
+#	define INT64_SUFFIX(Value)		Value ## LL
+#	define UINT64_SUFFIX(Value)		Value ## ULL
+
+	typedef signed __int64			int64;
+	typedef unsigned __int64		uint64;
+#elif ARCH_FAMILY == ARCHITECTURE_64 || (COMPILER_TYPE == COMPILER_GNUC && defined(__LP64__))
+#	define INT64_SUFFIX(Value)		Value ## L
+#	define UINT64_SUFFIX(Value)		Value ## UL
+
+	typedef signed long				int64;
+	typedef unsigned long			uint64;
+#else
+#	define INT64_SUFFIX(Value)		Value ## LL
+#	define UINT64_SUFFIX(Value)		Value ## ULL
+
+	typedef signed long long		int64;
+	typedef unsigned long long		uint64;
+#endif
+
+#define INT64_MAX_RANGE				INT64_SUFFIX(0x7FFFFFFFFFFFFFFF)
+#define INT64_MIN_RANGE				INT64_SUFFIX(0x8000000000000000)
+#define UINT64_MAX_RANGE			UINT64_SUFFIX(0xFFFFFFFFFFFFFFFF)
+#define UINT64_MIN_RANGE			UINT64_SUFFIX(0x0000000000000000)
+
+cassert(sizeof(int64) == 8 && sizeof(uint64) == 8);
+
+// Generic pointer - integer types
+#if ARCH_FAMILY == ARCHITECTURE_32
+#	define INTEGER_SUFFIX(Value)	INT32_SUFFIX(Value)
+#	define UINTEGER_SUFFIX(Value)	UINT32_SUFFIX(Value)
+
+#   define INTEGER_MAX_RANGE		INT32_MAX_RANGE
+#   define INTEGER_MIN_RANGE		INT32_MIN_RANGE
+#   define UINTEGER_MAX_RANGE		UINT32_MAX_RANGE
+#   define UINTEGER_MIN_RANGE		UINT32_MIN_RANGE
+
+	typedef int32					integer;
+	typedef int32					integerptr;
+	typedef uint32					uinteger;
+	typedef uint32					uintegerptr;
+#elif ARCH_FAMILY == ARCHITECTURE_64
+#	define INTEGER_SUFFIX(Value)	INT64_SUFFIX(Value)
+#	define UINTEGER_SUFFIX(Value)	UINT64_SUFFIX(Value)
+
+#   define INTEGER_MAX_RANGE		INT64_MAX_RANGE
+#   define INTEGER_MIN_RANGE		INT64_MIN_RANGE
+#   define UINTEGER_MAX_RANGE		UINT64_MAX_RANGE
+#   define UINTEGER_MIN_RANGE		UINT64_MIN_RANGE
+
+	typedef int64					integer;
+	typedef int64					integerptr;
+	typedef uint64					uinteger;
+	typedef uint64					uintegerptr;
+#else
+#	error No integer type for this platform
+#endif
+
+cassert(sizeof(void *) == sizeof(integerptr) && sizeof(void *) == sizeof(uintegerptr));
+
+////////////////////////////////////////////////////////////
 // Define floating point type precision
 ////////////////////////////////////////////////////////////
+#include <float.h>
+
 #define SINGLE_PRECISION	0x00
 #define DOUBLE_PRECISION	0x01
 
@@ -44,102 +198,6 @@
 #		define PRECISION_TYPE SINGLE_PRECISION
 #	endif
 #endif
-
-////////////////////////////////////////////////////////////
-// Define portable fixed-size types
-////////////////////////////////////////////////////////////
-#include <limits.h>
-#include <float.h>
-
-// 8 bits integer types
-#if UCHAR_MAX == 0xFFU
-    typedef signed   char int8;
-    typedef unsigned char uint8;
-#else
-#	error No 8 bits integer type for this platform
-#endif
-
-cassert(sizeof(int8) == 1 && sizeof(uint8) == 1);
-
-// 16 bits integer types
-#if USHRT_MAX == 0xFFFFU
-    typedef signed   short int16;
-    typedef unsigned short uint16;
-#elif UINT_MAX == 0xFFFFU
-    typedef signed   int int16;
-    typedef unsigned int uint16;
-#elif ULONG_MAX == 0xFFFFU
-    typedef signed   long int16;
-    typedef unsigned long uint16;
-#else
-#	error No 16 bits integer type for this platform
-#endif
-
-cassert(sizeof(int16) == 2 && sizeof(uint16) == 2);
-
-// 32 bits integer types
-#ifdef __palmos__
-  typedef signed   long int32;
-  typedef unsigned long uint32;
-#else
-#	if USHRT_MAX == 0xFFFFFFFFUL
-		typedef signed   short int32;
-		typedef unsigned short uint32;
-#	elif UINT_MAX == 0xFFFFFFFFUL
-		typedef signed   int int32;
-		typedef unsigned int uint32;
-#	elif ULONG_MAX == 0xFFFFFFFFUL
-		typedef signed   long int32;
-		typedef unsigned long uint32;
-#	else
-#		error No 32 bits integer type for this platform
-#	endif
-#endif
-
-cassert(sizeof(int32) == 4 && sizeof(uint32) == 4);
-
-// 64 bits integer types
-#if COMPILER_TYPE == COMPILER_MSVC || COMPILER_TYPE == COMPILER_WATCOM || COMPILER_TYPE == COMPILER_BORLAND
-	typedef signed   __int64 int64;
-	typedef unsigned __int64 uint64;
-#elif defined(__LP64__) || defined(__powerpc64__) || defined(__sparc__)
-	typedef signed	 long int64;
-	typedef unsigned long uint64;
-#else
-	typedef signed	 long long int64;
-	typedef unsigned long long uint64;
-#endif
-
-cassert(sizeof(int64) == 8 && sizeof(uint64) == 8);
-
-// Generic pointer - integer types
-#if ARCH_FAMILY == ARCHITECTURE_32
-	typedef int32	integer;
-	typedef int32	integerptr;
-	typedef uint32	uinteger;
-	typedef uint32	uintegerptr;
-
-#   define INTEGER_MAX_RANGE    0x7FFFFFFFL
-#   define INTEGER_MIN_RANGE    0x80000000L
-#   define UINTEGER_MAX_RANGE   0xFFFFFFFFUL
-#   define UINTEGER_MIN_RANGE   0x00000000UL
-
-#elif ARCH_FAMILY == ARCHITECTURE_64
-	typedef int64	integer;
-	typedef int64	integerptr;
-	typedef uint64	uinteger;
-	typedef uint64	uintegerptr;
-
-#   define INTEGER_MAX_RANGE    0x7FFFFFFFFFFFFFFFLL
-#   define INTEGER_MIN_RANGE    0x8000000000000000LL
-#   define UINTEGER_MAX_RANGE   0xFFFFFFFFFFFFFFFFULL
-#   define UINTEGER_MIN_RANGE   0x0000000000000000ULL
-
-#else
-#	error No integer type for this platform
-#endif
-
-cassert(sizeof(void *) == sizeof(integerptr) && sizeof(void *) == sizeof(uintegerptr));
 
 // Floating point types
 typedef float	float32;
@@ -166,10 +224,10 @@ cassert(sizeof(float64) == 8);
 #	define bool		uint8
 #endif
 #ifndef false
-#	define false	0x00U
+#	define false	UINT8_SUFFIX(0x00)
 #endif
 #ifndef true
-#	define true		0x01U
+#	define true		UINT8_SUFFIX(0x01)
 #endif
 
 ////////////////////////////////////////////////////////////
@@ -210,23 +268,6 @@ cassert(sizeof(float64) == 8);
 #		define ContainerOf(Ptr, Type, Member) do { /* ... */ } while (0)
 #	endif
 #endif
-
-////////////////////////////////////////////////////////////
-// Generic bit evaluator macro
-////////////////////////////////////////////////////////////
-#define BitSetCount32Static(Value)		\
-	(((((Value - ((Value >> 1) & 0x55555555)) & 0x33333333) + \
-	(((Value - ((Value >> 1) & 0x55555555)) >> 2) & 0x33333333) + \
-	(((Value - ((Value >> 1) & 0x55555555)) & 0x33333333) + \
-	(((Value - ((Value >> 1) & 0x55555555)) >> 2) & 0x33333333) >> 4)) & \
-	0x0F0F0F0F) * 0x01010101) >> 24
-
-#define BitSetCount32(Value, Result)	\
-	do { \
-		Result = Value - ((Value >> 1) & 0x55555555); \
-		Result = (Result & 0x33333333) + ((Result >> 2) & 0x33333333); \
-		Result = (((Result + (Result >> 4)) & 0x0F0F0F0F) * 0x01010101) >> 24; \
-	} while (0)
 
 ////////////////////////////////////////////////////////////
 // Generic function parameter evaluator macro (avoid warning)

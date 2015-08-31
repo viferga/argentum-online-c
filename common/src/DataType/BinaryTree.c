@@ -34,14 +34,14 @@
 //				A
 //			   / \
 //		      B	  E		Diff = abs(LeftDepth - RightDepth)
-//			 / \		
+//			 / \
 //			C   F		Diff => 2
 //		   /   / \
 //		  D	  J   G
 //		 /         \
 //		L		    I
-//	   /		   / 
-//	  M			  K	  
+//	   /		   /
+//	  M			  K
 //	Since left is the larger side we will traverse left by
 //	Diff / 2 element(s). Hence the new balanced tree is:
 //						B
@@ -180,7 +180,7 @@ void BinaryTreeAdd(struct BinaryTree * Tree, struct BinaryTreeNode * Node, Compa
 		Tree->Size++;
 	}
 	else
-	{	
+	{
 		Tree->Root = Node;
 		Node->Left = NULL;
 		Node->Right = NULL;
@@ -374,13 +374,12 @@ void * BinaryTreeBigger(struct BinaryTree * Tree, uint32 Size, BinaryTreeSearch 
 	{
 		return NULL;
 	}
-	
+
 	Node	 = NULL;
 	Iterator = Tree->Root;
 
 	while (Iterator)
 	{
-		//if (GET_SIZE(Iterator->size)>= size)
 		if (CompareFunc(Iterator->Data, &Size) & OPERATOR_GREATER_EQUAL)
 		{
 			search_type Result = SearchFunc(Iterator->Data, Size);

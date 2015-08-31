@@ -1216,7 +1216,7 @@ static int decode_block(jpeg *j, short data[64], huffman *hdc, huffman *hac, int
 }
 
 // take a -128..127 value and clamp it and convert to 0..255
-stbi_inline static uint8 clamp(int x)
+stbi_inline static uint8 stb_clamp(int x)
 {
    // trick to use a single test to catch both cases
    if ((unsigned int) x > 255) {
@@ -1324,14 +1324,14 @@ static void idct_block(uint8 *out, int out_stride, short data[64], stbi_dequanti
       x3 += 65536 + (128<<17);
       // tried computing the shifts into temps, or'ing the temps to see
       // if any were out of range, but that was slower
-      o[0] = clamp((x0+t3) >> 17);
-      o[7] = clamp((x0-t3) >> 17);
-      o[1] = clamp((x1+t2) >> 17);
-      o[6] = clamp((x1-t2) >> 17);
-      o[2] = clamp((x2+t1) >> 17);
-      o[5] = clamp((x2-t1) >> 17);
-      o[3] = clamp((x3+t0) >> 17);
-      o[4] = clamp((x3-t0) >> 17);
+	  o[0] = stb_clamp((x0 + t3) >> 17);
+	  o[7] = stb_clamp((x0 - t3) >> 17);
+	  o[1] = stb_clamp((x1 + t2) >> 17);
+	  o[6] = stb_clamp((x1 - t2) >> 17);
+	  o[2] = stb_clamp((x2 + t1) >> 17);
+	  o[5] = stb_clamp((x2 - t1) >> 17);
+	  o[3] = stb_clamp((x3 + t0) >> 17);
+	  o[4] = stb_clamp((x3 - t0) >> 17);
    }
 }
 

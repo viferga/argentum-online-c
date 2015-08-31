@@ -81,8 +81,9 @@
 #define ENTITY_TYPE_LIGHT			0x03
 #define ENTITY_TYPE_PARTICLE		0x04
 #define ENTITY_TYPE_POINT			0x05
+#define ENTITY_TYPE_CAMERA			0x06
 
-#define ENTITY_TYPE_COUNT			0x06
+#define ENTITY_TYPE_COUNT			0x07
 #define ENTITY_TYPE_INVALID         UINTEGER_MAX_RANGE
 
 #define ENTITY_INDEX_INVALID		SET_HASH_INVALID
@@ -91,12 +92,12 @@
 // Macros
 ////////////////////////////////////////////////////////////
 
+// todo: - WORLD_BUILD_TYPE_IS is not working properly, solve it (implement comparison [equality] preprocessor module)
 #define EntityComponentMask(BuildType, DataType) \
 	PREPROCESSOR_IF(/*WORLD_BUILD_TYPE_IS(BuildType)*/ 1, | EntityFactoryComponentDataSet(DataType), PREPROCESSOR_EMPTY_SYMBOL)
 
 #define EntityComponentMaskDefine(...) \
 	COMPONENT_DATA_MASK_EMPTY PREPROCESSOR_FOR_EACH_TUPLE(EntityComponentMask, __VA_ARGS__)
-
 
 #define EntityComponentTypes(BuildType, DataType, Pointer) \
 	PREPROCESSOR_IF(/*WORLD_BUILD_TYPE_IS(BuildType)*/ 1, ArrayInit(DataType, Pointer), ArrayInit(DataType, NULL)),
@@ -104,7 +105,6 @@
 #define EntityComponentTypesDefine(...) \
 	PREPROCESSOR_ARGS_LAST_REMOVE(PREPROCESSOR_FOR_EACH_TUPLE(EntityComponentTypes, __VA_ARGS__))
 
-// todo: - WORLD_BUILD_TYPE_IS is not working properly, solve it (implement comparison [equality] preprocessor module)
 
 ////////////////////////////////////////////////////////////
 // Type definitions
@@ -135,7 +135,7 @@ struct EntityFactoryType
 	Set					EntityPool;								//< Container holding entity data
 	List				EntityFreeIds;							//< Container holding free ids
 	HashMap				ComponentMap;							//< Holds arrays of components (pool) sorted by data type
-	uinteger				ComponentDataMask;						//< Holds the mask of component data types
+	uinteger			ComponentDataMask;						//< Holds the mask of component data types
 	ComponentTypesImpl	ComponentTypes;							//< Pointer to derived component types
 };
 

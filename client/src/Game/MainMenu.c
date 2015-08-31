@@ -29,9 +29,9 @@
 //  Licensed under the Apache License, Version 2.0 (the "License");
 //  you may not use this file except in compliance with the License.
 //  You may obtain a copy of the License at
-//  
+//
 //      http://www.apache.org/licenses/LICENSE-2.0
-//  
+//
 //  Unless required by applicable law or agreed to in writing, software
 //  distributed under the License is distributed on an "AS IS" BASIS,
 //  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -44,6 +44,8 @@
 ////////////////////////////////////////////////////////////
 #include <Game/MainMenu.h>
 #include <Game/Chat.h>
+#include <Game/MainBars.h>
+#include <Game/Shortcuts.h>
 //#include <Game/InventoryMenu.h>
 
 #include <GUI/WindowManager.h>
@@ -58,9 +60,19 @@
 ////////////////////////////////////////////////////////////
 void MainMenuRegister()
 {
+	// todo: register properly the events
+
 	// Chat window
 	GuiEventHandlerAdd("ChatFormEnter_KeyReleased", (void*)&ChatFormEnter_KeyReleased);
-	GuiEventHandlerAdd("ChatInputSend_ButtonReleased", (void*)&ChatInputSend_ButtonReleased);
+	GuiEventHandlerAdd("ChatInputSend_ButtonReleased", (void*)&ChatInputSend_ButtonReleased);
+	// MainBars window	GuiEventHandlerAdd("HP_ButtonReleased", (void*)&HPDown_ButtonReleased);	// Shortcuts window	GuiEventHandlerAdd("SkillActivated_ButtonPressed", (void*)&ShortcutActivated_ButtonReleased);
+
+	/*
+	ChatRegister();
+	MainBarsRegister();
+	ShortcutsRegister();
+	*/
+	// InventoryRegister();
 }
 
 ////////////////////////////////////////////////////////////
@@ -69,6 +81,8 @@ void MainMenuRegister()
 void MainMenuInitialize()
 {
 	ChatInitialize();
+	MainBarsInitialize();
+	ShortcutsInitialize();
 	// InventoryInitialize();
 }
 
@@ -78,6 +92,8 @@ void MainMenuInitialize()
 void MainMenuOpen()
 {
 	ChatOpen();
+	MainBarsOpen();
+	ShortcutsOpen();
 	// InventoryOpen();
 
 	GuiLostFocusAll();
@@ -89,6 +105,8 @@ void MainMenuOpen()
 void MainMenuClose()
 {
 	ChatClose();
+	MainBarsClose();
+	ShortcutsClose();
 	// InventoryClose();
 }
 
@@ -106,4 +124,6 @@ void MainMenuUpdate(struct Event * Evt)
 void MainMenuRender()
 {
 	ChatRender();
+	MainBarsRender();
+	ShortcutsRender();
 }

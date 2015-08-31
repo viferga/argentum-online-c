@@ -32,16 +32,26 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-const struct ComponentPhysicsType ComponentPhysicsAttr = {
-	TypeInit(Generate, &EntityPhysicsGenerate),
-	TypeInit(Velocity, &EntityPhysicsVelocity)
-};
 
-const struct ComponentImplType ComponentPhysicsImpl = {
-	ExprInit(Base, TypeInit(Create, &EntityPhysicsCreate), TypeInit(Destroy, &EntityPhysicsDestroy)),
-	TypeInit(Type, COMPONENT_TYPE_PHYSICS),
-	UnionInit(Attributes, Physics, &ComponentPhysicsAttr)
-};
+
+////////////////////////////////////////////////////////////
+// Method prototypes
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+///	Set mass of the an entity
+////////////////////////////////////////////////////////////
+void EntityPhysicsMass(struct EntityType * Entity, float Mass);
+
+////////////////////////////////////////////////////////////
+/// Generate physics of the entity
+////////////////////////////////////////////////////////////
+void EntityPhysicsGenerate(struct EntityType * Entity, float ElapsedTime);
+
+////////////////////////////////////////////////////////////
+/// Set velocity of the entity
+////////////////////////////////////////////////////////////
+void EntityPhysicsVelocity(struct EntityType * Entity, struct Vector3f * Velocity);
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -52,19 +62,24 @@ const struct ComponentImplType ComponentPhysicsImpl = {
 ////////////////////////////////////////////////////////////
 struct EntityType * EntityPhysicsCreate(struct EntityType * Entity)
 {
-	struct ComponentType * Physics = EntityComponentPhysics(Entity);
-	struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(Physics);
+	if (Entity)
+	{
+		struct ComponentType * Physics = EntityComponentPhysics(Entity);
+		struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(Physics);
 
-	// Initialize physics data
-	Vector3fSetNull(&PhysicsData->Velocity);
+		// Initialize physics data
+		Vector3fSetNull(&PhysicsData->Velocity);
 
-	Vector3fSetNull(&PhysicsData->Acceleration);
+		Vector3fSetNull(&PhysicsData->Acceleration);
 
-	Vector3fSetNull(&PhysicsData->Force);
+		Vector3fSetNull(&PhysicsData->Force);
 
-	PhysicsData->Mass = 1.0f;
+		PhysicsData->Mass = 1.0f;
 
-	return Entity;
+		return Entity;
+	}
+
+	return NULL;
 }
 
 ////////////////////////////////////////////////////////////
@@ -72,7 +87,65 @@ struct EntityType * EntityPhysicsCreate(struct EntityType * Entity)
 ////////////////////////////////////////////////////////////
 void EntityPhysicsDestroy(struct EntityType * Entity)
 {
+	if (Entity)
+	{
+		struct ComponentType * Physics = EntityComponentPhysics(Entity);
+		struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(Physics);
 
+		// ..
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Return the entity physics implementation attributes
+////////////////////////////////////////////////////////////
+const struct ComponentPhysicsType * EntityComponentPhysicsAttr()
+{
+	static const struct ComponentPhysicsType ComponentPhysicsAttr = {
+		TypeInit(Mass, &EntityPhysicsMass),
+		TypeInit(Generate, &EntityPhysicsGenerate),
+		TypeInit(Velocity, &EntityPhysicsVelocity)
+	};
+
+	return (const struct ComponentPhysicsType *)&ComponentPhysicsAttr;
+}
+
+////////////////////////////////////////////////////////////
+/// Return the entity physics implementation
+////////////////////////////////////////////////////////////
+const struct ComponentImplType * EntityComponentPhysicsImpl()
+{
+	static const struct ComponentImplType EntityComponentPhysicsTypeImpl = {
+		ExprInit(Base, TypeInit(Create, &EntityPhysicsCreate), TypeInit(Destroy, &EntityPhysicsDestroy)),
+		TypeInit(Type, COMPONENT_TYPE_PHYSICS),
+		UnionInit(Attributes, Physics, &EntityComponentPhysicsAttr)
+	};
+
+	return &EntityComponentPhysicsTypeImpl;
+}
+
+////////////////////////////////////////////////////////////
+///	Set mass of the an entity
+////////////////////////////////////////////////////////////
+void EntityPhysicsMass(struct EntityType * Entity, float Mass)
+{
+	if (Entity)
+	{
+		// Create physics component data reference
+		struct ComponentType * Physics = EntityComponentPhysics(Entity);
+		struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(Physics);
+
+		if (Mass < 0.0f)
+		{
+			// Set defaut physics values
+			PhysicsData->Mass = ENTITY_PHYSICS_MASS_DEFAULT;
+		}
+		else
+		{
+			// Set physics values
+			PhysicsData->Mass = Mass;
+		}
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -80,10 +153,13 @@ void EntityPhysicsDestroy(struct EntityType * Entity)
 ////////////////////////////////////////////////////////////
 void EntityPhysicsGenerate(struct EntityType * Entity, float ElapsedTime)
 {
-	struct ComponentType * Physics = EntityComponentPhysics(Entity);
-	struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(Physics);
+	if (Entity)
+	{
+		struct ComponentType * Physics = EntityComponentPhysics(Entity);
+		struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(Physics);
 
-	// ..
+		// ..
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -91,8 +167,11 @@ void EntityPhysicsGenerate(struct EntityType * Entity, float ElapsedTime)
 ////////////////////////////////////////////////////////////
 void EntityPhysicsVelocity(struct EntityType * Entity, struct Vector3f * Velocity)
 {
-	struct ComponentType * Physics = EntityComponentPhysics(Entity);
-	struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(Physics);
+	if (Entity)
+	{
+		struct ComponentType * Physics = EntityComponentPhysics(Entity);
+		struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(Physics);
 
-	Vector3fCopy(&PhysicsData->Velocity, Velocity);
+		Vector3fCopy(&PhysicsData->Velocity, Velocity);
+	}
 }

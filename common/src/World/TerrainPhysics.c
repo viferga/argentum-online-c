@@ -29,13 +29,18 @@
 #include <World/Terrain.h>
 
 ////////////////////////////////////////////////////////////
-// Member data
+// Method prototypes
 ////////////////////////////////////////////////////////////
-const struct ComponentImplType ComponentTerrainPhysicsImpl = {
-	ExprInit(Base, TypeInit(Create, &TerrainPhysicsCreate), TypeInit(Destroy, &TerrainPhysicsDestroy)),
-	TypeInit(Type, COMPONENT_TYPE_PHYSICS),
-	UnionInit(Attributes, Physics, &ComponentPhysicsAttr)
-};
+
+////////////////////////////////////////////////////////////
+/// Create a physics component of a terrain
+////////////////////////////////////////////////////////////
+struct EntityType * TerrainPhysicsCreate(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Destroy a terrain physics component
+////////////////////////////////////////////////////////////
+void TerrainPhysicsDestroy(struct EntityType * Entity);
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -67,6 +72,20 @@ void TerrainFactoryDestroyPhysics()
 }
 
 ////////////////////////////////////////////////////////////
+/// Return the terrain physics implementation
+////////////////////////////////////////////////////////////
+const struct ComponentImplType * TerrainComponentPhysicsImpl()
+{
+	static const struct ComponentImplType TerrainComponentPhysicsTypeImpl = {
+		ExprInit(Base, TypeInit(Create, &TerrainPhysicsCreate), TypeInit(Destroy, &TerrainPhysicsDestroy)),
+		TypeInit(Type, COMPONENT_TYPE_PHYSICS),
+		UnionInit(Attributes, Physics, &EntityComponentPhysicsAttr)
+	};
+
+	return &TerrainComponentPhysicsTypeImpl;
+}
+
+////////////////////////////////////////////////////////////
 /// Create a physics component of a terrain
 ////////////////////////////////////////////////////////////
 struct EntityType * TerrainPhysicsCreate(struct EntityType * Entity)
@@ -75,38 +94,10 @@ struct EntityType * TerrainPhysicsCreate(struct EntityType * Entity)
 	{
 		// Create physics component data reference
 		struct ComponentType * Physics = EntityComponentPhysics(Entity);
-		struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(Physics);
+		struct ComponentPhysicsType * PhysicsType = ComponentTypePhysics(Physics);
 
-		// Set default physics values
-		PhysicsData->Mass = TERRAIN_PHYSICS_MASS_DEFAULT;
-
-		return Entity;
-	}
-
-	return NULL;
-}
-
-////////////////////////////////////////////////////////////
-/// Initialize terrain physics properties
-////////////////////////////////////////////////////////////
-struct EntityType * TerrainPhysicsInitialize(struct EntityType * Entity, float Mass)
-{
-	if (Entity)
-	{
-		// Create physics component data reference
-		struct ComponentType * Physics = EntityComponentPhysics(Entity);
-		struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(Physics);
-
-		if (Mass <= 0.0f)
-		{
-			// Set default physics values
-			PhysicsData->Mass = TERRAIN_PHYSICS_MASS_DEFAULT;
-		}
-		else
-		{
-			// Set physics values
-			PhysicsData->Mass = Mass;
-		}
+		// Set defaut physics values
+		PhysicsType->Mass(Entity, TERRAIN_PHYSICS_MASS_DEFAULT);
 
 		return Entity;
 	}

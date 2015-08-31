@@ -137,6 +137,8 @@ void Vector3fMultiply(struct Vector3f * Vector, float Scale);
 
 void Vector3fMultiplyEx(struct Vector3f * Dest, struct Vector3f * Source, float Scale);
 
+void Vector3fMultiplyVectorEx(struct Vector3f * Dest, struct Vector3f * Source, struct Vector3f * Scale);
+
 void Vector3fDivide(struct Vector3f * Vector, float Scale);
 
 void Vector3fOpposite(struct Vector3f * Dest, struct Vector3f * Src);

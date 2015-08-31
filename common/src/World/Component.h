@@ -64,7 +64,6 @@ struct ComponentType
 ////////////////////////////////////////////////////////////
 /// Obtains the base component data
 ////////////////////////////////////////////////////////////
-//#define ComponentDataImplBase(Component, DataType) ((DataType *)((Component)->DataImpl.Attributes))
 #define ComponentDataImplBase(Component, DataType) ((DataType *)(ComponentGetAttributes(Component)))
 
 ////////////////////////////////////////////////////////////
@@ -81,17 +80,36 @@ struct ComponentType
 ////////////////////////////////////////////////////////////
 /// Declare easy access for component type implementations
 ////////////////////////////////////////////////////////////
-#define ComponentTypeImplDecl(Component, Name)		((ComponentTypeDecl(Name) *)((Component)->TypeImpl->Attributes.Name))
+#define ComponentTypeImplDecl(Component, Name)			((ComponentTypeDecl(Name) *)((Component)->TypeImpl->Attributes.Name()))
 
-#	define ComponentTypeBase(Component)				ComponentTypeImplDecl(Component, Base)
-#	define ComponentTypeTransform(Component)		ComponentTypeImplDecl(Component, Transform)
-#	define ComponentTypeCollision(Component)		ComponentTypeImplDecl(Component, Collision)
-#	define ComponentTypeAnimation(Component)		ComponentTypeImplDecl(Component, Animation)
-#	define ComponentTypePhysics(Component)			ComponentTypeImplDecl(Component, Physics)
-#	define ComponentTypeRender(Component)			ComponentTypeImplDecl(Component, Render)
-#	define ComponentTypeOcclusion(Component)		ComponentTypeImplDecl(Component, Occlusion)
+#define ComponentTypeBase(Component)					ComponentTypeImplDecl(Component, Base)
+#define ComponentTypeTransform(Component)				ComponentTypeImplDecl(Component, Transform)
+#define ComponentTypeCollision(Component)				ComponentTypeImplDecl(Component, Collision)
+#define ComponentTypeAnimation(Component)				ComponentTypeImplDecl(Component, Animation)
+#define ComponentTypePhysics(Component)					ComponentTypeImplDecl(Component, Physics)
+#define ComponentTypeRender(Component)					ComponentTypeImplDecl(Component, Render)
+#define ComponentTypeOcclusion(Component)				ComponentTypeImplDecl(Component, Occlusion)
+#define ComponentTypeSound(Component)					ComponentTypeImplDecl(Component, Sound)
 
-#   define ComponentTypeDerived(Component, Type)    ((Type *)((Component)->TypeImpl->Attributes.Derived))
+#define ComponentTypeDerived(Component, Type)			((Type *)((Component)->TypeImpl->Attributes.Derived()))
+
+////////////////////////////////////////////////////////////
+/// Declare easy access for collision type implementations
+////////////////////////////////////////////////////////////
+#define ComponentTypeCollisionDecl(Name)                struct ComponentCollision ## Name ## Type
+
+#define ComponentTypeCollisionImplDecl(Component, Name)	((ComponentTypeCollisionDecl(Name) *)((Component)->TypeImpl->Attributes.Collision()->TypeImpl.Name))
+
+#define ComponentTypeCollisionBox(Component)			ComponentTypeCollisionImplDecl(Component, Box)
+#define ComponentTypeCollisionSphere(Component)			ComponentTypeCollisionImplDecl(Component, Sphere)
+#define ComponentTypeCollisionFrustum(Component)		ComponentTypeCollisionImplDecl(Component, Frustum)
+
+#define ComponentTypeCollisionDerived(Component, Type)	((Type *)((Component)->TypeImpl->Attributes.Collision()->TypeImpl.Derived))
+
+////////////////////////////////////////////////////////////
+/// Declare easy access for render type implementations
+////////////////////////////////////////////////////////////
+#define ComponentTypeRenderDerived(Component, Type)     ((Type *)((Component)->TypeImpl->Attributes.Render()->TypeImpl))
 
 ////////////////////////////////////////////////////////////
 /// Declare easy access for component data interfaces
@@ -155,14 +173,16 @@ struct ComponentType
 
 #define ComponentDataDecl(Component, Name)			    ComponentDataImplBase(Component, ComponentDataTypeDecl(Name))
 
-#	define ComponentDataBase(Component, Derived)    	(Derived *)ComponentGetDataImpl(Component)
-#	define ComponentDataTransform(Component)		    ComponentDataDecl(Component, Transform)
-#	define ComponentDataCollision(Component, Derived)	(Derived *)ComponentGetDataImpl(Component)
-#	define ComponentDataAnimation(Component)		    ComponentDataDecl(Component, Animation)
-#	define ComponentDataPhysics(Component)			    ComponentDataDecl(Component, Physics)
-#	define ComponentDataRender(Component, Derived)	    (Derived *)ComponentGetDataImpl(Component)
-#   define ComponentDataOcclusion(Component, Derived)   (Derived *)ComponentGetDataImpl(Component)
-#	define ComponentDataSound(Component)			    ComponentDataDecl(Component, Sound)
+#	define ComponentDataBase(Component)					ComponentDataDecl(Component, Base)
+#	define ComponentDataTransform(Component)			ComponentDataDecl(Component, Transform)
+#	define ComponentDataCollision(Component)			ComponentDataDecl(Component, Collision)
+#	define ComponentDataAnimation(Component)			ComponentDataDecl(Component, Animation)
+#	define ComponentDataPhysics(Component)				ComponentDataDecl(Component, Physics)
+#	define ComponentDataRender(Component)				ComponentDataDecl(Component, Render)
+#   define ComponentDataOcclusion(Component)			ComponentDataDecl(Component, Occlusion)
+#	define ComponentDataSound(Component)				ComponentDataDecl(Component, Sound)
+
+#	define ComponentDataDerived(Component, Derived)		(Derived *)ComponentGetDataImpl(Component)
 
 ////////////////////////////////////////////////////////////
 /// Declare easy access for component data implementations
@@ -175,13 +195,18 @@ struct ComponentType
                                                         ComponentDerivedDataTypeDecl(Name, Derived) \
                                                     )
 
-#	define ComponentDataCollisionBox(Component)		    ComponentDataImplDecl(Component, Collision, Box)
-#	define ComponentDataCollisionSphere(Component)	    ComponentDataImplDecl(Component, Collision, Sphere)
-#	define ComponentDataCollisionFrustum(Component)	    ComponentDataImplDecl(Component, Collision, Frustum)
+#define ComponentDataCollisionBox(Component)		    ComponentDataImplDecl(Component, Collision, Box)
+#define ComponentDataCollisionSphere(Component)			ComponentDataImplDecl(Component, Collision, Sphere)
+#define ComponentDataCollisionFrustum(Component)	    ComponentDataImplDecl(Component, Collision, Frustum)
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Definition of interface base (null type implementation)
+////////////////////////////////////////////////////////////
+const struct ComponentImplType * EntityComponentBaseImpl();
 
 ////////////////////////////////////////////////////////////
 /// Create a component (optional with a given type impl)

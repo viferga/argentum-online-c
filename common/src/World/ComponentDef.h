@@ -38,13 +38,14 @@
 
 #include <World/Build.h>
 
-#include <Preprocessor/Concatenation.h>
+#include <Preprocessor/If.h>
+#include <Preprocessor/For.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
 #define COMPONENT_DATA_LENGTH_DEFAULT				0x00
-#define COMPONENT_DATA_MASK_EMPTY				   UINTEGER_MIN_RANGE
+#define COMPONENT_DATA_MASK_EMPTY					UINTEGER_MIN_RANGE
 
 #define COMPONENT_DATA_BASE							0x00
 #define COMPONENT_DATA_TRANSFORM					0x01
@@ -91,10 +92,8 @@ static struct ComponentTagType						//< Map between component type and its tag
 
 typedef struct ComponentTypesImplElement
 {
-	const struct ComponentImplType *	Impl;		//< Component type implementation
+	const struct ComponentImplType * (*Impl)();		//< Component type implementation
 } ComponentTypesImpl[COMPONENT_DATA_SIZE];
-
-static ComponentTypesImpl ComponentTypesDefault;	//< Table of component types by default
 
 #define COMPONENT_ID_INVALID	0xFFFFFFFF			//< Component invalid id for holding free ids in the table
 
@@ -158,6 +157,7 @@ struct ComponentTransformData
 struct ComponentCollisionData
 {
 	uint8						Impl[1];
+	// todo: implement a callback for oncollide passing the list of entities ?
 };
 
 struct ComponentCollisionBoxData
@@ -186,7 +186,7 @@ struct ComponentPhysicsData
 	struct Vector3f				Acceleration;
 	struct Vector3f				Force;
 	float						Mass;
-	uint8						Impl[1];
+	// uint8					Impl[1]; // Still not allowed
 };
 
 struct ComponentRenderData
@@ -204,6 +204,7 @@ struct ComponentSoundData
 	uinteger					Index;
 	bool						Loop;
 	struct Vector3f				Origin;
+	char						Path[0xFF];
 };
 
 union ComponentAttributesData
@@ -263,19 +264,59 @@ struct ComponentTransformType
 	void (*Matrix)(struct EntityType * Entity, struct Matrix4f * WorldMatrix);
 };
 
+struct ComponentCollisionBoxType
+{
+	//< Set the data of a bounding box
+	void (*SetBounds)(struct EntityType * Entity, struct Vector3f * Min, struct Vector3f * Max);
+
+	//< Set the data of a bounding box by its center and radius
+	void (*SetRadius)(struct EntityType * Entity, struct Vector3f * Center, float Radius);
+
+	//< Create a bounding box from a list of vertices
+	void (*Generate)(struct EntityType * Entity, struct Vector3f * VertList, uinteger Size);
+};
+
+struct ComponentCollisionSphereType
+{
+	//< Set the data of a bounding sphere
+	void (*SetBounds)(struct EntityType * Entity, struct Vector3f * Center, float Radius);
+
+	//< Set the radius of a bounding sphere
+	void (*SetRadius)(struct EntityType * Entity, float Radius);
+
+	//< Set the center of a bounding sphere
+	void (*SetCenter)(struct EntityType * Entity, struct Vector3f * Center);
+};
+
+struct ComponentCollisionFrustumType
+{
+	//< Update frustum using a view projection matrix
+	void (*Update)(struct EntityType * Entity, struct Matrix4f * ViewProj, float Depth);
+
+	//< Update frustum using a view projection matrix extended
+	void (*UpdateProjection)(struct EntityType * Entity, struct Matrix4f * View, struct Matrix4f * Proj, struct Matrix4f * ViewProj, float Depth);
+};
+
 struct ComponentCollisionType
 {
-	//< Update collision data of an entity
-	void (*Update)(struct EntityType * Entity, float ElapsedTime);
-
 	//< Check if collides with another component
 	bool (*Collide)(struct ComponentType * Collider, struct ComponentType * Target);
 
-	struct ComponentCollisionVisitorType
+	//< Double dispatch for holding methods over primitives
+	struct ComponentCollisionDoubleDispatchType
 	{
-		//< Check if collides with another component
+		//< Check if collides with another component (double dispatch pattern)
 		bool (*Collide[COMPONENT_TYPE_COLLISION_IMPL_SIZE])(struct ComponentType * Collider, struct ComponentCollisionData * Target);
-	} Impl;
+	} DispatchImpl;
+
+	//< Type implementation (primitives and derived tables)
+	union ComponentCollisionTypeImpl
+	{
+		const struct ComponentCollisionBoxType *		Box;
+		const struct ComponentCollisionSphereType *		Sphere;
+		const struct ComponentCollisionFrustumType *	Frustum;
+		const void *									Derived;
+	} TypeImpl;
 };
 
 struct ComponentAnimationType
@@ -286,6 +327,9 @@ struct ComponentAnimationType
 
 struct ComponentPhysicsType
 {
+	//< Set mass of the an entity
+	void (*Mass)(struct EntityType * Entity, float Mass);
+
 	//< Simulate physics of an entity
 	void (*Generate)(struct EntityType * Entity, float ElapsedTime);
 
@@ -297,6 +341,9 @@ struct ComponentRenderType
 {
 	//< Draw an entity
 	void (*Draw)(struct EntityType * Entity);
+
+	//< Derived type implementation
+	const void * TypeImpl;
 };
 
 struct ComponentOcclusionType
@@ -319,21 +366,24 @@ struct ComponentSoundType
 	//< Set a new stream sound to the component
 	void (*Stream)(struct EntityType * Entity, uinteger Index);
 
+	//< Set loop property of sound component
+	void (*Loop)(struct EntityType * Entity, bool Loop);
+
 	//< Set origin of sound component
 	void (*Origin)(struct EntityType * Entity, struct Vector3f * Position);
 };
 
 union ComponentAttributesType
 {
-    void *                              Derived;    //< Custom type implementation for extending the component virtual table
-	struct ComponentBaseType *			Base;		//< Pointer to parent component type (in case of base type only)
-	struct ComponentTransformType *		Transform;	//< Transform component type
-	struct ComponentCollisionType *		Collision;	//< Collision component type
-	struct ComponentAnimationType *		Animation;	//< Animation component type
-	struct ComponentPhysicsType *		Physics;	//< Physics component type
-	struct ComponentRenderType *		Render;		//< Render component type
-	struct ComponentOcclusionType *		Occlusion;	//< Occlusion component type
-	struct ComponentSoundType *			Sound;		//< Sound component type
+    const void *							(*Derived)();	//< Custom type implementation for extending the component virtual table
+	const struct ComponentBaseType *		(*Base)();		//< Pointer to parent component type (in case of base type only)
+	const struct ComponentTransformType *	(*Transform)();	//< Transform component type
+	const struct ComponentCollisionType *	(*Collision)();	//< Collision component type
+	const struct ComponentAnimationType *	(*Animation)();	//< Animation component type
+	const struct ComponentPhysicsType *		(*Physics)();	//< Physics component type
+	const struct ComponentRenderType *		(*Render)();	//< Render component type
+	const struct ComponentOcclusionType *	(*Occlusion)();	//< Occlusion component type
+	const struct ComponentSoundType *		(*Sound)();		//< Sound component type
 };
 
 ////////////////////////////////////////////////////////////

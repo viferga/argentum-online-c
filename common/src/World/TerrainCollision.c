@@ -29,9 +29,28 @@
 #include <World/Terrain.h>
 
 ////////////////////////////////////////////////////////////
+// Method prototypes
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Create a collision component of a terrain
+////////////////////////////////////////////////////////////
+struct EntityType * TerrainCollisionCreate(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Initialize terrain collision properties
+////////////////////////////////////////////////////////////
+struct EntityType * TerrainCollisionInitialize(struct EntityType * Entity /*, ... */);
+
+////////////////////////////////////////////////////////////
+/// Destroy a terrain collision component
+////////////////////////////////////////////////////////////
+void TerrainCollisionDestroy(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-const struct ComponentTerrainCollisionType ComponentTerrainCollisionAttr = {
+const struct TerrainComponentCollisionType TerrainComponentCollisionAttr = {
 
     // ...
 
@@ -39,10 +58,10 @@ const struct ComponentTerrainCollisionType ComponentTerrainCollisionAttr = {
 	
 };
 
-const struct ComponentImplType ComponentTerrainCollisionImpl = {
+const struct ComponentImplType TerrainComponentCollisionTypeImpl = {
 	ExprInit(Base, TypeInit(Create, &TerrainCollisionCreate), TypeInit(Destroy, &TerrainCollisionDestroy)),
 	TypeInit(Type, COMPONENT_TYPE_COLLISION),
-	UnionInit(Attributes, Derived, (void *)(&ComponentTerrainCollisionAttr))
+	UnionInit(Attributes, Derived, (void *)(&TerrainComponentCollisionAttr))
 };
 
 ////////////////////////////////////////////////////////////
@@ -75,6 +94,14 @@ void TerrainFactoryDestroyCollision()
 }
 
 ////////////////////////////////////////////////////////////
+/// Return the terrain collision implementation
+////////////////////////////////////////////////////////////
+const struct ComponentImplType * TerrainComponentCollisionImpl()
+{
+	return &TerrainComponentCollisionTypeImpl;
+}
+
+////////////////////////////////////////////////////////////
 /// Create a collision component of a terrain
 ////////////////////////////////////////////////////////////
 struct EntityType * TerrainCollisionCreate(struct EntityType * Entity)
@@ -87,7 +114,7 @@ struct EntityType * TerrainCollisionCreate(struct EntityType * Entity)
 
 		// Create collision component data reference
         struct ComponentType * Collision = EntityComponentCollision(Entity);
-        struct TerrainComponentCollisionData * CollisionData = ComponentDataCollision(Collision, struct TerrainComponentCollisionData);
+		struct TerrainComponentCollisionData * CollisionData = ComponentDataDerived(Collision, struct TerrainComponentCollisionData);
 
 
         // ...
@@ -112,7 +139,7 @@ struct EntityType * TerrainCollisionInitialize(struct EntityType * Entity /*, ..
 
         // Create collision component data reference
         struct ComponentType * Collision = EntityComponentCollision(Entity);
-        struct ComponentTerrainCollisionData * CollisionData = ComponentDataCollision(Collision, struct ComponentTerrainCollisionData);
+		struct TerrainComponentCollisionData * CollisionData = ComponentDataDerived(Collision, struct TerrainComponentCollisionData);
 
 
 		// ...

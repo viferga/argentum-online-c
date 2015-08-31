@@ -34,41 +34,36 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define TERRAIN_PATCH_LEVEL_INVALID  UINTEGER_MAX_RANGE
-#define TERRAIN_NODES_SIZE_INVALID   UINTEGER_MAX_RANGE
+#define TERRAIN_BASE_PATCH_LEVEL_INVALID		UINTEGER_MAX_RANGE
+#define TERRAIN_BASE_NODES_SIZE_INVALID			UINTEGER_MAX_RANGE
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct ComponentTerrainBaseType
-{
-    // ... implement our custom base type, implicit on base attributes
-
-	void * TODO;
-};
-
-extern const struct ComponentImplType ComponentTerrainBaseImpl;
-
-struct TerrainPatchBaseData
-{
-	uinteger						Level;					//< Patch mip level
-	float							ViewPointDistance;		//< Perpendicular distance to viewpoint
-};
-
 struct TerrainComponentBaseData
 {
-    uinteger                        Index;                  //< Index of the current terrain
+	uinteger                        Index;                  //< Index of the current terrain
 	uint8 *							HeightMap;				//< Height map data
 	uinteger						HeightMapSize;			//< Height map size (2 ^ n)
-	uinteger						PatchSize;				//< Patch size (2 ^ p)
 	uinteger						HeightMapTile;			//< Tiles in xy height map
-	uinteger						PatchTile;				//< Patches per heightmap side
-	uinteger						Levels;					//< Number of levels in a patch
 	struct Vector3f					Scale;					//< Scale vector
-	float							ErrorMetric;			//< Patch screen error
-	struct TerrainPatchBaseData *	Patches;				//< Patches of terrain
-	integer *						Quadtree;				//< Implicit quadtree
-    uint8 *                         Data;                   //< Memory block for terrain base
+	uinteger						PatchSize;				//< Patch size (2 ^ p)
+	uinteger						PatchTile;				//< Patches per heightmap side
+};
+
+struct TerrainComponentBaseType
+{
+	//< Initialize base terrain properties	
+	struct EntityType * (*Initialize)(struct EntityType * Entity, struct Vector3f * Scale/*,  ... */);
+
+	//< Calculate quadtree nodes for a given patch size
+	uinteger (*PatchNodes)(struct TerrainComponentBaseData * TerrainBase, uinteger Size);
+	
+	//< Return number of quadtree nodes for the heightmap
+	uinteger (*HeightMapNodesSize)(struct TerrainComponentBaseData * TerrainBase);
+	
+	//< Return number of quadtree nodes for the terrain
+	uinteger (*NodesSize)(struct TerrainComponentBaseData * TerrainBase);
 };
 
 ////////////////////////////////////////////////////////////
@@ -86,18 +81,13 @@ bool TerrainFactoryInitializeBase();
 void TerrainFactoryDestroyBase();
 
 ////////////////////////////////////////////////////////////
-/// Create a base component of a terrain
+/// Return the terrain base implementation attributes
 ////////////////////////////////////////////////////////////
-struct EntityType * TerrainBaseCreate(struct EntityType * Entity);
+const void * TerrainComponentBaseAttr();
 
 ////////////////////////////////////////////////////////////
-/// Initialize base terrain properties
+/// Return the terrain base implementation
 ////////////////////////////////////////////////////////////
-struct EntityType * TerrainBaseInitialize(struct EntityType * Entity, struct Vector3f * Scale/*,  ... */);
-
-////////////////////////////////////////////////////////////
-/// Destroy a terrain base component
-////////////////////////////////////////////////////////////
-void TerrainBaseDestroy(struct EntityType * Entity);
+const struct ComponentImplType * TerrainComponentBaseImpl();
 
 #endif // WORLD_TERRAIN_BASE_H

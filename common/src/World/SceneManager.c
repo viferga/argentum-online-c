@@ -87,7 +87,7 @@ struct SceneType Scene; // I will improve it, I promise
 ////////////////////////////////////////////////////////////
 /// Create a scene in the manager from given index
 ////////////////////////////////////////////////////////////
-bool SceneManagerCreate(uint32 Index)
+bool SceneManagerCreate(uinteger Index)
 {
 	return SceneLoad(&Scene, Index);
 }
@@ -95,7 +95,7 @@ bool SceneManagerCreate(uint32 Index)
 ////////////////////////////////////////////////////////////
 /// Get a scene from the manager by given index
 ////////////////////////////////////////////////////////////
-struct SceneType * SceneManagerGet(uint32 Index)
+struct SceneType * SceneManagerGet(uinteger Index)
 {
 	return &Scene;
 }
@@ -103,7 +103,7 @@ struct SceneType * SceneManagerGet(uint32 Index)
 ////////////////////////////////////////////////////////////
 /// Destroy a scene from the manager
 ////////////////////////////////////////////////////////////
-void SceneManagerDestroy(uint32 Index)
+void SceneManagerDestroy(uinteger Index)
 {
 	SceneDestroy(&Scene);
 }

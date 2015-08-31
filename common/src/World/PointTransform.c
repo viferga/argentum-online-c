@@ -29,13 +29,18 @@
 #include <World/Point.h>
 
 ////////////////////////////////////////////////////////////
-// Member data
+// Method prototypes
 ////////////////////////////////////////////////////////////
-const struct ComponentImplType ComponentPointTransformImpl = {
-	ExprInit(Base, TypeInit(Create, &PointTransformCreate), TypeInit(Destroy, &PointTransformDestroy)),
-	TypeInit(Type, COMPONENT_TYPE_TRANSFORM),
-	UnionInit(Attributes, Transform, &ComponentTransformAttr)
-};
+
+////////////////////////////////////////////////////////////
+/// Create a transform component of a point
+////////////////////////////////////////////////////////////
+struct EntityType * PointTransformCreate(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Destroy a point transform component
+////////////////////////////////////////////////////////////
+void PointTransformDestroy(struct EntityType * Entity);
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -64,6 +69,20 @@ void PointFactoryDestroyTransform()
 {
 	// Destroy transform components
 	EntityFactoryDestroyComponents(PointFactoryGet(), COMPONENT_DATA_TRANSFORM);
+}
+
+////////////////////////////////////////////////////////////
+/// Return the point transform implementation
+////////////////////////////////////////////////////////////
+const struct ComponentImplType * PointComponentTransformImpl()
+{
+	static const struct ComponentImplType PointComponentTransformTypeImpl = {
+		ExprInit(Base, TypeInit(Create, &PointTransformCreate), TypeInit(Destroy, &PointTransformDestroy)),
+		TypeInit(Type, COMPONENT_TYPE_TRANSFORM),
+		UnionInit(Attributes, Transform, &EntityComponentTransformAttr)
+	};
+
+	return &PointComponentTransformTypeImpl;
 }
 
 ////////////////////////////////////////////////////////////

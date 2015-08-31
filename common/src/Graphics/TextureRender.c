@@ -139,3 +139,62 @@ void TextureRenderGrhPtr(struct GrhData * Grh, int32 X, int32 Y)
 	// Render
 	// TextureRender(Grh->FileNumber, X, Y, &RectData, &ColorDefault);
 }
+
+////////////////////////////////////////////////////////////
+/// Render a circle
+/// it starts filling the circle from StartTheta degrees to Alpha (max 360)
+/// @param Smothness : Number of segments
+////////////////////////////////////////////////////////////
+void TextureRenderGrhRound(int32 GrhID, int32 CX, int32 CY, int32 Radio, uinteger Smoothness, float StartTheta, float Alpha, struct Color4ub * Color)
+{
+	struct GrhData * GrhPtr = IndexGetGrh(GrhID);
+	struct Rect GrhRect = { GrhPtr->sX, GrhPtr->sY,
+		GrhPtr->sX + GrhPtr->PixelWidth,
+		GrhPtr->sY + GrhPtr->PixelHeight };
+
+	if (TextureLoad(GrhID, NULL, false, &GrhRect))
+	{
+		struct Texture * Tex = TextureGetData(GrhID);
+		float AlphaRad, Theta, StartRad;
+		uinteger i;
+		float x, y;
+
+		glColor4ub(Color->r, Color->g, Color->b, Color->a);
+
+		TextureBind(Tex, GL_TEXTURE_2D);
+
+		glEnable(GL_TEXTURE_2D);
+
+		glBegin(GL_TRIANGLE_FAN);
+
+		glTexCoord2f(0.5f, 0.5f);
+
+		// Center vertex 
+		glVertex2i(CX, CY);
+
+		// Get the current angle  i / Smoothness
+		StartRad = StartTheta * 3.1415926f / 180;
+
+		AlphaRad = Alpha * 3.1415926f / 180;
+
+		for (i = 0; i <= Smoothness; i++)
+		{
+			// Get the current angle 
+			Theta = StartRad + (AlphaRad * i / Smoothness);
+
+			// Calculate the x component 
+			x = (float)(Radio * cos(Theta));
+
+			// Calculate the y component 
+			y = (float)(-Radio * sin(Theta));
+
+			glTexCoord2f(0.5f + ((GLfloat)(cos(Theta)) / 2.0f), 0.5f + ((GLfloat)(-sin(Theta)) / 2.0f));
+
+			// Output vertex
+			glVertex2f(x + (float)CX, y + (float)CY);
+
+		}
+
+		glEnd();
+	}
+}

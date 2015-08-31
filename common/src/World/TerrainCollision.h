@@ -43,17 +43,15 @@
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct ComponentTerrainCollisionType
+struct TerrainComponentCollisionData
 {
-    // ...
-
 	void * TODO;
 };
 
-extern const struct ComponentImplType ComponentTerrainCollisionImpl;
-
-struct TerrainComponentCollisionData
+struct TerrainComponentCollisionType
 {
+    // ...
+
 	void * TODO;
 };
 
@@ -72,18 +70,8 @@ bool TerrainFactoryInitializeCollision();
 void TerrainFactoryDestroyCollision();
 
 ////////////////////////////////////////////////////////////
-/// Create a collision component of a terrain
+/// Return the terrain collision implementation
 ////////////////////////////////////////////////////////////
-struct EntityType * TerrainCollisionCreate(struct EntityType * Entity);
-
-////////////////////////////////////////////////////////////
-/// Initialize terrain collision properties
-////////////////////////////////////////////////////////////
-struct EntityType * TerrainCollisionInitialize(struct EntityType * Entity /*, ... */);
-
-////////////////////////////////////////////////////////////
-/// Destroy a terrain collision component
-////////////////////////////////////////////////////////////
-void TerrainCollisionDestroy(struct EntityType * Entity);
+const struct ComponentImplType * TerrainComponentCollisionImpl();
 
 #endif // WORLD_TERRAIN_COLLISION_H

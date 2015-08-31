@@ -34,13 +34,7 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-
-////////////////////////////////////////////////////////////
-/// Physics type definition
-////////////////////////////////////////////////////////////
-extern const struct ComponentPhysicsType ComponentPhysicsAttr;
-
-extern const struct ComponentImplType ComponentPhysicsImpl;
+#define ENTITY_PHYSICS_MASS_DEFAULT 1.0f
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -57,13 +51,13 @@ struct EntityType * EntityPhysicsCreate(struct EntityType * Entity);
 void EntityPhysicsDestroy(struct EntityType * Entity);
 
 ////////////////////////////////////////////////////////////
-/// Generate physics of the entity
+/// Return the entity physics implementation attributes
 ////////////////////////////////////////////////////////////
-void EntityPhysicsGenerate(struct EntityType * Entity, float ElapsedTime);
+const struct ComponentPhysicsType * EntityComponentPhysicsAttr();
 
 ////////////////////////////////////////////////////////////
-/// Set velocity of the entity
+/// Return the entity physics implementation
 ////////////////////////////////////////////////////////////
-void EntityPhysicsVelocity(struct EntityType * Entity, struct Vector3f * Velocity);
+const struct ComponentImplType * EntityComponentPhysicsImpl();
 
 #endif // WORLD_ENTITY_PHYSICS_H

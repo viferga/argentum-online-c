@@ -30,25 +30,79 @@
 #include <World/EntityTransform.h>
 
 ////////////////////////////////////////////////////////////
-// Definitions
+// Method prototypes
 ////////////////////////////////////////////////////////////
-const struct ComponentTransformType ComponentTransformAttr = {
-	TypeInit(Update, &EntityTransformUpdate),
-	TypeInit(Move, &EntityTransformPosition),
-	TypeInit(Scale, &EntityTransformScale),
-	TypeInit(Orient, &EntityTransformOrient),
-	TypeInit(Rotate, &EntityTransformRotate),
-	TypeInit(Matrix, &EntityTransformWorldMatrix)
-};
 
-const struct ComponentImplType ComponentTransformImpl = {
-	ExprInit(Base, TypeInit(Create, &EntityTransformCreate), TypeInit(Destroy, &EntityTransformDestroy)),
-	TypeInit(Type, COMPONENT_TYPE_TRANSFORM),
-	UnionInit(Attributes, Transform, &ComponentTransformAttr)
-};
+////////////////////////////////////////////////////////////
+/// Create a transform component
+////////////////////////////////////////////////////////////
+struct EntityType * EntityTransformCreate(struct EntityType * Entity);
 
-#define FloatAngleRoundUp(Float) (Float > 360.0f ? Float -= 360.0f : 0)
-#define FloatAngleRoundDown(Float) (Float < -360.0f ? Float += 360.0f : 0)
+////////////////////////////////////////////////////////////
+/// Destroy a transform component of an entity
+////////////////////////////////////////////////////////////
+void EntityTransformDestroy(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Set position of the entity
+////////////////////////////////////////////////////////////
+void EntityTransformPosition(struct EntityType * Entity, struct Vector3f * Position);
+
+////////////////////////////////////////////////////////////
+/// Changes the direction the entity is facing. This directly
+/// affects the orientation of the entity's right, up, and forward vectors.
+/// This is usually called in response to the user's input if the entity
+/// is able to be moved by the user.
+////////////////////////////////////////////////////////////
+void EntityTransformOrient(struct EntityType * Entity, struct Vector3f * Orientation);
+
+////////////////////////////////////////////////////////////
+/// EntityRotate does not change the direction the entity is facing. This method
+/// allows the entity to deallocately spin around without affecting its orientation
+/// and its right, up, and forward vectors. For example, if this entity is
+/// a planet, then EntityRotate is used to spin the planet on its y axis. If this
+/// entity is an asteroid, then EntityRotate() is used to tumble the asteroid as
+/// it moves in space.
+////////////////////////////////////////////////////////////
+void EntityTransformRotate(struct EntityType * Entity, struct Vector3f * Rotation);
+
+////////////////////////////////////////////////////////////
+/// Set scale vector of entity
+////////////////////////////////////////////////////////////
+void EntityTransformScale(struct EntityType * Entity, struct Vector3f * Scale);
+
+////////////////////////////////////////////////////////////
+/// Compute right, up and forward vectors
+////////////////////////////////////////////////////////////
+void EntityTransformExtractAxes(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Update entity position
+////////////////////////////////////////////////////////////
+void EntityTransformUpdatePosition(struct EntityType * Entity, struct Vector3f * EulerRotateElapsed, struct Vector3f * Heading, float ElapsedTime);
+
+////////////////////////////////////////////////////////////
+/// Update entity rotation
+////////////////////////////////////////////////////////////
+void EntityTransformUpdateRotation(struct EntityType * Entity, struct Vector3f * EulerRotateElapsed, struct Vector3f * Heading);
+
+////////////////////////////////////////////////////////////
+/// Set world matrix of the entity
+////////////////////////////////////////////////////////////
+void EntityTransformWorldMatrix(struct EntityType * Entity, struct Matrix4f * WorldMatrix);
+
+////////////////////////////////////////////////////////////
+/// Update entity world matrix
+////////////////////////////////////////////////////////////
+void EntityTransformUpdateWorldMatrix(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Update an entity
+////////////////////////////////////////////////////////////
+void EntityTransformUpdate(struct EntityType * Entity, float ElapsedTime);
+
+#define FloatAngleRoundUp(Float) (Float > 360.0f ? Float -= 360.0f : 0.0f)
+#define FloatAngleRoundDown(Float) (Float < -360.0f ? Float += 360.0f : 0.0f)
 #define FloatAngleRound(Float) FloatAngleRoundUp(Float) && FloatAngleRoundDown(Float)
 
 ////////////////////////////////////////////////////////////
@@ -56,29 +110,7 @@ const struct ComponentImplType ComponentTransformImpl = {
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
-/// Compute right, up and forward vectors
-////////////////////////////////////////////////////////////
-void EntityExtractAxes(struct EntityType * Entity);
-
-////////////////////////////////////////////////////////////
-/// Update entity position
-////////////////////////////////////////////////////////////
-void EntityUpdatePosition(struct EntityType * Entity, struct Vector3f * EulerRotateElapsed, struct Vector3f * Heading, float ElapsedTime);
-
-////////////////////////////////////////////////////////////
-/// Update entity rotation
-////////////////////////////////////////////////////////////
-void EntityUpdateRotation(struct EntityType * Entity, struct Vector3f * EulerRotateElapsed, struct Vector3f * Heading);
-
-////////////////////////////////////////////////////////////
-/// Update entity world matrix
-////////////////////////////////////////////////////////////
-void EntityUpdateWorldMatrix(struct EntityType * Entity);
-
-////////////////////////////////////////////////////////////
 /// Create a transform component
-///
-///	In this case allocation will be done managed
 ////////////////////////////////////////////////////////////
 struct EntityType * EntityTransformCreate(struct EntityType * Entity)
 {
@@ -119,6 +151,37 @@ struct EntityType * EntityTransformCreate(struct EntityType * Entity)
 void EntityTransformDestroy(struct EntityType * Entity)
 {
 	// Nothing to destroy in transform component
+}
+
+////////////////////////////////////////////////////////////
+/// Return the entity transform implementation attributes
+////////////////////////////////////////////////////////////
+const struct ComponentTransformType * EntityComponentTransformAttr()
+{
+	static const struct ComponentTransformType ComponentTransformAttr = {
+		TypeInit(Update, &EntityTransformUpdate),
+		TypeInit(Move, &EntityTransformPosition),
+		TypeInit(Scale, &EntityTransformScale),
+		TypeInit(Orient, &EntityTransformOrient),
+		TypeInit(Rotate, &EntityTransformRotate),
+		TypeInit(Matrix, &EntityTransformWorldMatrix)
+	};
+
+	return (const struct ComponentTransformType *)&ComponentTransformAttr;
+}
+
+////////////////////////////////////////////////////////////
+/// Return the entity transform implementation
+////////////////////////////////////////////////////////////
+const struct ComponentImplType * EntityComponentTransformImpl()
+{
+	static const struct ComponentImplType EntityComponentTransformTypeImpl = {
+		ExprInit(Base, TypeInit(Create, &EntityTransformCreate), TypeInit(Destroy, &EntityTransformDestroy)),
+		TypeInit(Type, COMPONENT_TYPE_TRANSFORM),
+		UnionInit(Attributes, Transform, &EntityComponentTransformAttr)
+	};
+
+	return &EntityComponentTransformTypeImpl;
 }
 
 ////////////////////////////////////////////////////////////
@@ -176,7 +239,7 @@ void EntityTransformScale(struct EntityType * Entity, struct Vector3f * Scale)
 ////////////////////////////////////////////////////////////
 /// Compute right, up and forward vectors
 ////////////////////////////////////////////////////////////
-void EntityExtractAxes(struct EntityType * Entity)
+void EntityTransformExtractAxes(struct EntityType * Entity)
 {
 	struct ComponentType * Transform = EntityComponentTransform(Entity);
 	struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
@@ -198,7 +261,7 @@ void EntityExtractAxes(struct EntityType * Entity)
 ////////////////////////////////////////////////////////////
 /// Update entity position
 ////////////////////////////////////////////////////////////
-void EntityUpdatePosition(struct EntityType * Entity, struct Vector3f * EulerRotateElapsed, struct Vector3f * Heading, float ElapsedTime)
+void EntityTransformUpdatePosition(struct EntityType * Entity, struct Vector3f * EulerRotateElapsed, struct Vector3f * Heading, float ElapsedTime)
 {
 	struct ComponentType * Transform = EntityComponentTransform(Entity);
 	struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
@@ -213,7 +276,7 @@ void EntityUpdatePosition(struct EntityType * Entity, struct Vector3f * EulerRot
 	Vector3fMultiplyEx(&EulerOrientElapsed, &TransformData->EulerOrient, ElapsedTime);
 	Vector3fMultiplyEx(EulerRotateElapsed, &TransformData->EulerRotate, ElapsedTime);
 
-    EntityExtractAxes(Entity);
+	EntityTransformExtractAxes(Entity);
 
 	Vector3fCopy(&PreviousPosition, &TransformData->Position);
 
@@ -237,7 +300,7 @@ void EntityUpdatePosition(struct EntityType * Entity, struct Vector3f * EulerRot
 ////////////////////////////////////////////////////////////
 /// Update entity rotation
 ////////////////////////////////////////////////////////////
-void EntityUpdateRotation(struct EntityType * Entity, struct Vector3f * EulerRotateElapsed, struct Vector3f * Heading)
+void EntityTransformUpdateRotation(struct EntityType * Entity, struct Vector3f * EulerRotateElapsed, struct Vector3f * Heading)
 {
 	struct ComponentType * Transform = EntityComponentTransform(Entity);
 	struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
@@ -289,14 +352,14 @@ void EntityTransformWorldMatrix(struct EntityType * Entity, struct Matrix4f * Wo
 
 	Vector3fSet(&TransformData->Position, WorldMatrix->m[3][0], WorldMatrix->m[3][1], WorldMatrix->m[3][2]);
 
-    EntityExtractAxes(Entity);
+	EntityTransformExtractAxes(Entity);
 }
 
 
 ////////////////////////////////////////////////////////////
 /// Update entity world matrix
 ////////////////////////////////////////////////////////////
-void EntityUpdateWorldMatrix(struct EntityType * Entity)
+void EntityTransformUpdateWorldMatrix(struct EntityType * Entity)
 {
 	struct ComponentType * Transform = EntityComponentTransform(Entity);
 	struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
@@ -321,8 +384,8 @@ void EntityTransformUpdate(struct EntityType * Entity, float ElapsedTime)
 {
 	struct Vector3f EulerRotateElapsed, Heading;
 
-	EntityUpdatePosition(Entity, &EulerRotateElapsed, &Heading, ElapsedTime);
+	EntityTransformUpdatePosition(Entity, &EulerRotateElapsed, &Heading, ElapsedTime);
 
-	EntityUpdateRotation(Entity, &EulerRotateElapsed, &Heading);
+	EntityTransformUpdateRotation(Entity, &EulerRotateElapsed, &Heading);
 }
 

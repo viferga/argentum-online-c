@@ -334,6 +334,83 @@ bool IndexLoadGrh()
 
 	fclose(File);
 
+	GrhCounter += 5;
+
+	++GrhIndex;
+
+	GrhList[GrhIndex].FileNumber = 25007; // 23683 23684 23685
+
+	GrhList[GrhIndex].Frames[1] = GrhIndex;
+	GrhList[GrhIndex].Speed = 0;
+
+	GrhList[GrhIndex].sX = 0;
+	GrhList[GrhIndex].sY = 0;
+	GrhList[GrhIndex].PixelWidth = 210;
+	GrhList[GrhIndex].PixelHeight = 210;
+
+	GrhList[GrhIndex].TileWidth = (float)GrhList[GrhIndex].PixelWidth / 32;
+	GrhList[GrhIndex].TileHeight = (float)GrhList[GrhIndex].PixelHeight / 32;
+
+	++GrhIndex;
+
+	GrhList[GrhIndex].FileNumber = 25008;
+
+	GrhList[GrhIndex].Frames[1] = GrhIndex;
+	GrhList[GrhIndex].Speed = 0;
+
+	GrhList[GrhIndex].sX = 0;
+	GrhList[GrhIndex].sY = 0;
+	GrhList[GrhIndex].PixelWidth = 256;
+	GrhList[GrhIndex].PixelHeight = 256;
+
+	GrhList[GrhIndex].TileWidth = (float)GrhList[GrhIndex].PixelWidth / 32;
+	GrhList[GrhIndex].TileHeight = (float)GrhList[GrhIndex].PixelHeight / 32;
+
+	++GrhIndex;
+
+	GrhList[GrhIndex].FileNumber = 25009;
+
+	GrhList[GrhIndex].Frames[1] = GrhIndex;
+	GrhList[GrhIndex].Speed = 0;
+
+	GrhList[GrhIndex].sX = 0;
+	GrhList[GrhIndex].sY = 0;
+	GrhList[GrhIndex].PixelWidth = 64;
+	GrhList[GrhIndex].PixelHeight = 64;
+
+	GrhList[GrhIndex].TileWidth = (float)GrhList[GrhIndex].PixelWidth / 32;
+	GrhList[GrhIndex].TileHeight = (float)GrhList[GrhIndex].PixelHeight / 32;
+
+	++GrhIndex;
+
+	GrhList[GrhIndex].FileNumber = 25010;
+
+	GrhList[GrhIndex].Frames[1] = GrhIndex;
+	GrhList[GrhIndex].Speed = 0;
+
+	GrhList[GrhIndex].sX = 0;
+	GrhList[GrhIndex].sY = 0;
+	GrhList[GrhIndex].PixelWidth = 64;
+	GrhList[GrhIndex].PixelHeight = 64;
+
+	GrhList[GrhIndex].TileWidth = (float)GrhList[GrhIndex].PixelWidth / 32;
+	GrhList[GrhIndex].TileHeight = (float)GrhList[GrhIndex].PixelHeight / 32;
+
+	++GrhIndex;
+
+	GrhList[GrhIndex].FileNumber = 25011;
+
+	GrhList[GrhIndex].Frames[1] = GrhIndex;
+	GrhList[GrhIndex].Speed = 0;
+
+	GrhList[GrhIndex].sX = 0;
+	GrhList[GrhIndex].sY = 0;
+	GrhList[GrhIndex].PixelWidth = 64;
+	GrhList[GrhIndex].PixelHeight = 64;
+
+	GrhList[GrhIndex].TileWidth = (float)GrhList[GrhIndex].PixelWidth / 32;
+	GrhList[GrhIndex].TileHeight = (float)GrhList[GrhIndex].PixelHeight / 32;
+
 	return true;
 
 ErrorHandler:

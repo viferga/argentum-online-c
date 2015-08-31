@@ -87,35 +87,45 @@ static struct ComponentTagType
 };
 
 ////////////////////////////////////////////////////////////
-/// Definition of interface base (null type implementation)
+/// Table of default component types
 ////////////////////////////////////////////////////////////
-const struct ComponentImplType ComponentBaseImpl = {
-	ExprInit(Base, TypeInit(Create, NULL), TypeInit(Destroy, NULL)),
-	TypeInit(Type, COMPONENT_TYPE_BASE),
-	UnionInit(Attributes, Base, &(ComponentBaseImpl.Base))
-};
 
-////////////////////////////////////////////////////////////
-/// Table of component types
-////////////////////////////////////////////////////////////
-static ComponentTypesImpl ComponentTypesDefault = {
+#define DEFAULT_COMPONENT_TYPES \
+		EntityComponentTypesDefine( \
+			(WORLD_BUILD_TYPE_BASE, COMPONENT_DATA_BASE, &EntityComponentBaseImpl), \
+			(WORLD_BUILD_TYPE_TRANSFORM, COMPONENT_DATA_TRANSFORM, &EntityComponentTransformImpl), \
+			(WORLD_BUILD_TYPE_COLLISION, COMPONENT_DATA_COLLISION, &EntityComponentCollisionImpl), \
+			(WORLD_BUILD_TYPE_COLLISION, COMPONENT_DATA_COLLISION_BOX, &EntityComponentCollisionBoxImpl), \
+			(WORLD_BUILD_TYPE_COLLISION, COMPONENT_DATA_COLLISION_SPHERE, &EntityComponentCollisionSphereImpl), \
+			(WORLD_BUILD_TYPE_COLLISION, COMPONENT_DATA_COLLISION_FRUSTUM, &EntityComponentCollisionFrustumImpl), \
+			(WORLD_BUILD_TYPE_ANIMATION, COMPONENT_DATA_ANIMATION, /*&EntityComponentAnimationImpl*/ NULL), \
+			(WORLD_BUILD_TYPE_PHYSICS, COMPONENT_DATA_PHYSICS, &EntityComponentPhysicsImpl), \
+			(WORLD_BUILD_TYPE_RENDER, COMPONENT_DATA_RENDER, &EntityComponentRenderImpl), \
+			(WORLD_BUILD_TYPE_OCCLUSION, COMPONENT_DATA_OCCLUSION, /*&EntityComponentOcclusionImpl*/ NULL), \
+			(WORLD_BUILD_TYPE_SOUND, COMPONENT_DATA_SOUND, &EntityComponentSoundImpl) \
+		)
 
-		{ &ComponentBaseImpl },						//< Base component type
-		{ &ComponentTransformImpl },				//< Transform component type
-		{ &ComponentCollisionImpl },				//< Generic collision component type
-		{ &ComponentCollisionBoxImpl },				//< Bounding box component type
-		{ &ComponentCollisionSphereImpl },			//< Bounding sphere component type
-		{ &ComponentCollisionFrustumImpl },			//< Frustum component type
-		{ /*&ComponentAnimationImpl*/ NULL },		//< Animation component type
-		{ &ComponentPhysicsImpl },					//< Physics component type
-		{ &ComponentRenderImpl },					//< Render component type
-		{ /*&ComponentOcclusionImpl*/ NULL },		//< Occlusion component type
-		{ /*&ComponentSoundImpl*/ NULL }			//< Sound component type
+const ComponentTypesImpl ComponentTypesDefault = {
+	DEFAULT_COMPONENT_TYPES
 };
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Definition of interface base (null type implementation)
+////////////////////////////////////////////////////////////
+const struct ComponentImplType * EntityComponentBaseImpl()
+{
+	static const struct ComponentImplType ComponentBaseImpl = {
+		ExprInit(Base, TypeInit(Create, NULL), TypeInit(Destroy, NULL)),
+		TypeInit(Type, COMPONENT_TYPE_BASE),
+		UnionInit(Attributes, Base, &EntityComponentBaseImpl)
+	};
+
+	return &ComponentBaseImpl;
+}
 
 ////////////////////////////////////////////////////////////
 /// Create a component
@@ -284,7 +294,7 @@ struct ComponentType * ComponentCreateType(	struct ComponentType * Component,
 		else
 		{
 			// Initialize as a basic component
-			Component->TypeImpl = ComponentTypesDefault[Component->DataImpl.Type].Impl;
+			Component->TypeImpl = ComponentTypesDefault[Component->DataImpl.Type].Impl();
 		}
 
 		// Check if implementation exists and for type safety
@@ -306,10 +316,10 @@ struct ComponentType * ComponentCreateType(	struct ComponentType * Component,
 			}
 
 			// If derivated type, link it and call the constructor
-			if (Entity->Factory->ComponentTypes[Component->DataImpl.Type].Impl != NULL && Entity->Factory->ComponentTypes[Component->DataImpl.Type].Impl->Type == TypeId)
+			if (Entity->Factory->ComponentTypes[Component->DataImpl.Type].Impl() != NULL && Entity->Factory->ComponentTypes[Component->DataImpl.Type].Impl()->Type == TypeId)
 			{
 				// Link derivated constructor
-				Component->TypeImpl = Entity->Factory->ComponentTypes[Component->DataImpl.Type].Impl;
+				Component->TypeImpl = Entity->Factory->ComponentTypes[Component->DataImpl.Type].Impl();
 
 				// Initialize derivated component
 				if (Component->TypeImpl->Base.Create)
@@ -380,10 +390,10 @@ void ComponentDestroy(struct ComponentType * Component)
                 }
 
                 // Destroy base component
-                if (ComponentTypesDefault[Component->DataImpl.Type].Impl->Base.Destroy &&
-                    ComponentTypesDefault[Component->DataImpl.Type].Impl->Base.Destroy != Component->TypeImpl->Base.Destroy)
+                if (ComponentTypesDefault[Component->DataImpl.Type].Impl()->Base.Destroy &&
+					ComponentTypesDefault[Component->DataImpl.Type].Impl()->Base.Destroy != Component->TypeImpl->Base.Destroy)
                 {
-                    ComponentTypesDefault[Component->DataImpl.Type].Impl->Base.Destroy(Entity);
+					ComponentTypesDefault[Component->DataImpl.Type].Impl()->Base.Destroy(Entity);
                 }
 
                 // Detach from entity

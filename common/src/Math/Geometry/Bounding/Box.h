@@ -33,6 +33,9 @@
 #include <Math/Geometry/Plane.h>
 #include <Math/Geometry/Ray.h>
 
+#include <Math/Geometry/Bounding/Sphere.h>
+#include <Math/Geometry/Bounding/Frustum.h>
+
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
@@ -119,17 +122,12 @@ uinteger BoundingBoxCollisionCube(struct BoundingBox * Box, struct Vector3f * Ce
 ////////////////////////////////////////////////////////////
 /// Check if a bounding box is colliding with a sphere (qri algorithm)
 ////////////////////////////////////////////////////////////
-uinteger BoundingBoxCollisionSphere(struct BoundingBox * Box, struct Vector3f * Center, double Radius);
+uinteger BoundingBoxCollisionSphere(struct BoundingBox * Box, struct BoundingSphere * Sphere);
 
 ////////////////////////////////////////////////////////////
 /// Check if a bounding box is colliding with a plane
 ////////////////////////////////////////////////////////////
 uinteger BoundingBoxCollisionPlane(struct BoundingBox * Box, struct PlaneType * Plane);
-
-////////////////////////////////////////////////////////////
-/// Check if a bounding box is colliding with a view frustum volume
-////////////////////////////////////////////////////////////
-uinteger BoundingBoxCollisionFrustum(struct BoundingBox * Box, struct FrustumType * Frustum, uinteger ClipFlags);
 
 ////////////////////////////////////////////////////////////
 /// Check if a bounding box is colliding with a line

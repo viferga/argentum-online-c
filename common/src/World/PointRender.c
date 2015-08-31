@@ -36,17 +36,28 @@
 #define POINT_RENDER_RADIUS_DEFAULT         1.0f
 
 ////////////////////////////////////////////////////////////
-// Member data
+// Method prototypes
 ////////////////////////////////////////////////////////////
-const struct ComponentRenderType ComponentPointRenderAttr = {
-	TypeInit(Draw, &PointRender)
-};
 
-const struct ComponentImplType ComponentPointRenderImpl = {
-	ExprInit(Base, TypeInit(Create, &PointRenderCreate), TypeInit(Destroy, &PointRenderDestroy)),
-	TypeInit(Type, COMPONENT_TYPE_RENDER),
-	UnionInit(Attributtes, Render, &ComponentPointRenderAttr)
-};
+////////////////////////////////////////////////////////////
+/// Create render component in a entity point
+////////////////////////////////////////////////////////////
+struct EntityType * PointRenderCreate(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Destroy a point render component
+////////////////////////////////////////////////////////////
+void PointRenderDestroy(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Initialize point render properties
+////////////////////////////////////////////////////////////
+void PointRenderColor(struct EntityType * Entity, struct Color4ub * Color);
+
+////////////////////////////////////////////////////////////
+/// Render a point
+////////////////////////////////////////////////////////////
+void PointRender(struct EntityType * Entity);
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -77,6 +88,37 @@ void PointFactoryDestroyRender()
 }
 
 ////////////////////////////////////////////////////////////
+/// Return the point render implementation attributes
+////////////////////////////////////////////////////////////
+const struct ComponentRenderType * PointComponentRenderAttr()
+{
+	static const struct PointComponentRenderType PointComponentRenderImplAttr = {
+		TypeInit(Color, &PointRenderColor)
+	};
+
+	static const struct ComponentRenderType PointComponentRenderAttr = {
+        TypeInit(Draw, &PointRender),
+        TypeInit(TypeImpl, (const void *)(&PointComponentRenderImplAttr))
+	};
+
+	return (const void *)&PointComponentRenderAttr;
+}
+
+////////////////////////////////////////////////////////////
+/// Return the point render implementation
+////////////////////////////////////////////////////////////
+const struct ComponentImplType * PointComponentRenderImpl()
+{
+	static const struct ComponentImplType PointComponentRenderTypeImpl = {
+		ExprInit(Base, TypeInit(Create, &PointRenderCreate), TypeInit(Destroy, &PointRenderDestroy)),
+		TypeInit(Type, COMPONENT_TYPE_RENDER),
+		UnionInit(Attributtes, Render, &PointComponentRenderAttr)
+	};
+
+	return &PointComponentRenderTypeImpl;
+}
+
+////////////////////////////////////////////////////////////
 /// Create render component in a entity point
 ////////////////////////////////////////////////////////////
 struct EntityType * PointRenderCreate(struct EntityType * Entity)
@@ -85,7 +127,7 @@ struct EntityType * PointRenderCreate(struct EntityType * Entity)
 	{
 		// Obtain render component data reference
 		struct ComponentType * Render = EntityComponentRender(Entity);
-		struct PointComponentRenderData * RenderData = ComponentDataRender(Render, struct PointComponentRenderData);
+		struct PointComponentRenderData * RenderData = ComponentDataDerived(Render, struct PointComponentRenderData);
 
 		// Set default render color
 		Color4ubSet(&RenderData->Color, POINT_RENDER_COLOR_DEFAULT);
@@ -97,15 +139,15 @@ struct EntityType * PointRenderCreate(struct EntityType * Entity)
 }
 
 ////////////////////////////////////////////////////////////
-/// Initialize point render properties
+/// Set point render color
 ////////////////////////////////////////////////////////////
-struct EntityType * PointRenderInitialize(struct EntityType * Entity, struct Color4ub * Color)
+void PointRenderColor(struct EntityType * Entity, struct Color4ub * Color)
 {
 	if (Entity)
 	{
 		// Get base component and obtain data reference
 		struct ComponentType * Render = EntityComponentRender(Entity);
-		struct PointComponentRenderData * RenderData = ComponentDataRender(Render, struct PointComponentRenderData);
+		struct PointComponentRenderData * RenderData = ComponentDataDerived(Render, struct PointComponentRenderData);
 
 		if (Color != NULL)
 		{
@@ -116,8 +158,6 @@ struct EntityType * PointRenderInitialize(struct EntityType * Entity, struct Col
 			Color4ubSet(&RenderData->Color, POINT_RENDER_COLOR_DEFAULT);
 		}
 	}
-
-	return Entity;
 }
 
 ////////////////////////////////////////////////////////////
@@ -127,8 +167,9 @@ void PointRenderDestroy(struct EntityType * Entity)
 {
 	if (Entity)
 	{
-		// Get render component
+		// Get base component and obtain data reference
 		struct ComponentType * Render = EntityComponentRender(Entity);
+		struct PointComponentRenderData * RenderData = ComponentDataDerived(Render, struct PointComponentRenderData);
 
 		// ..
 	}
@@ -143,11 +184,11 @@ void PointRender(struct EntityType * Entity)
 	{
 		// Get base component and obtain data reference
 		struct ComponentType * Base = EntityComponentBase(Entity);
-		struct PointComponentBaseData * BaseData = ComponentDataBase(Base, struct PointComponentBaseData);
+		struct PointComponentBaseData * BaseData = ComponentDataDerived(Base, struct PointComponentBaseData);
 
 		// Get render component and obtain data reference
 		struct ComponentType * Render = EntityComponentRender(Entity);
-		struct PointComponentRenderData * RenderData = ComponentDataRender(Render, struct PointComponentRenderData);
+		struct PointComponentRenderData * RenderData = ComponentDataDerived(Render, struct PointComponentRenderData);
 
 		// Get transform component and obtain data reference
 		struct ComponentType * Transform = EntityComponentTransform(Entity);

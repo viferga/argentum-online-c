@@ -29,13 +29,18 @@
 #include <World/Point.h>
 
 ////////////////////////////////////////////////////////////
-// Member data
+// Member prototypes
 ////////////////////////////////////////////////////////////
-const struct ComponentImplType ComponentPointCollisionSphereImpl = {
-	ExprInit(Base, TypeInit(Create, &PointCollisionSphereCreate), TypeInit(Destroy, &PointCollisionSphereDestroy)),
-	TypeInit(Type, COMPONENT_TYPE_COLLISION),
-	UnionInit(Attributes, Collision, &ComponentCollisionSphereAttr)
-};
+
+////////////////////////////////////////////////////////////
+/// Create a collision shapere component of a point
+////////////////////////////////////////////////////////////
+struct EntityType * PointCollisionCreate(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Destroy a point collision sphere component
+////////////////////////////////////////////////////////////
+void PointCollisionDestroy(struct EntityType * Entity);
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -67,9 +72,23 @@ void PointFactoryDestroyCollision()
 }
 
 ////////////////////////////////////////////////////////////
-/// Create a collision shapere component of a point
+/// Return the point collision implementation
 ////////////////////////////////////////////////////////////
-struct EntityType * PointCollisionSphereCreate(struct EntityType * Entity)
+const struct ComponentImplType * PointComponentCollisionImpl()
+{
+	static const struct ComponentImplType PointComponentCollisionSphereTypeImpl = {
+		ExprInit(Base, TypeInit(Create, &PointCollisionCreate), TypeInit(Destroy, &PointCollisionDestroy)),
+		TypeInit(Type, COMPONENT_TYPE_COLLISION),
+		UnionInit(Attributes, Collision, &EntityComponentCollisionSphereAttr)
+	};
+
+	return &PointComponentCollisionSphereTypeImpl;
+}
+
+////////////////////////////////////////////////////////////
+/// Create a collision sphere component of a point
+////////////////////////////////////////////////////////////
+struct EntityType * PointCollisionCreate(struct EntityType * Entity)
 {
 	if (Entity)
 	{
@@ -79,48 +98,10 @@ struct EntityType * PointCollisionSphereCreate(struct EntityType * Entity)
 
 		// Create collision component data reference
         struct ComponentType * Collision = EntityComponentCollisionSphere(Entity);
-        struct ComponentCollisionSphereData * CollisionData = ComponentDataCollisionSphere(Collision);
+		struct ComponentCollisionSphereType * CollisionType = ComponentTypeCollisionSphere(Collision);
 
-		// Set default bounding sphere size
-		CollisionData->Sphere.Radius = POINT_COLLISION_RADIUS_DEFAULT;
-
-		// Set default bounding sphere position
-		BoundingSphereMove(&CollisionData->Sphere, &TransformData->Position);
-
-		return Entity;
-	}
-
-	return NULL;
-}
-
-////////////////////////////////////////////////////////////
-/// Initialize point collision properties
-////////////////////////////////////////////////////////////
-struct EntityType * PointCollisionInitialize(struct EntityType * Entity, float Radius)
-{
-	if (Entity)
-	{
-		// Create transform component data reference
-        struct ComponentType * Transform = EntityComponentTransform(Entity);
-        struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
-
-        // Create collision component data reference
-        struct ComponentType * Collision = EntityComponentCollisionSphere(Entity);
-        struct ComponentCollisionSphereData * CollisionData = ComponentDataCollisionSphere(Collision);
-
-		if (Radius <= 0.0f)
-		{
-			// Set default bounding sphere size by default
-			CollisionData->Sphere.Radius = POINT_COLLISION_RADIUS_DEFAULT;
-		}
-		else
-		{
-			// Set default bounding sphere size
-			CollisionData->Sphere.Radius = Radius;
-		}
-
-		// Set default bounding sphere position
-		BoundingSphereMove(&CollisionData->Sphere, &TransformData->Position);
+		// Set default bounding sphere size and position
+		CollisionType->SetBounds(Entity, &TransformData->Position, POINT_COLLISION_RADIUS_DEFAULT);
 
 		return Entity;
 	}
@@ -131,12 +112,13 @@ struct EntityType * PointCollisionInitialize(struct EntityType * Entity, float R
 ////////////////////////////////////////////////////////////
 /// Destroy a point collision sphere component
 ////////////////////////////////////////////////////////////
-void PointCollisionSphereDestroy(struct EntityType * Entity)
+void PointCollisionDestroy(struct EntityType * Entity)
 {
 	if (Entity)
 	{
-		// Get collision component
+		// Create collision component data reference
 		struct ComponentType * Collision = EntityComponentCollisionSphere(Entity);
+		struct ComponentCollisionSphereData * CollisionData = ComponentDataCollisionSphere(Collision);
 
 		// ..
 	}

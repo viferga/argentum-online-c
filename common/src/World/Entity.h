@@ -56,7 +56,7 @@
 #endif
 
 #if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_SOUND)
-
+#	include <World/EntitySound.h>
 #endif
 
 ////////////////////////////////////////////////////////////

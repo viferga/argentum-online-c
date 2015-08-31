@@ -27,9 +27,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Memory/General.h>
-
 #include <Math/Geometry/Bounding/Frustum.h>
-#include <Math/Geometry/Bounding/Box.h>
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -96,7 +94,7 @@ bool FrustumCheckPoint(struct FrustumType * Frustum, struct Vector3f * Point)
 		for (i = 0; i < FRUSTUM_PLANES_SIZE; i++)
 		{
 			// if (Frustum->Planes[i].a * Point->x + Frustum->Planes[i].b * Point->y + Frustum->Planes[i].c * Point->z <= 0.0f)
-			if (PlaneDotCoord(&Frustum->Planes[i], Point) < 0.0f)
+			if (PlaneDotCoord(&Frustum->Planes[i], Point) <= 0.0f)
 				return false;
 		}
 
@@ -109,16 +107,16 @@ bool FrustumCheckPoint(struct FrustumType * Frustum, struct Vector3f * Point)
 ////////////////////////////////////////////////////////////
 /// Checks if a sphere is in the viewing volume
 ////////////////////////////////////////////////////////////
-bool FrustumCheckSphere(struct FrustumType * Frustum, struct Vector3f * Position, float Radius)
+bool FrustumCheckSphere(struct FrustumType * Frustum, struct BoundingSphere * Sphere)
 {
-	if (Frustum && Position)
+	if (Frustum && Sphere)
 	{
 		uinteger i;
 
 		// Check if the radius of the sphere is inside the view frustum
 		for (i = 0; i < FRUSTUM_PLANES_SIZE; i++)
 		{
-			if (PlaneDotCoord(&Frustum->Planes[i], Position) < -Radius)
+			if (PlaneDotCoord(&Frustum->Planes[i], &Sphere->Center) <= -Sphere->Radius)
 				return false;
 		}
 
@@ -131,22 +129,22 @@ bool FrustumCheckSphere(struct FrustumType * Frustum, struct Vector3f * Position
 ////////////////////////////////////////////////////////////
 /// Checks if a sphere is in the viewing volume
 ////////////////////////////////////////////////////////////
-uinteger FrustumCheckSpherePosition(struct FrustumType * Frustum, struct Vector3f * Position, float Radius)
+uinteger FrustumCheckSpherePosition(struct FrustumType * Frustum, struct BoundingSphere * Sphere)
 {
-	if (Frustum && Position)
+	if (Frustum && Sphere)
 	{
 		uinteger i, Count;
 		float Distance;
 
 		// Check if the radius of the sphere is inside the view frustum
-		for (i = 0, Count = 0; i < FRUSTUM_PLANES_SIZE; i++)
+		for (i = 0, Count = 0; i < FRUSTUM_PLANES_SIZE; ++i)
 		{
-			Distance = PlaneDotCoord(&Frustum->Planes[i], Position);
+			Distance = PlaneDotCoord(&Frustum->Planes[i], &Sphere->Center);
 
-			if (Distance <= -Radius)
+			if (Distance <= -Sphere->Radius)
 				return FRUSTUM_OUTSIDE;
 
-			if (Distance > Radius)
+			if (Distance > Sphere->Radius)
 				Count++;
 		}
 
@@ -160,9 +158,9 @@ uinteger FrustumCheckSpherePosition(struct FrustumType * Frustum, struct Vector3
 /// Checks if a sphere is in the viewing volume, return
 /// the distance to the frustum on success
 ////////////////////////////////////////////////////////////
-float FrustumCheckSphereDistance(struct FrustumType * Frustum, struct Vector3f * Position, float Radius)
+float FrustumCheckSphereDistance(struct FrustumType * Frustum, struct BoundingSphere * Sphere)
 {
-	if (Frustum && Position)
+	if (Frustum && Sphere)
 	{
 		uinteger i;
 		float Distance;
@@ -170,12 +168,12 @@ float FrustumCheckSphereDistance(struct FrustumType * Frustum, struct Vector3f *
 		// Check if the radius of the sphere is inside the view frustum
 		for (i = 0; i < FRUSTUM_PLANES_SIZE; i++)
 		{
-			Distance = PlaneDotCoord(&Frustum->Planes[i], Position);
-			if (Distance < -Radius)
+			Distance = PlaneDotCoord(&Frustum->Planes[i], &Sphere->Center);
+			if (Distance < -Sphere->Radius)
 				return 0;
 		}
 
-		return Distance + Radius;
+		return Distance + Sphere->Radius;
 	}
 
 	return -1.0f;

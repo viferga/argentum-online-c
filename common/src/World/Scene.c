@@ -27,12 +27,15 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <World/Scene.h>
+#include <World/Camera.h>
+
+#include <Window/Window.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define SCENE_DEFAULT_ENTITIES_SIZE		0x0200
-#define SCENE_DEFAULT_SIZE				1024.0f
+#define SCENE_DEFAULT_ENTITIES_SIZE		0x01FF // todo: entity system breaks when using more than 256 entities
+#define SCENE_DEFAULT_SIZE				2048.0f
 #define SCENE_DEFAULT_SIZE_HALF			SCENE_DEFAULT_SIZE / 2.0f
 
 cassert((OCTREE_MAX_ENTITY_SIZE >= (SCENE_DEFAULT_ENTITIES_SIZE / 2)));
@@ -42,51 +45,110 @@ cassert((OCTREE_MAX_ENTITY_SIZE >= (SCENE_DEFAULT_ENTITIES_SIZE / 2)));
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
-/// Load a scene from given index
+/// Create an entity and insert it into the scene
 ////////////////////////////////////////////////////////////
-bool SceneLoad(struct SceneType * Scene, uint32 Index)
+EntityIdType SceneEntityCreate(struct SceneType * Scene, uinteger Type, bool Insert)
 {
-	struct BoundingBox OctreeBounds;
-	struct Vector3f OctreeMinBound, OctreeMaxBound;
+	if (Scene)
+	{
+		// Initialize entity
+		EntityIdType EntityId = EntityCreate(Type);
 
-	// Copy index
-	Scene->Index = Index;
+		if (EntityId != ENTITY_INDEX_INVALID)
+		{
+			struct EntityIdPairType EntityIdPair;
 
-	// Initialize octree
-	Scene->Octree = OctreeCreate();
+			// Insert pair to identify the entity easily in octree
+			EntityIdPair.Type = Type;
+			EntityIdPair.Id = EntityId;
 
-	// Initialize octree bounds
-	Vector3fSet(&OctreeMinBound, -SCENE_DEFAULT_SIZE_HALF, -SCENE_DEFAULT_SIZE_HALF, -SCENE_DEFAULT_SIZE_HALF);
-	Vector3fSet(&OctreeMaxBound, SCENE_DEFAULT_SIZE_HALF, SCENE_DEFAULT_SIZE_HALF, SCENE_DEFAULT_SIZE_HALF);
+            if (Insert)
+            {
+                // Add entity to the octree
+                OctreeAddEntity(Scene->Octree, &EntityIdPair);
+            }
 
-	BoundingBoxSet(&OctreeBounds, &OctreeMinBound, &OctreeMaxBound);
+			return EntityId;
+		}
+	}
 
-	if (OctreeInitialize(Scene->Octree, NULL, &OctreeBounds, 0, OCTREE_NODE_TYPE_ROOT))
+	return ENTITY_INDEX_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Create a camera for the scene
+////////////////////////////////////////////////////////////
+void SceneCameraCreate(struct SceneType * Scene)
+{
+	if (Scene)
+	{
+		// Create camera entity
+		EntityIdType EntityId = SceneEntityCreate(Scene, ENTITY_TYPE_CAMERA, false);
+
+		// Initialize camera entity
+		if (EntityId != ENTITY_INDEX_INVALID)
+		{
+			struct Vector3f Target = { 0.0f, 0.0f, 0.0f };
+			struct Vector3f Eye = { 0.0f, 400.0f, 400.0f };
+			struct Vector3f Up = { 0.0f, 1.0f, 0.0f };
+
+			struct EntityType * Entity = EntityGet(ENTITY_TYPE_CAMERA, EntityId);
+
+			// Obtain base component data reference
+			struct ComponentType * Base = EntityComponentBase(Entity);
+			struct CameraComponentBaseType * BaseType = ComponentTypeDerived(Base, struct CameraComponentBaseType);
+
+			// Obtain transform component data reference
+			struct ComponentType * Transform = EntityComponentTransform(Entity);
+			struct CameraComponentTransformType * TransformType = ComponentTypeDerived(Transform, struct CameraComponentTransformType);
+
+			// Initialize camera
+			BaseType->Initialize(Entity, "Scene Main Camera");
+
+			// Reset camera projection
+			BaseType->Perspective(Entity, CAMERA_BASE_FOVX_DEFAULT, (float)(WindowWidth) / (float)(WindowHeight), CAMERA_BASE_ZNEAR_DEFAULT, CAMERA_BASE_ZFAR_DEFAULT);
+
+			// Reset camera view
+			BaseType->LookAt(Entity, &Eye, &Target, &Up);
+
+			// First update
+			TransformType->Update(Entity, 1.0f);
+		}
+
+		// Set current camera of the scene
+		Scene->CameraId = EntityId;
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Get the camera of the scene
+////////////////////////////////////////////////////////////
+struct EntityType * SceneCameraGet(struct SceneType * Scene)
+{
+	if (Scene && Scene->CameraId != ENTITY_INDEX_INVALID)
+	{
+		return EntityGet(ENTITY_TYPE_CAMERA, Scene->CameraId);
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Create a scene by default
+////////////////////////////////////////////////////////////
+bool SceneCreateDefault(struct SceneType * Scene)
+{
+	if (Scene)
 	{
 		uinteger i;
 
-		// Initialize entity manager
-		Scene->EntityManager = EntityManagerCreate();
+		// Create camera entity
+		SceneCameraCreate(Scene);
 
 		// Copy entities to the scene
-		for (i = 0; i < SCENE_DEFAULT_ENTITIES_SIZE; ++i)
+		for (i = 1; i < SCENE_DEFAULT_ENTITIES_SIZE; ++i)
 		{
-			EntityIdType EntityId = EntityCreate(ENTITY_TYPE_POINT);
-
-			// uint32 Id = EntityManagerInsert(Scene->EntityManager, Entity);
-
-			if (EntityId != ENTITY_INDEX_INVALID)
-			{
-				struct EntityIdPairType EntityIdPair;
-
-				// Insert pair to identify the entity easily in octree
-				EntityIdPair.Type = ENTITY_TYPE_POINT;
-				EntityIdPair.Id = EntityId;
-
-				// Add entity to the octree
-				OctreeAddEntity(Scene->Octree, &EntityIdPair);
-			}
-			else
+			if (SceneEntityCreate(Scene, ENTITY_TYPE_POINT, true) == ENTITY_INDEX_INVALID)
 			{
 				// Error
 
@@ -96,7 +158,45 @@ bool SceneLoad(struct SceneType * Scene, uint32 Index)
 			}
 		}
 
+		// Select an entity as the camera target
+		// ..
+
 		return true;
+	}
+
+	return false;
+}
+
+////////////////////////////////////////////////////////////
+/// Load a scene from given index
+////////////////////////////////////////////////////////////
+bool SceneLoad(struct SceneType * Scene, uinteger Index)
+{
+	if (Scene)
+	{
+		struct BoundingBox OctreeBounds;
+		struct Vector3f OctreeMinBound, OctreeMaxBound;
+
+		// Copy index
+		Scene->Index = Index;
+
+		// Initialize octree
+		Scene->Octree = OctreeCreate();
+
+		// Initialize octree bounds
+		Vector3fSet(&OctreeMinBound, -SCENE_DEFAULT_SIZE_HALF, -SCENE_DEFAULT_SIZE_HALF, -SCENE_DEFAULT_SIZE_HALF);
+		Vector3fSet(&OctreeMaxBound, SCENE_DEFAULT_SIZE_HALF, SCENE_DEFAULT_SIZE_HALF, SCENE_DEFAULT_SIZE_HALF);
+
+		BoundingBoxSet(&OctreeBounds, &OctreeMinBound, &OctreeMaxBound);
+
+		if (OctreeInitialize(Scene->Octree, NULL, &OctreeBounds, 0, OCTREE_NODE_TYPE_ROOT))
+		{
+			// Initialize entity manager
+			Scene->EntityManager = EntityManagerCreate();
+
+			// Create a default scene
+			return SceneCreateDefault(Scene);
+		}
 	}
 
 	return false;
@@ -107,9 +207,12 @@ bool SceneLoad(struct SceneType * Scene, uint32 Index)
 ////////////////////////////////////////////////////////////
 void SceneDestroy(struct SceneType * Scene)
 {
-	// Destroy entity manager
-	EntityManagerDestroy(Scene->EntityManager);
+	if (Scene)
+	{
+		// Destroy entity manager
+		EntityManagerDestroy(Scene->EntityManager);
 
-	// Destroy the octree
-	OctreeDestroy(Scene->Octree);
+		// Destroy the octree
+		OctreeDestroy(Scene->Octree);
+	}
 }

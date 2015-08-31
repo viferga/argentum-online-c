@@ -136,7 +136,7 @@ void LoginOpen()
 	if (LoginWindow->hStatus == GUI_WINDOW_CLOSED)
 	{
 		// Play sound
-		SoundBufferPlay(LOGIN_SOUND_THEME, false, 0, 0, 0);
+		SoundBufferPlay(LOGIN_SOUND_THEME, false, 0.0f, 0.0f, 0.0f);
 
 		// Open login
 		GuiOpenWindow(LoginWindow);
@@ -220,10 +220,10 @@ void AccountOpen()
 {
 	if (AccountWindow->hStatus == GUI_WINDOW_CLOSED)
 	{
-		uint32 i;
+		uinteger i;
 
 		// Close login
-		GuiOpenWindow(LoginWindow);
+		GuiCloseWindow(LoginWindow);
 
 		// Open account main
 		GuiOpenWindow(AccountWindow);

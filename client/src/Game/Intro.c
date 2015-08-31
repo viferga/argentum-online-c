@@ -62,7 +62,7 @@ void IntroShow()
 
 	VideoLoad(&VideoIntro, INTRO_VIDEO_THEME);
 	
-	SoundBufferPlay(INTRO_SOUND_THEME, false, 0, 0, 0);
+	SoundBufferPlay(INTRO_SOUND_THEME, false, 0.0f, 0.0f, 0.0f);
 
 	while (VideoIntro.Loaded && !VideoIntro.Finished)
 	{

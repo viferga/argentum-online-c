@@ -62,15 +62,15 @@
 #define sqr(x)		((x) * (x))
 
 #ifndef max
-#	define max(a,b)	((a) > (b) ? (a) : (b))
+#	define max(a, b)	((a) > (b) ? (a) : (b))
 #endif
 
 #ifndef min
-#	define min(a,b)	((a) < (b) ? (a) : (b))
+#	define min(a, b)	((a) < (b) ? (a) : (b))
 #endif
 
 #ifndef clamp // a : min, b : max
-#	define clamp(x, a, b) { ( x > b ) ? b : ( x < a ) ? a : x }
+#	define clamp(Value, Min, Max) (((Value) > (Max)) ? (Max) : (((Value) < (Min) ) ? (Min) : (Value)))
 #endif
 
 #define degtorad(a)	(((a) * MATH_PI) / 180.0f)

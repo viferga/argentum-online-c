@@ -53,6 +53,8 @@
 #define GUI_PARSER_PROCESSING_OPENING		0x02	///< Processing an opening tag
 #define GUI_PARSER_PROCESSING_CLOSING		0x03	///< Processing a closing tag
 
+#define GUI_PARSER_PREFIX_SIZE              0x03
+
 #define GUI_PARSER_MAP_LANG_NAME			"MSG"
 #define GUI_PARSER_MAP_CONFIG_NAME			"CFG"
 
@@ -149,6 +151,8 @@ static uint32 GuiParserWidgetType(char * Type)
     else if (strcmp(Type, "label")		== 0)	return GUI_WIDGET_LABEL;
     else if (strcmp(Type, "list")		== 0)	return GUI_WIDGET_LIST;
     else if (strcmp(Type, "image")		== 0)	return GUI_WIDGET_IMAGE;
+    else if (strcmp(Type, "shape")		== 0)	return GUI_WIDGET_SHAPE;
+    else if (strcmp(Type, "table")		== 0)	return GUI_WIDGET_TABLE;
 
 	return GUI_WIDGET_ERROR;
 }
@@ -167,7 +171,8 @@ static uint32 GuiParserParamType(char * Param)
 	else if (strcmp(Param, "hide") == 0)		return GUI_PARAMETER_HIDE;
     else if (strcmp(Param, "event") == 0)		return GUI_PARAMETER_EVENT;
     else if (strcmp(Param, "enabled") == 0)		return GUI_PARAMETER_ENABLED;
-    else if (strcmp(Param, "visible") == 0)		return GUI_PARAMETER_VISIBLE;
+	else if (strcmp(Param, "visible") == 0)		return GUI_PARAMETER_VISIBLE;
+	else if (strcmp(Param, "border") == 0)		return GUI_PARAMETER_BORDER;
 
 	return GUI_PARAMETER_ERROR;
 }
@@ -222,6 +227,18 @@ static void GuiParserCreateWidget()
 		case GUI_WIDGET_IMAGE :
 		{
 			// ParserWidget = GuiImageCreateDefault();
+			break;
+		}
+
+		case GUI_WIDGET_SHAPE :
+		{
+			ParserWidget = GuiShapeCreateDefault();
+			break;
+		}
+
+		case GUI_WIDGET_TABLE :
+		{
+			ParserWidget = GuiTableCreateDefault();
 			break;
 		}
 	}
@@ -310,21 +327,21 @@ static bool GuiParserValue(char * Value, uint32 Length)
 		{
 		    bool Found = false;
 
-			if (Length > 0x03)
+			if (Length > GUI_PARSER_PREFIX_SIZE)
 			{
 				uinteger i;
 
-				char Prefix[0x04];
+				char Prefix[GUI_PARSER_PREFIX_SIZE + 1];
 
-				strncpy(&Prefix[0], &Value[0], 0x03);
+				strncpy(&Prefix[0], &Value[0], GUI_PARSER_PREFIX_SIZE);
 
-				Prefix[0x03] = NULLCHAR;
+				Prefix[GUI_PARSER_PREFIX_SIZE] = NULLCHAR;
 
 				for (i = 0; i < GUI_PARSER_MAP_COUNT && Found == false; ++i)
 				{
 					if (WindowParserMap[i].MapFunc)
 					{
-						if (strncmp(&Prefix[0], WindowParserMapTags[i].Name, 0x03) == 0)
+						if (strncmp(&Prefix[0], WindowParserMapTags[i].Name, GUI_PARSER_PREFIX_SIZE) == 0)
 						{
 							char Key[0xFF];
 
@@ -350,7 +367,14 @@ static bool GuiParserValue(char * Value, uint32 Length)
 
 		case GUI_PARAMETER_STYLE :
 		{
-			ParserWidget->Attributes.Form.Background = atoi(Value);
+		    if (ParserWidget->Type == GUI_WIDGET_FORM)
+            {
+                ParserWidget->Attributes.Form.Background = atoi(Value);
+            }
+            else
+            {
+                ParserWidget->Attributes.Shape.StyleType = atoi(Value);
+            }
 			break;
 		}
 
@@ -412,6 +436,12 @@ static bool GuiParserValue(char * Value, uint32 Length)
 		case GUI_PARAMETER_VISIBLE :
 		{
 			ParserWidget->Visible = GetBool(Value);
+			break;
+		}
+
+		case GUI_PARAMETER_BORDER :
+		{
+			ParserWidget->Border = GetBool(Value);
 			break;
 		}
 
@@ -669,7 +699,7 @@ static bool GuiParserRead(struct Lexer * Input)
                                 {
                                     ParserStatus = GUI_PARSER_STATUS_ERROR;
 
-                                    MessageError("GuiParserRead", "Invalid parameter type (character: %d)", Input->Current);
+                                    MessageError("GuiParserRead", "Invalid parameter type (character: %d, data: %s)", Input->Current, Data);
                                 }
 
                                 bdestroy(LexerItemGet(Input));

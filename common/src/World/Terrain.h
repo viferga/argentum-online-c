@@ -61,6 +61,26 @@
 #endif
 
 ////////////////////////////////////////////////////////////
+// Macros
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Implicit quadtree related macros
+////////////////////////////////////////////////////////////
+#define TerrainQuadtreeBottomLeft(Node)				(((Node) << 2) + 1)
+#define TerrainQuadtreeBottomRight(Node)				(((Node) << 2) + 2)
+#define TerrainQuadtreeTopLeft(Node)					(((Node) << 2) + 3)
+#define TerrainQuadtreeTopRight(Node)					(((Node) << 2) + 4)
+
+#define TerrainQuadtreeGetClipFlags(Node)				((Node) & UINTEGER_SUFFIX(0x000000FF))
+#define TerrainQuadtreeGetMinZ(Node)					(((Node) >> 8) & UINTEGER_SUFFIX(0x000000FF))
+#define TerrainQuadtreeGetMaxZ(Node)					(((Node) >> 16) & UINTEGER_SUFFIX(0x000000FF))
+
+#define TerrainQuadtreeSetClipFlags(Node, Flags)		(((Node) & UINTEGER_SUFFIX(0xFFFFFF00)) | (Flags))
+#define TerrainQuadtreeSetMinZ(Node, MinZ)			(((Node) & UINTEGER_SUFFIX(0xFFFF00FF)) | (MinZ) << 8)
+#define TerrainQuadtreeSetMaxZ(Node, MaxZ)			(((Node) & UINTEGER_SUFFIX(0xFF00FFFF)) | (MaxZ) << 16)
+
+////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 

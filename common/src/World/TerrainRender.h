@@ -35,29 +35,34 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define TERRAIN_USE_NV_VAR_FENCE        1
+#define TERRAIN_RENDER_VERTEX_SIZE_INVALID		UINTEGER_MAX_RANGE
+#define TERRAIN_RENDER_TRIANGLE_SIZE_INVALID	UINTEGER_MAX_RANGE
+#define TERRAIN_RENDER_USE_NV_VAR_FENCE			1
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-extern const struct ComponentRenderType ComponentTerrainRenderAttr;
-
-extern const struct ComponentImplType ComponentTerrainRenderImpl;
-
 struct TerrainPatchRenderData
 {
+	uinteger						Level;					//< Patch mip level
+	float							ViewPointDistance;		//< Perpendicular distance to viewpoint
 	integer							ColourMapTexure;		//< Patch colourmap texture object for single pass multitexturing
 	integer							BlendMapTexture[4];		//< Patch blend map texture objects for multi pass texture splatting
 };
 
 struct TerrainComponentRenderData
 {
+
+	float							ErrorMetric;			//< Patch screen error
+	uinteger *						Quadtree;				//< Implicit quadtree
+
 	integer							BaseTexture;			//< Base texture object
 	integer							SplatTexture[3];		//< Splat texture objects
 	uinteger						TextureSize;			//< Texture tile size in pixels
 	uinteger						TextureTile;			//< Number of texture tiles per height map side
 	uinteger						BaseTextureTile;		//< Number of base texture tiles per height map side
 
+	uinteger						PatchLevels;			//< Number of levels in a patch
 	uint16 *						PatchIndex;				//< Patch indexes (max PatchSize = 128)
 	struct CacheType				PatchVertexCache;		//< Cache for patch vertex arrays
 	uinteger						PatchVertexCacheSize;	//< Requested cache size
@@ -65,9 +70,27 @@ struct TerrainComponentRenderData
 	float *							PatchErrorArray;		//< Patch error arrays
 	uinteger						PatchErrorArraySize;	//< Size of patch error array
 	struct CacheType				PatchIndexCache;		//< Cache for patch index arrays
-	uinteger						PAtchIndexCacheSize;	//< Requested cache index size
+	uinteger						PatchIndexCacheSize;	//< Requested cache index size
 	struct CacheObjectType **		PatchIndexPtr;			//< Pointers to the patch index arrays
 	struct TerrainPatchRenderData *	Patches;				//< Render patches of terrain
+};
+
+struct TerrainComponentRenderType
+{
+	//< Set the error metric for the current field of view and window height
+	void (*SetErrorMetric)(struct EntityType * Entity, float FovY, uinteger Height);
+
+	//< Create the patch error arrays
+	void (*PatchErrorInitialize)(struct EntityType * Entity);
+
+	//< Set the geo-mip level for the visible parts of the terrain
+	void (*SetMipLevel)(struct EntityType * Entity);
+
+	//< Force all patches to a given geo-mip level
+	void (*ForceMipLevel)(struct EntityType * Entity, uinteger Level);
+
+	//< Initialize terrain render quadtree
+	void (*QuadtreeInitialize)(struct EntityType * Entity);
 };
 
 ////////////////////////////////////////////////////////////
@@ -85,23 +108,13 @@ bool TerrainFactoryInitializeRender();
 void TerrainFactoryDestroyRender();
 
 ////////////////////////////////////////////////////////////
-/// Create render component in a entity terrain
+/// Return the terrain render implementation attributes
 ////////////////////////////////////////////////////////////
-struct EntityType * TerrainRenderCreate(struct EntityType * Entity);
+const struct ComponentRenderType * TerrainComponentRenderAttr();
 
 ////////////////////////////////////////////////////////////
-/// Initialize terrain render properties
+/// Return the terrain render implementation
 ////////////////////////////////////////////////////////////
-struct EntityType * TerrainRenderInitialize(struct EntityType * Entity /*, ... */ );
-
-////////////////////////////////////////////////////////////
-/// Destroy a terrain render component
-////////////////////////////////////////////////////////////
-void TerrainRenderDestroy(struct EntityType * Entity);
-
-////////////////////////////////////////////////////////////
-/// Render a terrain
-////////////////////////////////////////////////////////////
-void TerrainRender(struct EntityType * Entity);
+const struct ComponentImplType * TerrainComponentRenderImpl();
 
 #endif // WORLD_TERRAIN_RENDER_H

@@ -177,7 +177,8 @@ void OctreeUpdate(struct OctreeType * Octree, float ElapsedTime)
 			struct ComponentType * Collision = EntityComponentCollision(EntityRef);
 			struct ComponentCollisionType * CollisionType = ComponentTypeCollision(Collision);
 
-			CollisionType->Update(EntityRef, ElapsedTime);
+			// todo: what happens here?
+			// CollisionType->Update(EntityRef, ElapsedTime);
 		}
 	}
 }

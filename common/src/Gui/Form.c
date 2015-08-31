@@ -92,33 +92,39 @@ struct GuiWidget * GuiFormCreateDefault()
 ////////////////////////////////////////////////////////////
 void GuiFormRender(struct GuiWidget * Widget, struct Color4ub * BackgroundColor, struct Color4ub * FontColor)
 {
-	// Render the background repeating it
-	TextureRenderGrhColorRepeat(GUI_FORM_BACKGROUND + Widget->Attributes.Form.Background,
-								Widget->X, Widget->Y,
-								Widget->X + Widget->Width, Widget->Y + Widget->Height,
-								BackgroundColor);
+    if (Widget->Attributes.Form.Background != 0)
+    {
+        // Render the background repeating it
+        TextureRenderGrhColorRepeat(GUI_FORM_BACKGROUND + Widget->Attributes.Form.Background,
+                                    Widget->X, Widget->Y,
+                                    Widget->X + Widget->Width, Widget->Y + Widget->Height,
+                                    BackgroundColor);
+    }
 
-	// Render the borders repeating it
-	TextureRenderGrhColorRepeat(GUI_FORM_VBORDER,
-								Widget->X - IndexGetGrh(GUI_FORM_VBORDER)->PixelWidth, Widget->Y,
-								Widget->X, Widget->Y + Widget->Height,
-								BackgroundColor);
-	TextureRenderGrhColorRepeat(GUI_FORM_VBORDER + 0x01,
-								Widget->X + Widget->Width, Widget->Y,
-								Widget->X + Widget->Width + IndexGetGrh(GUI_FORM_VBORDER + 0x01)->PixelWidth, Widget->Y + Widget->Height,
-								BackgroundColor);
-	TextureRenderGrhColorRepeat(GUI_FORM_HBORDER,
-								Widget->X, Widget->Y - IndexGetGrh(GUI_FORM_HBORDER)->PixelHeight,
-								Widget->X + Widget->Width, Widget->Y,
-								BackgroundColor);
-	TextureRenderGrhColorRepeat(GUI_FORM_HBORDER + 0x01,
-								Widget->X, Widget->Y + Widget->Height,
-								Widget->X + Widget->Width, Widget->Y + Widget->Height + IndexGetGrh(GUI_FORM_HBORDER + 0x01)->PixelHeight,
-								BackgroundColor);
+    if (Widget->Border)
+    {
+        // Render the borders repeating it
+        TextureRenderGrhColorRepeat(GUI_FORM_VBORDER,
+                                    Widget->X - IndexGetGrh(GUI_FORM_VBORDER)->PixelWidth, Widget->Y,
+                                    Widget->X, Widget->Y + Widget->Height,
+                                    BackgroundColor);
+        TextureRenderGrhColorRepeat(GUI_FORM_VBORDER + 0x01,
+                                    Widget->X + Widget->Width, Widget->Y,
+                                    Widget->X + Widget->Width + IndexGetGrh(GUI_FORM_VBORDER + 0x01)->PixelWidth, Widget->Y + Widget->Height,
+                                    BackgroundColor);
+        TextureRenderGrhColorRepeat(GUI_FORM_HBORDER,
+                                    Widget->X, Widget->Y - IndexGetGrh(GUI_FORM_HBORDER)->PixelHeight,
+                                    Widget->X + Widget->Width, Widget->Y,
+                                    BackgroundColor);
+        TextureRenderGrhColorRepeat(GUI_FORM_HBORDER + 0x01,
+                                    Widget->X, Widget->Y + Widget->Height,
+                                    Widget->X + Widget->Width, Widget->Y + Widget->Height + IndexGetGrh(GUI_FORM_HBORDER + 0x01)->PixelHeight,
+                                    BackgroundColor);
 
-	// Render the edges
-	TextureRenderGrhColor(GUI_FORM_EDGE, Widget->X - IndexGetGrh(GUI_FORM_EDGE)->PixelWidth, Widget->Y - IndexGetGrh(GUI_FORM_EDGE)->PixelHeight, BackgroundColor);
-	TextureRenderGrhColor(GUI_FORM_EDGE + 0x01, Widget->X + Widget->Width, Widget->Y - IndexGetGrh(GUI_FORM_EDGE + 0x01)->PixelHeight, BackgroundColor);
-	TextureRenderGrhColor(GUI_FORM_EDGE + 0x02, Widget->X - IndexGetGrh(GUI_FORM_EDGE + 0x02)->PixelWidth, Widget->Y + Widget->Height, BackgroundColor);
-	TextureRenderGrhColor(GUI_FORM_EDGE + 0x03, Widget->X + Widget->Width, Widget->Y + Widget->Height, BackgroundColor);
+        // Render the edges
+        TextureRenderGrhColor(GUI_FORM_EDGE, Widget->X - IndexGetGrh(GUI_FORM_EDGE)->PixelWidth, Widget->Y - IndexGetGrh(GUI_FORM_EDGE)->PixelHeight, BackgroundColor);
+        TextureRenderGrhColor(GUI_FORM_EDGE + 0x01, Widget->X + Widget->Width, Widget->Y - IndexGetGrh(GUI_FORM_EDGE + 0x01)->PixelHeight, BackgroundColor);
+        TextureRenderGrhColor(GUI_FORM_EDGE + 0x02, Widget->X - IndexGetGrh(GUI_FORM_EDGE + 0x02)->PixelWidth, Widget->Y + Widget->Height, BackgroundColor);
+        TextureRenderGrhColor(GUI_FORM_EDGE + 0x03, Widget->X + Widget->Width, Widget->Y + Widget->Height, BackgroundColor);
+    }
 }

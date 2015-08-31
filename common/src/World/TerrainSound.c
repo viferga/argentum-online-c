@@ -29,20 +29,18 @@
 #include <World/Terrain.h>
 
 ////////////////////////////////////////////////////////////
-// Member data
+// Method prototypes
 ////////////////////////////////////////////////////////////
-const struct ComponentSoundType ComponentTerrainSoundAttr = {
-	TypeInit(Play, NULL),
-	TypeInit(Stop, NULL),
-	TypeInit(Stream, NULL),
-	TypeInit(Origin, NULL)
-};
 
-const struct ComponentImplType ComponentTerrainSoundImpl = {
-	ExprInit(Base, TypeInit(Create, &TerrainSoundCreate), TypeInit(Destroy, &TerrainSoundDestroy)),
-	TypeInit(Type, COMPONENT_TYPE_SOUND),
-	UnionInit(Attributes, Sound, &ComponentTerrainSoundAttr)
-};
+////////////////////////////////////////////////////////////
+/// Create a sound component of a terrain
+////////////////////////////////////////////////////////////
+struct EntityType * TerrainSoundCreate(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Destroy a terrain sound component
+////////////////////////////////////////////////////////////
+void TerrainSoundDestroy(struct EntityType * Entity);
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -74,6 +72,20 @@ void TerrainFactoryDestroySound()
 }
 
 ////////////////////////////////////////////////////////////
+/// Return the terrain sound implementation
+////////////////////////////////////////////////////////////
+const struct ComponentImplType * TerrainComponentSoundImpl()
+{
+	static const struct ComponentImplType TerrainComponentSoundTypeImpl = {
+		ExprInit(Base, TypeInit(Create, &TerrainSoundCreate), TypeInit(Destroy, &TerrainSoundDestroy)),
+		TypeInit(Type, COMPONENT_TYPE_SOUND),
+		UnionInit(Attributes, Sound, &EntityComponentSoundAttr)
+	};
+
+	return &TerrainComponentSoundTypeImpl;
+}
+
+////////////////////////////////////////////////////////////
 /// Create a sound component of a terrain
 ////////////////////////////////////////////////////////////
 struct EntityType * TerrainSoundCreate(struct EntityType * Entity)
@@ -82,32 +94,16 @@ struct EntityType * TerrainSoundCreate(struct EntityType * Entity)
 	{
 		// Create sound component data reference
 		struct ComponentType * Sound = EntityComponentSound(Entity);
-		struct ComponentSoundData * SoundData = ComponentDataSound(Sound);
+		struct ComponentSoundType * SoundType = ComponentTypeSound(Sound);
 
+		// Set default terrain background theme
+		SoundType->Stream(Entity, TERRAIN_SOUND_THEME_DEFAULT);
 
-        // ...
+		// Set sound loop
+		SoundType->Loop(Entity, true);
 
-
-		return Entity;
-	}
-
-	return NULL;
-}
-
-////////////////////////////////////////////////////////////
-/// Initialize terrain sound properties
-////////////////////////////////////////////////////////////
-struct EntityType * TerrainSoundInitialize(struct EntityType * Entity, float Mass)
-{
-	if (Entity)
-	{
-		// Create sound component data reference
-		struct ComponentType * Sound = EntityComponentSound(Entity);
-		struct ComponentSoundData * SoundData = ComponentDataSound(Sound);
-
-
-		// ...
-
+		// Play theme
+		SoundType->Play(Entity);
 
 		return Entity;
 	}
@@ -124,11 +120,9 @@ void TerrainSoundDestroy(struct EntityType * Entity)
 	{
 		// Get sound component
 		struct ComponentType * Sound = EntityComponentSound(Entity);
-		struct ComponentSoundData * SoundData = ComponentDataSound(Sound);
+		struct ComponentSoundType * SoundType = ComponentTypeSound(Sound);
 
-
-		// ...
-
+		// ..
 
 	}
 }

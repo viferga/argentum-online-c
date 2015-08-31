@@ -222,6 +222,7 @@ void SoundBufferStopByFile(char * File)
 
 	for (i = 0; i < SOUND_BUFFER_SIZE; i++)
 	{
+		// todo: make a map man
 		if (SoundData[i].Buffer != 0 && (strcmp(SoundData[i].File, File) == 0) && SoundStatus(&SoundData[i]) != Stopped)
 		{
 			// Stop sound

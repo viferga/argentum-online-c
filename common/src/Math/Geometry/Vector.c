@@ -211,6 +211,16 @@ void Vector3fMultiplyEx(struct Vector3f * Dest, struct Vector3f * Source, float 
 	}
 }
 
+void Vector3fMultiplyVectorEx(struct Vector3f * Dest, struct Vector3f * Source, struct Vector3f * Scale)
+{
+	if (Source && Dest && Scale)
+	{
+		Dest->x = Source->x * Scale->x;
+		Dest->y = Source->y * Scale->y;
+		Dest->z = Source->z * Scale->z;
+	}
+}
+
 void Vector3fDivide(struct Vector3f * Vector, float Scale)
 {
 	if (Vector)

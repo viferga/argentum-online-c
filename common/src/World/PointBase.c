@@ -30,13 +30,23 @@
 #include <System/IOHelper.h> // todo: refactor this
 
 ////////////////////////////////////////////////////////////
-// Member data
+// Member prototypes
 ////////////////////////////////////////////////////////////
-const struct ComponentImplType ComponentPointBaseImpl = {
-	ExprInit(Base, TypeInit(Create, &PointBaseCreate), TypeInit(Destroy, &PointBaseDestroy)),
-	TypeInit(Type, COMPONENT_TYPE_BASE),
-	UnionInit(Attributes, Base, &(ComponentPointBaseImpl.Base))
-};
+
+////////////////////////////////////////////////////////////
+/// Create a base component of a point
+////////////////////////////////////////////////////////////
+struct EntityType * PointBaseCreate(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Set base point name
+////////////////////////////////////////////////////////////
+void PointBaseSetName(struct EntityType * Entity, char * Name);
+
+////////////////////////////////////////////////////////////
+/// Destroy a point base component
+////////////////////////////////////////////////////////////
+void PointBaseDestroy(struct EntityType * Entity);
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -68,6 +78,32 @@ void PointFactoryDestroyBase()
 }
 
 ////////////////////////////////////////////////////////////
+/// Return the point base implementation attributes
+////////////////////////////////////////////////////////////
+const void * PointComponentBaseAttr()
+{
+	static const struct PointComponentBaseType PointComponentBaseAttr = {
+		TypeInit(Name, &PointBaseSetName)
+	};
+
+	return (const void *)&PointComponentBaseAttr;
+}
+
+////////////////////////////////////////////////////////////
+/// Return the point base implementation
+////////////////////////////////////////////////////////////
+const struct ComponentImplType * PointComponentBaseImpl()
+{
+	static const struct ComponentImplType PointComponentBaseTypeImpl = {
+		ExprInit(Base, TypeInit(Create, &PointBaseCreate), TypeInit(Destroy, &PointBaseDestroy)),
+		TypeInit(Type, COMPONENT_TYPE_BASE),
+		UnionInit(Attributes, Derived, &PointComponentBaseAttr)
+	};
+
+	return &PointComponentBaseTypeImpl;
+}
+
+////////////////////////////////////////////////////////////
 /// Create a base component of a point
 ////////////////////////////////////////////////////////////
 struct EntityType * PointBaseCreate(struct EntityType * Entity)
@@ -76,7 +112,7 @@ struct EntityType * PointBaseCreate(struct EntityType * Entity)
 	{
 		// Obtain base component data reference
 		struct ComponentType * Base = EntityComponentBase(Entity);
-		struct PointComponentBaseData * BaseData = ComponentDataBase(Base, struct PointComponentBaseData);
+		struct PointComponentBaseData * BaseData = ComponentDataDerived(Base, struct PointComponentBaseData);
 
 		// Set default base name for point
 		sprintf(BaseData->Name, "Point <%d>", Entity->Index);
@@ -87,17 +123,16 @@ struct EntityType * PointBaseCreate(struct EntityType * Entity)
 	return NULL;
 }
 
-
 ////////////////////////////////////////////////////////////
-/// Initialize base point properties
+/// Set base point name
 ////////////////////////////////////////////////////////////
-struct EntityType * PointBaseInitialize(struct EntityType * Entity, char * Name)
+void PointBaseSetName(struct EntityType * Entity, char * Name)
 {
 	if (Entity)
 	{
 		// Obtain base component data reference
 		struct ComponentType * Base = EntityComponentBase(Entity);
-		struct PointComponentBaseData * BaseData = ComponentDataBase(Base, struct PointComponentBaseData);
+		struct PointComponentBaseData * BaseData = ComponentDataDerived(Base, struct PointComponentBaseData);
 
 		if (Name && Name[0] != NULLCHAR)
 		{
@@ -109,11 +144,7 @@ struct EntityType * PointBaseInitialize(struct EntityType * Entity, char * Name)
 			// Set default base name for point
 			sprintf(BaseData->Name, "Point <%d>", Entity->Index);
 		}
-
-		return Entity;
 	}
-
-	return NULL;
 }
 
 ////////////////////////////////////////////////////////////
@@ -123,8 +154,9 @@ void PointBaseDestroy(struct EntityType * Entity)
 {
 	if (Entity)
 	{
-		// Get base component
+		// Obtain base component data reference
 		struct ComponentType * Base = EntityComponentBase(Entity);
+		struct PointComponentBaseData * BaseData = ComponentDataDerived(Base, struct PointComponentBaseData);
 
 		// ..
 	}

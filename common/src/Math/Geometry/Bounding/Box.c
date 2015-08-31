@@ -238,7 +238,7 @@ uinteger BoundingBoxCollisionCube(struct BoundingBox * Box, struct Vector3f * Ce
 ////////////////////////////////////////////////////////////
 /// Check if a bounding box is colliding with a sphere (qri algorithm)
 ////////////////////////////////////////////////////////////
-uinteger BoundingBoxCollisionSphere(struct BoundingBox * Box, struct Vector3f * Center, double Radius)
+uinteger BoundingBoxCollisionSphere(struct BoundingBox * Box, struct BoundingSphere * Sphere)
 {
 	// TODO:
 	//	http://www.mrtc.mdh.se/projects/3Dgraphics/paperF.pdf
@@ -248,15 +248,15 @@ uinteger BoundingBoxCollisionSphere(struct BoundingBox * Box, struct Vector3f * 
 	double SquaredRadius, LocalDistance, SquaredDistance = 0;
 
 	#define CalculateDistance(Component) do { \
-			if (Center->Component < Box->Bounds[BOUNDING_BOX_MIN].Component) \
+			if (Sphere->Center.Component < Box->Bounds[BOUNDING_BOX_MIN].Component) \
 			{ \
-				LocalDistance = Center->Component - Box->Bounds[BOUNDING_BOX_MIN].Component; \
-				SquaredDistance += LocalDistance * LocalDistance; \
+				LocalDistance = Sphere->Center.Component - Box->Bounds[BOUNDING_BOX_MIN].Component; \
+				SquaredDistance += sqr(LocalDistance); \
 			} \
-			else if (Center->Component > Box->Bounds[BOUNDING_BOX_MAX].Component) \
+			else if (Sphere->Center.Component > Box->Bounds[BOUNDING_BOX_MAX].Component) \
 			{ \
-				LocalDistance = Center->Component - Box->Bounds[BOUNDING_BOX_MAX].Component; \
-				SquaredDistance += LocalDistance * LocalDistance; \
+				LocalDistance = Sphere->Center.Component - Box->Bounds[BOUNDING_BOX_MAX].Component; \
+				SquaredDistance += sqr(LocalDistance); \
 			} \
 		} while (0)
 
@@ -267,7 +267,7 @@ uinteger BoundingBoxCollisionSphere(struct BoundingBox * Box, struct Vector3f * 
 
 	#undef CalculateDistance
 
-	SquaredRadius = Radius * Radius;
+	SquaredRadius = sqr(Sphere->Radius);
 
 	if (SquaredDistance < SquaredRadius)
 	{

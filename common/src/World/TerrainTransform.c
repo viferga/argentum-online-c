@@ -29,13 +29,18 @@
 #include <World/Terrain.h>
 
 ////////////////////////////////////////////////////////////
-// Member data
+// Method prototypes
 ////////////////////////////////////////////////////////////
-const struct ComponentImplType ComponentTerrainTransformImpl = {
-	ExprInit(Base, TypeInit(Create, &TerrainTransformCreate), TypeInit(Destroy, &TerrainTransformDestroy)),
-	TypeInit(Type, COMPONENT_TYPE_TRANSFORM),
-	UnionInit(Attributes, Transform, &ComponentTransformAttr)
-};
+
+////////////////////////////////////////////////////////////
+/// Create a transform component of a terrain
+////////////////////////////////////////////////////////////
+struct EntityType * TerrainTransformCreate(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Destroy a terrain transform component
+////////////////////////////////////////////////////////////
+void TerrainTransformDestroy(struct EntityType * Entity);
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -64,6 +69,20 @@ void TerrainFactoryDestroyTransform()
 {
 	// Destroy transform components
 	EntityFactoryDestroyComponents(TerrainFactoryGet(), COMPONENT_DATA_TRANSFORM);
+}
+
+////////////////////////////////////////////////////////////
+/// Return the terrain transform implementation
+////////////////////////////////////////////////////////////
+const struct ComponentImplType * TerrainComponentTransformImpl()
+{
+	static const struct ComponentImplType TerrainComponentTransformTypeImpl = {
+		ExprInit(Base, TypeInit(Create, &TerrainTransformCreate), TypeInit(Destroy, &TerrainTransformDestroy)),
+		TypeInit(Type, COMPONENT_TYPE_TRANSFORM),
+		UnionInit(Attributes, Transform, &EntityComponentTransformAttr)
+	};
+
+	return &TerrainComponentTransformTypeImpl;
 }
 
 ////////////////////////////////////////////////////////////

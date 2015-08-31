@@ -32,13 +32,6 @@
 #include <World/Component.h>
 
 ////////////////////////////////////////////////////////////
-// Definitions
-////////////////////////////////////////////////////////////
-extern const struct ComponentTransformType	ComponentTransformAttr;
-
-extern const struct ComponentImplType		ComponentTransformImpl;
-
-////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
@@ -53,41 +46,13 @@ struct EntityType * EntityTransformCreate(struct EntityType * Entity);
 void EntityTransformDestroy(struct EntityType * Entity);
 
 ////////////////////////////////////////////////////////////
-/// Set position of the entity
+/// Return the entity transform implementation attributes
 ////////////////////////////////////////////////////////////
-void EntityTransformPosition(struct EntityType * Entity, struct Vector3f * Position);
+const struct ComponentTransformType * EntityComponentTransformAttr();
 
 ////////////////////////////////////////////////////////////
-/// Changes the direction the entity is facing. This directly
-/// affects the orientation of the entity's right, up, and forward vectors.
-/// This is usually called in response to the user's input if the entity
-/// is able to be moved by the user.
+/// Return the entity transform implementation
 ////////////////////////////////////////////////////////////
-void EntityTransformOrient(struct EntityType * Entity, struct Vector3f * Orientation);
-
-////////////////////////////////////////////////////////////
-/// EntityRotate does not change the direction the entity is facing. This method
-/// allows the entity to deallocately spin around without affecting its orientation
-/// and its right, up, and forward vectors. For example, if this entity is
-/// a planet, then EntityRotate is used to spin the planet on its y axis. If this
-/// entity is an asteroid, then EntityRotate() is used to tumble the asteroid as
-/// it moves in space.
-////////////////////////////////////////////////////////////
-void EntityTransformRotate(struct EntityType * Entity, struct Vector3f * Rotation);
-
-////////////////////////////////////////////////////////////
-/// Set scale vector of entity
-////////////////////////////////////////////////////////////
-void EntityTransformScale(struct EntityType * Entity, struct Vector3f * Scale);
-
-////////////////////////////////////////////////////////////
-/// Set world matrix of the entity
-////////////////////////////////////////////////////////////
-void EntityTransformWorldMatrix(struct EntityType * Entity, struct Matrix4f * WorldMatrix);
-
-////////////////////////////////////////////////////////////
-/// Update an entity
-////////////////////////////////////////////////////////////
-void EntityTransformUpdate(struct EntityType * Entity, float ElapsedTime);
+const struct ComponentImplType * EntityComponentTransformImpl();
 
 #endif // WORLD_ENTITY_TRANSFORM_H

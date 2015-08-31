@@ -93,6 +93,51 @@ void BoundingSphereSetNull(struct BoundingSphere * Sphere)
 }
 
 ////////////////////////////////////////////////////////////
+/// Set the data of a bounding sphere
+////////////////////////////////////////////////////////////
+void BoundingSphereSet(struct BoundingSphere * Sphere, struct Vector3f * Center, float Radius)
+{
+	if (Sphere)
+	{
+		if (!Center)
+		{
+			Vector3fSetNull(&Sphere->Center);
+		}
+		else
+		{
+			Vector3fCopy(&Sphere->Center, Center);
+		}
+
+		if (Radius < 0.0f)
+		{
+			Sphere->Radius = 0.0f;
+		}
+		else
+		{
+			Sphere->Radius = Radius;
+		}
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Set the radius of a bounding sphere
+////////////////////////////////////////////////////////////
+void BoundingSphereSetRadius(struct BoundingSphere * Sphere, float Radius)
+{
+	if (Sphere)
+	{
+		if (Radius < 0.0f)
+		{
+			Sphere->Radius = 0.0f;
+		}
+		else
+		{
+			Sphere->Radius = Radius;
+		}
+	}
+}
+
+////////////////////////////////////////////////////////////
 /// Move bounding sphere into specified position as a center
 ////////////////////////////////////////////////////////////
 void BoundingSphereMove(struct BoundingSphere * Sphere, struct Vector3f * Center)
@@ -124,7 +169,7 @@ bool BoundingSphereCollision(struct BoundingSphere * Sphere, struct BoundingSphe
 ////////////////////////////////////////////////////////////
 uint32 BoundingSphereCollisionBox(struct BoundingSphere * Sphere, struct BoundingBox * Box)
 {
-	uint32 Result = BoundingBoxCollisionSphere(Box, &Sphere->Center, Sphere->Radius);
+	uint32 Result = BoundingBoxCollisionSphere(Box, Sphere);
 
 	if (Result == BOUNDING_BOX_INSIDE)
 	{

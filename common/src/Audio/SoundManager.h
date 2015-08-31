@@ -35,7 +35,7 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define SOUND_BUFFER_SIZE				32		///< Max sounds that the sound manager can manage both
+#define SOUND_BUFFER_SIZE				32		///< Max sounds that the sound manager can manage together
 #define SOUND_MAX_DISTANCE_TO_SOURCE	150 	///< The distance at which the sound is inaudible
 #define SOUND_FROM_MEMORY				0		///< Load sound from pack in memory or not
 

@@ -131,7 +131,7 @@ void GuiOpenWindow(struct GuiWindow * Window)
 		if (Window->hStatus != GUI_WINDOW_OPENED)
 		{
 			// Play sound
-			SoundBufferPlay(GUI_FORM_SOUND_OPEN, false, 0, 0, 0);
+			SoundBufferPlay(GUI_FORM_SOUND_OPEN, false, 0.0f, 0.0f, 0.0f);
 
 			// Add to the list
 			if (Window->hStatus != GUI_WINDOW_CLOSED)
@@ -180,7 +180,7 @@ void GuiCloseWindow(struct GuiWindow * Window)
 			Window->hStatus = GUI_WINDOW_CLOSED;
 
 			// Play sound
-			SoundBufferPlay(GUI_FORM_SOUND_CLOSE, false, 0, 0, 0);
+			SoundBufferPlay(GUI_FORM_SOUND_CLOSE, false, 0.0f, 0.0f, 0.0f);
 
 			if (Window->First)
 			{
@@ -344,7 +344,7 @@ void GuiUpdate(struct Event * EventData)
 								switch (Iterator->Type)
 								{
 									case GUI_WIDGET_BUTTON :
-										SoundBufferPlay(GUI_BUTTON_SOUND_1, false, 0, 0, 0);
+										SoundBufferPlay(GUI_BUTTON_SOUND_1, false, 0.0f, 0.0f, 0.0f);
 										GuiButtonSetState(&Iterator->Attributes.Button, GUI_BUTTON_PRESSED);
 										GuiKeyboardBlock = false;
 										break;
@@ -400,7 +400,7 @@ void GuiUpdate(struct Event * EventData)
 									WindowList.Focused = WindowItr;
 
 									// Play sound
-									SoundBufferPlay(GUI_FORM_SOUND_FOCUS, false, 0, 0, 0);
+									SoundBufferPlay(GUI_FORM_SOUND_FOCUS, false, 0.0f, 0.0f, 0.0f);
 									return;
 								}
 							}

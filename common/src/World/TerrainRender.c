@@ -27,25 +27,95 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <World/Terrain.h>
+#include <Math/General.h>
 #include <Graphics/Device.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-
+#define TERRAIN_RENDER_QUADTREE_FACTOR			4
+#define TERRAIN_RENDER_INVALID_VERTEX_INDEX		UINT16_SUFFIX(0xFFFF)
+#define TERRAIN_RENDER_VERTEX_STRIDE			8
 
 ////////////////////////////////////////////////////////////
-// Member data
+// Type definitions
 ////////////////////////////////////////////////////////////
-const struct ComponentRenderType ComponentTerrainRenderAttr = {
-	TypeInit(Draw, &TerrainRender)
-};
+typedef enum
+{
+	TERRAIN_RENDER_PATCH_ERROR_MAX = 0x00,
+	TERRAIN_RENDER_PATCH_ERROR_AVERAGE = 0x01
+} TerrainRenderPatchErrorComputeType;
 
-const struct ComponentImplType ComponentTerrainRenderImpl = {
-	ExprInit(Base, TypeInit(Create, &TerrainRenderCreate), TypeInit(Destroy, &TerrainRenderDestroy)),
-	TypeInit(Type, COMPONENT_TYPE_RENDER),
-	UnionInit(Attributtes, Render, &ComponentTerrainRenderAttr)
-};
+////////////////////////////////////////////////////////////
+// Macros
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+///	Return a pointer to the vertex array for a patch
+////////////////////////////////////////////////////////////
+#define TerrainRenderPatchVertexPtr(RenderData, Node)		(RenderData->PatchVertexPtr + Node)
+
+////////////////////////////////////////////////////////////
+// Method prototypes
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Create render component in a entity terrain
+////////////////////////////////////////////////////////////
+struct EntityType * TerrainRenderCreate(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Destroy a terrain render component
+////////////////////////////////////////////////////////////
+void TerrainRenderDestroy(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Render a terrain
+////////////////////////////////////////////////////////////
+void TerrainRender(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Set the error metric for the current field of view and window height
+////////////////////////////////////////////////////////////
+void TerrainRenderSetErrorMetric(struct EntityType * Entity, float FovY, uinteger Height);
+
+////////////////////////////////////////////////////////////
+/// Create the patch error arrays
+////////////////////////////////////////////////////////////
+void TerrainRenderPatchErrorInitialize(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Create the index array that will be used to access
+///	patch vertex arrays in row major order
+////////////////////////////////////////////////////////////
+void TerrainRenderPatchIndexInitialize(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData);
+
+////////////////////////////////////////////////////////////
+/// Create the vertex array with vertexes in mip level order
+////////////////////////////////////////////////////////////
+void TerrainRenderPatchVertexInitialize(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData,
+	uinteger NodeIndex, uinteger Left, uinteger Right, uinteger Top, uinteger Bottom, float * VertexArray);
+
+////////////////////////////////////////////////////////////
+/// Return the cached vertex array for a patch
+////////////////////////////////////////////////////////////
+float * TerrainRenderPatchVertex(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData,
+	uinteger NodeIndex, uinteger Left, uinteger Right, uinteger Top, uinteger Bottom);
+
+////////////////////////////////////////////////////////////
+/// Set the geo-mip level for the visible parts of the terrain
+////////////////////////////////////////////////////////////
+void TerrainRenderSetMipLevel(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Force all patches to a given geo-mip level
+////////////////////////////////////////////////////////////
+void TerrainRenderForceMipLevel(struct EntityType * Entity, uinteger Level);
+
+////////////////////////////////////////////////////////////
+/// Initialize terrain render quadtree
+////////////////////////////////////////////////////////////
+void TerrainRenderQuadtreeInitialize(struct EntityType * Entity);
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -76,6 +146,41 @@ void TerrainFactoryDestroyRender()
 }
 
 ////////////////////////////////////////////////////////////
+/// Return the terrain render implementation attributes
+////////////////////////////////////////////////////////////
+const struct ComponentRenderType * TerrainComponentRenderAttr()
+{
+	static const struct TerrainComponentRenderType TerrainComponentRenderImplAttr = {
+		TypeInit(SetErrorMetric, &TerrainRenderSetErrorMetric),
+		TypeInit(PatchErrorInitialize, &TerrainRenderPatchErrorInitialize),
+		TypeInit(SetMipLevel, &TerrainRenderSetMipLevel),
+		TypeInit(ForceMipLevel, &TerrainRenderForceMipLevel),
+		TypeInit(QuadtreeInitialize, &TerrainRenderQuadtreeInitialize),
+	};
+
+	static const struct ComponentRenderType TerrainComponentRenderAttr = {
+        TypeInit(Draw, &TerrainRender),
+        TypeInit(TypeImpl, (const void *)&TerrainComponentRenderImplAttr)
+	};
+
+	return (const void *)&TerrainComponentRenderAttr;
+}
+
+////////////////////////////////////////////////////////////
+/// Return the terrain render implementation
+////////////////////////////////////////////////////////////
+const struct ComponentImplType * TerrainComponentRenderImpl()
+{
+	static const struct ComponentImplType TerrainComponentRenderTypeImpl = {
+		ExprInit(Base, TypeInit(Create, &TerrainRenderCreate), TypeInit(Destroy, &TerrainRenderDestroy)),
+		TypeInit(Type, COMPONENT_TYPE_RENDER),
+		UnionInit(Attributtes, Render, &TerrainComponentRenderAttr)
+	};
+
+	return &TerrainComponentRenderTypeImpl;
+}
+
+////////////////////////////////////////////////////////////
 /// Create render component in a entity terrain
 ////////////////////////////////////////////////////////////
 struct EntityType * TerrainRenderCreate(struct EntityType * Entity)
@@ -84,7 +189,7 @@ struct EntityType * TerrainRenderCreate(struct EntityType * Entity)
 	{
 		// Obtain render component data reference
 		struct ComponentType * Render = EntityComponentRender(Entity);
-		struct TerrainComponentRenderData * RenderData = ComponentDataRender(Render, struct TerrainComponentRenderData);
+		struct TerrainComponentRenderData * RenderData = ComponentDataDerived(Render, struct TerrainComponentRenderData);
 
 
         // ...
@@ -97,26 +202,6 @@ struct EntityType * TerrainRenderCreate(struct EntityType * Entity)
 }
 
 ////////////////////////////////////////////////////////////
-/// Initialize terrain render properties
-////////////////////////////////////////////////////////////
-struct EntityType * TerrainRenderInitialize(struct EntityType * Entity /*, ... */ )
-{
-	if (Entity)
-	{
-		// Get base component and obtain data reference
-		struct ComponentType * Render = EntityComponentRender(Entity);
-		struct TerrainComponentRenderData * RenderData = ComponentDataRender(Render, struct TerrainComponentRenderData);
-
-
-		// ...
-
-
-	}
-
-	return Entity;
-}
-
-////////////////////////////////////////////////////////////
 /// Destroy a terrain render component
 ////////////////////////////////////////////////////////////
 void TerrainRenderDestroy(struct EntityType * Entity)
@@ -125,7 +210,7 @@ void TerrainRenderDestroy(struct EntityType * Entity)
 	{
 		// Get render component
 		struct ComponentType * Render = EntityComponentRender(Entity);
-		struct TerrainComponentRenderData * RenderData = ComponentDataRender(Render, struct TerrainComponentRenderData);
+		struct TerrainComponentRenderData * RenderData = ComponentDataDerived(Render, struct TerrainComponentRenderData);
 
 
 		// ...
@@ -143,11 +228,11 @@ void TerrainRender(struct EntityType * Entity)
 	{
 		// Get base component and obtain data reference
 		struct ComponentType * Base = EntityComponentBase(Entity);
-		struct TerrainComponentBaseData * BaseData = ComponentDataBase(Base, struct TerrainComponentBaseData);
+		struct TerrainComponentBaseData * BaseData = ComponentDataDerived(Base, struct TerrainComponentBaseData);
 
 		// Get render component and obtain data reference
 		struct ComponentType * Render = EntityComponentRender(Entity);
-		struct TerrainComponentRenderData * RenderData = ComponentDataRender(Render, struct TerrainComponentRenderData);
+		struct TerrainComponentRenderData * RenderData = ComponentDataDerived(Render, struct TerrainComponentRenderData);
 
 		// Get transform component and obtain data reference
 		struct ComponentType * Transform = EntityComponentTransform(Entity);
@@ -155,11 +240,680 @@ void TerrainRender(struct EntityType * Entity)
 
 		// Get collision sphere component and obtain data reference
 		struct ComponentType * Collision = EntityComponentCollision(Entity);
-        struct TerrainComponentCollisionData * CollisionData = ComponentDataCollision(Collision, struct TerrainComponentCollisionData);
+		struct TerrainComponentCollisionData * CollisionData = ComponentDataDerived(Collision, struct TerrainComponentCollisionData);
 
 
         // ...
 
 
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Set the error metric for the current field of view and window height
+////////////////////////////////////////////////////////////
+void TerrainRenderSetErrorMetric(struct EntityType * Entity, float FovY, uinteger Height)
+{
+	if (Entity)
+	{
+		// Get render component and obtain data reference
+		struct ComponentType * Render = EntityComponentRender(Entity);
+		struct TerrainComponentRenderData * RenderData = ComponentDataDerived(Render, struct TerrainComponentRenderData);
+
+		FovY = clamp(FovY, 0.0f, 179.99f);
+
+		RenderData->ErrorMetric = (float)tan(degtorad(FovY / 2.0f)) / (float)Height;
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Return number of vertex for a patch size at desired mip level
+////////////////////////////////////////////////////////////
+uinteger TerrainRenderPatchVertexSize(struct TerrainComponentBaseData * BaseData, uinteger Level)
+{
+	if (BaseData)
+	{
+		return sqr((BaseData->PatchSize >> Level) + 1);
+	}
+
+	return TERRAIN_RENDER_TRIANGLE_SIZE_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Return number of triangles for a patch size at desired mip level
+////////////////////////////////////////////////////////////
+uinteger TerrainRenderPatchTriangleSize(struct TerrainComponentBaseData * BaseData, uinteger Level)
+{
+	if (BaseData)
+	{
+		return sqr(BaseData->PatchSize >> Level) * 2;
+	}
+
+	return TERRAIN_RENDER_VERTEX_SIZE_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Return a pointer to the patch
+////////////////////////////////////////////////////////////
+struct TerrainPatchRenderData * TerrainRenderPatch(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData, uinteger X, uinteger Y)
+{
+	if (BaseData && RenderData)
+	{
+		return &RenderData->Patches[X + Y * BaseData->PatchTile * BaseData->HeightMapTile];
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Return a pointer to the error array
+////////////////////////////////////////////////////////////
+float * TerrainRenderPatchError(struct TerrainComponentRenderData * RenderData, uinteger Node)
+{
+	if (RenderData)
+	{
+		return (float *)(((uint8 *)RenderData->PatchErrorArray) + Node * RenderData->PatchErrorArraySize);
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Calculate the error for a patch at a given level
+////////////////////////////////////////////////////////////
+float TerrainRenderPatchErrorCompute(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData,
+	uinteger Level, float * VertexArray, TerrainRenderPatchErrorComputeType ComputeType)
+{
+	if (BaseData && RenderData && Level > 0 && VertexArray)
+	{
+		uinteger Count = 0;
+		uinteger Step = 1 << Level;
+		float Error = 0.0f;
+		uinteger i0, i1, i2, j0, j1, j2;
+
+		for (j0 = 0; j0 < BaseData->PatchSize; j0 = j1)
+		{
+			uinteger LimitX, LimitY;
+
+			j1 = j0 + Step;
+
+			if (j1 == BaseData->PatchSize)
+			{
+				LimitY = Step + 1;
+			}
+			else
+			{
+				LimitY = Step;
+			}
+
+			for (i0 = 0; i0 < BaseData->PatchSize; i0 = i1)
+			{
+				float HeightMapZ[TERRAIN_RENDER_QUADTREE_FACTOR];
+				float LeftEdgeZ, RightEdgeZ;
+				float LeftLerpedEdgeZ, RightLerpedEdgeZ;
+				float InterpolantZ, LerpedZ, RealZ;
+
+				i1 = i0 + Step;
+
+				if (i1 == BaseData->PatchSize)
+				{
+					LimitX = Step + 1;
+				}
+				else
+				{
+					LimitX = Step;
+				}
+
+				// Heightmap z for patch points for mip level
+				HeightMapZ[0] = VertexArray[TERRAIN_RENDER_VERTEX_STRIDE * RenderData->PatchIndex[j0 * (BaseData->PatchSize + 1) + i0] + 2];
+				HeightMapZ[1] = VertexArray[TERRAIN_RENDER_VERTEX_STRIDE * RenderData->PatchIndex[j1 * (BaseData->PatchSize + 1) + i0] + 2];
+				HeightMapZ[2] = VertexArray[TERRAIN_RENDER_VERTEX_STRIDE * RenderData->PatchIndex[j0 * (BaseData->PatchSize + 1) + i1] + 2];
+				HeightMapZ[3] = VertexArray[TERRAIN_RENDER_VERTEX_STRIDE * RenderData->PatchIndex[j1 * (BaseData->PatchSize + 1) + i1] + 2];
+
+				// Left & right edge interpolants
+				LeftEdgeZ = (HeightMapZ[1] - HeightMapZ[0]) / (float)Step;
+				RightEdgeZ = (HeightMapZ[3] - HeightMapZ[2]) / (float)Step;
+
+				for (j2 = 0; j2 < LimitY; ++j2)
+				{
+					// Lerped left & right edge z
+					LeftLerpedEdgeZ = HeightMapZ[0] + (float)j2 * LeftEdgeZ;
+					RightLerpedEdgeZ = HeightMapZ[2] + (float)j2 * RightEdgeZ;
+
+					InterpolantZ = (RightLerpedEdgeZ - LeftLerpedEdgeZ) / (float)Step;
+
+					for (i2 = 0; i2 < LimitX; ++i2)
+					{
+						// Lerped z for patch point
+						LerpedZ = LeftLerpedEdgeZ + (float)i2 * InterpolantZ;
+
+						// Real heightmap z for patch point
+						RealZ = VertexArray[TERRAIN_RENDER_VERTEX_STRIDE * RenderData->PatchIndex[(j0 + j2) * (BaseData->PatchSize + 1) + i0 + i2] + 2];
+
+						if (ComputeType == TERRAIN_RENDER_PATCH_ERROR_MAX)
+						{
+							// Max error
+							if ((float)fabs(LerpedZ - RealZ) > Error)
+								Error = (float)fabs(LerpedZ - RealZ);
+						}
+						else if (ComputeType == TERRAIN_RENDER_PATCH_ERROR_AVERAGE)
+						{
+							// Average error
+							Error += (float)fabs(LerpedZ - RealZ);
+							++Count;
+						}
+					}
+				}
+			}
+		}
+
+		if (ComputeType == TERRAIN_RENDER_PATCH_ERROR_AVERAGE)
+		{
+			if (Count > 0)
+				Error /= (float)Count;
+		}
+
+		return Error;
+	}
+
+	return 0.0f;
+}
+
+////////////////////////////////////////////////////////////
+/// Recursively create the patch error arrays
+////////////////////////////////////////////////////////////
+void TerrainRenderPatchErrorInitializeRecursive(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData,
+	uinteger NodeIndex, uinteger Left, uinteger Right, uinteger Top, uinteger Bottom)
+{
+	if (RenderData)
+	{
+		if (Left - Right > BaseData->PatchSize)
+		{
+			// Node case, recurse until leafs
+			uinteger X, Y;
+
+			X = (Left + Right) >> 1;
+			Y = (Top + Bottom) >> 1;
+
+			TerrainRenderPatchErrorInitializeRecursive(BaseData, RenderData, TerrainQuadtreeBottomLeft(NodeIndex), Left, X, Top, Y);
+			TerrainRenderPatchErrorInitializeRecursive(BaseData, RenderData, TerrainQuadtreeBottomRight(NodeIndex), X, Right, Top, Y);
+			TerrainRenderPatchErrorInitializeRecursive(BaseData, RenderData, TerrainQuadtreeTopLeft(NodeIndex), Left, X, Y, Bottom);
+			TerrainRenderPatchErrorInitializeRecursive(BaseData, RenderData, TerrainQuadtreeTopRight(NodeIndex), X, Right, Y, Bottom);
+		}
+		else
+		{
+			// Leaf case, set up patch vertex
+			float * VertexArray = TerrainRenderPatchVertex(BaseData, RenderData, NodeIndex, Left, Right, Top, Bottom);
+			float * ErrorArray = TerrainRenderPatchError(RenderData, NodeIndex);
+			uinteger Level = 0;
+
+			ErrorArray[Level++] = 0.0f;
+
+			while (Level < RenderData->PatchLevels)
+			{
+				float Error = TerrainRenderPatchErrorCompute(BaseData, RenderData, Level, VertexArray, TERRAIN_RENDER_PATCH_ERROR_MAX);
+
+				ErrorArray[Level] = ErrorArray[Level - 1];
+
+				if (Error > ErrorArray[Level])
+				{
+					ErrorArray[Level] = Error;
+				}
+
+				++Level;
+			}
+		}
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Create the patch error arrays
+////////////////////////////////////////////////////////////
+void TerrainRenderPatchErrorInitialize(struct EntityType * Entity)
+{
+	if (Entity)
+	{
+		// Get base component and obtain data reference
+		struct ComponentType * Base = EntityComponentBase(Entity);
+		struct TerrainComponentBaseData * BaseData = ComponentDataDerived(Base, struct TerrainComponentBaseData);
+
+		// Get render component and obtain data reference
+		struct ComponentType * Render = EntityComponentRender(Entity);
+		struct TerrainComponentRenderData * RenderData = ComponentDataDerived(Render, struct TerrainComponentRenderData);
+
+		TerrainRenderPatchErrorInitializeRecursive(BaseData, RenderData,
+			0,
+			0, BaseData->HeightMapSize,
+			0, BaseData->HeightMapSize);
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Create the index array that will be used to access
+///	patch vertex arrays in row major order
+////////////////////////////////////////////////////////////
+void TerrainRenderPatchIndexInitialize(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData)
+{
+	uinteger Step = BaseData->PatchSize;
+	uinteger i;
+
+	// Initialize all index
+	for (i = 0; i < sqr(BaseData->PatchSize + 1); ++i)
+	{
+		RenderData->PatchIndex[i] = TERRAIN_RENDER_INVALID_VERTEX_INDEX;
+	}
+
+	// Convert to row major order
+	while (Step > 0)
+	{
+		uinteger j, k = 0;
+
+		for (j = 0; j <= BaseData->PatchSize; j += Step)
+		{
+			for (i = 0; i <= BaseData->PatchSize; i += Step)
+			{
+				uint16 * Index = &RenderData->PatchIndex[j * (BaseData->PatchSize + 1) + i];
+
+				if (*Index == TERRAIN_RENDER_INVALID_VERTEX_INDEX)
+				{
+					*Index = k++;
+				}
+			}
+		}
+
+		Step >>= 1;
+	}
+
+}
+
+////////////////////////////////////////////////////////////
+/// Create the vertex array with vertexes in mip level order
+////////////////////////////////////////////////////////////
+void TerrainRenderPatchVertexInitialize(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData,
+	uinteger NodeIndex, uinteger Left, uinteger Right, uinteger Top, uinteger Bottom, float * VertexArray)
+{
+	if (BaseData && RenderData && VertexArray)
+	{
+		float TextureScale = (float)(RenderData->TextureTile / BaseData->HeightMapSize);
+		float BaseTextureScale = (float)(RenderData->BaseTextureTile / BaseData->HeightMapSize);
+		uinteger CoordS = Left % (BaseData->HeightMapSize / RenderData->TextureTile);
+		uinteger CoordT = Top % (BaseData->HeightMapSize / RenderData->TextureTile);
+		uint8 * HeightMap = NULL;
+		uinteger i, j;
+
+		if (BaseData->HeightMap)
+		{
+			HeightMap = &BaseData->HeightMap[Left + Top * (BaseData->HeightMapSize + 1)];
+		}
+
+		for (j = 0; j <= BaseData->PatchSize; ++j)
+		{
+			for (i = 0; i <= BaseData->PatchSize; ++i)
+			{
+				uinteger k = RenderData->PatchIndex[j * (BaseData->PatchSize + 1) + i];
+				struct Vector3f Vertex;
+
+				Vertex.x = (float)(i + Left);
+				Vertex.y = (float)(j + Top);
+
+				// Texture 0
+				VertexArray[TERRAIN_RENDER_VERTEX_STRIDE * k + 4] = (CoordS + i) * TextureScale;
+				VertexArray[TERRAIN_RENDER_VERTEX_STRIDE * k + 5] = (CoordT + j) * TextureScale;
+
+				// Texture 1
+				VertexArray[TERRAIN_RENDER_VERTEX_STRIDE * k + 6] = Vertex.x * BaseTextureScale;
+				VertexArray[TERRAIN_RENDER_VERTEX_STRIDE * k + 7] = Vertex.y * BaseTextureScale;
+
+				// Height vertex
+				if (HeightMap)
+				{
+					Vertex.z = HeightMap[j * (BaseData->HeightMapSize + 1) + i];
+				}
+				else
+				{
+					Vertex.z = 0.0f;
+				}
+
+				// Scale the vector
+				Vector3fMultiplyVectorEx(&Vertex, &Vertex, &BaseData->Scale);
+
+				// Copy the vertex to the array
+				VertexArray[TERRAIN_RENDER_VERTEX_STRIDE * k + 0] = Vertex.x;
+				VertexArray[TERRAIN_RENDER_VERTEX_STRIDE * k + 1] = Vertex.y;
+				VertexArray[TERRAIN_RENDER_VERTEX_STRIDE * k + 2] = Vertex.z;
+			}
+		}
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Return the cached vertex array for a patch
+////////////////////////////////////////////////////////////
+float * TerrainRenderPatchVertex(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData,
+	uinteger NodeIndex, uinteger Left, uinteger Right, uinteger Top, uinteger Bottom)
+{
+	if (BaseData && RenderData)
+	{
+		struct CacheObjectType ** Object = TerrainRenderPatchVertexPtr(RenderData, NodeIndex);
+		float * VertexArray;
+
+		// todo: don't always use level 0, check error array first to get
+		//		lowest mip level needed, don't forget dependence of build error
+		//		array on get vertex array
+
+		// Check if this cache object is valid
+		if (*Object == NULL || (*Object)->Owner != Object)
+		{
+			// Stride = 8 for vertex array (incl 2 sets of texture coords)
+			uinteger Size = (TerrainRenderPatchVertexSize(BaseData, 0) * TERRAIN_RENDER_VERTEX_STRIDE * sizeof(float));
+
+			// Allocate cache object
+			VertexArray = (float *)CacheAllocate(&RenderData->PatchVertexCache, Size, Object);
+
+			// Rebuild array
+			if (VertexArray != NULL)
+			{
+				// todo: replace '/ Size' and '% Size' with shift and mask (in whole code)
+				Left %= BaseData->HeightMapSize;
+				Right %= BaseData->HeightMapSize;
+				Top %= BaseData->HeightMapSize;
+				Bottom %= BaseData->HeightMapSize;
+
+				// Initialize vertex array
+				TerrainRenderPatchVertexInitialize(BaseData, RenderData,
+					NodeIndex, Left, Right, Top, Bottom, VertexArray);
+			}
+		}
+		else
+		{
+			VertexArray = (float *)((*Object)->Data);
+		}
+
+		return VertexArray;
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Set the geo-mip level for the visible parts of the terrain
+////////////////////////////////////////////////////////////
+void TerrainRenderSetMipLevelRecursive(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData,
+	uinteger NodeIndex, uinteger ParentIndex, uinteger Left, uinteger Right, uinteger Top, uinteger Bottom)
+{
+	if (BaseData && RenderData)
+	{
+		uinteger Node = RenderData->Quadtree[NodeIndex];
+		uinteger ClipFlags = TerrainQuadtreeGetClipFlags(Node);
+
+		// Check if node is outside
+		if (ClipFlags != FRUSTUM_OUTSIDE)
+		{
+			uinteger Width = Right - Left;
+			uinteger X, Y;
+
+			X = (Left + Right) >> 1;
+			Y = (Top + Bottom) >> 1;
+
+			if (Width > BaseData->HeightMapSize)
+			{
+				// Root case, start recursion
+				TerrainRenderSetMipLevelRecursive(BaseData, RenderData, TerrainQuadtreeBottomLeft(NodeIndex), 0, Left, X, Top, Y);
+				TerrainRenderSetMipLevelRecursive(BaseData, RenderData, TerrainQuadtreeBottomRight(NodeIndex), 0, X, Right, Top, Y);
+				TerrainRenderSetMipLevelRecursive(BaseData, RenderData, TerrainQuadtreeTopLeft(NodeIndex), 0, Left, X, Y, Bottom);
+				TerrainRenderSetMipLevelRecursive(BaseData, RenderData, TerrainQuadtreeTopRight(NodeIndex), 0, X, Right, Y, Bottom);
+			}
+			else if (Width > BaseData->PatchSize)
+			{
+				// Node case, recurse until leafs
+				TerrainRenderSetMipLevelRecursive(BaseData, RenderData, TerrainQuadtreeBottomLeft(NodeIndex), TerrainQuadtreeBottomLeft(ParentIndex), Left, X, Top, Y);
+				TerrainRenderSetMipLevelRecursive(BaseData, RenderData, TerrainQuadtreeBottomRight(NodeIndex), TerrainQuadtreeBottomRight(ParentIndex), X, Right, Top, Y);
+				TerrainRenderSetMipLevelRecursive(BaseData, RenderData, TerrainQuadtreeTopLeft(NodeIndex), TerrainQuadtreeTopLeft(ParentIndex), Left, X, Y, Bottom);
+				TerrainRenderSetMipLevelRecursive(BaseData, RenderData, TerrainQuadtreeTopRight(NodeIndex), TerrainQuadtreeTopRight(ParentIndex), X, Right, Y, Bottom);
+			}
+			else
+			{
+				// Leaf case, set the patch mip level
+				struct TerrainPatchRenderData * Patch = TerrainRenderPatch(BaseData, RenderData, Left / BaseData->PatchSize, Top / BaseData->PatchSize);
+				float * ErrorArray = TerrainRenderPatchError(RenderData, ParentIndex);
+
+				uinteger Level = RenderData->PatchLevels - 1;
+
+				// todo:
+
+				//cam c = cam_getGlobalCamera();
+				//float *vpt = c->viewPt.origin;
+				//float *vdir = c->viewPt.orientation;
+				//float f = c->farPlane;
+				//vec3 mid;
+				//float d;
+				//int i;//, level = l->numLevels - 1;
+
+				///* Get middle of patch bound box */
+				//mid[0] = xc * l->scale[0];
+				//mid[1] = yc * l->scale[1];
+				//mid[2] = ((LSCQT_Z0(node) + LSCQT_Z1(node)) >> 1) * l->scale[2];
+
+				///* Get perpendicular distance between viewpoint & patch mid */
+				//d = fabs(vec3_dot(vpt, vdir) - vec3_dot(mid, vdir));
+				//patch->d = d;
+
+				///* Get mip level based on log of distance */
+				//i = (l->patchSize * (int)(f - d)) / (int)f;
+				//if (i < 0)
+				//	i = 0;
+				//while (i) {
+				//	level--;
+				//	i >>= 1;
+				//}
+
+				///* Get mip level based on screen distortion metric */
+				//d *= l->errorMetric;
+				//for (i = l->numLevels - 1; i >= 0; i--) {
+				//	if (errArr[i] <= d)
+				//		break;
+				//}
+
+				///* If screen distortion error allows a higher
+				//mip level then use it, e.g. flat patch */
+				//if (i > level)
+				//	level = i;
+
+
+				////// \end todo
+
+				// Set patch level
+				Patch->Level = Level;
+			}
+		}
+
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Set the geo-mip level for the visible parts of the terrain
+////////////////////////////////////////////////////////////
+void TerrainRenderSetMipLevel(struct EntityType * Entity)
+{
+	if (Entity)
+	{
+		// Get base component and obtain data reference
+		struct ComponentType * Base = EntityComponentBase(Entity);
+		struct TerrainComponentBaseData * BaseData = ComponentDataDerived(Base, struct TerrainComponentBaseData);
+
+		// Get render component and obtain data reference
+		struct ComponentType * Render = EntityComponentRender(Entity);
+		struct TerrainComponentRenderData * RenderData = ComponentDataDerived(Render, struct TerrainComponentRenderData);
+
+		uinteger Size = BaseData->HeightMapSize * BaseData->HeightMapTile;
+
+		// Set recursively the geo-mip level
+		TerrainRenderSetMipLevelRecursive(BaseData, RenderData,
+			0, 0,
+			0, Size, 0, Size);
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Force all patches to a given geo-mip level
+////////////////////////////////////////////////////////////
+void TerrainRenderForceMipLevel(struct EntityType * Entity, uinteger Level)
+{
+	if (Entity)
+	{
+		// Get base component and obtain data reference
+		struct ComponentType * Base = EntityComponentBase(Entity);
+		struct TerrainComponentBaseData * BaseData = ComponentDataDerived(Base, struct TerrainComponentBaseData);
+
+		// Get render component and obtain data reference
+		struct ComponentType * Render = EntityComponentRender(Entity);
+		struct TerrainComponentRenderData * RenderData = ComponentDataDerived(Render, struct TerrainComponentRenderData);
+
+		uinteger PatchCount = BaseData->PatchTile * BaseData->HeightMapTile;
+		uinteger i, j;
+
+		for (j = 0; j < PatchCount; ++j)
+		{
+			for (i = 0; i < PatchCount; ++i)
+			{
+				struct TerrainPatchRenderData * Patch = TerrainRenderPatch(BaseData, RenderData, i, j);
+
+				// Set the level
+				Patch->Level = Level;
+			}
+		}
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Recursively initialize terrain render quadtree
+////////////////////////////////////////////////////////////
+uinteger TerrainRenderQuadtreeInitializeRecursive(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData,
+	uinteger NodeIndex, uinteger ParentIndex, uinteger Left, uinteger Right, uinteger Top, uinteger Bottom)
+{
+	if (BaseData && RenderData)
+	{
+		uinteger Width = Right - Left;
+		uinteger X, Y;
+		uint8 Z[2] = ExprInit(ArrayInit(0, UINT8_MAX_RANGE), ArrayInit(1, UINT8_MIN_RANGE)); // 0 = Min, 1 = Max
+
+		X = (Left + Right) >> 1;
+		Y = (Top + Bottom) >> 1;
+
+		if (Width > BaseData->HeightMapSize)
+		{
+			// Root case, start recursion
+			uinteger i, Quad[TERRAIN_RENDER_QUADTREE_FACTOR];
+
+			Quad[0] = TerrainRenderQuadtreeInitializeRecursive(BaseData, RenderData, TerrainQuadtreeBottomLeft(NodeIndex), 0, Left, X, Top, Y);
+			Quad[1] = TerrainRenderQuadtreeInitializeRecursive(BaseData, RenderData, TerrainQuadtreeBottomRight(NodeIndex), 0, X, Right, Top, Y);
+			Quad[2] = TerrainRenderQuadtreeInitializeRecursive(BaseData, RenderData, TerrainQuadtreeTopLeft(NodeIndex), 0, Left, X, Y, Bottom);
+			Quad[3] = TerrainRenderQuadtreeInitializeRecursive(BaseData, RenderData, TerrainQuadtreeTopRight(NodeIndex), 0, X, Right, Y, Bottom);
+
+			// Get max and min z across all child nodes
+			for (i = 0; i < TERRAIN_RENDER_QUADTREE_FACTOR; ++i)
+			{
+				uint8 MinZ = TerrainQuadtreeGetMinZ(Quad[i]);
+				uint8 MaxZ = TerrainQuadtreeGetMaxZ(Quad[i]);
+
+				if (MinZ < Z[0])
+				{
+					Z[0] = MinZ;
+				}
+
+				if (MaxZ > Z[1])
+				{
+					Z[1] = MaxZ;
+				}
+			}
+		}
+		else if (Width > BaseData->PatchSize)
+		{
+			// Node case, recurse until leafs
+			uinteger i, Quad[TERRAIN_RENDER_QUADTREE_FACTOR];
+
+			Quad[0] = TerrainRenderQuadtreeInitializeRecursive(BaseData, RenderData, TerrainQuadtreeBottomLeft(NodeIndex), TerrainQuadtreeBottomLeft(ParentIndex), Left, X, Top, Y);
+			Quad[1] = TerrainRenderQuadtreeInitializeRecursive(BaseData, RenderData, TerrainQuadtreeBottomRight(NodeIndex), TerrainQuadtreeBottomRight(ParentIndex), X, Right, Top, Y);
+			Quad[2] = TerrainRenderQuadtreeInitializeRecursive(BaseData, RenderData, TerrainQuadtreeTopLeft(NodeIndex), TerrainQuadtreeTopLeft(ParentIndex), Left, X, Y, Bottom);
+			Quad[3] = TerrainRenderQuadtreeInitializeRecursive(BaseData, RenderData, TerrainQuadtreeTopRight(NodeIndex), TerrainQuadtreeTopRight(ParentIndex), X, Right, Y, Bottom);
+
+			// Get max and min z across all child nodes
+			for (i = 0; i < TERRAIN_RENDER_QUADTREE_FACTOR; ++i)
+			{
+				uint8 MinZ = TerrainQuadtreeGetMinZ(Quad[i]);
+				uint8 MaxZ = TerrainQuadtreeGetMaxZ(Quad[i]);
+
+				if (MinZ < Z[0])
+				{
+					Z[0] = MinZ;
+				}
+
+				if (MaxZ > Z[1])
+				{
+					Z[1] = MaxZ;
+				}
+			}
+		}
+		else
+		{
+			// Leaf case, get the patch height
+			float * VertexArray = TerrainRenderPatchVertex(BaseData, RenderData, ParentIndex, Left, Right, Top, Bottom);
+			uinteger i, j;
+
+			// Get max and min z for patch
+			for (j = 0; j <= BaseData->PatchSize; ++j)
+			{
+				for (i = 0; i <= BaseData->PatchSize; i++)
+				{
+					uinteger k = RenderData->PatchIndex[j * (BaseData->PatchSize + 1) + i];
+					uint8 VertexZ = (uint8)(VertexArray[TERRAIN_RENDER_VERTEX_STRIDE * k + 2] / BaseData->Scale.z);
+
+					if (VertexZ < Z[0])
+					{
+						Z[0] = VertexZ;
+					}
+
+					if (VertexZ > Z[1])
+					{
+						Z[1] = VertexZ;
+					}
+				}
+			}
+		}
+
+		// Save max and min z
+		RenderData->Quadtree[NodeIndex] = 0;
+		RenderData->Quadtree[NodeIndex] = TerrainQuadtreeSetMinZ(RenderData->Quadtree[NodeIndex], Z[0]);
+		RenderData->Quadtree[NodeIndex] = TerrainQuadtreeSetMaxZ(RenderData->Quadtree[NodeIndex], Z[1]);
+
+		// Set all clip flags on initially
+		RenderData->Quadtree[NodeIndex] = TerrainQuadtreeSetClipFlags(RenderData->Quadtree[NodeIndex], 0x7E);
+
+		return RenderData->Quadtree[NodeIndex];
+	}
+
+	return 0;
+}
+
+////////////////////////////////////////////////////////////
+/// Initialize terrain render quadtree
+////////////////////////////////////////////////////////////
+void TerrainRenderQuadtreeInitialize(struct EntityType * Entity)
+{
+	if (Entity)
+	{
+		// Get base component and obtain data reference
+		struct ComponentType * Base = EntityComponentBase(Entity);
+		struct TerrainComponentBaseData * BaseData = ComponentDataDerived(Base, struct TerrainComponentBaseData);
+
+		// Get render component and obtain data reference
+		struct ComponentType * Render = EntityComponentRender(Entity);
+		struct TerrainComponentRenderData * RenderData = ComponentDataDerived(Render, struct TerrainComponentRenderData);
+
+		uinteger Size = BaseData->HeightMapSize * BaseData->HeightMapTile;
+
+		TerrainRenderQuadtreeInitializeRecursive(BaseData, RenderData,
+			0, 0,
+			0, Size, 0, Size);
 	}
 }

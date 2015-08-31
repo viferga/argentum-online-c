@@ -68,4 +68,11 @@ void TextureRenderGrhColorRepeat(int32 GrhID, int32 Left, int32 Top, int32 Right
 ////////////////////////////////////////////////////////////
 void TextureRenderGrhPtr(struct GrhData * Grh, int32 X, int32 Y);
 
+////////////////////////////////////////////////////////////
+/// Render a circle
+/// it starts filling the circle from StartTheta degrees to Alpha (max 360)
+/// @param Smothness : Number of segments
+////////////////////////////////////////////////////////////
+void TextureRenderGrhRound(int32 GrhID, int32 CX, int32 CY, int32 Radio, uinteger Smoothness, float StartTheta, float Alpha, struct Color4ub * Color);
+
 #endif // GRAPHICS_TEXTURE_RENDER_H
