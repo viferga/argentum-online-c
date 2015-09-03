@@ -115,6 +115,7 @@ bool WindowCreate(struct VideoMode * Mode, char * Title, unsigned long WindowSty
 
     // Choose the window style according to the Style parameter
     Win32Style = WS_VISIBLE;
+
     if (WindowStyle == NonStyle)
     {
         Win32Style |= WS_POPUP;
@@ -128,6 +129,7 @@ bool WindowCreate(struct VideoMode * Mode, char * Title, unsigned long WindowSty
 
     // In windowed mode, adjust width and height so that window will have the requested client area
     FullScreen = ((WindowStyle & Fullscreen) != 0);
+
     if (!FullScreen)
     {
         RECT Rect = {0, 0, Width, Height};
@@ -141,8 +143,10 @@ bool WindowCreate(struct VideoMode * Mode, char * Title, unsigned long WindowSty
     {
         wchar_t WTitle[256];
         int NbChars = MultiByteToWideChar(CP_ACP, MB_PRECOMPOSED, (LPCSTR)(Title), (int)(strlen(Title)), WTitle, sizeof(WTitle) / sizeof(*WTitle));
+
         WTitle[NbChars] = L'\0';
-        WindowhWnd = CreateWindowW(WindowClassNameW, WTitle, Win32Style, Left, Top, Width, Height, NULL, NULL, GetModuleHandle(NULL), NULL);
+        
+		WindowhWnd = CreateWindowW(WindowClassNameW, WTitle, Win32Style, Left, Top, Width, Height, NULL, NULL, GetModuleHandle(NULL), NULL);
     }
     else
     {
@@ -150,12 +154,16 @@ bool WindowCreate(struct VideoMode * Mode, char * Title, unsigned long WindowSty
     }
 
     // Switch to fullscreen if requested
-    if (FullScreen)
-        SwitchToFullscreen(Mode);
+	if (FullScreen)
+	{
+		SwitchToFullscreen(Mode);
+	}
 
     // Create the rendering context
-    if (WindowhWnd)
-        CreateContext(Mode, Params);
+	if (WindowhWnd)
+	{
+		CreateContext(Mode, Params);
+	}
 
     // Get the actual size of the window, which can be smaller even after the call to AdjustWindowRect
     // This happens when the window is bigger than the desktop

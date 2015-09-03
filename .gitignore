@@ -215,3 +215,7 @@ install_manifest.txt
 *.cbTemp
 *.backup
 *.depend
+
+# ApiTrace ignore
+
+*.trace

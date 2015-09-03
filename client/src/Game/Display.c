@@ -29,9 +29,9 @@
 //  Licensed under the Apache License, Version 2.0 (the "License");
 //  you may not use this file except in compliance with the License.
 //  You may obtain a copy of the License at
-//  
+//
 //      http://www.apache.org/licenses/LICENSE-2.0
-//  
+//
 //  Unless required by applicable law or agreed to in writing, software
 //  distributed under the License is distributed on an "AS IS" BASIS,
 //  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -50,13 +50,14 @@
 // Definitions
 ////////////////////////////////////////////////////////////
 #define ELAPSED_TIME_UPDATE_INTERVAL	300.0f
+#define DISPLAY_TEXT_LENGTH             64
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
 struct Timer	TimerData;			///< Timer
 uint32			FrameCounter;		///< Frames per second counter
-char			DisplayText[32];	///< Char pointer to display text
+char			DisplayText[DISPLAY_TEXT_LENGTH];	///< Char pointer to display text
 
 ////////////////////////////////////////////////////////////
 /// Initialize user display info
@@ -83,8 +84,10 @@ void DisplayUpdate()
 
 	if (ElapsedTime > ELAPSED_TIME_UPDATE_INTERVAL)
 	{
+	    float FramesPerSecond = (((float)FrameCounter) * 1000.0f) / ElapsedTime;
+
 		// Format string
-		sprintf(DisplayText, "FPS: %f - Elapsed Time: %f", (float)(FrameCounter * 1000.0f) / ElapsedTime, ElapsedTime);
+		sprintf(DisplayText, "FPS: %4.3f - Elapsed Time: %4.3f", FramesPerSecond, ElapsedTime);
 
 		// Reset frame counter
 		FrameCounter = 0;

@@ -68,6 +68,7 @@ void DeviceCreate(struct DeviceType * Device, struct VideoMode * Mode, struct Wi
 
     // Let's find a suitable pixel format -- first try with antialiasing
     BestFormat = 0;
+
     if (Params->AntialiasingLevel > 0)
     {
         // Define the basic attributes we want for our window
@@ -95,6 +96,7 @@ void DeviceCreate(struct DeviceType * Device, struct VideoMode * Mode, struct Wi
 				MessageError("CreateContext", "Failed to find a pixel format supporting %u antialiasing levels ; trying with 2 levels.", Params->AntialiasingLevel);
 
                 Params->AntialiasingLevel = IntAttributes[1] = 2;
+
 				IsValid = Device->Extensions.wglChoosePixelFormatARB(Device->Context, IntAttributes, FloatAttributes, sizeof(Formats) / sizeof(*Formats), Formats, &NbFormats) != 0;
             }
 
@@ -195,7 +197,9 @@ void DeviceCreate(struct DeviceType * Device, struct VideoMode * Mode, struct Wi
         glEnable(GL_MULTISAMPLE_ARB);
 
 	// Update video mode
-	Device->VideoModePtr = Mode;
+	Device->CurrentVideoMode.Width = Mode->Width;
+	Device->CurrentVideoMode.Height = Mode->Height;
+	Device->CurrentVideoMode.BitsPerPixel = Mode->BitsPerPixel;
 
 #elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
 
@@ -236,7 +240,7 @@ void DeviceDestroy(struct DeviceType * Device)
 void DeviceReset(struct DeviceType * Device)
 {
 	// Reset the current view port
-    glViewport(0, 0, Device->VideoModePtr->Width, Device->VideoModePtr->Height);
+    glViewport(0, 0, Device->CurrentVideoMode.Width, Device->CurrentVideoMode.Height);
 }
 
 ////////////////////////////////////////////////////////////
@@ -535,9 +539,9 @@ void DevicePrintFeatures(struct DeviceType * Device)
 
 void DeviceExtensionStringAppend(struct DeviceType * Device, char * Extensions)
 {
-	uint32 CurrentLength = strlen(Device->Info.Extensions);
-	uint32 AppendLength = strlen(Extensions);
-	uint32 TotalLength = CurrentLength + AppendLength;
+	uinteger CurrentLength = strlen(Device->Info.Extensions);
+	uinteger AppendLength = strlen(Extensions);
+	uinteger TotalLength = CurrentLength + AppendLength;
 
 	if (TotalLength < DEVICE_EXTENSION_STRING_SIZE)
 	{
@@ -629,8 +633,6 @@ void DeviceLoadExtensions(struct DeviceType * Device)
 	{
 		// Initialize extension pointers
 
-#	if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
-
 		Device->Extensions.glLockArraysEXT = DeviceGetExtension(Device, "glLockArraysEXT");
 		Device->Extensions.glUnlockArraysEXT = DeviceGetExtension(Device, "glUnlockArraysEXT");
 
@@ -646,6 +648,11 @@ void DeviceLoadExtensions(struct DeviceType * Device)
 		Device->Extensions.glMapBufferARB = DeviceGetExtension(Device, "glMapBufferARB");
 		Device->Extensions.glUnmapBufferARB = DeviceGetExtension(Device, "glUnmapBufferARB");
 		Device->Extensions.glVertexAttribPointerARB = DeviceGetExtension(Device, "glVertexAttribPointerARB");
+
+		Device->Extensions.glGenVertexArray = DeviceGetExtension(Device, "glGenVertexArray");
+		Device->Extensions.glBindVertexArray = DeviceGetExtension(Device, "glBindVertexArray");
+
+#	if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 
 		Device->Extensions.wglSwapIntervalEXT = DeviceGetExtension(Device, "wglSwapIntervalEXT");
 		Device->Extensions.wglGetSwapIntervalEXT = DeviceGetExtension(Device, "wglGetSwapIntervalEXT");
@@ -857,7 +864,6 @@ void DeviceBegin(struct DeviceType * Device)
 	// Set identity by default
 	glLoadIdentity();
 }
-
 
 void DeviceEnd(struct DeviceType * Device)
 {

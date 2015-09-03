@@ -26,23 +26,15 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Network/Protocol.h>
+#include <Game/Shortcuts.h>
 
 #include <Game/Language.h>
-#include <Game/Shortcuts.h>
 #include <Game/User.h>
-#include <Game/Application.h>
-
-#include <Audio/SoundManager.h>
-
-#include <Graphics/TextureRender.h>
-
-#include <Window/Window.h>
 
 #include <GUI/WindowManager.h>
+#include <GUI/EventHandler.h>
 
-#include <System/Timer.h>
-#include <System/Error.h>
+#include <Network/Protocol.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -50,6 +42,27 @@
 struct GuiWindow * ShortcutsWindow;
 struct GuiWidget * Belt, * Skills;
 struct GuiWidget * FrontLayer, * BackLayer;
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Item activated event
+////////////////////////////////////////////////////////////
+void SkillActivated_ButtonPressed(struct MouseButtonEvent * ButtonEvent)
+{
+	printf("todo\n");
+}
+
+////////////////////////////////////////////////////////////
+/// Register the shortcuts
+////////////////////////////////////////////////////////////
+void ShortcutsRegister()
+{
+	// Shortcuts window
+	GuiEventHandlerAdd("SkillActivated_ButtonPressed", (void*)&SkillActivated_ButtonPressed);
+}
 
 ////////////////////////////////////////////////////////////
 /// Initialize the shortcuts
@@ -126,19 +139,6 @@ void ShortcutActivateSkill(uint32 Index)
 ////////////////////////////////////////////////////////////
 void ShortcutActivateItem(uint32 Index)
 {
-
-}
-
-////////////////////////////////////////////////////////////
-/// Item activated event
-////////////////////////////////////////////////////////////
-void ShortcutActivated_ButtonReleased(struct MouseButtonEvent * Event)
-{
-	// int32 v = Event->X;
-	// int32 w = Event->Y;
-
-
-
 
 }
 

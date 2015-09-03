@@ -26,32 +26,64 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Network/Protocol.h>
+#include <Game/MainBars.h>
 
 #include <Game/Language.h>
-#include <Game/MainBars.h>
 #include <Game/User.h>
-#include <Game/Application.h>
-
-#include <Audio/SoundManager.h>
-
-#include <Graphics/TextureRender.h>
-
-#include <Window/Window.h>
 
 #include <GUI/WindowManager.h>
+#include <GUI/EventHandler.h>
 
-#include <System/Timer.h>
-#include <System/Error.h>
+#include <Network/Protocol.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
 #define SOME_EVENT_FX_SOUND				"data/audio/1.ogg"
 
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
 struct GuiWindow * MainBarsWindow;
 struct GuiWidget * HealthBar, * PowerBar;
-struct GuiWidget * FrontLayer, * TTable;
+struct GuiWidget * FrontLayer, *TTable;
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// HP button released event
+////////////////////////////////////////////////////////////
+void HP_ButtonReleased(struct MouseButtonEvent * ButtonEvent)
+{
+	if (PowerBar->Attributes.Shape.Percentage > 0.0f)
+	{
+		GuiShapeAppendPercent(&PowerBar->Attributes.Shape, -0.05f);
+	}
+	else
+	{
+		GuiShapeSetPercent(&PowerBar->Attributes.Shape, 1.0f);
+	}
+
+	if (HealthBar->Attributes.Shape.Percentage > 0.0f)
+	{
+		GuiShapeAppendPercent(&HealthBar->Attributes.Shape, -0.10f);
+	}
+	else
+	{
+		GuiShapeSetPercent(&HealthBar->Attributes.Shape, 1.0f);
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Register the MainBars
+////////////////////////////////////////////////////////////
+void MainBarsRegister()
+{
+	// MainBars window
+	GuiEventHandlerAdd("HP_ButtonReleased", (void*)&HP_ButtonReleased);
+}
 
 ////////////////////////////////////////////////////////////
 /// Initialize the MainBars
@@ -63,43 +95,23 @@ void MainBarsInitialize()
 
 	// Create frontLayer
 	FrontLayer = GuiWindowGetWidget(MainBarsWindow, "frontLayer");
+
+	GuiShapeSetDisplacementDirection(&FrontLayer->Attributes.Shape, GUI_SHAPE_DIRECTION_RIGTH_TO_LEFT);
 	GuiShapeSetTexture(&FrontLayer->Attributes.Shape, 23683);
+	GuiShapeSetStyleType(&FrontLayer->Attributes.Shape, GUI_SHAPE_TYPE_SQUARE);
 
 	// Create Bars
 	HealthBar = GuiWindowGetWidget(MainBarsWindow, "Health");
 
 	GuiShapeSetDisplacementDirection(&HealthBar->Attributes.Shape, GUI_SHAPE_DIRECTION_RIGTH_TO_LEFT);
 	GuiShapeSetTexture(&HealthBar->Attributes.Shape, MAINBARS_GRH_BARS);
+	GuiShapeSetStyleType(&HealthBar->Attributes.Shape, GUI_SHAPE_TYPE_CIRCUMFERENCE);
 
 	PowerBar = GuiWindowGetWidget(MainBarsWindow, "Power");
 
 	GuiShapeSetDisplacementDirection(&PowerBar->Attributes.Shape, GUI_SHAPE_DIRECTION_LEFT_TO_RIGTH);
 	GuiShapeSetTexture(&PowerBar->Attributes.Shape, MAINBARS_GRH_BARS);
-}
-
-////////////////////////////////////////////////////////////
-/// C- button released event
-////////////////////////////////////////////////////////////
-void HPDown_ButtonReleased(struct MouseButtonEvent * ButtonEvent)
-{
-
-	if (PowerBar->Attributes.Shape.Percentage > 0.0f)
-	{
-	    GuiShapeAppendPercent(&PowerBar->Attributes.Shape, -0.05f);
-	}
-	else
-	{
-	    GuiShapeSetPercent(&PowerBar->Attributes.Shape, 1.0f);
-	}
-
-	if (HealthBar->Attributes.Shape.Percentage > 0.0f)
-	{
-	    GuiShapeAppendPercent(&HealthBar->Attributes.Shape, -0.10f);
-	}
-	else
-	{
-	    GuiShapeSetPercent(&HealthBar->Attributes.Shape, 1.0f);
-	}
+	GuiShapeSetStyleType(&PowerBar->Attributes.Shape, GUI_SHAPE_TYPE_CIRCUMFERENCE);
 }
 
 ////////////////////////////////////////////////////////////

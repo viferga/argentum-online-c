@@ -497,7 +497,6 @@ void GameRun()
 			// Update the display
 			DisplayUpdate();
 
-
 			// Render camera info
 			//#if COMPILE_TYPE == DEBUG_MODE
 			//	if (StatusController == GAME_RUN)

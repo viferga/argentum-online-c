@@ -34,8 +34,8 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define GUI_SHAPE_TYPE_SQUARE                       0x00
-#define GUI_SHAPE_TYPE_CIRCUMFERENCE                0x01
+#define GUI_SHAPE_TYPE_CIRCUMFERENCE                0x00
+#define GUI_SHAPE_TYPE_SQUARE                       0x01
 
 #define GUI_SHAPE_DIRECTION_TOP_TO_BOTTOM           0x00
 #define GUI_SHAPE_DIRECTION_BOTTOM_TO_TOP           0x01
@@ -70,6 +70,11 @@ struct GuiWidget * GuiShapeCreate(int32 X, int32 Y, uint32 Width, uint32 Height,
 // Create a shape by default
 ////////////////////////////////////////////////////////////
 struct GuiWidget * GuiShapeCreateDefault();
+
+////////////////////////////////////////////////////////////
+// Set style of the shape
+////////////////////////////////////////////////////////////
+void GuiShapeSetStyleType(struct GuiShape * Shape, uinteger StyleType);
 
 ////////////////////////////////////////////////////////////
 // Set displacement direction of the shape

@@ -371,9 +371,9 @@ static bool GuiParserValue(char * Value, uint32 Length)
             {
                 ParserWidget->Attributes.Form.Background = atoi(Value);
             }
-            else
+			else if (ParserWidget->Type == GUI_WIDGET_SHAPE)
             {
-                ParserWidget->Attributes.Shape.StyleType = atoi(Value);
+				GuiShapeSetStyleType(&ParserWidget->Attributes.Shape, atoi(Value));
             }
 			break;
 		}

@@ -232,12 +232,16 @@
 		typedef void (APIENTRY * GLGENBUFFERSARBPROC) (GLsizei n, GLuint* ids);
 		typedef void (APIENTRY * GLBINDBUFFERARBPROC) (GLenum target, GLuint id);
 		typedef void (APIENTRY * GLBUFFERDATAARBPROC) (GLenum target, GLsizei size, const void* data, GLenum usage);
-		typedef void (APIENTRY * GLBUFFERSUBDATAARBPROC) (GLenum target, GLint offset, GLsizei size, void* data);
+		typedef void (APIENTRY * GLBUFFERSUBDATAARBPROC) (GLenum target, GLint offset, GLsizei size, void * data);
 		typedef void (APIENTRY * GLDELETEBUFFERSARBPROC) (GLsizei n, const GLuint* ids);
 		typedef void* (APIENTRY * GLMAPBUFFERARBPROC) (GLenum target, GLenum access);
 		typedef GLboolean (APIENTRY * GLUNMAPBUFFERARBPROC) (GLenum target);
 		typedef void (APIENTRY * GLVERTEXATTRIBPOINTERPROC) (GLuint index, GLint size, GLenum type, GLboolean normalized,
 															 GLsizei stride, const GLvoid * pointer);
+
+		// VAOs
+		typedef void (APIENTRY * GLGENVERTEXARRAYPROC) (GLsizei n, GLuint * arrays);
+		typedef void (APIENTRY * GLBINDVERTEXARRAYPROC) (GLuint array);
 
         #if COMPILER_TYPE == COMPILER_MINGW
             typedef bool (APIENTRY * PFNWGLSWAPINTERVALEXTPROC) (int interval);
@@ -401,6 +405,30 @@
 #	elif PLATFORM_TYPE == PLATFORM_LINUX
 
 		// EXT_compiled_vertex_array
+		typedef void (* GLLOCKARRAYSEXTPROC) (GLint first, GLsizei count);
+		typedef void (* GLUNLOCKARRAYSEXTPROC) ();
+
+		// ARB_multitexture
+		typedef void (* GLMULTITEXCOORD2FARBPROC) (GLenum target, GLfloat s, GLfloat t);
+		typedef void (* GLACTIVETEXTUREARBPROC) (GLenum target);
+		typedef void (* GLCLIENTACTIVETEXTUREARBPROC) (GLenum target);
+
+		// VBOs
+		typedef void (* GLGENBUFFERSARBPROC) (GLsizei n, GLuint* ids);
+		typedef void (* GLBINDBUFFERARBPROC) (GLenum target, GLuint id);
+		typedef void (* GLBUFFERDATAARBPROC) (GLenum target, GLsizei size, const void* data, GLenum usage);
+		typedef void (* GLBUFFERSUBDATAARBPROC) (GLenum target, GLint offset, GLsizei size, void * data);
+		typedef void (* GLDELETEBUFFERSARBPROC) (GLsizei n, const GLuint* ids);
+		typedef void* (* GLMAPBUFFERARBPROC) (GLenum target, GLenum access);
+		typedef GLboolean (* GLUNMAPBUFFERARBPROC) (GLenum target);
+		typedef void (* GLVERTEXATTRIBPOINTERPROC) (GLuint index, GLint size, GLenum type, GLboolean normalized,
+															 GLsizei stride, const GLvoid * pointer);
+
+		// VAOs
+		typedef void (* GLGENVERTEXARRAYPROC) (GLsizei n, GLuint * arrays);
+		typedef void (* GLBINDVERTEXARRAYPROC) (GLuint array);
+
+		// EXT_compiled_vertex_array
 		typedef void (*GLLOCKARRAYSEXTPROC) (GLint first, GLsizei count);
 		typedef void (*GLUNLOCKARRAYSEXTPROC) ();
 
@@ -537,7 +565,7 @@ struct DeviceInfoType
 struct DeviceExtensionType
 {
 #	if DEVICE_SYSTEM_TYPE == DEVICE_SYSTEM_OPENGL
-#		if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
+
 			// Compiled vertex array function pointers
 			GLLOCKARRAYSEXTPROC					glLockArraysEXT;
 			GLUNLOCKARRAYSEXTPROC				glUnlockArraysEXT;
@@ -557,6 +585,11 @@ struct DeviceExtensionType
 			GLUNMAPBUFFERARBPROC				glUnmapBufferARB;
 			GLVERTEXATTRIBPOINTERPROC			glVertexAttribPointerARB;
 
+	// VAOs
+	GLGENVERTEXARRAYPROC				glGenVertexArray;
+	GLBINDVERTEXARRAYPROC				glBindVertexArray;
+
+#		if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 			// Swap interval
 			PFNWGLSWAPINTERVALEXTPROC			wglSwapIntervalEXT;
 			PFNWGLGETSWAPINTERVALEXTPROC		wglGetSwapIntervalEXT;
@@ -618,7 +651,7 @@ struct DeviceType
 	DeviceLibraryHandle			LibraryHandle;
 #	endif
 
-	struct VideoMode *			VideoModePtr;
+	struct VideoMode			CurrentVideoMode;
 
 	struct StatesStack			StatesManager;
 	struct MatrixStack *		MatrixRenderStack;

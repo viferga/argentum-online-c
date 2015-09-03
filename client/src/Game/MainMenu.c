@@ -49,7 +49,6 @@
 //#include <Game/InventoryMenu.h>
 
 #include <GUI/WindowManager.h>
-#include <GUI/EventHandler.h>
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -60,18 +59,9 @@
 ////////////////////////////////////////////////////////////
 void MainMenuRegister()
 {
-	// todo: register properly the events
-
-	// Chat window
-	GuiEventHandlerAdd("ChatFormEnter_KeyReleased", (void*)&ChatFormEnter_KeyReleased);
-	GuiEventHandlerAdd("ChatInputSend_ButtonReleased", (void*)&ChatInputSend_ButtonReleased);
-	// MainBars window	GuiEventHandlerAdd("HP_ButtonReleased", (void*)&HPDown_ButtonReleased);	// Shortcuts window	GuiEventHandlerAdd("SkillActivated_ButtonPressed", (void*)&ShortcutActivated_ButtonReleased);
-
-	/*
 	ChatRegister();
 	MainBarsRegister();
 	ShortcutsRegister();
-	*/
 	// InventoryRegister();
 }
 

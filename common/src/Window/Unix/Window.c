@@ -289,7 +289,9 @@ bool WindowCreate(struct VideoMode * Mode, char * Title, unsigned long WindowSty
 	// TODO: Refactorize the whole function
 
 	// Update video mode
-	DeviceGet()->VideoModePtr = Mode;
+	DeviceGet()->CurrentVideoMode.Width = Mode->Width;
+	DeviceGet()->CurrentVideoMode.Height = Mode->Height;
+	DeviceGet()->CurrentVideoMode.BitsPerPixel = Mode->BitsPerPixel;
 
 	// Initialize device
 	DeviceInitialize(DeviceGet());

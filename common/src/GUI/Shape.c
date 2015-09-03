@@ -42,8 +42,11 @@ struct GuiWidget * GuiShapeCreate(int32 X, int32 Y, uint32 Width, uint32 Height,
 
 	if (Widget)
 	{
-		// Set the rect
-		// IndexGetSize(GUI_BUTTON_NORMAL_TEXTURE, &Widget->Width, &Widget->Height);
+		// Set style type
+		GuiShapeSetStyleType(&Widget->Attributes.Shape, GUI_SHAPE_TYPE_SQUARE);
+
+		// Set displacement direction
+		GuiShapeSetDisplacementDirection(&Widget->Attributes.Shape, GUI_SHAPE_DIRECTION_TOP_TO_BOTTOM);
 
 		// Set the Desplacement
 		GuiShapeSetPercent(&Widget->Attributes.Shape, 1.0f);
@@ -67,8 +70,11 @@ struct GuiWidget * GuiShapeCreateDefault()
 
 	if (Widget)
 	{
-		// Set the rect (get the width and height from the grh)
-		// IndexGetSize(GUI_BUTTON_NORMAL_TEXTURE, &Widget->Width, &Widget->Height);
+		// Set style type
+		GuiShapeSetStyleType(&Widget->Attributes.Shape, GUI_SHAPE_TYPE_SQUARE);
+
+		// Set displacement direction
+		GuiShapeSetDisplacementDirection(&Widget->Attributes.Shape, GUI_SHAPE_DIRECTION_TOP_TO_BOTTOM);
 
 		// Set the status
 		GuiShapeSetPercent(&Widget->Attributes.Shape, 1.0f);
@@ -82,6 +88,13 @@ struct GuiWidget * GuiShapeCreateDefault()
 	return NULL;
 }
 
+////////////////////////////////////////////////////////////
+// Set style of the shape
+////////////////////////////////////////////////////////////
+void GuiShapeSetStyleType(struct GuiShape * Shape, uinteger StyleType)
+{
+	Shape->StyleType = StyleType;
+}
 
 ////////////////////////////////////////////////////////////
 // Set displacement direction of the shape
@@ -96,7 +109,7 @@ void GuiShapeSetDisplacementDirection(struct GuiShape * Shape, uinteger Directio
 ////////////////////////////////////////////////////////////
 void GuiShapeSetPercent(struct GuiShape * Shape, float Percent)
 {
-    if (Shape->Percentage >= 0.0f && Shape->Percentage <= 1.0f)
+	if (Percent >= 0.0f && Percent <= 1.0f)
     {
         Shape->Percentage = Percent;
     }
@@ -109,11 +122,11 @@ void GuiShapeAppendPercent(struct GuiShape * Shape, float Percent)
 {
     float Result = Shape->Percentage + Percent;
 
-    if (Shape->Percentage < 0.0f)
+    if (Result < 0.0f)
     {
         Shape->Percentage = 0.0f;
     }
-    else if (Shape->Percentage > 1.0f)
+	else if (Result > 1.0f)
     {
         Shape->Percentage = 1.0f;
     }
@@ -152,9 +165,9 @@ void GuiShapeRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct C
 			TextureRenderGrhRound(Texture, Form->X + Widget->X + Widget->Width / 2, Form->Y + Widget->Y + Widget->Height / 2, Widget->Width / 2, UINTEGER_SUFFIX(20), 180.0f, 180.0f * Percent, BackgroundColor);
 		}
 	}
-	else
-    {
-        // Render square
+	else if (Shape->StyleType == GUI_SHAPE_TYPE_SQUARE)
+	{
+		// Render square
 		switch (Shape->DisplacementDirection)
 		{
             case GUI_SHAPE_DIRECTION_TOP_TO_BOTTOM:
@@ -202,6 +215,8 @@ void GuiShapeRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct C
 	}
 
 	/*
+	todo: not implemented yet
+
 	if (Widget->Text[0] == NULLCHAR)
 		return;
 

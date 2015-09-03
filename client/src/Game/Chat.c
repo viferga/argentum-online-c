@@ -46,15 +46,9 @@
 
 #include <Game/Language.h>
 #include <Game/User.h>
-#include <Game/Application.h>
-
-#include <Audio/SoundManager.h>
-
-#include <Graphics/TextureRender.h>
-
-#include <Window/Window.h>
 
 #include <GUI/WindowManager.h>
+#include <GUI/EventHandler.h>
 
 #include <Network/Protocol.h>
 
@@ -64,6 +58,10 @@
 struct GuiWindow * ChatWindow;
 struct GuiWidget * ChatTextBoxInput;
 struct GuiWidget * ChatConsole;
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
 /// Handle chat routines (as old Argentum behavior)
@@ -92,6 +90,16 @@ void ChatWriteRoutine()
 		// Make textbox visible
 		GuiWindowShowWidget(ChatWindow, ChatTextBoxInput, true);
 	}
+}
+
+////////////////////////////////////////////////////////////
+/// Register the chat
+////////////////////////////////////////////////////////////
+void ChatRegister()
+{
+	// Chat window
+	GuiEventHandlerAdd("ChatFormEnter_KeyReleased", (void*)&ChatFormEnter_KeyReleased);
+	GuiEventHandlerAdd("ChatInputSend_ButtonReleased", (void*)&ChatInputSend_ButtonReleased);
 }
 
 ////////////////////////////////////////////////////////////
