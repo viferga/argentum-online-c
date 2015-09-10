@@ -40,5 +40,8 @@ void SceneRender(struct SceneType * Scene, struct FrustumType * Frustum)
 	// Render octree
 	OctreeRender(Scene->Octree, Frustum);
 
-	// ...
+	// Debug octree
+	#if COMPILE_TYPE == DEBUG_MODE
+		OctreeRenderDebug(Scene->Octree, Frustum);
+	#endif
 }

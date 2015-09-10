@@ -339,8 +339,10 @@ void CameraTransformViewUpdateElapsed(struct CameraComponentBaseData * BaseData,
 	{
 		struct Vector3f IdealPosition, Displacement, SpringAcceleration;
 
+		// Get view matrix from orientation
 		QuaternionToMatrix(&TransformData->Orientation, &TransformData->ViewMatrix);
 
+		// Get axis from view matrix
 		Vector3fSet(&BaseData->AxisX, TransformData->ViewMatrix.m[0][0], TransformData->ViewMatrix.m[1][0], TransformData->ViewMatrix.m[2][0]);
 		Vector3fSet(&BaseData->AxisY, TransformData->ViewMatrix.m[0][1], TransformData->ViewMatrix.m[1][1], TransformData->ViewMatrix.m[2][1]);
 		Vector3fSet(&BaseData->AxisZ, TransformData->ViewMatrix.m[0][2], TransformData->ViewMatrix.m[1][2], TransformData->ViewMatrix.m[2][2]);
@@ -355,7 +357,7 @@ void CameraTransformViewUpdateElapsed(struct CameraComponentBaseData * BaseData,
 		// References:
 		//   Stone, Jonathan, "Third-Person Camera Navigation," Game Programming
 		//     Gems 4, Andrew Kirmse, Editor, Charles River Media, Inc., 2004.
-
+		
 		Vector3fCopy(&IdealPosition, &BaseData->AxisZ);
 		Vector3fMultiply(&IdealPosition, TransformData->OffsetDistance);
 		Vector3fAdd(&IdealPosition, &BaseData->Target);
@@ -371,16 +373,16 @@ void CameraTransformViewUpdateElapsed(struct CameraComponentBaseData * BaseData,
 
 		Vector3fAdd(&PhysicsData->Velocity, &SpringAcceleration);
 		Vector3fMultiplyEx(&BaseData->Eye, &PhysicsData->Velocity, ElapsedTime);
-
+		
 		// The view matrix is always relative to the camera's current position
 		// 'Eye'. Since a spring system is being used here 'Eye' will be
 		// relative to 'IdealPosition'. When the camera is no longer being
 		// moved 'Eye' will become the same as 'IdealPosition'. The local
 		// x, y, and z axes that were extracted from the camera's orientation
-		// 'm_orienation' is correct for the 'IdealPosition' only. We need
+		// 'Orientation' is correct for the 'IdealPosition' only. We need
 		// to recompute these axes so that they're relative to 'Eye'. Once
 		// that's done we can use those axes to reconstruct the view matrix.
-
+		
 		Vector3fCopy(&BaseData->AxisZ, &BaseData->Eye);
 		Vector3fSubtract(&BaseData->AxisZ, &BaseData->Target);
 		Vector3fNormalize(&BaseData->AxisZ);
@@ -390,7 +392,8 @@ void CameraTransformViewUpdateElapsed(struct CameraComponentBaseData * BaseData,
 
 		Vector3fCross(&BaseData->AxisZ, &BaseData->AxisX, &BaseData->AxisY);
 		Vector3fNormalize(&BaseData->AxisY);
-
+		
+		// Update view matrix
 		Matrix4fIdentity(&TransformData->ViewMatrix);
 
 		TransformData->ViewMatrix.m[0][0] = BaseData->AxisX.x;
@@ -408,6 +411,7 @@ void CameraTransformViewUpdateElapsed(struct CameraComponentBaseData * BaseData,
 		TransformData->ViewMatrix.m[2][2] = BaseData->AxisZ.z;
 		TransformData->ViewMatrix.m[3][2] = -Vector3fDot(&BaseData->AxisZ, &BaseData->Eye);
 
+		// Calculate view direction
 		Vector3fOpposite(&BaseData->ViewDirection, &BaseData->AxisZ);
 
 		// Obtain view projection matrix
@@ -462,7 +466,7 @@ void CameraTransformUpdate(struct EntityType * Entity, float ElapsedTime)
 		CameraTransformOrientationUpdate(BaseData, TransformData, ElapsedTime);
 
 		// Update view matrix
-		if (false) // (BaseData->EnableSpring)
+		if (BaseData->EnableSpring)
 		{
 			struct ComponentType * Physics = EntityComponentPhysics(Entity);
 			struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(Physics);

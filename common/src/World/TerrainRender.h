@@ -52,6 +52,7 @@ struct TerrainPatchRenderData
 
 struct TerrainComponentRenderData
 {
+	EntityIdType					CameraEntityId;			//< Id to camera entity
 
 	float							ErrorMetric;			//< Patch screen error
 	uinteger *						Quadtree;				//< Implicit quadtree
@@ -77,6 +78,9 @@ struct TerrainComponentRenderData
 
 struct TerrainComponentRenderType
 {
+	//< Set the camera target
+	void (*SetCameraTarget)(struct EntityType * Entity, EntityIdType CameraId);
+
 	//< Set the error metric for the current field of view and window height
 	void (*SetErrorMetric)(struct EntityType * Entity, float FovY, uinteger Height);
 

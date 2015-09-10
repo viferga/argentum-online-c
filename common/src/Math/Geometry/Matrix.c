@@ -338,36 +338,3 @@ void Vector3fRotateAxis(struct Vector3f * Axis, struct Vector3f * Target, float 
 	Target->y = OriginTarget.x * Matrix.m[0][1] + OriginTarget.y * Matrix.m[1][1] + OriginTarget.z * Matrix.m[2][1];
 	Target->z = OriginTarget.x * Matrix.m[0][2] + OriginTarget.y * Matrix.m[1][2] + OriginTarget.z * Matrix.m[2][2];
 }
-
-/*
-///////////////////////////////////////////////////////////////////////////////
-// glFrustum()
-///////////////////////////////////////////////////////////////////////////////
-Matrix4 setFrustum(float l, float r, float b, float t, float n, float f)
-{
-    Matrix4 mat;
-    mat[0]  = 2 * n / (r - l);
-    mat[2]  = (r + l) / (r - l);
-    mat[5]  = 2 * n / (t - b);
-    mat[6]  = (t + b) / (t - b);
-    mat[10] = -(f + n) / (f - n);
-    mat[11] = -(2 * f * n) / (f - n);
-    mat[14] = -1;
-    mat[15] = 0;
-    return mat;
-}
-
-///////////////////////////////////////////////////////////////////////////////
-// gluPerspective()
-///////////////////////////////////////////////////////////////////////////////
-Matrix4 setFrustum(float fovY, float aspect, float front, float back)
-{
-    float tangent = tanf(fovY/2 * DEG2RAD); // tangent of half fovY
-    float height = front * tangent;         // half height of near plane
-    float width = height * aspect;          // half width of near plane
-
-    // params: left, right, bottom, top, near, far
-    return setFrustum(-width, width, -height, height, front, back);
-}
-
-*/

@@ -171,27 +171,30 @@ void ListSet(List l, uinteger Position, void *Element)
 }
 
 // Adds an object to the begin of the list
-void ListPushFront(List l, void *Element) 
+void ListPushFront(List l, void * Element) 
 {
     ListNode ln = ListNodeAlloc(l);
 
-    MemoryCopy(ListNodeData(ln), Element, l->Tsize);
-    ln->Prev = NULL;
+	if (ln)
+	{
+		MemoryCopy(ListNodeData(ln), Element, l->Tsize);
+		ln->Prev = NULL;
 
-    if(l->Size == 0)
-    {
-        ln->Next = NULL;
-        l->Begin = ln;
-        l->End = ln;
-    }
-    else
-    {
-        ln->Next = l->Begin;
-        l->Begin->Prev = ln;
-        l->Begin = ln;
-    }
+		if (l->Size == 0)
+		{
+			ln->Next = NULL;
+			l->Begin = ln;
+			l->End = ln;
+		}
+		else
+		{
+			ln->Next = l->Begin;
+			l->Begin->Prev = ln;
+			l->Begin = ln;
+		}
 
-    ++l->Size;
+		++l->Size;
+	}
 }
 
 // Deletes the first object of the list
@@ -221,23 +224,26 @@ void ListPushBack(List l, void * Element)
 {
     ListNode ln = ListNodeAlloc(l);
 
-    MemoryCopy(ListNodeData(ln), Element, l->Tsize);
-    ln->Next = NULL;
+	if (ln)
+	{
+		MemoryCopy(ListNodeData(ln), Element, l->Tsize);
+		ln->Next = NULL;
 
-    if(l->Size == 0)
-    {
-        ln->Prev = NULL;
-        l->Begin = ln;
-        l->End = ln;
-    }
-    else
-    {
-        ln->Prev = l->End;
-        l->End->Next = ln;
-        l->End = ln;
-    }
+		if (l->Size == 0)
+		{
+			ln->Prev = NULL;
+			l->Begin = ln;
+			l->End = ln;
+		}
+		else
+		{
+			ln->Prev = l->End;
+			l->End->Next = ln;
+			l->End = ln;
+		}
 
-    ++l->Size;
+		++l->Size;
+	}
 }
 
 // Deletes the last object of the list
@@ -280,17 +286,24 @@ void ListInsert(List l, uinteger Position, void *Element)
         ListNode ln = l->Begin;
         ListNode lnNew = ListNodeAlloc(l);
 
-        MemoryCopy(ListNodeData(lnNew), Element, l->Tsize);
+		if (lnNew)
+		{
+			MemoryCopy(ListNodeData(lnNew), Element, l->Tsize);
 
-        while(Position--)
-            ln = ln->Next;
+			while (Position--)
+				ln = ln->Next;
 
-        lnNew->Prev = ln->Prev;
-        lnNew->Next = ln;
-        ln->Prev->Next = lnNew;
-        ln->Prev = lnNew;
+			lnNew->Prev = ln->Prev;
+			lnNew->Next = ln;
+			ln->Prev->Next = lnNew;
+			ln->Prev = lnNew;
 
-        ++l->Size;
+			++l->Size;
+		}
+		else
+		{
+			// Handle error
+		}
     }
 }
 

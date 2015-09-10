@@ -112,11 +112,19 @@ bool HashMapInitializeEx(struct HashMapType * HashMap, HashCallback HashFunc, Co
 
 			HashMap->BucketsSize = HASH_MAP_MIN_BUCKETS_SIZE;
 
+			HashMap->Size = 0;
+
 			HashMap->Buckets = (struct HashMapNodeType **)MemoryAllocate(BucketsMemSize);
 			
-			MemorySet(HashMap->Buckets, 0, BucketsMemSize);
-
-			HashMap->Size = 0;
+			if (HashMap->Buckets)
+			{
+				MemorySet(HashMap->Buckets, 0, BucketsMemSize);
+			}
+			else
+			{
+				// Handle error
+				return false;
+			}
 		}
 
         HashMap->HashFunc = HashFunc;
@@ -307,7 +315,7 @@ void HashMapResize(struct HashMapType * HashMap)
 
 	if (LoadFactor > HASH_MAP_MAX_LOAD_FACTOR || LoadFactor < HASH_MAP_MIN_LOAD_FACTOR)
 	{
-		uint32 NewBucketsSize = (uint32)(HashMap->Size / HASH_MAP_MID_LOAD_FACTOR);
+		uinteger NewBucketsSize = (uinteger)(HashMap->Size / HASH_MAP_MID_LOAD_FACTOR);
 
 		if (NewBucketsSize < HASH_MAP_MIN_BUCKETS_SIZE)
 		{
@@ -316,30 +324,37 @@ void HashMapResize(struct HashMapType * HashMap)
 
 		if (NewBucketsSize != HashMap->BucketsSize)
 		{
-			uint32 NewBucketsMemSize = sizeof(struct HashMapNodeType *) * NewBucketsSize;
+			uinteger NewBucketsMemSize = sizeof(struct HashMapNodeType *) * NewBucketsSize;
 			struct HashMapNodeType * Node, * Next;
-			uint32 Bucket, NewBucket;
+			uinteger Bucket, NewBucket;
 
 			struct HashMapNodeType ** NewBuckets = (struct HashMapNodeType **)MemoryAllocate(NewBucketsMemSize);
 
-			MemorySet(NewBuckets, 0, NewBucketsMemSize);
-
-			for (Bucket = 0; Bucket < HashMap->BucketsSize; ++Bucket)
+			if (NewBuckets)
 			{
-				Node = HashMap->Buckets[Bucket];
+				MemorySet(NewBuckets, 0, NewBucketsMemSize);
 
-				while (Node != NULL)
+				for (Bucket = 0; Bucket < HashMap->BucketsSize; ++Bucket)
 				{
-					Next = Node->Next;
+					Node = HashMap->Buckets[Bucket];
 
-					NewBucket = Node->Hash % NewBucketsSize;
+					while (Node != NULL)
+					{
+						Next = Node->Next;
 
-					Node->Next = NewBuckets[NewBucket];
+						NewBucket = Node->Hash % NewBucketsSize;
 
-					NewBuckets[NewBucket] = Node;
+						Node->Next = NewBuckets[NewBucket];
 
-					Node = Next;
+						NewBuckets[NewBucket] = Node;
+
+						Node = Next;
+					}
 				}
+			}
+			else
+			{
+				// Handle error
 			}
 		}
 	}

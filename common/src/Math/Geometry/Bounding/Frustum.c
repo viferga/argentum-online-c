@@ -107,28 +107,6 @@ bool FrustumCheckPoint(struct FrustumType * Frustum, struct Vector3f * Point)
 ////////////////////////////////////////////////////////////
 /// Checks if a sphere is in the viewing volume
 ////////////////////////////////////////////////////////////
-bool FrustumCheckSphere(struct FrustumType * Frustum, struct BoundingSphere * Sphere)
-{
-	if (Frustum && Sphere)
-	{
-		uinteger i;
-
-		// Check if the radius of the sphere is inside the view frustum
-		for (i = 0; i < FRUSTUM_PLANES_SIZE; i++)
-		{
-			if (PlaneDotCoord(&Frustum->Planes[i], &Sphere->Center) <= -Sphere->Radius)
-				return false;
-		}
-
-		return true;
-	}
-
-	return false;
-}
-
-////////////////////////////////////////////////////////////
-/// Checks if a sphere is in the viewing volume
-////////////////////////////////////////////////////////////
 uinteger FrustumCheckSpherePosition(struct FrustumType * Frustum, struct BoundingSphere * Sphere)
 {
 	if (Frustum && Sphere)

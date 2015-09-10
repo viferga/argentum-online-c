@@ -631,6 +631,14 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/World/Model.h" />
+		<Unit filename="../../common/src/World/ModelAnimation.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/ModelAnimation.h" />
+		<Unit filename="../../common/src/World/ModelBase.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/ModelBase.h" />
 		<Unit filename="../../common/src/World/ModelCollision.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -639,10 +647,18 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/World/ModelManager.h" />
+		<Unit filename="../../common/src/World/ModelPhysics.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/ModelPhysics.h" />
 		<Unit filename="../../common/src/World/ModelRender.c">
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/World/ModelRender.h" />
+		<Unit filename="../../common/src/World/ModelTransform.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/ModelTransform.h" />
 		<Unit filename="../../common/src/World/Octree.c">
 			<Option compilerVar="CC" />
 		</Unit>

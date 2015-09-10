@@ -499,7 +499,9 @@ bool CollisionSphereCollideImplFrustum(struct ComponentType * Collider, struct C
 		struct ComponentCollisionFrustumData * TargetFrustum = (struct ComponentCollisionFrustumData *)Target;
 
 		// Test sphere against frustum
-		return FrustumCheckSphere(&TargetFrustum->Frustum, &ColliderSphere->Sphere);
+		uinteger Result = FrustumCheckSpherePosition(&TargetFrustum->Frustum, &ColliderSphere->Sphere);
+
+		return (FrustumInside(Result) || FrustumOverlap(Result));
 	}
 
 	return false;
@@ -662,7 +664,10 @@ bool CollisionFrustumCollideImplSphere(struct ComponentType * Collider, struct C
 		struct ComponentCollisionFrustumData * ColliderFrustum = ComponentDataCollisionFrustum(Collider);
 		struct ComponentCollisionSphereData * TargetSphere = (struct ComponentCollisionSphereData *)Target;
 
-		return FrustumCheckSphere(&ColliderFrustum->Frustum, &TargetSphere->Sphere);
+		// Test sphere against frustum
+		uinteger Result = FrustumCheckSpherePosition(&ColliderFrustum->Frustum, &TargetSphere->Sphere);
+
+		return (FrustumInside(Result) || FrustumOverlap(Result));
 	}
 
 	return false;

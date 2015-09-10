@@ -31,6 +31,31 @@
 #include <World/Entity.h>
 
 ////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define OCTREE_MIN_ENTITY_SIZE			0x03
+#define OCTREE_MAX_ENTITY_SIZE			0x20
+#define OCTREE_MAX_DEPTH				0x10
+
+// todo: too much depth breaks the octree,
+//	make it iterative using a vector to solve the problem
+
+#define OCTREE_TOP_LEFT_FRONT			0x00
+#define OCTREE_TOP_LEFT_BACK			0x01
+#define OCTREE_TOP_RIGHT_BACK			0x02
+#define OCTREE_TOP_RIGHT_FRONT			0x03
+#define OCTREE_BOTTOM_LEFT_FRONT		0x04
+#define OCTREE_BOTTOM_LEFT_BACK			0x05
+#define OCTREE_BOTTOM_RIGHT_BACK		0x06
+#define OCTREE_BOTTOM_RIGHT_FRONT		0x07
+
+#define OCTREE_X_BIT					0x01 << 0x00
+#define OCTREE_Y_BIT					0x01 << 0x01
+#define OCTREE_Z_BIT					0x01 << 0x02
+
+#define BOUNDING_AREA_VIEW_RADIUS		30.0f
+
+////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
@@ -68,7 +93,7 @@ struct OctreeType * OctreeCreate()
 ////////////////////////////////////////////////////////////
 struct OctreeType * OctreeReset(struct OctreeType * Octree)
 {
-	uint32 i;
+	uinteger i;
 
 	for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
 	{
@@ -95,7 +120,7 @@ struct OctreeType * OctreeReset(struct OctreeType * Octree)
 /// Initialize an octree specifieng it's properties
 ////////////////////////////////////////////////////////////
 struct OctreeType * OctreeInitialize(struct OctreeType * Octree, struct OctreeType * Parent,
-									 struct BoundingBox * Box, uint32 Depth, uint32 Type)
+									 struct BoundingBox * Box, uinteger Depth, uinteger Type)
 {
 	BoundingBoxCopy(Octree->Box, Box);
 
@@ -132,7 +157,7 @@ void OctreeDestroy(struct OctreeType * Octree)
 {
 	if (OctreeHasChildren(Octree))
 	{
-		uint32 i;
+		uinteger i;
 
 		for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
 		{
@@ -154,7 +179,7 @@ void OctreeUpdate(struct OctreeType * Octree, float ElapsedTime)
 {
 	if (Octree->Type != OCTREE_NODE_TYPE_LEAF && Octree->Type != OCTREE_NODE_TYPE_NULL)
 	{
-		uint32 i;
+		uinteger i;
 
 		for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
 		{
@@ -207,7 +232,7 @@ void OctreeSpawnEntity(struct OctreeType * Octree)
 		{
 			struct EntityIdPairType * EntityPairRef = ListItDataPtr(Iterator, struct EntityIdPairType);
 			struct EntityType * EntityRef = EntityGet(EntityPairRef->Type, EntityPairRef->Id);
-			uint32 i;
+			uinteger i;
 
 			for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
 			{
@@ -235,7 +260,7 @@ void OctreeCollectEntity(struct OctreeType * Octree, List EntityIdRefList)
 	{
 		if (OctreeHasChildren(Octree))
 		{
-			uint32 i;
+			uinteger i;
 
 			for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
 			{
@@ -264,13 +289,13 @@ void OctreeCollectEntity(struct OctreeType * Octree, List EntityIdRefList)
 ////////////////////////////////////////////////////////////
 /// Count all entities of an octree
 ////////////////////////////////////////////////////////////
-uint32 OctreeCountEntity(struct OctreeType * Octree, uint32 Count)
+uinteger OctreeCountEntity(struct OctreeType * Octree, uinteger Count)
 {
 	if (Octree)
 	{
 		if (OctreeHasChildren(Octree))
 		{
-			uint32 i;
+			uinteger i;
 
 			for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
 			{
@@ -303,7 +328,7 @@ void OctreeCreateChildren(struct OctreeType * Octree)
 		struct BoundingBox ChildBox;
 		struct Vector3f ChildCenter;
 		float HalfRadius = (float)BoundingBoxAxisDistance(Octree->Box, 0) * 0.5f;
-		uint32 i;
+		uinteger i;
 
 		for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
 		{
@@ -336,7 +361,7 @@ void OctreeDestroyChildren(struct OctreeType * Octree)
 {
 	if (OctreeHasChildren(Octree))
 	{
-		uint32 i;
+		uinteger i;
 
 		if (!Octree->EntityIdRefList)
 		{
@@ -378,7 +403,7 @@ void OctreeAddEntity(struct OctreeType * Octree, struct EntityIdPairType * Entit
 	{
 		struct EntityType * Entity = EntityGet(EntityIdPair->Type, EntityIdPair->Id);
 
-		uint32 i;
+		uinteger i;
 
 		for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
 		{
@@ -408,7 +433,7 @@ void OctreeRemoveEntity(struct OctreeType * Octree, struct EntityIdPairType * En
 
 	if (OctreeHasChildren(Octree))
 	{
-		uint32 i;
+		uinteger i;
 
 		for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
 		{
@@ -428,6 +453,7 @@ void OctreeRemoveEntity(struct OctreeType * Octree, struct EntityIdPairType * En
 			ListForEach(Octree->EntityIdRefList, Iterator)
 			{
 				struct EntityIdPairType * IteratorEntityPairRef = ListItDataPtr(Iterator, struct EntityIdPairType);
+
 				struct EntityType * IteratorEntityRef = EntityGet(IteratorEntityPairRef->Type, IteratorEntityPairRef->Id);
 
 				if (IteratorEntityRef && IteratorEntityRef->Index == Entity->Index && IteratorEntityRef->Factory->Type == IteratorEntityPairRef->Type)
@@ -436,7 +462,7 @@ void OctreeRemoveEntity(struct OctreeType * Octree, struct EntityIdPairType * En
 
 					if (Octree->Type != OCTREE_NODE_TYPE_ROOT)
 					{
-						uint32 EntitySize = OctreeCountEntity(Octree->Parent, 0);
+						uinteger EntitySize = OctreeCountEntity(Octree->Parent, 0);
 
 						if (EntitySize < OCTREE_MIN_ENTITY_SIZE)
 						{
@@ -464,7 +490,7 @@ void OctreeGetPotentialCollisions(struct OctreeType * Octree, List EntityIdRefLi
 		{
 			if (OctreeHasChildren(Octree))
 			{
-				uint32 i;
+				uinteger i;
 
 				struct ComponentTransformData * Transform = ComponentDataTransform(EntityComponentTransform(Entity));
 

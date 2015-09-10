@@ -53,7 +53,7 @@
 
 void BinaryTreeBalance(struct BinaryTree * Tree)
 {
-	int32 Diff;
+	integer Diff;
 	bool LeftLarge, RightLarge;
 
 	if (!Tree || !Tree->Root)
@@ -134,7 +134,7 @@ void BinaryTreeDestroy(struct BinaryTree * Tree)
 void BinaryTreeAdd(struct BinaryTree * Tree, struct BinaryTreeNode * Node, CompareCallback CompareFunc)
 {
 	struct BinaryTreeNode * Iterator, * Parent;
-	uint32 InsertionDepth;
+	uinteger InsertionDepth;
 
 	if (Tree == NULL || Node == NULL || CompareFunc == NULL)
 	{
@@ -322,9 +322,9 @@ bool BinaryTreeIsMember(struct BinaryTree * Tree, struct BinaryTreeNode * Node)
 	return false;
 }
 
-void * BinaryTreeCloset(struct BinaryTree * Tree, uint32 Size, BinaryTreeSearch SearchFunc, CompareCallback CompareFunc)
+void * BinaryTreeCloset(struct BinaryTree * Tree, uinteger Size, BinaryTreeSearch SearchFunc, CompareCallback CompareFunc)
 {
-	struct BinaryTreeNode * Node, * Iterator;
+	struct BinaryTreeNode * Node, *Iterator;
 
 	// The callback function gets called when SearchFunc returns true
 	if (Tree == NULL || Tree->Root == NULL || SearchFunc == NULL || CompareFunc == NULL)
@@ -332,7 +332,7 @@ void * BinaryTreeCloset(struct BinaryTree * Tree, uint32 Size, BinaryTreeSearch 
 		return NULL;
 	}
 
-	Node	 = NULL;
+	Node = NULL;
 	Iterator = Tree->Root;
 
 	while (Iterator)
@@ -340,7 +340,7 @@ void * BinaryTreeCloset(struct BinaryTree * Tree, uint32 Size, BinaryTreeSearch 
 		// if (GET_SIZE(Iterator->size)>= size)
 		if (CompareFunc(Iterator->Data, &Size) & OPERATOR_GREATER_EQUAL)
 		{
-			search_type Result = SearchFunc(Iterator->Data, Size);
+			BinaryTreeSearchType Result = SearchFunc(Iterator->Data, Size);
 
 			Node = Iterator;
 
@@ -361,59 +361,68 @@ void * BinaryTreeCloset(struct BinaryTree * Tree, uint32 Size, BinaryTreeSearch 
 		}
 	}
 
-	return Node->Data;
+	if (Node)
+	{
+		return Node->Data;
+	}
+
+	return NULL;
 }
 
 
-void * BinaryTreeBigger(struct BinaryTree * Tree, uint32 Size, BinaryTreeSearch SearchFunc, CompareCallback CompareFunc)
+void * BinaryTreeBigger(struct BinaryTree * Tree, uinteger Size, BinaryTreeSearch SearchFunc, CompareCallback CompareFunc)
 {
-	struct BinaryTreeNode * Node, * Iterator, * Prev;
+	struct BinaryTreeNode * Node, *Iterator, *Prev;
 
 	// The callback function gets called when search_fn returns true
-	if (Tree == NULL || Tree->Root == NULL || SearchFunc == NULL || CompareFunc == NULL)
+	if (Tree && Tree->Root && SearchFunc && CompareFunc)
 	{
-		return NULL;
+
+		Node = NULL;
+		Iterator = Tree->Root;
+
+		while (Iterator)
+		{
+			if (CompareFunc(Iterator->Data, &Size) & OPERATOR_GREATER_EQUAL)
+			{
+				BinaryTreeSearchType Result = SearchFunc(Iterator->Data, Size);
+
+				Node = Iterator;
+
+				if (Result == BINARY_TREE_SEARCH_ABORT)
+				{
+					break;
+				}
+			}
+
+			Prev = Iterator;
+			Iterator = Iterator->Right;
+
+			if (Iterator == NULL)
+			{
+				Iterator = Prev->Left;
+			}
+
+			if (Iterator == NULL)
+			{
+				Iterator = Prev->Parent;
+				if (Iterator)
+				{
+					Iterator = Iterator->Left;
+				}
+
+				if (Iterator == Prev)
+				{
+					Iterator = NULL;
+				}
+			}
+		}
+
+		if (Node)
+		{
+			return Node->Data;
+		}
 	}
 
-	Node	 = NULL;
-	Iterator = Tree->Root;
-
-	while (Iterator)
-	{
-		if (CompareFunc(Iterator->Data, &Size) & OPERATOR_GREATER_EQUAL)
-		{
-			search_type Result = SearchFunc(Iterator->Data, Size);
-
-			Node = Iterator;
-
-			if (Result == BINARY_TREE_SEARCH_ABORT)
-			{
-				break;
-			}
-		}
-
-		Prev = Iterator;
-		Iterator = Iterator->Right;
-
-		if (Iterator == NULL)
-		{
-			Iterator = Prev->Left;
-		}
-
-		if (Iterator == NULL)
-		{
-			Iterator = Prev->Parent;
-			if (Iterator)
-			{
-				Iterator = Iterator->Left;
-			}
-
-			if (Iterator == Prev)
-			{
-				Iterator = NULL;
-			}
-		}
-	}
-
-	return Node->Data;
+	return NULL;
 }

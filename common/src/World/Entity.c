@@ -61,15 +61,6 @@ struct EntityFactoryType EntityLightFactory = {
 	0
 };
 
-struct EntityFactoryType EntityModelFactory = {
-	ENTITY_TYPE_MODEL,
-	TypeInit(Create, /*&EntityModelCreate*/ NULL),
-	TypeInit(Destroy, /*&EntityModelDestroy*/ NULL),
-	NULL,
-	NULL,
-	0
-};
-
 struct EntityFactoryType EntityParticleFactory = {
 	ENTITY_TYPE_PARTICLE,
 	TypeInit(Create, /*&EntityParticleCreate*/ NULL),

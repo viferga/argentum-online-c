@@ -239,6 +239,10 @@
     <ClCompile Include="..\..\common\src\World\CameraRender.c" />
     <ClCompile Include="..\..\common\src\World\CameraTransform.c" />
     <ClCompile Include="..\..\common\src\World\EntitySound.c" />
+    <ClCompile Include="..\..\common\src\World\ModelAnimation.c" />
+    <ClCompile Include="..\..\common\src\World\ModelBase.c" />
+    <ClCompile Include="..\..\common\src\World\ModelPhysics.c" />
+    <ClCompile Include="..\..\common\src\World\ModelTransform.c" />
     <ClCompile Include="..\..\common\src\World\PointBase.c" />
     <ClCompile Include="..\..\common\src\World\PointCollision.c" />
     <ClCompile Include="..\..\common\src\World\PointPhysics.c" />
@@ -449,6 +453,10 @@
     <ClInclude Include="..\..\common\src\World\ComponentDef.h" />
     <ClInclude Include="..\..\common\src\World\EntityDef.h" />
     <ClInclude Include="..\..\common\src\World\EntitySound.h" />
+    <ClInclude Include="..\..\common\src\World\ModelAnimation.h" />
+    <ClInclude Include="..\..\common\src\World\ModelBase.h" />
+    <ClInclude Include="..\..\common\src\World\ModelPhysics.h" />
+    <ClInclude Include="..\..\common\src\World\ModelTransform.h" />
     <ClInclude Include="..\..\common\src\World\PointBase.h" />
     <ClInclude Include="..\..\common\src\World\PointCollision.h" />
     <ClInclude Include="..\..\common\src\World\PointPhysics.h" />

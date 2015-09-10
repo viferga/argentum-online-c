@@ -149,9 +149,13 @@ void GuiWindowRender(struct GuiWindow * Window, bool Focused)
 			}
 
 			if (Focused)
+			{
 				Color.a = 255;
+			}
 			else
-				Color.a = 127;
+			{
+				Color.a = 200;
+			}
 
 			// Render widget
 			switch (Iterator->Type)

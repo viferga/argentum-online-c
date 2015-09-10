@@ -93,18 +93,19 @@ struct EntityType * PointTransformCreate(struct EntityType * Entity)
 	if (Entity)
 	{
 		// Default range
-		const float DefaultRange = 512.0f;
+		const float DefaultRange = 2048.0f;
+		const float DefaultRangeHalf = DefaultRange / 2.0f;
 
 		// Obtain base component data reference
 		struct ComponentType * Transform = EntityComponentTransform(Entity);
 		struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
 
 		// Randomize position
-		#define FloatRandom(Range)	((float)rand() / (float)(RAND_MAX)) * Range
+		#define FloatRandom(Range, Half)	((((float)rand() / (float)(RAND_MAX)) * Range) - Half)
 
-		TransformData->Position.x = FloatRandom(DefaultRange);
-		TransformData->Position.y = FloatRandom(DefaultRange);
-		TransformData->Position.z = FloatRandom(DefaultRange);
+		TransformData->Position.x = FloatRandom(DefaultRange, DefaultRangeHalf);
+		TransformData->Position.y = FloatRandom(DefaultRange, DefaultRangeHalf);
+		TransformData->Position.z = FloatRandom(DefaultRange, DefaultRangeHalf);
 
 		#undef FloatRandom
 

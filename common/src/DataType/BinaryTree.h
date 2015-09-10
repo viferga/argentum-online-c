@@ -38,8 +38,8 @@
 #define	BINARY_TREE_SEARCH_ABORT	0x00
 #define	BINARY_TREE_SEARCH_CONTINUE 0x01
 
-typedef uint32 search_type;
-typedef search_type (*BinaryTreeSearch)(void*, uint32);
+typedef uinteger BinaryTreeSearchType;
+typedef BinaryTreeSearchType (*BinaryTreeSearch)(void *, uinteger);
 
 ////////////////////////////////////////////////////////////
 // Data structure
@@ -55,15 +55,15 @@ struct BinaryTreeNode
 struct BinaryTree
 {
 	struct BinaryTreeNode * Root;
-	uint32					Size;
-	
-	uint32					RightDepth;
-	uint32					RightElemCount;
-	uint32					RightLeafCount;
+	uinteger				Size;
 
-	uint32					LeftDepth;
-	uint32					LeftElemCount;
-	uint32					LeftLeafCount;
+	uinteger				RightDepth;
+	uinteger				RightElemCount;
+	uinteger				RightLeafCount;
+
+	uinteger				LeftDepth;
+	uinteger				LeftElemCount;
+	uinteger				LeftLeafCount;
 };
 
 ////////////////////////////////////////////////////////////
@@ -71,14 +71,17 @@ struct BinaryTree
 ////////////////////////////////////////////////////////////
 
 bool BinaryTreeCreate(struct BinaryTree * Tree);
+
 void BinaryTreeDestroy(struct BinaryTree * Tree);
 
 void BinaryTreeAdd(struct BinaryTree * Tree, struct BinaryTreeNode * Node, CompareCallback CompareFunc);
+
 void BinaryTreeRemove(struct BinaryTree * Tree, struct BinaryTreeNode * Node, CompareCallback CompareFunc);
 
 bool BinaryTreeIsMember(struct BinaryTree * Tree, struct BinaryTreeNode * Node);
 
-void * BinaryTreeCloset(struct BinaryTree * Tree, uint32 Size, BinaryTreeSearch SearchFunc, CompareCallback CompareFunc);
-void * BinaryTreeBigger(struct BinaryTree * Tree, uint32 Size, BinaryTreeSearch SearchFunc, CompareCallback CompareFunc);
+void * BinaryTreeCloset(struct BinaryTree * Tree, uinteger Size, BinaryTreeSearch SearchFunc, CompareCallback CompareFunc);
+
+void * BinaryTreeBigger(struct BinaryTree * Tree, uinteger Size, BinaryTreeSearch SearchFunc, CompareCallback CompareFunc);
 
 #endif // DATATYPE_BINARY_TREE_H

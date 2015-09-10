@@ -26,4 +26,165 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <World/ModelRender.h>
+#include <World/Model.h>
+#include <Graphics/Device.h>
+
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+// Method prototypes
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Create render component in a entity model
+////////////////////////////////////////////////////////////
+struct EntityType * ModelRenderCreate(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Destroy a model render component
+////////////////////////////////////////////////////////////
+void ModelRenderDestroy(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Render a model
+////////////////////////////////////////////////////////////
+void ModelRender(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Initialize model render components
+////////////////////////////////////////////////////////////
+bool ModelFactoryInitializeRender()
+{
+	if (!EntityFactoryCreateComponents(ModelFactoryGet(),
+		COMPONENT_DATA_RENDER, sizeof(struct ModelComponentRenderData)))
+	{
+		// Error: Invalid render allocation
+		return false;
+	}
+
+	return true;
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy render component pool of model factory
+////////////////////////////////////////////////////////////
+void ModelFactoryDestroyRender()
+{
+	// Destroy render components
+	EntityFactoryDestroyComponents(ModelFactoryGet(), COMPONENT_DATA_RENDER);
+}
+
+////////////////////////////////////////////////////////////
+/// Return the model render implementation attributes
+////////////////////////////////////////////////////////////
+const struct ComponentRenderType * ModelComponentRenderAttr()
+{
+	static const struct ModelComponentRenderType ModelComponentRenderImplAttr = {
+		TypeInit(TODO, NULL)
+	};
+
+	static const struct ComponentRenderType ModelComponentRenderAttr = {
+		TypeInit(Draw, NULL),
+		TypeInit(TypeImpl, (const void *)(&ModelComponentRenderImplAttr))
+	};
+
+	return (const void *)&ModelComponentRenderAttr;
+}
+
+////////////////////////////////////////////////////////////
+/// Return the model render implementation
+////////////////////////////////////////////////////////////
+const struct ComponentImplType * ModelComponentRenderImpl()
+{
+	static const struct ComponentImplType ModelComponentRenderTypeImpl = {
+		ExprInit(Base, TypeInit(Create, &ModelRenderCreate), TypeInit(Destroy, &ModelRenderDestroy)),
+		TypeInit(Type, COMPONENT_TYPE_RENDER),
+		UnionInit(Attributtes, Render, &ModelComponentRenderAttr)
+	};
+
+	return &ModelComponentRenderTypeImpl;
+}
+
+////////////////////////////////////////////////////////////
+/// Create render component in a entity model
+////////////////////////////////////////////////////////////
+struct EntityType * ModelRenderCreate(struct EntityType * Entity)
+{
+	if (Entity)
+	{
+		// Obtain render component data reference
+		struct ComponentType * Render = EntityComponentRender(Entity);
+		struct ModelComponentRenderData * RenderData = ComponentDataDerived(Render, struct ModelComponentRenderData);
+
+		// ...
+
+		return Entity;
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Set model render color
+////////////////////////////////////////////////////////////
+void ModelRenderColor(struct EntityType * Entity, struct Color4ub * Color)
+{
+	if (Entity)
+	{
+		// Get base component and obtain data reference
+		struct ComponentType * Render = EntityComponentRender(Entity);
+		struct ModelComponentRenderData * RenderData = ComponentDataDerived(Render, struct ModelComponentRenderData);
+
+		// ...
+
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy a model render component
+////////////////////////////////////////////////////////////
+void ModelRenderDestroy(struct EntityType * Entity)
+{
+	if (Entity)
+	{
+		// Get base component and obtain data reference
+		struct ComponentType * Render = EntityComponentRender(Entity);
+		struct ModelComponentRenderData * RenderData = ComponentDataDerived(Render, struct ModelComponentRenderData);
+
+		// ..
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Render a model
+////////////////////////////////////////////////////////////
+void ModelRender(struct EntityType * Entity)
+{
+	if (Entity)
+	{
+		// Get base component and obtain data reference
+		struct ComponentType * Base = EntityComponentBase(Entity);
+		struct ModelComponentBaseData * BaseData = ComponentDataDerived(Base, struct ModelComponentBaseData);
+
+		// Get render component and obtain data reference
+		struct ComponentType * Render = EntityComponentRender(Entity);
+		struct ModelComponentRenderData * RenderData = ComponentDataDerived(Render, struct ModelComponentRenderData);
+
+		// Get transform component and obtain data reference
+		struct ComponentType * Transform = EntityComponentTransform(Entity);
+		struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
+
+		// Get collision sphere component and obtain data reference
+		struct ComponentType * Collision = EntityComponentCollisionSphere(Entity);
+		struct ComponentCollisionSphereData * CollisionData = ComponentDataCollisionSphere(Collision);
+
+		// ...
+
+	}
+}

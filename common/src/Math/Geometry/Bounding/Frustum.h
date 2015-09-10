@@ -99,11 +99,6 @@ void FrustumDestroy(struct FrustumType * Frustum);
 bool FrustumCheckPoint(struct FrustumType * Frustum, struct Vector3f * Point);
 
 ////////////////////////////////////////////////////////////
-/// Checks if a sphere is in the viewing volume
-////////////////////////////////////////////////////////////
-bool FrustumCheckSphere(struct FrustumType * Frustum, struct BoundingSphere * Sphere);
-
-////////////////////////////////////////////////////////////
 /// Checks if a sphere is in the viewing volume (indicating where is it)
 ////////////////////////////////////////////////////////////
 uinteger FrustumCheckSpherePosition(struct FrustumType * Frustum, struct BoundingSphere * Sphere);

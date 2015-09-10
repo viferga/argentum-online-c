@@ -96,6 +96,8 @@ void MainBarsInitialize()
 	// Create frontLayer
 	FrontLayer = GuiWindowGetWidget(MainBarsWindow, "frontLayer");
 
+	// todo: StyleType loads correctly in linux, but not in windows (possibly a problem of \n encoding?)
+
 	GuiShapeSetDisplacementDirection(&FrontLayer->Attributes.Shape, GUI_SHAPE_DIRECTION_RIGTH_TO_LEFT);
 	GuiShapeSetTexture(&FrontLayer->Attributes.Shape, 23683);
 	GuiShapeSetStyleType(&FrontLayer->Attributes.Shape, GUI_SHAPE_TYPE_SQUARE);

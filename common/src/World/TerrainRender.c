@@ -27,6 +27,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <World/Terrain.h>
+#include <World/Camera.h>
 #include <Math/General.h>
 #include <Graphics/Device.h>
 
@@ -75,9 +76,14 @@ void TerrainRenderDestroy(struct EntityType * Entity);
 void TerrainRender(struct EntityType * Entity);
 
 ////////////////////////////////////////////////////////////
+/// Set current reference to camera
+////////////////////////////////////////////////////////////
+void TerrainRenderSetCameraTarget(struct EntityType * Entity, EntityIdType CameraId);
+
+////////////////////////////////////////////////////////////
 /// Set the error metric for the current field of view and window height
 ////////////////////////////////////////////////////////////
-void TerrainRenderSetErrorMetric(struct EntityType * Entity, float FovY, uinteger Height);
+void TerrainRenderSetErrorMetric(struct EntityType * Entity, float FovX, uinteger Height);
 
 ////////////////////////////////////////////////////////////
 /// Create the patch error arrays
@@ -151,6 +157,7 @@ void TerrainFactoryDestroyRender()
 const struct ComponentRenderType * TerrainComponentRenderAttr()
 {
 	static const struct TerrainComponentRenderType TerrainComponentRenderImplAttr = {
+		TypeInit(SetCameraTarget, &TerrainRenderSetCameraTarget),
 		TypeInit(SetErrorMetric, &TerrainRenderSetErrorMetric),
 		TypeInit(PatchErrorInitialize, &TerrainRenderPatchErrorInitialize),
 		TypeInit(SetMipLevel, &TerrainRenderSetMipLevel),
@@ -250,9 +257,25 @@ void TerrainRender(struct EntityType * Entity)
 }
 
 ////////////////////////////////////////////////////////////
+/// Set current reference to camera
+////////////////////////////////////////////////////////////
+void TerrainRenderSetCameraTarget(struct EntityType * Entity, EntityIdType CameraId)
+{
+	if (Entity && EntityGet(ENTITY_TYPE_CAMERA, CameraId))
+	{
+		// Get render component and obtain data reference
+		struct ComponentType * Render = EntityComponentRender(Entity);
+		struct TerrainComponentRenderData * RenderData = ComponentDataDerived(Render, struct TerrainComponentRenderData);
+
+		// Set the camera id
+		RenderData->CameraEntityId = CameraId;
+	}
+}
+
+////////////////////////////////////////////////////////////
 /// Set the error metric for the current field of view and window height
 ////////////////////////////////////////////////////////////
-void TerrainRenderSetErrorMetric(struct EntityType * Entity, float FovY, uinteger Height)
+void TerrainRenderSetErrorMetric(struct EntityType * Entity, float FovX, uinteger Height)
 {
 	if (Entity)
 	{
@@ -260,9 +283,9 @@ void TerrainRenderSetErrorMetric(struct EntityType * Entity, float FovY, uintege
 		struct ComponentType * Render = EntityComponentRender(Entity);
 		struct TerrainComponentRenderData * RenderData = ComponentDataDerived(Render, struct TerrainComponentRenderData);
 
-		FovY = clamp(FovY, 0.0f, 179.99f);
+		FovX = clamp(FovX, 0.0f, 179.99f);
 
-		RenderData->ErrorMetric = (float)tan(degtorad(FovY / 2.0f)) / (float)Height;
+		RenderData->ErrorMetric = (float)tan(degtorad(FovX / 2.0f)) / (float)Height;
 	}
 }
 
@@ -675,52 +698,64 @@ void TerrainRenderSetMipLevelRecursive(struct TerrainComponentBaseData * BaseDat
 			{
 				// Leaf case, set the patch mip level
 				struct TerrainPatchRenderData * Patch = TerrainRenderPatch(BaseData, RenderData, Left / BaseData->PatchSize, Top / BaseData->PatchSize);
+				
 				float * ErrorArray = TerrainRenderPatchError(RenderData, ParentIndex);
 
-				uinteger Level = RenderData->PatchLevels - 1;
+				uinteger LevelIt, Level = RenderData->PatchLevels - 1;
+				
+				struct EntityType * Camera = EntityGet(ENTITY_TYPE_CAMERA, RenderData->CameraEntityId);
 
-				// todo:
+				// Obtain camera base component data reference
+				struct ComponentType * CameraBase = EntityComponentBase(Camera);
+				struct CameraComponentBaseData * CameraBaseData = ComponentDataDerived(CameraBase, struct CameraComponentBaseData);
 
-				//cam c = cam_getGlobalCamera();
-				//float *vpt = c->viewPt.origin;
-				//float *vdir = c->viewPt.orientation;
-				//float f = c->farPlane;
-				//vec3 mid;
-				//float d;
-				//int i;//, level = l->numLevels - 1;
+				float LogDistance, Distance;
 
-				///* Get middle of patch bound box */
-				//mid[0] = xc * l->scale[0];
-				//mid[1] = yc * l->scale[1];
-				//mid[2] = ((LSCQT_Z0(node) + LSCQT_Z1(node)) >> 1) * l->scale[2];
+				struct Vector3f Middle;
 
-				///* Get perpendicular distance between viewpoint & patch mid */
-				//d = fabs(vec3_dot(vpt, vdir) - vec3_dot(mid, vdir));
-				//patch->d = d;
+				// Calculate the middle point of the patch bounding box
+				Middle.x = X * BaseData->Scale.x;
+				Middle.y = Y * BaseData->Scale.y;
+				Middle.z = ((TerrainQuadtreeGetMinZ(Node) + TerrainQuadtreeGetMaxZ(Node)) >> 1) * BaseData->Scale.z;
 
-				///* Get mip level based on log of distance */
-				//i = (l->patchSize * (int)(f - d)) / (int)f;
-				//if (i < 0)
-				//	i = 0;
-				//while (i) {
-				//	level--;
-				//	i >>= 1;
-				//}
+				// Get perpendicular distance between viewpoint and patch middle
+				Distance = fabsf(Vector3fDot(&CameraBaseData->Target, &CameraBaseData->Eye) - Vector3fDot(&Middle, &CameraBaseData->Eye));
 
-				///* Get mip level based on screen distortion metric */
-				//d *= l->errorMetric;
-				//for (i = l->numLevels - 1; i >= 0; i--) {
-				//	if (errArr[i] <= d)
-				//		break;
-				//}
+				Patch->ViewPointDistance = Distance;
 
-				///* If screen distortion error allows a higher
-				//mip level then use it, e.g. flat patch */
-				//if (i > level)
-				//	level = i;
+				// Get mip level based on log distance
+				LogDistance = (CameraBaseData->Far - Distance) / CameraBaseData->Far;
 
+				if (LogDistance <= 0.0f)
+				{
+					LevelIt = 0;
+				}
+				else
+				{
+					LevelIt = (BaseData->PatchSize * (uinteger)LogDistance);
 
-				////// \end todo
+					while (LevelIt)
+					{
+						--Level;
+						LevelIt >>= 1;
+					}
+				}
+
+				// Get mip level based on screen distortion metric
+				Distance *= RenderData->ErrorMetric;
+
+				LevelIt = RenderData->PatchLevels - 1;
+
+				while (LevelIt >= 0 && ErrorArray[LevelIt] > Distance)
+				{
+					--LevelIt;
+				}
+
+				// If screen distortion error allows a higher mip level then use it, e.g. flat patch
+				if (LevelIt > Level)
+				{
+					Level = LevelIt;
+				}
 
 				// Set patch level
 				Patch->Level = Level;
@@ -915,5 +950,108 @@ void TerrainRenderQuadtreeInitialize(struct EntityType * Entity)
 		TerrainRenderQuadtreeInitializeRecursive(BaseData, RenderData,
 			0, 0,
 			0, Size, 0, Size);
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Recursively clip the terrain quadtree to a view frustum
+////////////////////////////////////////////////////////////
+void TerrainRenderClipRecursive(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData,
+	uinteger NodeIndex, uinteger Left, uinteger Right, uinteger Top, uinteger Bottom,
+	struct FrustumType * Frustum, uinteger ClipFlags)
+{
+	if (BaseData && RenderData)
+	{
+		uinteger Node = RenderData->Quadtree[NodeIndex];
+		uinteger ClipFlags = TerrainQuadtreeGetClipFlags(Node);
+		uinteger ParentClipFlags = ClipFlags;
+
+		// Test clip flags
+		if (FrustumInside(ParentClipFlags))
+		{
+			// If parent node is in, the children are too
+			ClipFlags = FRUSTUM_INSIDE;
+		}
+		else if (FrustumOutside(ParentClipFlags))
+		{
+			// If parent node is out, the children are too
+			ClipFlags = FRUSTUM_OUTSIDE;
+		}
+		else
+		{
+			struct Vector3f Min, Max;
+			struct BoundingBox Box;
+
+			// Calculate bounds
+			Vector3fSet(&Min, (float)Left, (float)Top, (float)TerrainQuadtreeGetMinZ(Node));
+			Vector3fSet(&Max, (float)Right, (float)Bottom, (float)TerrainQuadtreeGetMaxZ(Node));
+
+			// Scale bounds
+			Vector3fMultiplyVectorEx(&Min, &Min, &BaseData->Scale);
+			Vector3fMultiplyVectorEx(&Max, &Max, &BaseData->Scale);
+
+			// Construct quadtree node bounding box
+			BoundingBoxSet(&Box, &Min, &Max);
+
+			// Clip to frustum
+			ClipFlags = FrustumCheckBoundingBox(Frustum, &Box, ParentClipFlags);
+		}
+
+		// Store the clip flags in the node
+		if (ClipFlags != ParentClipFlags)
+		{
+			Node = TerrainQuadtreeSetClipFlags(Node, ClipFlags);
+			RenderData->Quadtree[NodeIndex] = Node;
+		}
+
+		// Test clip flags for recursion
+		if (FrustumOutside(ClipFlags))
+		{
+			// If node is outside, don't go more deep
+			return;
+		}
+		else if ((ClipFlags == ParentClipFlags) && FrustumInside(ClipFlags))
+		{
+			// If clip has not changed and all children nodes are inside,
+			// all of them have not changed too
+			return;
+		}
+		else if (Right - Left > BaseData->PatchSize)
+		{
+			// If this node is not a leaf, go deeper
+			uinteger X, Y;
+
+			X = (Left + Right) >> 1;
+			Y = (Top + Bottom) >> 1;
+
+			TerrainRenderClipRecursive(BaseData, RenderData, TerrainQuadtreeBottomLeft(NodeIndex), Left, X, Top, Y, Frustum, ClipFlags);
+			TerrainRenderClipRecursive(BaseData, RenderData, TerrainQuadtreeBottomRight(NodeIndex), X, Right, Top, Y, Frustum, ClipFlags);
+			TerrainRenderClipRecursive(BaseData, RenderData, TerrainQuadtreeTopLeft(NodeIndex), Left, X, Y, Bottom, Frustum, ClipFlags);
+			TerrainRenderClipRecursive(BaseData, RenderData, TerrainQuadtreeTopRight(NodeIndex), X, Right, Y, Bottom, Frustum, ClipFlags);
+		}
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Clip the terrain render to a view frustum
+////////////////////////////////////////////////////////////
+void TerrainRenderClip(struct EntityType * Entity, struct FrustumType * Frustum)
+{
+	if (Entity && Frustum)
+	{
+		// Get base component and obtain data reference
+		struct ComponentType * Base = EntityComponentBase(Entity);
+		struct TerrainComponentBaseData * BaseData = ComponentDataDerived(Base, struct TerrainComponentBaseData);
+
+		// Get render component and obtain data reference
+		struct ComponentType * Render = EntityComponentRender(Entity);
+		struct TerrainComponentRenderData * RenderData = ComponentDataDerived(Render, struct TerrainComponentRenderData);
+
+		uinteger Size = BaseData->HeightMapSize * BaseData->HeightMapTile;
+
+		TerrainRenderClipRecursive(BaseData, RenderData,
+			0,
+			0, Size, 0, Size,
+			Frustum, FRUSTUM_OVERLAP);
 	}
 }

@@ -34,11 +34,13 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define SCENE_DEFAULT_ENTITIES_SIZE		0x01FF // todo: entity system breaks when using more than 256 entities
-#define SCENE_DEFAULT_SIZE				2048.0f
-#define SCENE_DEFAULT_SIZE_HALF			SCENE_DEFAULT_SIZE / 2.0f
 
-cassert((OCTREE_MAX_ENTITY_SIZE >= (SCENE_DEFAULT_ENTITIES_SIZE / 2)));
+// todo: check why entity system breaks when using more than 256 entities
+//		 the problem appears making the entity number 256 as null
+
+#define SCENE_DEFAULT_ENTITIES_SIZE		0x02FF
+#define SCENE_DEFAULT_SIZE				1024.0f
+#define SCENE_DEFAULT_SIZE_HALF			SCENE_DEFAULT_SIZE / 2.0f
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -200,6 +202,40 @@ bool SceneLoad(struct SceneType * Scene, uinteger Index)
 	}
 
 	return false;
+}
+
+////////////////////////////////////////////////////////////
+/// Add an entity to the scene (octree)
+////////////////////////////////////////////////////////////
+void SceneInsertEntity(struct SceneType * Scene, struct EntityType * Entity)
+{
+	if (Scene && Entity)
+	{
+		struct EntityIdPairType EntityIdPair;
+
+		// Insert pair to identify the entity easily in octree
+		EntityIdPair.Type = Entity->Factory->Type;
+		EntityIdPair.Id = Entity->Index;
+
+		OctreeAddEntity(Scene->Octree, &EntityIdPair);
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Remove an entity from scene (octree)
+////////////////////////////////////////////////////////////
+void SceneRemoveEntity(struct SceneType * Scene, struct EntityType * Entity)
+{
+	if (Scene && Entity)
+	{
+		struct EntityIdPairType EntityIdPair;
+
+		// Insert pair to identify the entity easily in octree
+		EntityIdPair.Type = Entity->Factory->Type;
+		EntityIdPair.Id = Entity->Index;
+
+		OctreeRemoveEntity(Scene->Octree, &EntityIdPair);
+	}
 }
 
 ////////////////////////////////////////////////////////////

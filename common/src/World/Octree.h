@@ -41,25 +41,7 @@
 #define OCTREE_NODE_TYPE_NODE			0x02	///< Default node (with children)
 #define OCTREE_NODE_TYPE_LEAF			0x03	///< Leaf node (without children)
 
-#define OCTREE_MIN_ENTITY_SIZE			0x03
-#define OCTREE_MAX_ENTITY_SIZE			0x100 // 0x10
-#define OCTREE_MAX_DEPTH				0x20
-
-#define OCTREE_TOP_LEFT_FRONT			0x00
-#define OCTREE_TOP_LEFT_BACK			0x01
-#define OCTREE_TOP_RIGHT_BACK			0x02
-#define OCTREE_TOP_RIGHT_FRONT			0x03
-#define OCTREE_BOTTOM_LEFT_FRONT		0x04
-#define OCTREE_BOTTOM_LEFT_BACK			0x05
-#define OCTREE_BOTTOM_RIGHT_BACK		0x06
-#define OCTREE_BOTTOM_RIGHT_FRONT		0x07
 #define OCTREE_CHILD_COUNT				0x08
-
-#define OCTREE_X_BIT					0x01 << 0x00
-#define OCTREE_Y_BIT					0x01 << 0x01
-#define OCTREE_Z_BIT					0x01 << 0x02
-
-#define BOUNDING_AREA_VIEW_RADIUS		30.0f
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -99,7 +81,7 @@ struct OctreeType * OctreeReset(struct OctreeType * Octree);
 /// Initialize an octree specifieng it's properties
 ////////////////////////////////////////////////////////////
 struct OctreeType * OctreeInitialize(struct OctreeType * Octree, struct OctreeType * Parent,
-									 struct BoundingBox * Box, uint32 Depth, uint32 Type);
+									 struct BoundingBox * Box, uinteger Depth, uinteger Type);
 
 ////////////////////////////////////////////////////////////
 /// Destroy octree structure
@@ -129,7 +111,7 @@ void OctreeCollectEntity(struct OctreeType * Octree, List EntityIdRefList);
 ////////////////////////////////////////////////////////////
 /// Count all entities of an octree
 ////////////////////////////////////////////////////////////
-uint32 OctreeCountEntity(struct OctreeType * Octree, uint32 Count);
+uinteger OctreeCountEntity(struct OctreeType * Octree, uinteger Count);
 
 ////////////////////////////////////////////////////////////
 /// Create new children in an octree

@@ -219,7 +219,7 @@ bool GameInitialize()
 				return false;
 
 			// Initialize user entity (todo: temporary, must go on packet entity creation)
-			UserGetData()->Entity = 1; // use 1 as hardcoded value, 0 is the camera
+			UserGetData()->Entity = 1; // use 1 as hardcoded value, 0 is the camera (-> sure??)
 			{
 				struct EntityType * Entity = EntityGet(ENTITY_TYPE_POINT, UserGetData()->Entity);
 
@@ -233,13 +233,13 @@ bool GameInitialize()
 				struct PointComponentRenderType * RenderType = ComponentTypeRenderDerived(Render, struct PointComponentRenderType);
 
 				struct Vector3f Position = { 0.0f, 0.0f, 0.0f };
-				struct Color4ub Color = { 0x7F, 0x00, 0xFF, 0xFF };
+				struct Color4ub Color = { 0xFF, 0x7F, 0x00, 0xFF };
 
 				// Set initial position
 				TransformType->Move(Entity, &Position);
 
                 // Initialize point collision component
-				CollisionType->SetBounds(Entity, &Position, 5.0f);
+				CollisionType->SetBounds(Entity, &Position, 15.0f);
 
 				// Initialize point render component
 				RenderType->Color(Entity, &Color);
@@ -325,6 +325,10 @@ void GameEvents()
 						struct ComponentType * CameraTransform = EntityComponentTransform(Camera);
 						struct CameraComponentTransformType * CameraTransformType = ComponentTypeDerived(CameraTransform, struct CameraComponentTransformType);
 
+						struct ComponentType * CameraPhysics = EntityComponentPhysics(Camera);
+						struct ComponentPhysicsData * CameraPhysicsData = ComponentDataPhysics(CameraPhysics);
+						struct ComponentPhysicsType * CameraPhysicsType = ComponentTypePhysics(CameraPhysics);
+
 						// Get entity (use entity point by now)
 						struct EntityType * Entity = EntityGet(ENTITY_TYPE_POINT, UserGetData()->Entity);
 
@@ -348,13 +352,23 @@ void GameEvents()
 						// Apply velocity to the component
 						PhysicsType->Velocity(Entity, &Velocity);
 
-						// ...
+						// Remove from the octree
+						//SceneRemoveEntity(SceneManagerGet(0), Entity);
 
 						// Update phyisics velocity with elapsed time
 						PhysicsType->Generate(Entity, ElapsedTime);
 
 						// Update transform position with elapsed time
 						TransformType->Update(Entity, ElapsedTime);
+
+						// Insert in the octree with the new position
+						//SceneInsertEntity(SceneManagerGet(0), Entity);
+
+						// Set camera velocity
+						CameraPhysicsType->Velocity(Camera, &Velocity);
+
+						// Update phyisics velocity with elapsed time
+						CameraPhysicsType->Generate(Camera, ElapsedTime);
 
 						// Reset camera view
 						CameraTransformType->Move(Camera, &TransformData->Position);

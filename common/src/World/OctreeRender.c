@@ -37,57 +37,137 @@
 ////////////////////////////////////////////////////////////
 /// Render bounding box of a octree
 ////////////////////////////////////////////////////////////
-void OctreeRenderDebug(struct Vector3f * Center, float Radius)
+void OctreeRenderBoxDebug(struct OctreeType * Octree)
 {
-	glLineWidth(2.0f);
+	if (Octree)
+	{
+		struct Vector3f * Min = &Octree->Box->Bounds[BOUNDING_BOX_MIN];
+		struct Vector3f * Max = &Octree->Box->Bounds[BOUNDING_BOX_MAX];
 
-	glTranslatef(-Center->x, -Center->y, -Center->z);
+		glLineWidth(2.0f);
 
-	glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
-	// Back
-	glBegin(GL_POLYGON);
-	glVertex3f(Radius, -Radius, Radius);
-	glVertex3f(Radius, Radius, Radius);
-	glVertex3f(-Radius, Radius, Radius);
-	glVertex3f(-Radius, -Radius, Radius);
-	glEnd();
+		// Z
+		glBegin(GL_POLYGON);
+			glNormal3f(0.0f, 0.0f, 1.0f);
+			glVertex3f(Min->x, Min->y, Max->z);
+			glNormal3f(0.0f, 0.0f, 1.0f);
+			glVertex3f(Max->x, Min->y, Max->z);
+			glNormal3f(0.0f, 0.0f, 1.0f);
+			glVertex3f(Max->x, Max->y, Max->z);
+			glNormal3f(0.0f, 0.0f, 1.0f);
+			glVertex3f(Min->x, Max->y, Max->z);
+		glEnd();
 
-	// Right
-	glBegin(GL_POLYGON);
-	glVertex3f(Radius, -Radius, -Radius);
-	glVertex3f(Radius, Radius, -Radius);
-	glVertex3f(Radius, Radius, Radius);
-	glVertex3f(Radius, -Radius, Radius);
-	glEnd();
+		// X
+		glBegin(GL_POLYGON);
+			glNormal3f(1.0f, 0.0f, 0.0f);
+			glVertex3f(Max->x, Min->y, Max->z);
+			glNormal3f(1.0f, 0.0f, 0.0f);
+			glVertex3f(Max->x, Min->y, Min->z);
+			glNormal3f(1.0f, 0.0f, 0.0f);
+			glVertex3f(Max->x, Max->y, Min->z);
+			glNormal3f(1.0f, 0.0f, 0.0f);
+			glVertex3f(Max->x, Max->y, Max->z);
+		glEnd();
 
-	// Left
-	glBegin(GL_POLYGON);
-	glVertex3f(-Radius, -Radius, Radius);
-	glVertex3f(-Radius, Radius, Radius);
-	glVertex3f(-Radius, Radius, -Radius);
-	glVertex3f(-Radius, -Radius, -Radius);
-	glEnd();
+		// Y
+		glBegin(GL_POLYGON);
+			glNormal3f(0.0f, 1.0f, 0.0f);
+			glVertex3f(Min->x, Max->y, Max->z);
+			glNormal3f(0.0f, 1.0f, 0.0f);
+			glVertex3f(Max->x, Max->y, Max->z);
+			glNormal3f(0.0f, 1.0f, 0.0f);
+			glVertex3f(Max->x, Max->y, Min->z);
+			glNormal3f(0.0f, 1.0f, 0.0f);
+			glVertex3f(Min->x, Max->y, Min->z);
+		glEnd();
 
-	// Top
-	glBegin(GL_POLYGON);
-	glVertex3f(Radius, Radius, Radius);
-	glVertex3f(Radius, Radius, -Radius);
-	glVertex3f(-Radius, Radius, -Radius);
-	glVertex3f(-Radius, Radius, Radius);
-	glEnd();
+		// Negative Z
+		glBegin(GL_POLYGON);
+			glNormal3f(0.0f, 0.0f, -1.0f);
+			glVertex3f(Min->x, Min->y, Min->z);
+			glNormal3f(0.0f, 0.0f, -1.0f);
+			glVertex3f(Min->x, Max->y, Min->z);
+			glNormal3f(0.0f, 0.0f, -1.0f);
+			glVertex3f(Max->x, Max->y, Min->z);
+			glNormal3f(0.0f, 0.0f, -1.0f);
+			glVertex3f(Max->x, Min->y, Min->z);
+		glEnd();
 
-	// Bottom
-	glBegin(GL_POLYGON);
-	glVertex3f(Radius, -Radius, -Radius);
-	glVertex3f(Radius, -Radius, Radius);
-	glVertex3f(-Radius, -Radius, Radius);
-	glVertex3f(-Radius, -Radius, -Radius);
-	glEnd();
+		// Negative Y
+		glBegin(GL_POLYGON);
+			glNormal3f(0.0f, -1.0f, 0.0f);
+			glVertex3f(Min->x, Min->y, Min->z);
+			glNormal3f(0.0f, -1.0f, 0.0f);
+			glVertex3f(Max->x, Min->y, Min->z);
+			glNormal3f(0.0f, -1.0f, 0.0f);
+			glVertex3f(Max->x, Min->y, Max->z);
+			glNormal3f(0.0f, -1.0f, 0.0f);
+			glVertex3f(Min->x, Min->y, Max->z);
+		glEnd();
 
-	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+		// Negative X
+		glBegin(GL_POLYGON);
+			glNormal3f(-1.0f, 0.0f, 0.0f);
+			glVertex3f(Min->x, Min->y, Min->z);
+			glNormal3f(-1.0f, 0.0f, 0.0f);
+			glVertex3f(Min->x, Min->y, Max->z);
+			glNormal3f(-1.0f, 0.0f, 0.0f);
+			glVertex3f(Min->x, Max->y, Max->z);
+			glNormal3f(-1.0f, 0.0f, 0.0f);
+			glVertex3f(Min->x, Max->y, Min->z);
+		glEnd();
+	}
+}
 
-	glTranslatef(Center->x, Center->y, Center->z);
+////////////////////////////////////////////////////////////
+/// Render octree in debug mode
+////////////////////////////////////////////////////////////
+void OctreeRenderDebugRecursive(struct OctreeType * Octree, struct FrustumType * Frustum)
+{
+	uinteger Result = FrustumCheckBoundingBox(Frustum, Octree->Box, FRUSTUM_OVERLAP);
+	uinteger i;
+
+	if (FrustumInside(Result) || FrustumOverlap(Result))
+	{
+		if (OctreeHasChildren(Octree))
+		{
+			glColor3f(0.0f, 0.0f, 1.0f);
+		}
+		else
+		{
+			glColor3f(1.0f, 0.0f, 0.0f);
+		}
+
+		OctreeRenderBoxDebug(Octree);
+	}
+
+	for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
+	{
+		if (Octree->Child[i])
+		{
+			OctreeRenderDebugRecursive(Octree->Child[i], Frustum);
+		}
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Render octree in debug mode
+////////////////////////////////////////////////////////////
+void OctreeRenderDebug(struct OctreeType * Octree, struct FrustumType * Frustum)
+{
+	if (Octree && Frustum)
+	{
+		glLineWidth(2.0f);
+
+		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+
+		OctreeRenderDebugRecursive(Octree, Frustum);
+
+		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -107,8 +187,7 @@ void OctreeRender(struct OctreeType * Octree, struct FrustumType * Frustum)
 
 				struct EntityType * EntityRef = EntityGet(EntityPairRef->Type, EntityPairRef->Id);
 
-                // todo: check bounding sphere vs frustum, not working properly
-                // if (EntityCollisionComponentCollide(EntityRef, (struct ComponentCollisionData *)Frustum, COMPONENT_DATA_COLLISION_FRUSTUM))
+                if (EntityCollisionComponentCollide(EntityRef, (struct ComponentCollisionData *)Frustum, COMPONENT_DATA_COLLISION_FRUSTUM))
 				{
 					EntityRender(EntityRef);
 				}
@@ -129,29 +208,7 @@ void OctreeRender(struct OctreeType * Octree, struct FrustumType * Frustum)
 						OctreeRender(Octree->Child[i], Frustum);
 					}
 				}
-
-				#if COMPILE_TYPE == DEBUG_MODE
-				{
-					double Radius = 0.0;
-
-					BoundingBoxLongestAxis(Octree->Box, &Radius);
-
-					if (Octree->EntityIdRefList && !ListEmpty(Octree->EntityIdRefList))
-					{
-						// Render with red color if contains entities
-						glColor3f(1.0f, 0.0f, 0.0f);
-					}
-					else
-					{
-						// Render with white color if not
-						glColor3f(1.0f, 1.0f, 1.0f);
-					}
-
-					OctreeRenderDebug(&Octree->Box->Center, (float)Radius * 0.5f);
-				}
-				#endif
 			}
-
 		}
 	}
 }
