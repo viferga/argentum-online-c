@@ -373,7 +373,7 @@ void GameEvents()
 						// Reset camera view
 						CameraTransformType->Move(Camera, &TransformData->Position);
 
-						// First update
+						// Update camera
 						CameraTransformType->Update(Camera, ElapsedTime);
 
 						// Update scene

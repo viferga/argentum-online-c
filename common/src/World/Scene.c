@@ -106,6 +106,7 @@ void SceneCameraCreate(struct SceneType * Scene)
 
 			// Initialize camera
 			BaseType->Initialize(Entity, "Scene Main Camera");
+			// BaseType->InitializeSpring(Entity, "Scene Main Camera", CAMERA_BASE_SPRING_DEFAULT);
 
 			// Reset camera projection
 			BaseType->Perspective(Entity, CAMERA_BASE_FOVX_DEFAULT, (float)(WindowWidth) / (float)(WindowHeight), CAMERA_BASE_ZNEAR_DEFAULT, CAMERA_BASE_ZFAR_DEFAULT);

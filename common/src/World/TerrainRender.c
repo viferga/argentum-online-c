@@ -57,6 +57,11 @@ typedef enum
 #define TerrainRenderPatchVertexPtr(RenderData, Node)		(RenderData->PatchVertexPtr + Node)
 
 ////////////////////////////////////////////////////////////
+///	Return a pointer to the index array for a patch
+////////////////////////////////////////////////////////////
+#define TerrainRenderPatchIndexPtr(RenderData, Node)		(RenderData->PatchIndexPtr + Node)
+
+////////////////////////////////////////////////////////////
 // Method prototypes
 ////////////////////////////////////////////////////////////
 
@@ -653,6 +658,491 @@ float * TerrainRenderPatchVertex(struct TerrainComponentBaseData * BaseData, str
 		}
 
 		return VertexArray;
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Write a horizontal triangle strip into a patch index array
+////////////////////////////////////////////////////////////
+static uinteger TerrainRenderPatchIndexStripAcross(uint16 * PatchIndex, uinteger PatchSize,
+	uint16 * TriangleIndex, uinteger * Index, uinteger X, uinteger Y, uinteger Step, uinteger End)
+{
+	uint16 TriangleCount = 0;
+	uinteger i, j0 = Y, j1 = Y + Step, k = *Index;
+
+	for (i = X; i < End; i += Step)
+	{
+		TriangleIndex[k++] = PatchIndex[j1 * (PatchSize + 1) + i];
+		TriangleIndex[k++] = PatchIndex[j0 * (PatchSize + 1) + i];
+		TriangleIndex[k++] = PatchIndex[j1 * (PatchSize + 1) + i + Step];
+		
+		TriangleIndex[k++] = PatchIndex[j0 * (PatchSize + 1) + i + Step];
+		TriangleIndex[k] = TriangleIndex[k - 2];
+		k++;
+		TriangleIndex[k] = TriangleIndex[k - 4];
+		k++;
+
+		TriangleCount += 2;
+	}
+
+	*Index = k;
+
+	return TriangleCount;
+}
+
+////////////////////////////////////////////////////////////
+/// Write a vertical triangle strip into a patch index array
+////////////////////////////////////////////////////////////
+static uint16 TerrainRenderPatchIndexStripDown(uint16 * PatchIndex, uinteger PatchSize,
+	uint16 * TriangleIndex, uinteger * Index, uinteger X, uinteger Y, uinteger Step, uinteger End)
+{
+	uint16 TriangleCount = 0;
+	uinteger i0 = X, i1 = X + Step, j, k = *Index;
+
+	for (j = Y; j < End; j += Step)
+	{
+		TriangleIndex[k++] = PatchIndex[j * (PatchSize + 1) + i0];
+		TriangleIndex[k++] = PatchIndex[j * (PatchSize + 1) + i1];
+		TriangleIndex[k++] = PatchIndex[(j + Step) * (PatchSize + 1) + i0];
+
+		TriangleIndex[k++] = PatchIndex[(j + Step) * (PatchSize + 1) + i1];
+		TriangleIndex[k] = TriangleIndex[k - 2];
+		k++;
+		TriangleIndex[k] = TriangleIndex[k - 4];
+		k++;
+
+		TriangleCount += 2;
+	}
+
+	*Index = k;
+
+	return TriangleCount;
+}
+
+////////////////////////////////////////////////////////////
+/// Write the bottom row of triangle fans into a patch
+/// index array, to glue the patch to a neighbour at
+/// a higher mip level
+////////////////////////////////////////////////////////////
+static uint16 TerrainRenderPatchIndexFansBottom(uint16 * PatchIndex, uinteger PatchSize,
+	uint16 * TriangleIndex, uinteger * Index, uinteger MinLevel, uinteger MaxLevel)
+{
+	uint16 TriangleCount = 0;
+	uinteger MaxStep = 1 << MaxLevel;
+	uinteger MinStep = 1 << MinLevel;
+	uinteger i = 0, k = *Index;
+
+	while (i < PatchSize)
+	{
+		uinteger j0, j1;
+
+		for (j0 = MinStep, j1 = 2 * MinStep; j0 < (i + MaxStep) && j0 < (PatchSize - MinStep); j1 += MinStep)
+		{
+			TriangleIndex[k++] = PatchIndex[i];
+			TriangleIndex[k++] = PatchIndex[MinStep * (PatchSize + 1) + j1];
+			TriangleIndex[k++] = PatchIndex[MinStep * (PatchSize + 1) + j0];
+
+			j0 = j1;
+
+			++TriangleCount;
+		}
+
+		TriangleIndex[k++] = PatchIndex[i];
+		i += MaxStep;
+		TriangleIndex[k++] = PatchIndex[i];
+		TriangleIndex[k++] = PatchIndex[MinStep * (PatchSize + 1) + j0];
+
+		++TriangleCount;
+	}
+
+	*Index = k;
+
+	return TriangleCount;
+}
+
+////////////////////////////////////////////////////////////
+/// Write the top row of triangle fans into a patch
+/// index array, to glue the patch to a neighbour at
+/// a higher mip level
+////////////////////////////////////////////////////////////
+static uint16 TerrainRenderPatchIndexFansTop(uint16 * PatchIndex, uinteger PatchSize,
+	uint16 * TriangleIndex, uinteger * Index, uinteger MinLevel, uinteger MaxLevel)
+{
+	uint16 TriangleCount = 0;
+	uinteger MaxStep = 1 << MaxLevel;
+	uinteger MinStep = 1 << MinLevel;
+	uinteger i = 0, k = *Index;
+
+	while (i < PatchSize)
+	{
+		uinteger PatchSizeSqr = sqr(PatchSize);
+		uinteger j0, j1;
+
+		for (j0 = MinStep, j1 = 2 * MinStep; j0 < (i + MaxStep) && j0 < (PatchSize - MinStep); j1 += MinStep)
+		{
+			TriangleIndex[k++] = PatchIndex[PatchSizeSqr + PatchSize + i];
+			TriangleIndex[k++] = PatchIndex[(PatchSize - MinStep) * (PatchSize + 1) + j0];
+			TriangleIndex[k++] = PatchIndex[(PatchSize - MinStep) * (PatchSize + 1) + j1];
+
+			j0 = j1;
+
+			++TriangleCount;
+		}
+
+		TriangleIndex[k++] = PatchIndex[PatchSizeSqr + PatchSize + i];
+		TriangleIndex[k++] = PatchIndex[(PatchSize - MinStep) * (PatchSize + 1) + j0];
+		i += MaxStep;
+		TriangleIndex[k++] = PatchIndex[PatchSizeSqr + PatchSize + i];
+
+		++TriangleCount;
+	}
+
+	*Index = k;
+
+	return TriangleCount;
+}
+
+////////////////////////////////////////////////////////////
+/// Write the right column of triangle fans into a patch
+/// index array, to glue the patch to a neighbour at
+/// a higher mip level
+////////////////////////////////////////////////////////////
+static uint16 TerrainRenderPatchIndexFansRight(uint16 * PatchIndex, uinteger PatchSize,
+	uint16 * TriangleIndex, uinteger * Index, uinteger MinLevel, uinteger MaxLevel)
+{
+	uint16 TriangleCount = 0;
+	uinteger MaxStep = 1 << MaxLevel;
+	uinteger MinStep = 1 << MinLevel;
+	uinteger i = 0, k = *Index;
+
+	while (i < PatchSize)
+	{
+		uinteger j0, j1;
+
+		for (j0 = MinStep, j1 = 2 * MinStep; j0 < (i + MaxStep) && j0 < (PatchSize - MinStep); j1 += MinStep)
+		{
+			TriangleIndex[k++] = PatchIndex[PatchSize + i * (PatchSize + 1)];
+			TriangleIndex[k++] = PatchIndex[PatchSize - MinStep + (PatchSize + 1) * j1];
+			TriangleIndex[k++] = PatchIndex[PatchSize - MinStep + (PatchSize + 1) * j0];
+
+			j0 = j1;
+
+			++TriangleCount;
+		}
+
+		TriangleIndex[k++] = PatchIndex[PatchSize + i * (PatchSize + 1)];
+		i += MaxStep;
+		TriangleIndex[k++] = PatchIndex[PatchSize + i * (PatchSize + 1)];
+		TriangleIndex[k++] = PatchIndex[PatchSize - MinStep * j0 * (PatchSize + 1)];
+
+		++TriangleCount;
+	}
+
+	*Index = k;
+
+	return TriangleCount;
+}
+
+////////////////////////////////////////////////////////////
+///	Write the left column of triangle fans into a patch
+/// index array, to glue the patch to a neighbour at
+/// a higher mip level
+////////////////////////////////////////////////////////////
+static uint16 TerrainRenderPatchIndexFansLeft(uint16 * PatchIndex, uinteger PatchSize,
+	uint16 * TriangleIndex, uinteger * Index, uinteger MinLevel, uinteger MaxLevel)
+{
+	uint16 TriangleCount = 0;
+	uinteger MaxStep = 1 << MaxLevel;
+	uinteger MinStep = 1 << MinLevel;
+	uinteger i = 0, k = *Index;
+
+	while (i < PatchSize)
+	{
+		uinteger j0, j1;
+
+		for (j0 = MinStep, j1 = 2 * MinStep; j0 < (i + MaxStep) && j0 < (PatchSize - MinStep); j1 += MinStep)
+		{
+			TriangleIndex[k++] = PatchIndex[i * (PatchSize + 1)];
+			TriangleIndex[k++] = PatchIndex[MinStep + (PatchSize + 1) * j0];
+			TriangleIndex[k++] = PatchIndex[MinStep + (PatchSize + 1) * j1];
+
+			j0 = j1;
+
+			++TriangleCount;
+		}
+
+		TriangleIndex[k++] = PatchIndex[i * (PatchSize + 1)];
+		TriangleIndex[k++] = PatchIndex[MinStep + (PatchSize + 1) * j0];
+		i += MaxStep;
+		TriangleIndex[k++] = PatchIndex[i * (PatchSize + 1)];
+
+		++TriangleCount;
+	}
+
+	*Index = k;
+
+	return TriangleCount;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+////////////////////////////////////////////////////////////
+/// Calculate the index array for patch at geomip level,
+///	taking into account the mip levels of its neighbour patches
+////////////////////////////////////////////////////////////
+void TerrainRenderPatchIndexArrayInitialize(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData,
+	uinteger NodeIndex, uinteger Level, uinteger NeighbourLevel, uint16 * IndexArray)
+{
+	uinteger j, k = 1;
+	uinteger Step = 1 << Level;
+	uint16 TriangleCount = 0;
+	uinteger EdgeMask = 0;
+
+	// Calculate edge mask
+	for (j = 0; j < 4; ++j)
+	{
+		if (((NeighbourLevel >> (j * 8)) & 0xFF) > Level)
+		{
+			EdgeMask |= 0x01 << j;
+		}
+	}
+
+	// If all neighbours at same or lower level
+	if (EdgeMask == 0)
+	{
+		// Output all triangle strips
+		for (j = 0; j < BaseData->PatchSize; j += Step)
+		{
+			TriangleCount += TerrainRenderPatchIndexStripAcross(
+				RenderData->PatchIndex, BaseData->PatchSize,
+				IndexArray, &k,
+				0, j,
+				Step, BaseData->PatchSize);
+		}
+	}
+	else
+	{
+		// Output triangle strips for patch middle
+		for (j = Step; j < BaseData->PatchSize - Step; j += Step)
+		{
+			TriangleCount += TerrainRenderPatchIndexStripAcross(
+				RenderData->PatchIndex, BaseData->PatchSize,
+				IndexArray, &k,
+				Step, j,
+				Step, BaseData->PatchSize - Step);
+		}
+
+		// Patch left edge
+		if (EdgeMask & 0x01)
+		{
+			// Output triangle fans
+			TriangleCount += TerrainRenderPatchIndexFansLeft(
+				RenderData->PatchIndex, BaseData->PatchSize,
+				IndexArray, &k,
+				Level, NeighbourLevel & 0xFF);
+		}
+		else
+		{
+			// Output triangle strip
+			IndexArray[k++] = RenderData->PatchIndex[0];
+			IndexArray[k++] = RenderData->PatchIndex[Step * (BaseData->PatchSize + 2)];
+			IndexArray[k++] = RenderData->PatchIndex[Step * (BaseData->PatchSize + 1)];
+
+			++TriangleCount;
+
+			TriangleCount += TerrainRenderPatchIndexStripDown(
+				RenderData->PatchIndex, BaseData->PatchSize,
+				IndexArray, &k,
+				0, Step,
+				Step, BaseData->PatchSize - Step);
+
+			IndexArray[k++] = RenderData->PatchIndex[(BaseData->PatchSize - Step) * (BaseData->PatchSize + 1)];
+			IndexArray[k++] = RenderData->PatchIndex[BaseData->PatchSize * (BaseData->PatchSize + 1 - Step)];
+			IndexArray[k++] = RenderData->PatchIndex[BaseData->PatchSize * (BaseData->PatchSize + 1)];
+
+			++TriangleCount;
+		}
+
+		// Patch right edge
+		if (EdgeMask & 0x02)
+		{
+			// Output triangle fans
+			TriangleCount += TerrainRenderPatchIndexFansRight(
+				RenderData->PatchIndex, BaseData->PatchSize,
+				IndexArray, &k,
+				Level, (NeighbourLevel >> 8) & 0xFF);
+		}
+		else
+		{
+			// Output triangle strip
+			IndexArray[k++] = RenderData->PatchIndex[BaseData->PatchSize];
+			IndexArray[k++] = RenderData->PatchIndex[BaseData->PatchSize * (Step + 1) + Step];
+			IndexArray[k++] = RenderData->PatchIndex[(Step + 1)* BaseData->PatchSize];
+
+			++TriangleCount;
+
+			TriangleCount += TerrainRenderPatchIndexStripDown(
+				RenderData->PatchIndex, BaseData->PatchSize,
+				IndexArray, &k,
+				BaseData->PatchSize - Step, Step,
+				Step, BaseData->PatchSize - Step);
+
+			IndexArray[k++] = RenderData->PatchIndex[BaseData->PatchSize * (BaseData->PatchSize + 2)];
+			IndexArray[k++] = RenderData->PatchIndex[(BaseData->PatchSize - Step) * (BaseData->PatchSize + 2)];
+			IndexArray[k++] = RenderData->PatchIndex[BaseData->PatchSize * (BaseData->PatchSize + 2 - Step) - Step];
+
+			++TriangleCount;
+		}
+
+		// Patch top edge
+		if (EdgeMask & 0x04)
+		{
+			// Output triangle fans
+			TriangleCount = TerrainRenderPatchIndexFansTop(
+				RenderData->PatchIndex, BaseData->PatchSize,
+				IndexArray, &k,
+				Level, (NeighbourLevel >> 16) & 0xFF);
+		}
+		else
+		{
+			// Output triangle strip
+			IndexArray[k++] = RenderData->PatchIndex[BaseData->PatchSize * (BaseData->PatchSize + 1) + Step];
+			IndexArray[k++] = RenderData->PatchIndex[BaseData->PatchSize * (BaseData->PatchSize + 1)];
+			IndexArray[k++] = RenderData->PatchIndex[BaseData->PatchSize * (BaseData->PatchSize + 1 - Step)];
+
+			++TriangleCount;
+
+			TriangleCount += TerrainRenderPatchIndexStripAcross(
+				RenderData->PatchIndex, BaseData->PatchSize,
+				IndexArray, &k,
+				Step, BaseData->PatchSize - Step,
+				Step, BaseData->PatchSize - Step);
+
+			IndexArray[k++] = RenderData->PatchIndex[(BaseData->PatchSize - Step) * (BaseData->PatchSize + 2)];
+			IndexArray[k++] = RenderData->PatchIndex[BaseData->PatchSize * (BaseData->PatchSize + 2)];
+			IndexArray[k++] = RenderData->PatchIndex[BaseData->PatchSize * (BaseData->PatchSize + 2) - Step];
+
+			++TriangleCount;
+		}
+
+		// Patch bottom edge
+		if (EdgeMask & 0x08)
+		{
+			// Output triangle fans
+			TriangleCount = TerrainRenderPatchIndexFansBottom(
+				RenderData->PatchIndex, BaseData->PatchSize,
+				IndexArray, &k,
+				Level, (NeighbourLevel >> 24) & 0xFF);
+		}
+		else
+		{
+			// Output triangle strip
+			IndexArray[k++] = RenderData->PatchIndex[Step * (BaseData->PatchSize + 2)];
+			IndexArray[k++] = RenderData->PatchIndex[0];
+			IndexArray[k++] = RenderData->PatchIndex[Step];
+
+			++TriangleCount;
+
+			TriangleCount += TerrainRenderPatchIndexStripAcross(
+				RenderData->PatchIndex, BaseData->PatchSize,
+				IndexArray, &k,
+				Step, 0,
+				Step, BaseData->PatchSize - Step);
+
+			IndexArray[k++] = RenderData->PatchIndex[BaseData->PatchSize - Step];
+			IndexArray[k++] = RenderData->PatchIndex[BaseData->PatchSize];
+			IndexArray[k++] = RenderData->PatchIndex[(Step + 1) * BaseData->PatchSize];
+
+			++TriangleCount;
+		}
+	}
+
+	// Set triangle count in the first array element
+	IndexArray[0] = TriangleCount;
+}
+
+////////////////////////////////////////////////////////////
+/// Return the cached index array for a patch
+////////////////////////////////////////////////////////////
+uint16 * TerrainRenderPatchIndex(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData,
+	uinteger NodeIndex, uint16 Level, uinteger NeighbourLevel)
+{
+	if (BaseData && RenderData)
+	{
+		struct CacheObjectType ** Object = TerrainRenderPatchIndexPtr(RenderData, NodeIndex);
+		uint16 * IndexArray;
+		bool Alloc = false, Build = false;
+
+		// Check if this cache object is valid
+		if ((*Object) == NULL || (*Object)->Owner != Object)
+		{
+			// Not valid, allocate cache object and rebuild index array
+			Alloc = Build = true;
+		}
+		else
+		{
+			// Valid, check level and neighbour levels
+			IndexArray = (uint16 *)((*Object)->Data);
+
+			if (*IndexArray != Level)
+			{
+				// Level is wrong
+				Alloc = Build = true;
+			}
+
+			// Go to next index
+			++IndexArray;
+
+			if (*IndexArray != (uint16)(NeighbourLevel & UINT16_SUFFIX(0xFFFF)))
+			{
+				// Neighbour levels are wrong
+				Build = true;
+				*IndexArray = (uint16)(NeighbourLevel & UINT16_SUFFIX(0xFFFF));
+			}
+
+			// Go to next index
+			++IndexArray;
+		}
+
+		// Reallocate if need
+		if (Alloc)
+		{
+			// Get a new cache object */
+			uinteger Size = ((3 * TerrainRenderPatchTriangleSize(BaseData, Level) + 5) * sizeof(uint16));
+
+			// Allocate cache index array
+			IndexArray = (uint16 *)CacheAllocate(&RenderData->PatchIndexCache, Size, Object);
+
+			if (IndexArray != NULL)
+			{
+				// Set current level
+				*IndexArray = Level;
+				++IndexArray;
+
+				// Set neighbour level
+				*IndexArray = (uint16)(NeighbourLevel & UINT16_SUFFIX(0xFFFF));
+				++IndexArray;
+			}
+			else
+			{
+				// Invalid vertex array, handle error
+			}
+		}
+
+		// Rebuild if need
+		if (Build)
+		{
+			TerrainRenderPatchIndexArrayInitialize(BaseData, RenderData, NodeIndex, Level, NeighbourLevel, IndexArray);
+		}
+
+		return IndexArray;
 	}
 
 	return NULL;
