@@ -6,7 +6,7 @@
 //  as combats, magics, guilds, although it has new implementations such as
 //  3D graphics engine, new gameplay, and a better performance, among others.
 //
-//  Copyright (C) 2009-2014 Vicente Ferrer Garcia (Parra) - vic798@gmail.com
+//  Copyright (C) 2009-2015 Vicente Ferrer Garcia (Parra) - vic798@gmail.com
 //
 //  This program is free software: you can redistribute it and/or modify
 //  it under the terms of the GNU Affero General Public License as
