@@ -35,11 +35,11 @@
 ////////////////////////////////////////////////////////////
 /// Loads a shader from file
 ////////////////////////////////////////////////////////////
-bool ShaderLoadFromFile(struct ShaderType * Shader, uint32 Type, char * FilePath);
+bool ShaderLoadFromFile(struct ShaderType * Shader, const char * FilePath);
 
 ////////////////////////////////////////////////////////////
 /// Loads a shader from memory
 ////////////////////////////////////////////////////////////
-bool ShaderLoadFromMemory(struct ShaderType * Shader, uint32 Type, uint8 * Data, uint32 Size);
+bool ShaderLoadFromMemory(struct ShaderType * Shader, uint8 * Data, uinteger Size);
 
 #endif // GRAPHICS_SHADER_LOADER_H

@@ -33,41 +33,101 @@
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
-/*
-struct ShaderType * ShaderCreate(uint32 Type, char * Path)
-{
-	struct ShaderType * Shader = (struct Shader*)Allocate(sizeof(struct Shader));
 
+bool ShaderCreate(struct ShaderType * Shader, GLenum Type, const char * Path)
+{
 	if (Shader)
 	{
 		ShaderInitialize(Shader, Type);
 
-		if (ShaderLoadFromFile(Shader, Type, Path))
+		// Create shader and set the source
+		if (ShaderLoadFromFile(Shader, Path))
 		{
+			// Compile shader
 			ShaderCompile(Shader);
 
-			return Shader;
+			return true;
 		}
-	
+
 		// Couldn't read shader, destroy it
 		ShaderDestroy(Shader);
 	}
 
-	return NULL;
+	return false;
 }
 
-void ShaderInitialize(struct ShaderType * Shader, uint32 Type)
+void ShaderInitialize(struct ShaderType * Shader, GLenum Type)
 {
 	if (Shader)
 	{
-		Shader->Type	 = Type;
+		// Set shader type
+		Shader->Type = Type;
+
+		// Set compiled flag
 		Shader->Compiled = false;
-#	ifdef RENDER_SYSTEM_OPENGL && PIPELINE_SYSTEM_TYPE == RENDER_PIPELINE_PROGRAMMABLE
-		Shader->Id		 = glCreateShaderObjectARB(Type);
-#	else
-		Shader->Id		 = 0;
-#	endif
+
+		// Create the shader object
+		Shader->Id = DeviceGetExt()->glCreateShader(Shader->Type);
 	}
+}
+
+void ShaderSetSource(struct ShaderType * Shader, const char * Source, uinteger Length)
+{
+	if (Shader && !Shader->Compiled)
+	{
+		const GLchar * Strings[1] = { (const GLchar *)Source };
+		GLint Lengths[1] = { (GLint)Length };
+
+		// Check version
+		// ..
+
+		// Set shader source
+		DeviceGetExt()->glShaderSource(Shader->Id, 1, Strings, Lengths);
+	}
+}
+
+bool ShaderCheckError(struct ShaderType * Shader, GLenum Status)
+{
+	if (Shader)
+	{
+		GLint Result = 0;
+
+		// Retreive the result of the operation
+		DeviceGetExt()->glGetShaderiv(Shader->Id, Status, &Result);
+
+		// Check for errors
+		if (Result == 0)
+		{
+			GLchar Error[1024] = { 0 };
+
+			DeviceGetExt()->glGetShaderInfoLog(Shader->Id, sizeof(Error), NULL, Error);
+
+			// Handle error
+
+			return false;
+		}
+
+		return true;
+	}
+
+	return false;
+}
+
+bool ShaderCompile(struct ShaderType * Shader)
+{
+	if (!Shader->Compiled)
+	{
+		DeviceGetExt()->glCompileShader(Shader->Id);
+
+		if (ShaderCheckError(Shader, GL_COMPILE_STATUS))
+		{
+			Shader->Compiled = true;
+
+			return true;
+		}
+	}
+
+	return false;
 }
 
 void ShaderDestroy(struct ShaderType * Shader)
@@ -76,62 +136,12 @@ void ShaderDestroy(struct ShaderType * Shader)
 	{
 		if (Shader->Id != 0)
 		{
-#	ifdef RENDER_SYSTEM_OPENGL && PIPELINE_SYSTEM_TYPE == RENDER_PIPELINE_PROGRAMMABLE
-		glDeleteShaderObjectARB(Shader->Id);
-#	endif
+			// Delete shader
+			DeviceGetExt()->glDeleteShader(Shader->Id);
 		}
 
-		Deallocate(Shader);
+		Shader->Compiled = false;
+
+		Shader->Type = 0;
 	}
 }
-
-void ShaderSetSource(struct ShaderType * Shader, char * Source)
-{
-	if (Shader && !Shader->Compiled)
-	{
-#	ifdef RENDER_SYSTEM_OPENGL && PIPELINE_SYSTEM_TYPE == RENDER_PIPELINE_PROGRAMMABLE
-		// Check version
-		// ..
-
-		glShaderSourceARB(Shader->Id, 1, &Source, NULL);
-#	endif
-	}
-}
-
-bool ShaderCompile(ShaderType * Shader)
-{
-	if (!Shader->Compiled)
-	{
-#	ifdef RENDER_SYSTEM_OPENGL && PIPELINE_SYSTEM_TYPE == RENDER_PIPELINE_PROGRAMMABLE
-		GLint Result;
-
-		glCompileShaderARB(Shader->Id);
-
-		glGetObjectParameterivARB(Shader->Id, GL_OBJECT_COMPILE_STATUS_ARB, &Result);
-
-		if (!Result)
-		{
-			GLint Length;
-			char * Buffer;
-			GLsizei FinalLength;
-
-			glGetObjectParameterivARB(Shader->Id, GL_OBJECT_INFO_LOG_LENGTH_ARB, &Length);
-
-			Buffer = (char*)Allocate(sizeof(char) * Length);
-
-			DeviceGetInfoLogARB(Shader->Id, Length, &FinalLength, Buffer);
-
-			// ErrorMessage("Invalid shader compilation %s\n", Buffer);
-
-			Deallocate(Buffer);
-
-			return false;
-		}
-
-		return true;
-#endif
-	}
-
-	return false;
-}
-*/

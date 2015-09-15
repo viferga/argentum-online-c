@@ -33,11 +33,10 @@
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
-/*
-bool ShaderLoadFromFile(struct ShaderType * Shader, uint32 Type, char * FilePath)
+bool ShaderLoadFromFile(struct ShaderType * Shader, const char * FilePath)
 {
 	FILE * File;
-	uint32 Size;
+	uinteger Size;
 	char * Buffer;
 
 	if (!fopen(&File, FilePath, "rb"))
@@ -52,33 +51,32 @@ bool ShaderLoadFromFile(struct ShaderType * Shader, uint32 Type, char * FilePath
 
 	fseek(File, 0, SEEK_SET);
 
-	Buffer = (char*)Allocate(sizeof(char) * Size);
+	Buffer = (char*)MemoryAllocate(sizeof(char) * Size);
 
-	if (!Buffer)
+	if (Buffer)
 	{
-		// Couldn't alloc memory buffer
-		return false;
+		if (!fread(Buffer, sizeof(char), Size, File))
+		{
+			// Error when reading from file
+			MemoryDeallocate(Buffer);
+			return false;
+		}
+
+		fclose(File);
+
+		// Set shader source
+		ShaderSetSource(Shader, Buffer, Size);
+
+		MemoryDeallocate(Buffer);
+
+		return true;
 	}
 
-	if (!fread(Buffer, sizeof(char), Size, File))
-	{
-		// Error when reading from file
-		Deallocate(Buffer);
-		return false;
-	}
-
-	fclose(File);
-
-	ShaderSetSource(Shader, Buffer);
-
-	Deallocate(Buffer);
-
-	return true;
+	return false;
 }
 
-bool ShaderLoadFromMemory(struct ShaderType * Shader, uint32 Type, uint8 * Data, uint32 Size)
+bool ShaderLoadFromMemory(struct ShaderType * Shader, uint8 * Data, uinteger Size)
 {
 	// todo
 	return false;
 }
-*/

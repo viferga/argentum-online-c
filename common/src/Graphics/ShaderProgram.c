@@ -33,52 +33,189 @@
 // Methods
 ////////////////////////////////////////////////////////////
 
-struct ShaderProgram * ShaderCreate(char * VertexShaderPath, char * FragmentShaderPath)
+bool ShaderProgramInitialize(struct ShaderProgramType * Program)
 {
-	struct ShaderProgram * Program = (struct ShaderProgram*)malloc(sizeof(struct ShaderProgram));
-
 	if (Program)
 	{
-		if (ShaderProgramLoad(&Program->VertexShader, GL_VERTEX_SHADER, VertexShaderPath) &&
-			ShaderProgramLoad(&Program->FragmentShader, GL_FRAGMENT_SHADER, FragmentShaderPath))
+		Program->Id = DeviceGetExt()->glCreateProgram();
+
+		if (Program->Id == 0)
 		{
-			Program->ShaderId = glCreateProgramObjectARB();
+			// Handle error
 
-			glAttachObjectARB(Program->ShaderId, Program->VertexShader);
-			glAttachObjectARB(Program->ShaderId, Program->FragmentShader);
-				
-			glLinkProgramARB(Program->ShaderId);
-
-			return Shader;
+			return false;
 		}
 
-		// Couldn't read shader, destroy it
-		ShaderDestroy(Program);
+		Program->ShaderList = ListNew(sizeof(struct ShaderType));
 
-		return NULL;
+		return true;
+	}
+
+	return false;
+}
+
+void ShaderProgramDestroy(struct ShaderProgramType * Program)
+{
+	if (Program && Program->ShaderList)
+	{
+		ListIterator Iterator;
+
+		ListForEach(Program->ShaderList, Iterator)
+		{
+			struct ShaderType * Shader = ListItDataPtr(Iterator, struct ShaderType);
+
+			// Delete each shader
+			ShaderDestroy(Shader);
+		}
+
+		if (Program->Id != 0)
+		{
+			// Delete program
+			DeviceGetExt()->glDeleteProgram(Program->Id);
+
+			Program->Id = 0;
+		}
+
+		// Destroy the shader list
+		ListDestroy(Program->ShaderList);
 	}
 }
 
-void ShaderDestroy(struct ShaderProgram * Program)
+void ShaderProgramEnable(struct ShaderProgramType * Program)
 {
 	if (Program)
 	{
-		//deatach, unlink, destroy
-		glDetachObjectARB(Program->ShaderId, Program->VertexShader);
-		glDetachObjectARB(Program->ShaderId, Program->FragmentShader);
-
-		glDeleteObjectARB(Program->ShaderId);
-
-		Delete(Program);
+		DeviceGetExt()->glUseProgram(Program->Id);
 	}
 }
 
-void ShaderEnable(struct ShaderProgram * Program)
+void ShaderProgramDisable(struct ShaderProgramType * Program)
 {
-	glUseProgramObjectARB(Program->ShaderId);
+	if (Program)
+	{
+		DeviceGetExt()->glUseProgram(0);
+	}
 }
 
-void ShaderDisable(struct ShaderProgram * Program)
+bool ShaderProgramAppend(struct ShaderProgramType * Program, GLenum Type, const char * Path)
 {
-	glUseProgramObjectARB(0);
+	if (Program && Path)
+	{
+		struct ShaderType Shader;
+
+		if (ShaderCreate(&Shader, Type, Path))
+		{
+			// Attach shader to the program
+			DeviceGetExt()->glAttachShader(Program->Id, Shader.Id);
+
+			// Create a new entry in the list
+			ListPushBack(Program->ShaderList, &Shader);
+
+			return true;
+		}
+		else
+		{
+			// Handle error
+		}
+	}
+
+	return false;
+}
+
+bool ShaderProgramCheckError(struct ShaderProgramType * Program, GLenum Status)
+{
+	if (Program)
+	{
+		GLint Result = 0;
+
+		// Retreive the result of the operation
+		DeviceGetExt()->glGetProgramiv(Program->Id, Status, &Result);
+
+		// Check for errors
+		if (Result == 0)
+		{
+			GLchar Error[1024] = { 0 };
+
+			DeviceGetExt()->glGetProgramInfoLog(Program->Id, sizeof(Error), NULL, Error);
+
+			// Handle error
+
+			return false;
+		}
+
+		return true;
+	}
+
+	return false;
+}
+
+bool ShaderProgramLink(struct ShaderProgramType * Program)
+{
+	if (Program && Program->Id != 0)
+	{
+		// Link the program
+		DeviceGetExt()->glLinkProgram(Program->Id);
+
+		// Check the result of the linking
+		if (ShaderProgramCheckError(Program, GL_LINK_STATUS))
+		{
+			// Validate program
+			DeviceGetExt()->glValidateProgram(Program->Id);
+
+			// Check the result of the validation
+			if (ShaderProgramCheckError(Program, GL_VALIDATE_STATUS))
+			{
+				ListIterator Iterator;
+
+				// Delete intermediate shader objects
+				ListForEach(Program->ShaderList, Iterator)
+				{
+					struct ShaderType * Shader = ListItDataPtr(Iterator, struct ShaderType);
+
+					// Delete each shader
+					ShaderDestroy(Shader);
+				}
+
+				// Clear the list
+				ListClear(Program->ShaderList);
+
+				// return GLCheckError();
+
+				return true;
+			}
+		}
+	}
+
+	return false;
+}
+
+GLint ShaderProgramGetUniformLocation(struct ShaderProgramType * Program, const char * UniformName)
+{
+	if (Program && UniformName)
+	{
+		GLuint Location = DeviceGetExt()->glGetUniformLocation(Program->Id, UniformName);
+
+		if (Location == GL_UNIFORM_LOCATION_INVALID)
+		{
+			// Handle error
+		}
+
+		return Location;
+	}
+
+	return GL_UNIFORM_LOCATION_INVALID;
+}
+
+GLint ShaderProgramGetParameter(struct ShaderProgramType * Program, GLint Parameter)
+{
+	if (Program)
+	{
+		GLint Result;
+
+		DeviceGetExt()->glGetProgramiv(Program->Id, Parameter, &Result);
+
+		return Result;
+	}
+
+	return GL_PARAMETER_INVALID;
 }

@@ -23,32 +23,42 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef GRAPHICS_SHADERPROGRAM_H
-#define GRAPHICS_SHADERPROGRAM_H
+#ifndef GRAPHICS_SHADER_PROGRAM_H
+#define GRAPHICS_SHADER_PROGRAM_H
 
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <DataType/List.h>
 #include <Graphics/Device.h>
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct ShaderProgram
+struct ShaderProgramType
 {
-	GLhandleARB Id;
-	GLhandleARB VertexShader;
-	GLhandleARB FragmentShader;
-	uint32		Type;
-	uint8		Shader[1];
+	GLuint	Id;
+	List	ShaderList;
 };
 
-struct ShaderProgram * ShaderCreate(char * VertexShaderPath, char * FragmentShaderPath);
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
 
-void ShaderDestroy(struct ShaderProgram * Program);
+bool ShaderProgramInitialize(struct ShaderProgramType * Program);
 
-void ShaderEnable(struct ShaderProgram * Program);
+void ShaderProgramDestroy(struct ShaderProgramType * Program);
 
-void ShaderDisable(struct ShaderProgram * Program);
+void ShaderProgramEnable(struct ShaderProgramType * Program);
 
-#endif // GRAPHICS_SHADERPROGRAM_H
+void ShaderProgramDisable(struct ShaderProgramType * Program);
+
+bool ShaderProgramAppend(struct ShaderProgramType * Program, GLenum Type, const char * Path);
+
+bool ShaderProgramLink(struct ShaderProgramType * Program);
+
+GLint ShaderProgramGetUniformLocation(struct ShaderProgramType * Program, const char * UniformName);
+
+GLint ShaderProgramGetParameter(struct ShaderProgramType * Program, GLint Parameter);
+
+#endif // GRAPHICS_SHADER_PROGRAM_H

@@ -204,6 +204,8 @@
     <ClCompile Include="..\..\common\src\DataType\String\Parser.c" />
     <ClCompile Include="..\..\common\src\DataType\String\String.c" />
     <ClCompile Include="..\..\common\src\DataType\VectorType.c" />
+    <ClCompile Include="..\..\common\src\Graphics\ShaderProgram.c" />
+    <ClCompile Include="..\..\common\src\Graphics\Skinning.c" />
     <ClCompile Include="..\..\common\src\GUI\Shape.c" />
     <ClCompile Include="..\..\common\src\GUI\Table.c" />
     <ClCompile Include="..\..\common\src\Memory\Alignment.c" />
@@ -396,6 +398,8 @@
     <ClInclude Include="..\..\common\src\DataType\String\Parser.h" />
     <ClInclude Include="..\..\common\src\DataType\String\String.h" />
     <ClInclude Include="..\..\common\src\DataType\Vector.h" />
+    <ClInclude Include="..\..\common\src\Graphics\ShaderProgram.h" />
+    <ClInclude Include="..\..\common\src\Graphics\Skinning.h" />
     <ClInclude Include="..\..\common\src\GUI\Shape.h" />
     <ClInclude Include="..\..\common\src\GUI\Table.h" />
     <ClInclude Include="..\..\common\src\Memory\Alignment.h" />

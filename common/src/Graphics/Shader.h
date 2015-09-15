@@ -33,8 +33,9 @@
 #include <Graphics/Device.h>
 
 ////////////////////////////////////////////////////////////
-// Member data
+// Definitions
 ////////////////////////////////////////////////////////////
+/*
 #ifdef RENDER_SYSTEM_OPENGL
 #	if PIPELINE_SYSTEM_TYPE == RENDER_PIPELINE_PROGRAMMABLE
 #		define SHADER_TYPE_VERTEX		GL_VERTEX_SHADER_ARB
@@ -46,58 +47,37 @@
 #			define SHADER_TYPE_VERTEX_HEADER	"#version 110               \n"
 #			define SHADER_TYPE_PIXEL_HEADER		"#version 110               \n"
 #		else
-#			define SHADER_TYPE_VERTEX_HEADER 
+#			define SHADER_TYPE_VERTEX_HEADER
 #			define SHADER_TYPE_PIXEL_HEADER		"precision mediump float;   \n"
 #		endif
 #	endif
 #endif
+*/
 
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
 struct ShaderType
 {
 	bool		 Compiled;
-	uint32		 Type;
-	uint32		 Id;
+	GLenum		 Type;
+	GLuint		 Id;
 };
 
-struct ShaderType * ShaderCreate(uint32 Type, char * Path);
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
 
-void ShaderInitialize(struct ShaderType * Shader, uint32 Type);
+bool ShaderCreate(struct ShaderType * Shader, GLenum Type, const char * Path);
+
+void ShaderInitialize(struct ShaderType * Shader, GLenum Type);
+
+void ShaderSetSource(struct ShaderType * Shader, const char * Source, uinteger Length);
+
+bool ShaderCheckError(struct ShaderType * Shader, GLenum Status);
+
+bool ShaderCompile(struct ShaderType * Shader);
 
 void ShaderDestroy(struct ShaderType * Shader);
-
-void ShaderSetSource(struct ShaderType * Shader, char * Source);
-
-void ShaderCompile(struct Shader * Program);
-
-
-//	typedef GLhandleARB ShaderHandle;
-//	typedef GLuint		ShaderHandle;
-//struct Shader
-//{
-//	GLhandleARB Id;
-//	GLhandleARB Vertex;
-//	GLhandleARB Fragment;
-//	GLhandleARB Geometry;
-//	GLhandleARB Tesselation;
-//	uint32		Type;
-//	uint8		Attr[1];
-//};
-
-
-// void ShaderEnable(struct Shader * Program);
-
-// void ShaderDisable(struct Shader * Program);
-
-/*
-void ShaderEnable(struct Shader * Program)
-{
-	glUseProgramObjectARB(Program->Id);
-}
-
-void ShaderDisable(struct Shader * Program)
-{
-	glUseProgramObjectARB(0);
-}
-*/
 
 #endif // GRAPHICS_SHADER_H
