@@ -43,6 +43,10 @@
 #   include <World/EntityCollision.h>
 #endif
 
+#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_ANIMATION)
+#   include <World/EntityAnimation.h>
+#endif
+
 #if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_PHYSICS)
 #   include <World/EntityPhysics.h>
 #endif
@@ -52,7 +56,7 @@
 #endif
 
 #if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_OCCLUSION)
-
+#	include <World/EntityOcclusion.h>
 #endif
 
 #if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_SOUND)

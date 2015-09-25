@@ -139,13 +139,12 @@ const struct ComponentImplType * EntityComponentSoundImpl()
 {
 	static const struct ComponentImplType EntityComponentSoundTypeImpl = {
 		ExprInit(Base, TypeInit(Create, &EntitySoundCreate), TypeInit(Destroy, &EntitySoundDestroy)),
-		TypeInit(Type, COMPONENT_TYPE_PHYSICS),
+		TypeInit(Type, COMPONENT_TYPE_SOUND),
 		UnionInit(Attributes, Sound, &EntityComponentSoundAttr)
 	};
 
 	return &EntityComponentSoundTypeImpl;
 }
-
 
 ////////////////////////////////////////////////////////////
 /// Play sound of component

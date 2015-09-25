@@ -278,10 +278,11 @@ void CharacterMoveApply(uint32 State, struct Vector3f * Velocity,
 		//Pitch = -MOVEMENT_ROLLING_SPEED;
 		//Pitch = MOVEMENT_ROLLING_SPEED;
 
-		// review orientation (heading)
+		// todo: review orientation (heading)
 	}
 
-	Vector3fSet(Velocity, HeadingSpeed, 0.0f, ForwardSpeed);
+	Vector3fSet(Velocity, HeadingSpeed, ForwardSpeed, 0.0f);
+	// Vector3fSet(Velocity, HeadingSpeed, 0.0f, ForwardSpeed);
 	// Vector3fSet(Orientation, Heading, 0.0f, 0.0f);
 	// Vector3fSet(Rotation, 0.0f, Pitch, 0.0f);
 }

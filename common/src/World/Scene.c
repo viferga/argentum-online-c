@@ -28,6 +28,7 @@
 ////////////////////////////////////////////////////////////
 #include <World/Scene.h>
 #include <World/Camera.h>
+#include <World/Terrain.h>
 
 #include <Window/Window.h>
 
@@ -90,9 +91,9 @@ void SceneCameraCreate(struct SceneType * Scene)
 		// Initialize camera entity
 		if (EntityId != ENTITY_INDEX_INVALID)
 		{
-			struct Vector3f Target = { 0.0f, 0.0f, 0.0f };
-			struct Vector3f Eye = { 0.0f, 400.0f, 400.0f };
-			struct Vector3f Up = { 0.0f, 1.0f, 0.0f };
+			struct Vector3f Target = { 0.0f, 0.0f, 0.0f }; // todo: change by target position
+			struct Vector3f Eye = { 0.0f, -8000.0f, 10000.0f }; // todo: change target Z by the height when target is updated
+			struct Vector3f Up = { 0.0f, 0.0f, 1.0f };
 
 			struct EntityType * Entity = EntityGet(ENTITY_TYPE_CAMERA, EntityId);
 
@@ -120,6 +121,62 @@ void SceneCameraCreate(struct SceneType * Scene)
 
 		// Set current camera of the scene
 		Scene->CameraId = EntityId;
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Create a terrain for the scene
+////////////////////////////////////////////////////////////
+void SceneTerrainCreate(struct SceneType * Scene)
+{
+	if (Scene)
+	{
+		// Create terrain entity
+		EntityIdType EntityId = SceneEntityCreate(Scene, ENTITY_TYPE_TERRAIN, true);
+
+		// Initialize terrain entity
+		if (EntityId != ENTITY_INDEX_INVALID)
+		{
+			// Default base properties
+			uinteger Index = 1;
+			uinteger HeightMapSize = 512;
+			uinteger HeightMapTile = 2;
+			uinteger PatchSize = 16;
+			struct Vector3f Scale = { 50.0f, 50.0f, 10.0f };
+
+			// Default render properties
+			uinteger TextureSize = 512;
+			uinteger TextureTile = 1;
+			uinteger BaseTextureTile = 64;
+			uinteger PatchVertexCacheSize = 4 * 1024;
+			uinteger PatchIndexCacheSize = 1024;
+
+			struct EntityType * Entity = EntityGet(ENTITY_TYPE_TERRAIN, EntityId);
+
+			// Obtain transform component data reference
+			// struct ComponentType * Transform = EntityComponentTransform(Entity);
+			// struct ComponentTransformType * TransformType = ComponentTypeTransform(Transform);
+
+			// Obtain base component data reference
+			struct ComponentType * Base = EntityComponentBase(Entity);
+			struct TerrainComponentBaseType * BaseType = ComponentTypeDerived(Base, struct TerrainComponentBaseType);
+
+			// Obtain render component data reference
+			struct ComponentType * Render = EntityComponentRender(Entity);
+			struct TerrainComponentRenderType * RenderType = ComponentTypeRenderDerived(Render, struct TerrainComponentRenderType);
+
+			// Initialize terrain transform
+			// TransformType->Scale(Entity, &Scale);
+
+			// Initialize terrain base
+			BaseType->Initialize(Entity, Index, HeightMapSize, HeightMapTile, PatchSize, &Scale);
+
+			// Initialize terrain render camera target
+			RenderType->SetCameraTarget(Entity, Scene->CameraId);
+
+			// Initialize terrain
+			RenderType->Initialize(Entity, WindowHeight, TextureSize, TextureTile, BaseTextureTile, PatchVertexCacheSize, PatchIndexCacheSize);
+		}
 	}
 }
 
@@ -161,8 +218,8 @@ bool SceneCreateDefault(struct SceneType * Scene)
 			}
 		}
 
-		// Select an entity as the camera target
-		// ..
+		// Create the terrain
+		SceneTerrainCreate(Scene);
 
 		return true;
 	}

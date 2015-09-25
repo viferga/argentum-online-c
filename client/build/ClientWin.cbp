@@ -230,6 +230,14 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/Graphics/ShaderManager.h" />
+		<Unit filename="../../common/src/Graphics/ShaderProgram.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/Graphics/ShaderProgram.h" />
+		<Unit filename="../../common/src/Graphics/Skinning.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/Graphics/Skinning.h" />
 		<Unit filename="../../common/src/Graphics/StatesManager.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -556,6 +564,10 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/World/Entity.h" />
+		<Unit filename="../../common/src/World/EntityAnimation.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/EntityAnimation.h" />
 		<Unit filename="../../common/src/World/EntityCollision.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -565,6 +577,10 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/World/EntityManager.h" />
+		<Unit filename="../../common/src/World/EntityOcclusion.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/EntityOcclusion.h" />
 		<Unit filename="../../common/src/World/EntityPhysics.c">
 			<Option compilerVar="CC" />
 		</Unit>

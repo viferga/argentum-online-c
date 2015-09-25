@@ -132,7 +132,7 @@ bool CollisionFrustumCollideImplFrustum(struct ComponentType * Collider, struct 
 ////////////////////////////////////////////////////////////
 /// Update a frustum component
 ////////////////////////////////////////////////////////////
-void CollisionFrustumUpdate(struct EntityType * Entity, struct Matrix4f * ViewProj, float Depth);
+void CollisionFrustumUpdate(struct EntityType * Entity, struct Matrix4f * ViewProj);
 
 ////////////////////////////////////////////////////////////
 /// Update frustum using a view projection matrix extended
@@ -695,14 +695,14 @@ bool CollisionFrustumCollideImplFrustum(struct ComponentType * Collider, struct 
 ////////////////////////////////////////////////////////////
 /// Update a frustum component
 ////////////////////////////////////////////////////////////
-void CollisionFrustumUpdate(struct EntityType * Entity, struct Matrix4f * ViewProj, float Depth)
+void CollisionFrustumUpdate(struct EntityType * Entity, struct Matrix4f * ViewProj)
 {
 	if (Entity && ViewProj)
 	{
 		struct ComponentType * Collision = EntityComponentCollisionFrustum(Entity);
 		struct ComponentCollisionFrustumData * CollisionData = ComponentDataCollisionFrustum(Collision);
 
-		FrustumUpdate(&CollisionData->Frustum, ViewProj, Depth);
+		FrustumUpdate(&CollisionData->Frustum, ViewProj);
 	}
 }
 

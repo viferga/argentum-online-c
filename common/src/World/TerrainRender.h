@@ -35,9 +35,19 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
+#define TERRAIN_RENDER_PATCH_LEVEL_INVALID		UINTEGER_MAX_RANGE
 #define TERRAIN_RENDER_VERTEX_SIZE_INVALID		UINTEGER_MAX_RANGE
 #define TERRAIN_RENDER_TRIANGLE_SIZE_INVALID	UINTEGER_MAX_RANGE
-#define TERRAIN_RENDER_USE_NV_VAR_FENCE			1
+// #define TERRAIN_RENDER_USE_NV_VAR_FENCE			1
+
+typedef enum
+{
+	TERRAIN_RENDER_DRAW_WIREFRAME			= 0,
+	TERRAIN_RENDER_DRAW_TEXTURE				= 1,
+	TERRAIN_RENDER_DRAW_TEXTURE_SPLAT		= 2,
+	TERRAIN_RENDER_DRAW_TEXTURE_SPLAT_CVA	= 3
+
+} TerrainRenderDrawMode;
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -52,7 +62,10 @@ struct TerrainPatchRenderData
 
 struct TerrainComponentRenderData
 {
+	TerrainRenderDrawMode			DrawMode;				//< Mode in which terrain will be rendered
+	bool							TextureCombine;			//< Enable texture combine
 	EntityIdType					CameraEntityId;			//< Id to camera entity
+	uinteger						SourceHeight;			//< Height of the view field
 
 	float							ErrorMetric;			//< Patch screen error
 	uinteger *						Quadtree;				//< Implicit quadtree
@@ -81,20 +94,20 @@ struct TerrainComponentRenderType
 	//< Set the camera target
 	void (*SetCameraTarget)(struct EntityType * Entity, EntityIdType CameraId);
 
+	//< Initialize terrain render component
+	struct EntityType * (*Initialize)(struct EntityType * Entity,
+		uinteger Height,
+		uinteger TextureSize, uinteger TextureTile, uinteger BaseTextureTile,
+		uinteger PatchVertexCacheSize, uinteger PatchIndexCacheSize);
+
 	//< Set the error metric for the current field of view and window height
 	void (*SetErrorMetric)(struct EntityType * Entity, float FovY, uinteger Height);
-
-	//< Create the patch error arrays
-	void (*PatchErrorInitialize)(struct EntityType * Entity);
 
 	//< Set the geo-mip level for the visible parts of the terrain
 	void (*SetMipLevel)(struct EntityType * Entity);
 
 	//< Force all patches to a given geo-mip level
 	void (*ForceMipLevel)(struct EntityType * Entity, uinteger Level);
-
-	//< Initialize terrain render quadtree
-	void (*QuadtreeInitialize)(struct EntityType * Entity);
 };
 
 ////////////////////////////////////////////////////////////

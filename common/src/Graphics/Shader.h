@@ -74,7 +74,7 @@ void ShaderInitialize(struct ShaderType * Shader, GLenum Type);
 
 void ShaderSetSource(struct ShaderType * Shader, const char * Source, uinteger Length);
 
-bool ShaderCheckError(struct ShaderType * Shader, GLenum Status);
+bool ShaderCheckError(struct ShaderType * Shader, GLenum State);
 
 bool ShaderCompile(struct ShaderType * Shader);
 

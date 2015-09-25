@@ -164,10 +164,12 @@ void OctreeDestroy(struct OctreeType * Octree)
 			OctreeDestroy(Octree->Child[i]);
 		}
 	}
+	else
+	{
+		ListDestroy(Octree->EntityIdRefList);
+	}
 
 	BoundingBoxDestroy(Octree->Box);
-
-	ListDestroy(Octree->EntityIdRefList);
 
 	MemoryDeallocate(Octree);
 }

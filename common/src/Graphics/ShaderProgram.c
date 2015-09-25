@@ -122,14 +122,14 @@ bool ShaderProgramAppend(struct ShaderProgramType * Program, GLenum Type, const 
 	return false;
 }
 
-bool ShaderProgramCheckError(struct ShaderProgramType * Program, GLenum Status)
+bool ShaderProgramCheckError(struct ShaderProgramType * Program, GLenum State)
 {
 	if (Program)
 	{
 		GLint Result = 0;
 
 		// Retreive the result of the operation
-		DeviceGetExt()->glGetProgramiv(Program->Id, Status, &Result);
+		DeviceGetExt()->glGetProgramiv(Program->Id, State, &Result);
 
 		// Check for errors
 		if (Result == 0)

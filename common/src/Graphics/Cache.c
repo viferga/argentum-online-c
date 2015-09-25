@@ -345,6 +345,4 @@ void CacheDestroy(struct CacheType * Cache)
 	{
 		MemoryDeallocate(Cache->Base);
 	}
-
-	MemoryDeallocate(Cache);
 }

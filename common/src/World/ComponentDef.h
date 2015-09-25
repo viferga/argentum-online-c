@@ -291,7 +291,7 @@ struct ComponentCollisionSphereType
 struct ComponentCollisionFrustumType
 {
 	//< Update frustum using a view projection matrix
-	void (*Update)(struct EntityType * Entity, struct Matrix4f * ViewProj, float Depth);
+	void (*Update)(struct EntityType * Entity, struct Matrix4f * ViewProj);
 
 	//< Update frustum using a view projection matrix extended
 	void (*UpdateProjection)(struct EntityType * Entity, struct Matrix4f * View, struct Matrix4f * Proj, struct Matrix4f * ViewProj, float Depth);

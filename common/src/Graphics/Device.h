@@ -893,8 +893,6 @@ struct DeviceExtensionType
 			PFNWGLQUERYPBUFFERARBPROC			wglQueryPbufferARB;
 
 			// GL_NV_VERTEX_ARRAY_RANGE
-			PFNGLFLUSHVERTEXARRAYRANGENVPROC	glFlushVertexArrayRangeNV;
-			PFNGLVERTEXARRAYRANGENVPROC			glVertexArrayRangeNV;
 			PFNWGLALLOCATEMEMORYNVPROC			wglAllocateMemoryNV;
 			PFNWGLFREEMEMORYNVPROC				wglFreeMemoryNV;
 
@@ -919,6 +917,8 @@ struct DeviceExtensionType
         PFNGLGETFENCEIVNVPROC				glGetFenceivNV;
         PFNGLFINISHFENCENVPROC				glFinishFenceNV;
         PFNGLSETFENCENVPROC					glSetFenceNV;
+        PFNGLFLUSHVERTEXARRAYRANGENVPROC	glFlushVertexArrayRangeNV;
+        PFNGLVERTEXARRAYRANGENVPROC			glVertexArrayRangeNV;
 };
 
 struct DeviceType

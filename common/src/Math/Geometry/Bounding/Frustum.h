@@ -148,7 +148,7 @@ uinteger FrustumCheckBoundingBox(struct FrustumType * Frustum, struct BoundingBo
 ////////////////////////////////////////////////////////////
 /// Update frustum using a view projection matrix
 ////////////////////////////////////////////////////////////
-void FrustumUpdate(struct FrustumType * Frustum, struct Matrix4f * ViewProj, float Depth);
+void FrustumUpdate(struct FrustumType * Frustum, struct Matrix4f * ViewProj);
 
 ////////////////////////////////////////////////////////////
 /// Update frustum using a view projection matrix extended

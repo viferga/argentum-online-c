@@ -28,6 +28,8 @@
 ////////////////////////////////////////////////////////////
 #include <World/Terrain.h>
 
+#include <System/IOHelper.h> // todo: refactor this
+
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
@@ -45,7 +47,7 @@ struct EntityType * TerrainBaseCreate(struct EntityType * Entity);
 ////////////////////////////////////////////////////////////
 /// Initialize base terrain properties
 ////////////////////////////////////////////////////////////
-struct EntityType * TerrainBaseInitialize(struct EntityType * Entity, struct Vector3f * Scale/*,  ... */);
+struct EntityType * TerrainBaseInitialize(struct EntityType * Entity, uinteger Index, uinteger HeightMapSize, uinteger HeightMapTile, uinteger PatchSize, struct Vector3f * Scale);
 
 ////////////////////////////////////////////////////////////
 /// Destroy a terrain base component
@@ -55,17 +57,17 @@ void TerrainBaseDestroy(struct EntityType * Entity);
 ////////////////////////////////////////////////////////////
 /// Calculate quadtree nodes for a given patch size
 ////////////////////////////////////////////////////////////
-uinteger TerrainBasePatchNodes(struct TerrainComponentBaseData * TerrainBase, uinteger Size);
+uinteger TerrainBasePatchNodes(struct EntityType * Entity, uinteger Size);
 
 ////////////////////////////////////////////////////////////
 /// Return number of quadtree nodes for the heightmap
 ////////////////////////////////////////////////////////////
-uinteger TerrainBaseHeightMapNodesSize(struct TerrainComponentBaseData * TerrainBase);
+uinteger TerrainBaseHeightMapNodesSize(struct EntityType * Entity);
 
 ////////////////////////////////////////////////////////////
 /// Return number of quadtree nodes for the terrain
 ////////////////////////////////////////////////////////////
-uinteger TerrainBaseNodesSize(struct TerrainComponentBaseData * TerrainBase);
+uinteger TerrainBaseNodesSize(struct EntityType * Entity);
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -136,21 +138,15 @@ struct EntityType * TerrainBaseCreate(struct EntityType * Entity)
 		struct ComponentType * Base = EntityComponentBase(Entity);
 		struct TerrainComponentBaseData * BaseData = ComponentDataDerived(Base, struct TerrainComponentBaseData);
 
-		/*
-		uinteger HeightmapPatchCount = sqr(BaseData->PatchTile);
-		uinteger TerrainNodeCount = TerrainBaseNodesSize(BaseData);
-		uinteger HeightmapNodesCount = TerrainBaseHeightMapNodesSize(BaseData);
-		uinteger TerrainPatchCount = sqr(BaseData->HeightMapTile * BaseData->PatchTile);
-		uinteger PatchIndexCount = TerrainPatchVertexSize(BaseData->PatchSize, 0);
-		uinteger Levels = BaseData->Levels;
-		*/
-
-        // Set default scale of the terrain
-        Vector3fCopy(&BaseData->Scale, &Vector3fIdentity);
-
-
-        // ...
-
+		// Set default properties of the terrain
+		BaseData->Index = 0;
+		BaseData->HeightMap = NULL;
+		BaseData->HeightMapSize = 0;
+		BaseData->HeightMapTile = 0;
+		BaseData->PatchSize = 0;
+		BaseData->PatchTile = 0;
+		
+		Vector3fCopy(&BaseData->Scale, &Vector3fIdentity);
 
 		return Entity;
 	}
@@ -159,9 +155,95 @@ struct EntityType * TerrainBaseCreate(struct EntityType * Entity)
 }
 
 ////////////////////////////////////////////////////////////
+/// Destroy base terrain heightmap
+////////////////////////////////////////////////////////////
+void TerrainBaseHeightMapClear(struct TerrainComponentBaseData * BaseData)
+{
+	if (BaseData && BaseData->HeightMap)
+	{
+		MemoryDeallocate(BaseData->HeightMap);
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Load base terrain heightmap
+////////////////////////////////////////////////////////////
+bool TerrainBaseHeightMapLoad(struct TerrainComponentBaseData * BaseData, uinteger Index, uinteger Size)
+{
+	if (BaseData)
+	{
+		FILE * File = NULL;
+
+		// Clear old heightmap
+		TerrainBaseHeightMapClear(BaseData);
+
+		// Allocate heightmap block
+		BaseData->HeightMap = MemoryAllocate(sizeof(uint8) * sqr(Size + 1));
+
+		if (BaseData->HeightMap)
+		{
+			char Path[0xFF];
+
+			// Generate the path of the heightmap (index, size)
+			sprintf(Path, "data/geomipmaps/heightmap/heightmap%d_%d.raw", Index, Size);
+
+			if (fopen(&File, Path, "rb"))
+			{
+				bool Result = false;
+
+				uinteger BufferSize = sqr(Size);
+				
+				// Allocate intermediate buffer for loading the raw heightmap
+				uint8 * HeightMapBuffer = MemoryAllocate(sizeof(uint8) * BufferSize);
+
+				if (HeightMapBuffer)
+				{
+					uinteger ReadBytes = fread(HeightMapBuffer, sizeof(uint8), BufferSize, File);
+
+					if (ReadBytes == BufferSize)
+					{
+						uinteger i;
+
+						// Overlap the heightmap borders
+						for (i = 0; i <= Size; ++i)
+						{
+							MemoryCopy(&BaseData->HeightMap[i * (Size + 1)], &HeightMapBuffer[i * Size], Size);
+
+							// The first shall be last
+							BaseData->HeightMap[(i + 1) * (Size + 1) - 1] = BaseData->HeightMap[i * (Size + 1)];
+						}
+
+						// The first shall be last
+						MemoryCopy(&BaseData->HeightMap[Size * (Size + 1)], BaseData->HeightMap, Size + 1);
+
+						// Correclty loaded
+						Result = true;
+					}
+
+					// Clear heightmap buffer
+					MemoryDeallocate(HeightMapBuffer);
+				}
+
+				// Close file
+				fclose(File);
+
+				// Return result of the loading operation
+				return Result;
+			}
+
+			MemoryDeallocate(BaseData->HeightMap);
+		}
+	}
+
+	return false;
+}
+
+
+
+////////////////////////////////////////////////////////////
 /// Initialize base terrain properties
 ////////////////////////////////////////////////////////////
-struct EntityType * TerrainBaseInitialize(struct EntityType * Entity, struct Vector3f * Scale/*,  ... */)
+struct EntityType * TerrainBaseInitialize(struct EntityType * Entity, uinteger Index, uinteger HeightMapSize, uinteger HeightMapTile, uinteger PatchSize, struct Vector3f * Scale)
 {
 	if (Entity)
 	{
@@ -169,19 +251,41 @@ struct EntityType * TerrainBaseInitialize(struct EntityType * Entity, struct Vec
 		struct ComponentType * Base = EntityComponentBase(Entity);
 		struct TerrainComponentBaseData * BaseData = ComponentDataDerived(Base, struct TerrainComponentBaseData);
 
-        // Set scale of the terrain
-        if (Scale)
-        {
-            Vector3fCopy(&BaseData->Scale, Scale);
-        }
-        else
-        {
-            Vector3fCopy(&BaseData->Scale, &Vector3fIdentity);
-        }
+		// Load the heightmap
+		if (TerrainBaseHeightMapLoad(BaseData, Index, HeightMapSize))
+		{
+			// Set terrain index
+			BaseData->Index = Index;
 
+			// Set heightmap size
+			BaseData->HeightMapSize = HeightMapSize;
 
-        // ...
+			// Set height map tile size
+			if (HeightMapTile > 0)
+			{
+				BaseData->HeightMapTile = HeightMapTile;
+			}
+			else
+			{
+				BaseData->HeightMapTile = 1;
+			}
 
+			// Set patch size
+			BaseData->PatchSize = PatchSize;
+
+			// Set patch tile size
+			BaseData->PatchTile = HeightMapSize / PatchSize;
+
+			// Set scale of the terrain
+			if (Scale)
+			{
+				Vector3fCopy(&BaseData->Scale, Scale);
+			}
+			else
+			{
+				Vector3fCopy(&BaseData->Scale, &Vector3fIdentity);
+			}
+		}
 
 		return Entity;
 	}
@@ -200,49 +304,26 @@ void TerrainBaseDestroy(struct EntityType * Entity)
 		struct ComponentType * Base = EntityComponentBase(Entity);
 		struct TerrainComponentBaseData * BaseData = ComponentDataDerived(Base, struct TerrainComponentBaseData);
 
-
-        // ...
-
-
+		// Clear heightmap
+		TerrainBaseHeightMapClear(BaseData);
 	}
-}
-
-////////////////////////////////////////////////////////////
-/// Calculate the geomipmap level for a patch
-////////////////////////////////////////////////////////////
-uinteger TerrainBasePatchLevel(struct TerrainComponentBaseData * TerrainBase)
-{
-	if (TerrainBase)
-	{
-		uinteger Level = 0;
-		uinteger PatchSizeIt = TerrainBase->PatchSize;
-
-		while (PatchSizeIt > 0)
-		{
-			// Iterate to the next patch level
-			PatchSizeIt >>= 1;
-
-			// Count the level
-			++Level;
-		}
-
-		return Level;
-	}
-
-	return TERRAIN_BASE_PATCH_LEVEL_INVALID;
 }
 
 ////////////////////////////////////////////////////////////
 /// Calculate quadtree nodes for a given patch size
 ////////////////////////////////////////////////////////////
-uinteger TerrainBasePatchNodes(struct TerrainComponentBaseData * TerrainBase, uinteger Size)
+uinteger TerrainBasePatchNodes(struct EntityType * Entity, uinteger Size)
 {
-	if (TerrainBase)
+	if (Entity)
 	{
+		// Obtain base component data reference
+		struct ComponentType * Base = EntityComponentBase(Entity);
+		struct TerrainComponentBaseData * BaseData = ComponentDataDerived(Base, struct TerrainComponentBaseData);
+
 		// At least one node in a quadtree
 		uinteger Nodes = 1;
 		uinteger NodesAtLevel = 1;
-		uinteger PatchSizeIt = TerrainBase->PatchSize;
+		uinteger PatchSizeIt = BaseData->PatchSize;
 
 		while (Size > PatchSizeIt)
 		{
@@ -265,11 +346,15 @@ uinteger TerrainBasePatchNodes(struct TerrainComponentBaseData * TerrainBase, ui
 ////////////////////////////////////////////////////////////
 /// Return number of quadtree nodes for the heightmap
 ////////////////////////////////////////////////////////////
-uinteger TerrainBaseHeightMapNodesSize(struct TerrainComponentBaseData * TerrainBase)
+uinteger TerrainBaseHeightMapNodesSize(struct EntityType * Entity)
 {
-	if (TerrainBase)
+	if (Entity)
 	{
-		return TerrainBasePatchNodes(TerrainBase, TerrainBase->HeightMapSize);
+		// Obtain base component data reference
+		struct ComponentType * Base = EntityComponentBase(Entity);
+		struct TerrainComponentBaseData * BaseData = ComponentDataDerived(Base, struct TerrainComponentBaseData);
+
+		return TerrainBasePatchNodes(Entity, BaseData->HeightMapSize);
 	}
 
 	return TERRAIN_BASE_NODES_SIZE_INVALID;
@@ -278,11 +363,15 @@ uinteger TerrainBaseHeightMapNodesSize(struct TerrainComponentBaseData * Terrain
 ////////////////////////////////////////////////////////////
 /// Return number of quadtree nodes for the terrain
 ////////////////////////////////////////////////////////////
-uinteger TerrainBaseNodesSize(struct TerrainComponentBaseData * TerrainBase)
+uinteger TerrainBaseNodesSize(struct EntityType * Entity)
 {
-	if (TerrainBase)
+	if (Entity)
 	{
-		return TerrainBasePatchNodes(TerrainBase, TerrainBase->HeightMapSize * TerrainBase->HeightMapTile);
+		// Obtain base component data reference
+		struct ComponentType * Base = EntityComponentBase(Entity);
+		struct TerrainComponentBaseData * BaseData = ComponentDataDerived(Base, struct TerrainComponentBaseData);
+
+		return TerrainBasePatchNodes(Entity, BaseData->HeightMapSize * BaseData->HeightMapTile);
 	}
 
 	return TERRAIN_BASE_NODES_SIZE_INVALID;

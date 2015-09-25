@@ -54,12 +54,17 @@ typedef enum
 ////////////////////////////////////////////////////////////
 ///	Return a pointer to the vertex array for a patch
 ////////////////////////////////////////////////////////////
-#define TerrainRenderPatchVertexPtr(RenderData, Node)		(RenderData->PatchVertexPtr + Node)
+#define TerrainRenderPatchVertexPtr(RenderData, Node)		((RenderData)->PatchVertexPtr + (Node))
 
 ////////////////////////////////////////////////////////////
 ///	Return a pointer to the index array for a patch
 ////////////////////////////////////////////////////////////
-#define TerrainRenderPatchIndexPtr(RenderData, Node)		(RenderData->PatchIndexPtr + Node)
+#define TerrainRenderPatchIndexPtr(RenderData, Node)		((RenderData)->PatchIndexPtr + (Node))
+
+////////////////////////////////////////////////////////////
+/// Return a pointer to the error array
+////////////////////////////////////////////////////////////
+#define TerrainRenderPatchError(RenderData, Node)			(float *)(((uint8 *)(RenderData)->PatchErrorArray) + (Node) * (RenderData)->PatchErrorArraySize)
 
 ////////////////////////////////////////////////////////////
 // Method prototypes
@@ -71,6 +76,19 @@ typedef enum
 struct EntityType * TerrainRenderCreate(struct EntityType * Entity);
 
 ////////////////////////////////////////////////////////////
+/// Allocate render component data in a entity terrain
+////////////////////////////////////////////////////////////
+struct EntityType * TerrainRenderAllocate(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Initialize render component in a entity terrain
+////////////////////////////////////////////////////////////
+struct EntityType * TerrainRenderInitialize(struct EntityType * Entity,
+	uinteger Height,
+	uinteger TextureSize, uinteger TextureTile, uinteger BaseTextureTile,
+	uinteger PatchVertexCacheSize, uinteger PatchIndexCacheSize);
+
+////////////////////////////////////////////////////////////
 /// Destroy a terrain render component
 ////////////////////////////////////////////////////////////
 void TerrainRenderDestroy(struct EntityType * Entity);
@@ -78,7 +96,7 @@ void TerrainRenderDestroy(struct EntityType * Entity);
 ////////////////////////////////////////////////////////////
 /// Render a terrain
 ////////////////////////////////////////////////////////////
-void TerrainRender(struct EntityType * Entity);
+void TerrainRenderDraw(struct EntityType * Entity);
 
 ////////////////////////////////////////////////////////////
 /// Set current reference to camera
@@ -91,6 +109,21 @@ void TerrainRenderSetCameraTarget(struct EntityType * Entity, EntityIdType Camer
 void TerrainRenderSetErrorMetric(struct EntityType * Entity, float FovX, uinteger Height);
 
 ////////////////////////////////////////////////////////////
+/// Return number of vertex for a patch size at desired mip level
+////////////////////////////////////////////////////////////
+uinteger TerrainRenderPatchVertexSize(struct TerrainComponentBaseData * BaseData, uinteger Level);
+
+////////////////////////////////////////////////////////////
+/// Return number of triangles for a patch size at desired mip level
+////////////////////////////////////////////////////////////
+uinteger TerrainRenderPatchTriangleSize(struct TerrainComponentBaseData * BaseData, uinteger Level);
+
+////////////////////////////////////////////////////////////
+/// Return a pointer to the patch
+////////////////////////////////////////////////////////////
+struct TerrainPatchRenderData * TerrainRenderPatch(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData, uinteger X, uinteger Y);
+
+////////////////////////////////////////////////////////////
 /// Create the patch error arrays
 ////////////////////////////////////////////////////////////
 void TerrainRenderPatchErrorInitialize(struct EntityType * Entity);
@@ -99,7 +132,13 @@ void TerrainRenderPatchErrorInitialize(struct EntityType * Entity);
 /// Create the index array that will be used to access
 ///	patch vertex arrays in row major order
 ////////////////////////////////////////////////////////////
-void TerrainRenderPatchIndexInitialize(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData);
+void TerrainRenderPatchIndexInitialize(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Return the cached index array for a patch
+////////////////////////////////////////////////////////////
+uint16 * TerrainRenderPatchIndex(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData,
+	uinteger NodeIndex, uinteger Level, uinteger NeighbourLevel);
 
 ////////////////////////////////////////////////////////////
 /// Create the vertex array with vertexes in mip level order
@@ -127,6 +166,11 @@ void TerrainRenderForceMipLevel(struct EntityType * Entity, uinteger Level);
 /// Initialize terrain render quadtree
 ////////////////////////////////////////////////////////////
 void TerrainRenderQuadtreeInitialize(struct EntityType * Entity);
+
+////////////////////////////////////////////////////////////
+/// Clip the terrain render to a view frustum
+////////////////////////////////////////////////////////////
+void TerrainRenderClip(struct EntityType * Entity, struct FrustumType * Frustum);
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -163,15 +207,14 @@ const struct ComponentRenderType * TerrainComponentRenderAttr()
 {
 	static const struct TerrainComponentRenderType TerrainComponentRenderImplAttr = {
 		TypeInit(SetCameraTarget, &TerrainRenderSetCameraTarget),
+		TypeInit(Initialize, &TerrainRenderInitialize),
 		TypeInit(SetErrorMetric, &TerrainRenderSetErrorMetric),
-		TypeInit(PatchErrorInitialize, &TerrainRenderPatchErrorInitialize),
 		TypeInit(SetMipLevel, &TerrainRenderSetMipLevel),
-		TypeInit(ForceMipLevel, &TerrainRenderForceMipLevel),
-		TypeInit(QuadtreeInitialize, &TerrainRenderQuadtreeInitialize),
+		TypeInit(ForceMipLevel, &TerrainRenderForceMipLevel)
 	};
 
 	static const struct ComponentRenderType TerrainComponentRenderAttr = {
-        TypeInit(Draw, &TerrainRender),
+		TypeInit(Draw, &TerrainRenderDraw),
         TypeInit(TypeImpl, (const void *)&TerrainComponentRenderImplAttr)
 	};
 
@@ -203,11 +246,225 @@ struct EntityType * TerrainRenderCreate(struct EntityType * Entity)
 		struct ComponentType * Render = EntityComponentRender(Entity);
 		struct TerrainComponentRenderData * RenderData = ComponentDataDerived(Render, struct TerrainComponentRenderData);
 
+		// Initialize by default the terrain render component
+		RenderData->DrawMode = TERRAIN_RENDER_DRAW_WIREFRAME;
+		RenderData->TextureCombine = false;
+		RenderData->CameraEntityId = ENTITY_INDEX_INVALID;
+		RenderData->SourceHeight = 0;
 
-        // ...
+		RenderData->ErrorMetric = 0.0f;
+		RenderData->Quadtree = NULL;
 
+		RenderData->BaseTexture = 0;
+		RenderData->SplatTexture[0] = RenderData->SplatTexture[1] = RenderData->SplatTexture[2] = 0;
+		RenderData->TextureSize = 0;
+		RenderData->TextureTile = 0;
+		RenderData->BaseTextureTile = 0;
+
+		RenderData->PatchLevels = 0;
+		RenderData->PatchIndex = NULL;
+		RenderData->PatchVertexCacheSize = 0;
+		RenderData->PatchVertexPtr = NULL;
+		RenderData->PatchErrorArray = NULL;
+		RenderData->PatchErrorArraySize = 0;
+		RenderData->PatchIndexCacheSize = 0;
+		RenderData->PatchIndexPtr = NULL;
+		RenderData->Patches = NULL;
 
 		return Entity;
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Allocate render component data in a entity terrain
+////////////////////////////////////////////////////////////
+struct EntityType * TerrainRenderAllocate(struct EntityType * Entity)
+{
+	if (Entity)
+	{
+		// Get base component and obtain data reference
+		struct ComponentType * Base = EntityComponentBase(Entity);
+		struct TerrainComponentBaseData * BaseData = ComponentDataDerived(Base, struct TerrainComponentBaseData);
+		struct TerrainComponentBaseType * BaseType = ComponentTypeDerived(Base, struct TerrainComponentBaseType);
+
+		// Obtain render component data reference
+		struct ComponentType * Render = EntityComponentRender(Entity);
+		struct TerrainComponentRenderData * RenderData = ComponentDataDerived(Render, struct TerrainComponentRenderData);
+
+		uinteger PatchIndexSize = TerrainRenderPatchVertexSize(BaseData, 0) * sizeof(uint16);
+		uinteger HeightMapPatchSize = sqr(BaseData->PatchTile);
+		uinteger TerrainPatchSize = sqr(BaseData->HeightMapTile * BaseData->PatchTile);
+		uinteger HeightMapPatchIndex = BaseType->PatchNodes(Entity, BaseData->HeightMapSize >> 1);
+		uinteger HeightMapTilePatchIndex = BaseType->PatchNodes(Entity, (BaseData->HeightMapSize * BaseData->HeightMapTile) >> 1);
+		uinteger PatchVertexPtrSize = (HeightMapPatchIndex + HeightMapPatchSize) * sizeof(struct CacheObjectType *);
+		uinteger PatchErrorArraySize;
+		uinteger PatchIndexPtrSize = (HeightMapTilePatchIndex + TerrainPatchSize) * sizeof(struct CacheObjectType *);
+		uinteger PatchesSize = TerrainPatchSize * sizeof(struct TerrainPatchRenderData);
+		uinteger QuadtreeSize = BaseType->NodesSize(Entity) * sizeof(uinteger);
+
+		// Allocate patch indexes
+		RenderData->PatchIndex = MemoryAllocate(PatchIndexSize);
+
+		MemorySet(RenderData->PatchIndex, 0, PatchIndexSize);
+
+		// Allocate patch vertex cache objects
+		RenderData->PatchVertexPtr = MemoryAllocate(PatchVertexPtrSize);
+
+		MemorySet(RenderData->PatchVertexPtr, 0, PatchVertexPtrSize);
+
+		// Allocate patch error array
+		RenderData->PatchErrorArraySize = RenderData->PatchLevels * sizeof(float);
+
+		PatchErrorArraySize = (HeightMapPatchIndex + HeightMapPatchSize) * RenderData->PatchErrorArraySize;
+
+		RenderData->PatchErrorArray = MemoryAllocate(PatchErrorArraySize);
+
+		MemorySet(RenderData->PatchErrorArray, 0, PatchErrorArraySize);
+
+		// Allocate patch index cache objects
+		RenderData->PatchIndexPtr = MemoryAllocate(PatchIndexPtrSize);
+
+		MemorySet(RenderData->PatchIndexPtr, 0, PatchIndexPtrSize);
+
+		// Allocate patches
+		RenderData->Patches = MemoryAllocate(PatchesSize);
+
+		MemorySet(RenderData->Patches, 0, PatchesSize);
+
+		// Allocate quadtree
+		RenderData->Quadtree = MemoryAllocate(QuadtreeSize);
+
+		MemorySet(RenderData->Quadtree, 0, QuadtreeSize);
+
+		// Check for errors
+		if (RenderData->PatchIndex && RenderData->PatchVertexPtr && RenderData->PatchErrorArray &&
+			RenderData->PatchIndexPtr && RenderData->Patches && RenderData->Quadtree)
+		{
+			// Initialize vertex array cache
+			MemorySet(&RenderData->PatchVertexCache, 0, sizeof(struct CacheType));
+
+			#ifdef TERRAIN_RENDER_USE_NV_VAR_FENCE
+				RenderData->PatchVertexCache.Fast = true;
+			#else
+				RenderData->PatchVertexCache.Fast = false;
+			#endif
+
+			// Initialize vertex array cache object
+			CacheInitialize(&RenderData->PatchVertexCache, RenderData->PatchVertexCacheSize);
+
+			// Initialize index array cache
+			MemorySet(&RenderData->PatchIndexCache, 0, sizeof(struct CacheType));
+
+			// Initialize index array cache object
+			CacheInitialize(&RenderData->PatchIndexCache, RenderData->PatchIndexCacheSize);
+
+			return Entity;
+		}
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Calculate the geomipmap level for a patch
+////////////////////////////////////////////////////////////
+uinteger TerrainRenderPatchLevel(struct EntityType * Entity)
+{
+	if (Entity)
+	{
+		// Get base component and obtain data reference
+		struct ComponentType * Base = EntityComponentBase(Entity);
+		struct TerrainComponentBaseData * BaseData = ComponentDataDerived(Base, struct TerrainComponentBaseData);
+
+		uinteger Level = 0;
+		uinteger PatchSizeIt = BaseData->PatchSize;
+
+		while (PatchSizeIt > 0)
+		{
+			// Iterate to the next patch level
+			PatchSizeIt >>= 1;
+
+			// Count the level
+			++Level;
+		}
+
+		return Level;
+	}
+
+	return TERRAIN_RENDER_PATCH_LEVEL_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Initialize render component in a entity terrain
+////////////////////////////////////////////////////////////
+struct EntityType * TerrainRenderInitialize(struct EntityType * Entity,
+	uinteger Height,
+	uinteger TextureSize, uinteger TextureTile, uinteger BaseTextureTile,
+	uinteger PatchVertexCacheSize, uinteger PatchIndexCacheSize)
+{
+	if (Entity)
+	{
+		// Obtain render component data reference
+		struct ComponentType * Render = EntityComponentRender(Entity);
+		struct TerrainComponentRenderData * RenderData = ComponentDataDerived(Render, struct TerrainComponentRenderData);
+
+		// Initialize terrain render component
+		RenderData->SourceHeight = Height;
+		RenderData->PatchLevels = TerrainRenderPatchLevel(Entity);
+		RenderData->BaseTexture = 0;
+		RenderData->TextureSize = TextureSize;
+		RenderData->TextureTile = TextureTile;
+		RenderData->BaseTextureTile = BaseTextureTile;
+		RenderData->PatchVertexCacheSize = PatchVertexCacheSize * 1024;
+		RenderData->PatchIndexCacheSize = PatchIndexCacheSize * 1024;
+
+		// Allocate memory for the render component
+		if (TerrainRenderAllocate(Entity))
+		{
+			glClearDepth(1.0f);
+			glEnable(GL_DEPTH_TEST);
+			glDepthFunc(GL_LEQUAL);
+			glEnable(GL_CULL_FACE);
+			glEnableClientState(GL_VERTEX_ARRAY);
+
+			if (DeviceGet()->Info.Limits.Units > 1)
+			{
+				DeviceGetExt()->glActiveTextureARB(GL_TEXTURE1_ARB);
+				glDisable(GL_TEXTURE_2D);
+				DeviceGetExt()->glClientActiveTextureARB(GL_TEXTURE1_ARB);
+				glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+				DeviceGetExt()->glActiveTextureARB(GL_TEXTURE0_ARB);
+				glEnable(GL_TEXTURE_2D);
+				glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
+				DeviceGetExt()->glClientActiveTextureARB(GL_TEXTURE0_ARB);
+				glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+			}
+			else
+			{
+				glEnable(GL_TEXTURE_2D);
+				glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+			}
+
+			// Initialize patch indexes
+			TerrainRenderPatchIndexInitialize(Entity);
+
+			// Initialize patch error arrays
+			TerrainRenderPatchErrorInitialize(Entity);
+
+			// Initialize quadtree
+			TerrainRenderQuadtreeInitialize(Entity);
+
+			// Initialize vertex cache object
+			if (RenderData->PatchVertexCache.Fast)
+			{
+				DeviceGetExt()->glVertexArrayRangeNV(RenderData->PatchVertexCache.Size, RenderData->PatchVertexCache.FastBase);
+				glEnableClientState(GL_VERTEX_ARRAY_RANGE_NV);
+			}
+
+			return Entity;
+		}
 	}
 
 	return NULL;
@@ -224,17 +481,423 @@ void TerrainRenderDestroy(struct EntityType * Entity)
 		struct ComponentType * Render = EntityComponentRender(Entity);
 		struct TerrainComponentRenderData * RenderData = ComponentDataDerived(Render, struct TerrainComponentRenderData);
 
+		// Destroy index cache
+		CacheDestroy(&RenderData->PatchIndexCache);
 
-		// ...
+		// Destroy vertex cache
+		CacheDestroy(&RenderData->PatchVertexCache);
 
+		// Deallocate patch indexes
+		MemoryDeallocate(RenderData->PatchIndex);
 
+		// Deallocate patch vertex cache objects
+		MemoryDeallocate(RenderData->PatchVertexPtr);
+
+		// Deallocate patch error array
+		MemoryDeallocate(RenderData->PatchErrorArray);
+
+		// Deallocate patch index cache objects
+		MemoryDeallocate(RenderData->PatchIndexPtr);
+
+		// Deallocate patches
+		MemoryDeallocate(RenderData->Patches);
+
+		// Deallocate quadtree
+		MemoryDeallocate(RenderData->Quadtree);
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Obtain level for desired patch coordinates
+////////////////////////////////////////////////////////////
+uinteger TerrainRenderPatchNeighbourLevel(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData,
+	uinteger X, uinteger Y, uinteger Index)
+{
+	if (BaseData && RenderData)
+	{
+		uinteger Size = BaseData->PatchTile * BaseData->HeightMapTile;
+
+		if (X < Size && Y < Size)
+		{
+			return (TerrainRenderPatch(BaseData, RenderData, X, Y)->Level & UINTEGER_SUFFIX(0xFF)) << (Index * 8);
+		}
+	}
+
+	return UINTEGER_SUFFIX(0);
+}
+
+////////////////////////////////////////////////////////////
+/// Render a terrain patch
+////////////////////////////////////////////////////////////
+void TerrainRenderPatchDraw(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData,
+	uinteger NodeIndex, uinteger ParentIndex, uinteger Left, uinteger Right, uinteger Top, uinteger Bottom)
+{
+
+	uinteger X = Left / BaseData->PatchSize;
+	uinteger Y = Top / BaseData->PatchSize;
+	struct TerrainPatchRenderData * Patch = TerrainRenderPatch(BaseData, RenderData, X, Y);
+	uinteger NeighbourLevel = 0, IndexCount = 0;
+	float * VertexArray;
+	uint16 * IndexArray;
+	struct Vector3f Offset;
+
+	// Check for rebuild (left)
+	NeighbourLevel |= TerrainRenderPatchNeighbourLevel(BaseData, RenderData, (X > 0) ? X - 1 : 0, Y, 0);
+
+	// Check for rebuild (right)
+	NeighbourLevel |= TerrainRenderPatchNeighbourLevel(BaseData, RenderData, X + 1, Y, 1);
+
+	// Check for rebuild (top)
+	NeighbourLevel |= TerrainRenderPatchNeighbourLevel(BaseData, RenderData, X, Y + 1, 2);
+
+	// Check for rebuild (bottom)
+	NeighbourLevel |= TerrainRenderPatchNeighbourLevel(BaseData, RenderData, Y, (Y > 0) ? Y - 1 : 0, 3);
+
+	// Calculate translation (integer math - get rid of remainders)
+	Vector3fSet(&Offset,
+		(X / BaseData->PatchTile) * BaseData->HeightMapSize * BaseData->Scale.x,
+		(Y / BaseData->PatchTile) * BaseData->HeightMapSize * BaseData->Scale.y,
+		0.0f);
+
+	// Translate patch
+	glTranslatef(Offset.x, Offset.y, Offset.z);
+
+	// Calculate vertex and index pointer arrays
+	VertexArray = TerrainRenderPatchVertex(BaseData, RenderData, ParentIndex, Left, Right, Top, Bottom);
+	IndexArray = TerrainRenderPatchIndex(BaseData, RenderData, NodeIndex, Patch->Level, NeighbourLevel);
+
+	// Retreive triangle count (in the first element)
+	IndexCount = IndexArray[0] * 3;
+
+	// Advance index array pointer (to the index array)
+	++IndexArray;
+
+	// Draw with specified mode
+	if (RenderData->DrawMode == TERRAIN_RENDER_DRAW_WIREFRAME)
+	{
+		// Line mode
+		glVertexPointer(3, GL_FLOAT, 32, VertexArray);
+		glDrawElements(GL_TRIANGLES, IndexCount, GL_UNSIGNED_SHORT, IndexArray);
+	}
+	else if (RenderData->DrawMode == TERRAIN_RENDER_DRAW_TEXTURE)
+	{
+		// Single pass texture mode
+		if (DeviceGet()->Info.Limits.Units > 1)
+		{
+			DeviceGetExt()->glClientActiveTextureARB(GL_TEXTURE1_ARB);
+			glTexCoordPointer(2, GL_FLOAT, 32, VertexArray + 6);
+			DeviceGetExt()->glClientActiveTextureARB(GL_TEXTURE0_ARB);
+		}
+
+		glBindTexture(GL_TEXTURE_2D, Patch->ColourMapTexure);
+		glTexCoordPointer(2, GL_FLOAT, 32, VertexArray + 4);
+		glVertexPointer(3, GL_FLOAT, 32, VertexArray);
+		glDrawElements(GL_TRIANGLES, IndexCount, GL_UNSIGNED_SHORT, IndexArray);
+	}
+	else if (RenderData->TextureCombine == false)
+	{
+		// Texture splat mode, assume multi-texture extensions
+		float Alpha = 0.0f;
+
+		struct EntityType * Camera = EntityGet(ENTITY_TYPE_CAMERA, RenderData->CameraEntityId);
+
+		// Obtain camera base component data reference
+		struct ComponentType * CameraBase = EntityComponentBase(Camera);
+		struct CameraComponentBaseData * CameraBaseData = ComponentDataDerived(CameraBase, struct CameraComponentBaseData);
+
+		// Get distance blend factor
+		if (Patch->ViewPointDistance > CameraBaseData->Far / 2.0f)
+		{
+			// Too far, no splatting
+			Alpha = 1.0f;
+		}
+		else if (Patch->ViewPointDistance > CameraBaseData->Far / 4.0f)
+		{
+			// Middle distance, fade out splatting
+			Alpha = (2.0f * Patch->ViewPointDistance) / CameraBaseData->Far;
+
+			Alpha = clamp(Alpha, 0.5f, 1.0f);
+		}
+		else
+		{
+			// Foreground
+			Alpha = 0.5f;
+		}
+
+		if (Alpha == 1.0f)
+		{
+			// Too far, no splatting
+			DeviceGetExt()->glActiveTextureARB(GL_TEXTURE1_ARB);
+			glDisable(GL_TEXTURE_2D);
+			DeviceGetExt()->glClientActiveTextureARB(GL_TEXTURE1_ARB);
+			glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+			DeviceGetExt()->glActiveTextureARB(GL_TEXTURE0_ARB);
+			glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
+			glBindTexture(GL_TEXTURE_2D, Patch->ColourMapTexure);
+			DeviceGetExt()->glClientActiveTextureARB(GL_TEXTURE0_ARB);
+			glTexCoordPointer(2, GL_FLOAT, 32, VertexArray + 4);
+			glVertexPointer(3, GL_FLOAT, 32, VertexArray);
+			glDrawElements(GL_TRIANGLES, IndexCount, GL_UNSIGNED_SHORT, IndexArray);
+
+			DeviceGetExt()->glActiveTextureARB(GL_TEXTURE1_ARB);
+			glEnable(GL_TEXTURE_2D);
+			DeviceGetExt()->glClientActiveTextureARB(GL_TEXTURE1_ARB);
+			glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+			DeviceGetExt()->glActiveTextureARB(GL_TEXTURE0_ARB);
+			DeviceGetExt()->glClientActiveTextureARB(GL_TEXTURE0_ARB);
+		}
+		else
+		{
+			// Set distance blend factor
+			glColor4f(0.0f, 0.0f, 0.0f, Alpha);
+
+			glEnable(GL_BLEND);
+
+			glBlendFunc(GL_SRC_ALPHA, GL_ZERO);
+
+			DeviceGetExt()->glActiveTextureARB(GL_TEXTURE1_ARB);
+			glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
+			glBindTexture(GL_TEXTURE_2D, RenderData->SplatTexture[0]);
+			DeviceGetExt()->glClientActiveTextureARB(GL_TEXTURE1_ARB);
+			glTexCoordPointer(2, GL_FLOAT, 32, VertexArray + 6);
+			DeviceGetExt()->glActiveTextureARB(GL_TEXTURE0_ARB);
+			glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
+			glBindTexture(GL_TEXTURE_2D, Patch->BlendMapTexture[1]);
+			DeviceGetExt()->glClientActiveTextureARB(GL_TEXTURE0_ARB);
+			glTexCoordPointer(2, GL_FLOAT, 32, VertexArray + 4);
+			glVertexPointer(3, GL_FLOAT, 32, VertexArray);
+
+			if (DeviceGet()->Info.Support.CVA && RenderData->DrawMode == TERRAIN_RENDER_DRAW_TEXTURE_SPLAT_CVA)
+			{
+				DeviceGetExt()->glLockArraysEXT(0, TerrainRenderPatchVertexSize(BaseData, Patch->Level));
+			}
+
+			glDrawElements(GL_TRIANGLES, IndexCount, GL_UNSIGNED_SHORT, IndexArray);
+
+			glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+
+			DeviceGetExt()->glActiveTextureARB(GL_TEXTURE1_ARB);
+			glBindTexture(GL_TEXTURE_2D, RenderData->SplatTexture[1]);
+			DeviceGetExt()->glActiveTextureARB(GL_TEXTURE0_ARB);
+			glBindTexture(GL_TEXTURE_2D, Patch->BlendMapTexture[2]);
+			glDrawElements(GL_TRIANGLES, IndexCount, GL_UNSIGNED_SHORT, IndexArray);
+
+			DeviceGetExt()->glActiveTextureARB(GL_TEXTURE1_ARB);
+			glBindTexture(GL_TEXTURE_2D, RenderData->SplatTexture[2]);
+			DeviceGetExt()->glActiveTextureARB(GL_TEXTURE0_ARB);
+			glBindTexture(GL_TEXTURE_2D, Patch->BlendMapTexture[3]);
+			glDrawElements(GL_TRIANGLES, IndexCount, GL_UNSIGNED_SHORT, IndexArray);
+
+			glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+			DeviceGetExt()->glActiveTextureARB(GL_TEXTURE1_ARB);
+			glDisable(GL_TEXTURE_2D);
+			DeviceGetExt()->glClientActiveTextureARB(GL_TEXTURE1_ARB);
+			glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+			DeviceGetExt()->glActiveTextureARB(GL_TEXTURE0_ARB);
+			glBindTexture(GL_TEXTURE_2D, Patch->ColourMapTexure);
+			glDrawElements(GL_TRIANGLES, IndexCount, GL_UNSIGNED_SHORT, IndexArray);
+
+			DeviceGetExt()->glActiveTextureARB(GL_TEXTURE1_ARB);
+			glEnable(GL_TEXTURE_2D);
+			DeviceGetExt()->glClientActiveTextureARB(GL_TEXTURE1_ARB);
+			glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+			DeviceGetExt()->glActiveTextureARB(GL_TEXTURE0_ARB);
+			DeviceGetExt()->glClientActiveTextureARB(GL_TEXTURE0_ARB);
+
+			glDisable(GL_BLEND);
+
+			if (DeviceGet()->Info.Support.CVA && RenderData->DrawMode == TERRAIN_RENDER_DRAW_TEXTURE_SPLAT_CVA)
+			{
+				DeviceGetExt()->glUnlockArraysEXT();
+			}
+		}
+	}
+	else
+	{
+		// Texture splat mode, assume multi-texture extensions and texture_env_combine extension
+		float Alpha = 0.0f;
+
+		struct EntityType * Camera = EntityGet(ENTITY_TYPE_CAMERA, RenderData->CameraEntityId);
+
+		// Obtain camera base component data reference
+		struct ComponentType * CameraBase = EntityComponentBase(Camera);
+		struct CameraComponentBaseData * CameraBaseData = ComponentDataDerived(CameraBase, struct CameraComponentBaseData);
+
+		// Get distance blend factor
+		if (Patch->ViewPointDistance > CameraBaseData->Far / 2.0f)
+		{
+			// Too far, no splatting
+			Alpha = 1.0f;
+		}
+		else if (Patch->ViewPointDistance > CameraBaseData->Far / 4.0f)
+		{
+			// Middle distance, fade out splatting
+			Alpha = (2.0f * Patch->ViewPointDistance) / CameraBaseData->Far;
+
+			Alpha = clamp(Alpha, 0.5f, 1.0f);
+		}
+		else
+		{
+			// Foreground
+			Alpha = 0.5f;
+		}
+
+		if (Alpha == 1.0f)
+		{
+			// Too far, no splatting
+			DeviceGetExt()->glActiveTextureARB(GL_TEXTURE1_ARB);
+			glDisable(GL_TEXTURE_2D);
+			DeviceGetExt()->glClientActiveTextureARB(GL_TEXTURE1_ARB);
+			glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+			DeviceGetExt()->glActiveTextureARB(GL_TEXTURE0_ARB);
+			glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_COMBINE_ARB);
+			glTexEnvi(GL_TEXTURE_ENV, GL_COMBINE_RGB_ARB, GL_MODULATE);
+			glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE0_RGB_ARB, GL_TEXTURE);
+			glTexEnvi(GL_TEXTURE_ENV, GL_OPERAND0_RGB_ARB, GL_SRC_COLOR);
+			glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE1_RGB_ARB, GL_TEXTURE);
+			glTexEnvi(GL_TEXTURE_ENV, GL_OPERAND1_RGB_ARB, GL_SRC_ALPHA);
+			glBindTexture(GL_TEXTURE_2D, Patch->BlendMapTexture[0]);
+			DeviceGetExt()->glClientActiveTextureARB(GL_TEXTURE0_ARB);
+			glTexCoordPointer(2, GL_FLOAT, 32, VertexArray + 4);
+			glVertexPointer(3, GL_FLOAT, 32, VertexArray);
+			glDrawElements(GL_TRIANGLES, IndexCount, GL_UNSIGNED_SHORT, IndexArray);
+
+			DeviceGetExt()->glActiveTextureARB(GL_TEXTURE1_ARB);
+			glEnable(GL_TEXTURE_2D);
+			DeviceGetExt()->glClientActiveTextureARB(GL_TEXTURE1_ARB);
+			glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+			DeviceGetExt()->glActiveTextureARB(GL_TEXTURE0_ARB);
+			DeviceGetExt()->glClientActiveTextureARB(GL_TEXTURE0_ARB);
+		}
+		else
+		{
+			// Set distance blend factor
+			glColor4f(0.0f, 0.0f, 0.0f, Alpha);
+
+			glEnable(GL_BLEND);
+
+			glBlendFunc(GL_SRC_ALPHA, GL_ZERO);
+
+			DeviceGetExt()->glActiveTextureARB(GL_TEXTURE1_ARB);
+			glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_COMBINE_ARB);
+			glTexEnvi(GL_TEXTURE_ENV, GL_COMBINE_RGB_ARB, GL_INTERPOLATE_ARB);
+			glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE0_RGB_ARB, GL_PREVIOUS_ARB);
+			glTexEnvi(GL_TEXTURE_ENV, GL_OPERAND0_RGB_ARB, GL_SRC_COLOR);
+			glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE1_RGB_ARB, GL_TEXTURE);
+			glTexEnvi(GL_TEXTURE_ENV, GL_OPERAND1_RGB_ARB, GL_SRC_COLOR);
+			glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE2_RGB_ARB, GL_PRIMARY_COLOR_ARB);
+			glTexEnvi(GL_TEXTURE_ENV, GL_OPERAND2_RGB_ARB, GL_ONE_MINUS_SRC_ALPHA);
+			glTexEnvi(GL_TEXTURE_ENV, GL_COMBINE_ALPHA_ARB, GL_REPLACE);
+			glTexEnvi(GL_TEXTURE_ENV, GL_SOURCE0_ALPHA_ARB, GL_TEXTURE);
+			glTexEnvi(GL_TEXTURE_ENV, GL_OPERAND0_ALPHA_ARB, GL_SRC_ALPHA);
+			glBindTexture(GL_TEXTURE_2D, Patch->BlendMapTexture[1]);
+			DeviceGetExt()->glClientActiveTextureARB(GL_TEXTURE1_ARB);
+			glTexCoordPointer(2, GL_FLOAT, 32, VertexArray + 4);
+			DeviceGetExt()->glActiveTextureARB(GL_TEXTURE0_ARB);
+			glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
+			glBindTexture(GL_TEXTURE_2D, RenderData->SplatTexture[0]);
+			DeviceGetExt()->glClientActiveTextureARB(GL_TEXTURE0_ARB);
+			glTexCoordPointer(2, GL_FLOAT, 32, VertexArray + 6);
+			glVertexPointer(3, GL_FLOAT, 32, VertexArray);
+
+			if (DeviceGet()->Info.Support.CVA && RenderData->DrawMode == TERRAIN_RENDER_DRAW_TEXTURE_SPLAT_CVA)
+			{
+				DeviceGetExt()->glLockArraysEXT(0, TerrainRenderPatchVertexSize(BaseData, Patch->Level));
+			}
+
+			glDrawElements(GL_TRIANGLES, IndexCount, GL_UNSIGNED_SHORT, IndexArray);
+
+			glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+
+			DeviceGetExt()->glActiveTextureARB(GL_TEXTURE1_ARB);
+			glBindTexture(GL_TEXTURE_2D, Patch->BlendMapTexture[2]);
+			DeviceGetExt()->glActiveTextureARB(GL_TEXTURE0_ARB);
+			glBindTexture(GL_TEXTURE_2D, RenderData->SplatTexture[1]);
+			glDrawElements(GL_TRIANGLES, IndexCount, GL_UNSIGNED_SHORT, IndexArray);
+
+			DeviceGetExt()->glActiveTextureARB(GL_TEXTURE1_ARB);
+			glBindTexture(GL_TEXTURE_2D, Patch->BlendMapTexture[3]);
+			DeviceGetExt()->glActiveTextureARB(GL_TEXTURE0_ARB);
+			glBindTexture(GL_TEXTURE_2D, RenderData->SplatTexture[2]);
+			glDrawElements(GL_TRIANGLES, IndexCount, GL_UNSIGNED_SHORT, IndexArray);
+
+			glDisable(GL_BLEND);
+
+			if (DeviceGet()->Info.Support.CVA && RenderData->DrawMode == TERRAIN_RENDER_DRAW_TEXTURE_SPLAT_CVA)
+			{
+				DeviceGetExt()->glUnlockArraysEXT();
+			}
+		}
+	}
+
+	// Set fence for a patch so the cache manager won't reallocate its vertex array until it has been DMA'd
+	if (RenderData->PatchVertexCache.Fast)
+	{
+		struct CacheObjectType ** Object = TerrainRenderPatchVertexPtr(RenderData, ParentIndex);
+
+		DeviceGetExt()->glSetFenceNV((*Object)->Fence, GL_ALL_COMPLETED_NV);
+	}
+
+	// Restore patch translation
+	glTranslatef(-Offset.x, -Offset.y, -Offset.z);
+}
+
+////////////////////////////////////////////////////////////
+/// Render a terrain recursively
+////////////////////////////////////////////////////////////
+void TerrainRenderDrawRecursive(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData,
+	uinteger NodeIndex, uinteger ParentIndex, uinteger Left, uinteger Right, uinteger Top, uinteger Bottom)
+{
+	if (RenderData)
+	{
+		uinteger Node = RenderData->Quadtree[NodeIndex];
+		uinteger ClipFlags = TerrainQuadtreeGetClipFlags(Node);
+
+		// Check if node is outside
+		if (FrustumInside(ClipFlags) || FrustumOverlap(ClipFlags))
+		{
+			uinteger Width = (Right >= Left) ? Right - Left : 0;
+
+			if (Width > BaseData->HeightMapSize)
+			{
+				// Root case, start recursion
+				uinteger X, Y;
+
+				X = (Left + Right) >> 1;
+				Y = (Top + Bottom) >> 1;
+
+				TerrainRenderDrawRecursive(BaseData, RenderData, TerrainQuadtreeBottomLeft(NodeIndex), 0, Left, X, Top, Y);
+				TerrainRenderDrawRecursive(BaseData, RenderData, TerrainQuadtreeBottomRight(NodeIndex), 0, X, Right, Top, Y);
+				TerrainRenderDrawRecursive(BaseData, RenderData, TerrainQuadtreeTopLeft(NodeIndex), 0, Left, X, Y, Bottom);
+				TerrainRenderDrawRecursive(BaseData, RenderData, TerrainQuadtreeTopRight(NodeIndex), 0, X, Right, Y, Bottom);
+			}
+			else if (Width > BaseData->PatchSize)
+			{
+				// Node case, recurse until leafs
+				uinteger X, Y;
+
+				X = (Left + Right) >> 1;
+				Y = (Top + Bottom) >> 1;
+
+				TerrainRenderDrawRecursive(BaseData, RenderData, TerrainQuadtreeBottomLeft(NodeIndex), TerrainQuadtreeBottomLeft(ParentIndex), Left, X, Top, Y);
+				TerrainRenderDrawRecursive(BaseData, RenderData, TerrainQuadtreeBottomRight(NodeIndex), TerrainQuadtreeBottomRight(ParentIndex), X, Right, Top, Y);
+				TerrainRenderDrawRecursive(BaseData, RenderData, TerrainQuadtreeTopLeft(NodeIndex), TerrainQuadtreeTopLeft(ParentIndex), Left, X, Y, Bottom);
+				TerrainRenderDrawRecursive(BaseData, RenderData, TerrainQuadtreeTopRight(NodeIndex), TerrainQuadtreeTopRight(ParentIndex), X, Right, Y, Bottom);
+			}
+			else
+			{
+				// Leaf case, render patch
+				TerrainRenderPatchDraw(BaseData, RenderData, NodeIndex, ParentIndex, Left, Right, Top, Bottom);
+			}
+		}
 	}
 }
 
 ////////////////////////////////////////////////////////////
 /// Render a terrain
 ////////////////////////////////////////////////////////////
-void TerrainRender(struct EntityType * Entity)
+void TerrainRenderDraw(struct EntityType * Entity)
 {
 	if (Entity)
 	{
@@ -246,18 +909,104 @@ void TerrainRender(struct EntityType * Entity)
 		struct ComponentType * Render = EntityComponentRender(Entity);
 		struct TerrainComponentRenderData * RenderData = ComponentDataDerived(Render, struct TerrainComponentRenderData);
 
-		// Get transform component and obtain data reference
-		struct ComponentType * Transform = EntityComponentTransform(Entity);
-		struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
+		struct EntityType * Camera = EntityGet(ENTITY_TYPE_CAMERA, RenderData->CameraEntityId);
 
-		// Get collision sphere component and obtain data reference
-		struct ComponentType * Collision = EntityComponentCollision(Entity);
-		struct TerrainComponentCollisionData * CollisionData = ComponentDataDerived(Collision, struct TerrainComponentCollisionData);
+		// Get camera base component data reference
+		struct ComponentType * CameraBase = EntityComponentBase(Camera);
+		struct CameraComponentBaseData * CameraBaseData = ComponentDataDerived(CameraBase, struct CameraComponentBaseData);
 
+		// Get collision component data reference
+		struct ComponentType * CameraCollision = EntityComponentCollisionFrustum(Camera);
+		struct ComponentCollisionFrustumData * CameraCollisionData = ComponentDataCollisionFrustum(CameraCollision);
 
-        // ...
+		// Calculate error metric
+		TerrainRenderSetErrorMetric(Entity, CameraBaseData->FovX, RenderData->SourceHeight);
 
+		// Calculate clip
+		TerrainRenderClip(Entity, &CameraCollisionData->Frustum);
 
+		// Calculate mip level
+		TerrainRenderSetMipLevel(Entity);
+
+		// Initialize cache frame
+		CacheReset(&RenderData->PatchVertexCache);
+		CacheReset(&RenderData->PatchIndexCache);
+
+		if (RenderData->DrawMode == TERRAIN_RENDER_DRAW_WIREFRAME)
+		{
+			// Line mode
+			glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+
+			if (DeviceGet()->Info.Limits.Units > 1)
+			{
+				DeviceGetExt()->glActiveTextureARB(GL_TEXTURE1_ARB);
+				glDisable(GL_TEXTURE_2D);
+				DeviceGetExt()->glClientActiveTextureARB(GL_TEXTURE1_ARB);
+				glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+				DeviceGetExt()->glActiveTextureARB(GL_TEXTURE0_ARB);
+				DeviceGetExt()->glClientActiveTextureARB(GL_TEXTURE0_ARB);
+			}
+
+			glDisable(GL_TEXTURE_2D);
+			glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+
+		}
+		else if (RenderData->DrawMode == TERRAIN_RENDER_DRAW_TEXTURE)
+		{
+			// Single pass texture mode
+			if (DeviceGet()->Info.Limits.Units > 1)
+			{
+				DeviceGetExt()->glActiveTextureARB(GL_TEXTURE1_ARB);
+				glEnable(GL_TEXTURE_2D);
+				glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+				glBindTexture(GL_TEXTURE_2D, RenderData->BaseTexture);
+				DeviceGetExt()->glClientActiveTextureARB(GL_TEXTURE1_ARB);
+				glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+				DeviceGetExt()->glActiveTextureARB(GL_TEXTURE0_ARB);
+				DeviceGetExt()->glClientActiveTextureARB(GL_TEXTURE0_ARB);
+			}
+
+			glEnable(GL_TEXTURE_2D);
+			glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
+			glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+		}
+		else
+		{
+			// Multi-pass texture splat mode
+			DeviceGetExt()->glActiveTextureARB(GL_TEXTURE1_ARB);
+			glEnable(GL_TEXTURE_2D);
+			glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
+			DeviceGetExt()->glClientActiveTextureARB(GL_TEXTURE1_ARB);
+			glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+			DeviceGetExt()->glActiveTextureARB(GL_TEXTURE0_ARB);
+			glEnable(GL_TEXTURE_2D);
+			glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
+			DeviceGetExt()->glClientActiveTextureARB(GL_TEXTURE0_ARB);
+			glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+		}
+
+		// Render terrain recursively starting from root node
+		TerrainRenderDrawRecursive(BaseData, RenderData,
+			0, 0,
+			0, BaseData->HeightMapSize * BaseData->HeightMapTile,
+			0, BaseData->HeightMapSize * BaseData->HeightMapTile);
+
+		// Set back to default mode
+		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+
+		if (DeviceGet()->Info.Limits.Units > 1)
+		{
+			DeviceGetExt()->glActiveTextureARB(GL_TEXTURE1_ARB);
+			glDisable(GL_TEXTURE_2D);
+			DeviceGetExt()->glClientActiveTextureARB(GL_TEXTURE1_ARB);
+			glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+			DeviceGetExt()->glActiveTextureARB(GL_TEXTURE0_ARB);
+			DeviceGetExt()->glClientActiveTextureARB(GL_TEXTURE0_ARB);
+		}
+
+		glEnable(GL_TEXTURE_2D);
+		glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
+		glEnableClientState(GL_TEXTURE_COORD_ARRAY);
 	}
 }
 
@@ -328,19 +1077,6 @@ struct TerrainPatchRenderData * TerrainRenderPatch(struct TerrainComponentBaseDa
 	if (BaseData && RenderData)
 	{
 		return &RenderData->Patches[X + Y * BaseData->PatchTile * BaseData->HeightMapTile];
-	}
-
-	return NULL;
-}
-
-////////////////////////////////////////////////////////////
-/// Return a pointer to the error array
-////////////////////////////////////////////////////////////
-float * TerrainRenderPatchError(struct TerrainComponentRenderData * RenderData, uinteger Node)
-{
-	if (RenderData)
-	{
-		return (float *)(((uint8 *)RenderData->PatchErrorArray) + Node * RenderData->PatchErrorArraySize);
 	}
 
 	return NULL;
@@ -455,7 +1191,9 @@ void TerrainRenderPatchErrorInitializeRecursive(struct TerrainComponentBaseData 
 {
 	if (RenderData)
 	{
-		if (Left - Right > BaseData->PatchSize)
+		uinteger Width = (Right >= Left) ? Right - Left : 0;
+
+		if (Width > BaseData->PatchSize)
 		{
 			// Node case, recurse until leafs
 			uinteger X, Y;
@@ -520,8 +1258,16 @@ void TerrainRenderPatchErrorInitialize(struct EntityType * Entity)
 /// Create the index array that will be used to access
 ///	patch vertex arrays in row major order
 ////////////////////////////////////////////////////////////
-void TerrainRenderPatchIndexInitialize(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData)
+void TerrainRenderPatchIndexInitialize(struct EntityType * Entity)
 {
+	// Get base component and obtain data reference
+	struct ComponentType * Base = EntityComponentBase(Entity);
+	struct TerrainComponentBaseData * BaseData = ComponentDataDerived(Base, struct TerrainComponentBaseData);
+
+	// Get render component and obtain data reference
+	struct ComponentType * Render = EntityComponentRender(Entity);
+	struct TerrainComponentRenderData * RenderData = ComponentDataDerived(Render, struct TerrainComponentRenderData);
+
 	uinteger Step = BaseData->PatchSize;
 	uinteger i;
 
@@ -551,7 +1297,6 @@ void TerrainRenderPatchIndexInitialize(struct TerrainComponentBaseData * BaseDat
 
 		Step >>= 1;
 	}
-
 }
 
 ////////////////////////////////////////////////////////////
@@ -677,7 +1422,7 @@ static uinteger TerrainRenderPatchIndexStripAcross(uint16 * PatchIndex, uinteger
 		TriangleIndex[k++] = PatchIndex[j1 * (PatchSize + 1) + i];
 		TriangleIndex[k++] = PatchIndex[j0 * (PatchSize + 1) + i];
 		TriangleIndex[k++] = PatchIndex[j1 * (PatchSize + 1) + i + Step];
-		
+
 		TriangleIndex[k++] = PatchIndex[j0 * (PatchSize + 1) + i + Step];
 		TriangleIndex[k] = TriangleIndex[k - 2];
 		k++;
@@ -886,13 +1631,6 @@ static uint16 TerrainRenderPatchIndexFansLeft(uint16 * PatchIndex, uinteger Patc
 	return TriangleCount;
 }
 
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-
 ////////////////////////////////////////////////////////////
 /// Calculate the index array for patch at geomip level,
 ///	taking into account the mip levels of its neighbour patches
@@ -906,9 +1644,9 @@ void TerrainRenderPatchIndexArrayInitialize(struct TerrainComponentBaseData * Ba
 	uinteger EdgeMask = 0;
 
 	// Calculate edge mask
-	for (j = 0; j < 4; ++j)
+	for (j = 0; j < TERRAIN_RENDER_QUADTREE_FACTOR; ++j)
 	{
-		if (((NeighbourLevel >> (j * 8)) & 0xFF) > Level)
+		if (((NeighbourLevel >> (j * 8)) & UINTEGER_SUFFIX(0xFF)) > Level)
 		{
 			EdgeMask |= 0x01 << j;
 		}
@@ -940,13 +1678,13 @@ void TerrainRenderPatchIndexArrayInitialize(struct TerrainComponentBaseData * Ba
 		}
 
 		// Patch left edge
-		if (EdgeMask & 0x01)
+		if (EdgeMask & UINTEGER_SUFFIX(0x01))
 		{
 			// Output triangle fans
 			TriangleCount += TerrainRenderPatchIndexFansLeft(
 				RenderData->PatchIndex, BaseData->PatchSize,
 				IndexArray, &k,
-				Level, NeighbourLevel & 0xFF);
+				Level, NeighbourLevel & UINTEGER_SUFFIX(0xFF));
 		}
 		else
 		{
@@ -971,13 +1709,13 @@ void TerrainRenderPatchIndexArrayInitialize(struct TerrainComponentBaseData * Ba
 		}
 
 		// Patch right edge
-		if (EdgeMask & 0x02)
+		if (EdgeMask & UINTEGER_SUFFIX(0x02))
 		{
 			// Output triangle fans
 			TriangleCount += TerrainRenderPatchIndexFansRight(
 				RenderData->PatchIndex, BaseData->PatchSize,
 				IndexArray, &k,
-				Level, (NeighbourLevel >> 8) & 0xFF);
+				Level, (NeighbourLevel >> 8) & UINTEGER_SUFFIX(0xFF));
 		}
 		else
 		{
@@ -1002,13 +1740,13 @@ void TerrainRenderPatchIndexArrayInitialize(struct TerrainComponentBaseData * Ba
 		}
 
 		// Patch top edge
-		if (EdgeMask & 0x04)
+		if (EdgeMask & UINTEGER_SUFFIX(0x04))
 		{
 			// Output triangle fans
 			TriangleCount = TerrainRenderPatchIndexFansTop(
 				RenderData->PatchIndex, BaseData->PatchSize,
 				IndexArray, &k,
-				Level, (NeighbourLevel >> 16) & 0xFF);
+				Level, (NeighbourLevel >> 16) & UINTEGER_SUFFIX(0xFF));
 		}
 		else
 		{
@@ -1033,13 +1771,13 @@ void TerrainRenderPatchIndexArrayInitialize(struct TerrainComponentBaseData * Ba
 		}
 
 		// Patch bottom edge
-		if (EdgeMask & 0x08)
+		if (EdgeMask & UINTEGER_SUFFIX(0x08))
 		{
 			// Output triangle fans
 			TriangleCount = TerrainRenderPatchIndexFansBottom(
 				RenderData->PatchIndex, BaseData->PatchSize,
 				IndexArray, &k,
-				Level, (NeighbourLevel >> 24) & 0xFF);
+				Level, (NeighbourLevel >> 24) & UINTEGER_SUFFIX(0xFF));
 		}
 		else
 		{
@@ -1072,7 +1810,7 @@ void TerrainRenderPatchIndexArrayInitialize(struct TerrainComponentBaseData * Ba
 /// Return the cached index array for a patch
 ////////////////////////////////////////////////////////////
 uint16 * TerrainRenderPatchIndex(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData,
-	uinteger NodeIndex, uint16 Level, uinteger NeighbourLevel)
+	uinteger NodeIndex, uinteger Level, uinteger NeighbourLevel)
 {
 	if (BaseData && RenderData)
 	{
@@ -1081,54 +1819,72 @@ uint16 * TerrainRenderPatchIndex(struct TerrainComponentBaseData * BaseData, str
 		bool Alloc = false, Build = false;
 
 		// Check if this cache object is valid
-		if ((*Object) == NULL || (*Object)->Owner != Object)
+		if (*Object == NULL || (*Object)->Owner != Object)
 		{
 			// Not valid, allocate cache object and rebuild index array
 			Alloc = Build = true;
 		}
 		else
 		{
+			uinteger * LevelPtr;
+
 			// Valid, check level and neighbour levels
 			IndexArray = (uint16 *)((*Object)->Data);
 
-			if (*IndexArray != Level)
+			// Set level pointer for testing levels
+			LevelPtr = (uinteger *)IndexArray;
+
+			if (*LevelPtr != Level)
 			{
 				// Level is wrong
 				Alloc = Build = true;
 			}
 
-			// Go to next index
-			++IndexArray;
+			// Go to next position
+			++LevelPtr;
 
-			if (*IndexArray != (uint16)(NeighbourLevel & UINT16_SUFFIX(0xFFFF)))
+			if (*LevelPtr != NeighbourLevel)
 			{
 				// Neighbour levels are wrong
 				Build = true;
-				*IndexArray = (uint16)(NeighbourLevel & UINT16_SUFFIX(0xFFFF));
+				*LevelPtr = NeighbourLevel;
 			}
 
-			// Go to next index
-			++IndexArray;
+			// Go to next position
+			++LevelPtr;
+
+			// Restore index array pointer to the first triangle list element (the triangle count)
+			IndexArray = (uint16 *)LevelPtr;
 		}
 
 		// Reallocate if need
 		if (Alloc)
 		{
-			// Get a new cache object */
-			uinteger Size = ((3 * TerrainRenderPatchTriangleSize(BaseData, Level) + 5) * sizeof(uint16));
+			// Get a new cache object
+			// [Level, NeighbourLevel] (2 * sizeof(uinteger)) + [TriangleCount] (sizeof(uint16)) + [IndexArray] (sizeof(uint16) * (3 * TriangleCount))
+			uinteger Size = ((3 * TerrainRenderPatchTriangleSize(BaseData, Level) + 1) * sizeof(uint16)) + (sizeof(uinteger) * 2);
 
 			// Allocate cache index array
 			IndexArray = (uint16 *)CacheAllocate(&RenderData->PatchIndexCache, Size, Object);
 
 			if (IndexArray != NULL)
 			{
+				uinteger * LevelPtr = (uinteger *)IndexArray;
+
 				// Set current level
-				*IndexArray = Level;
-				++IndexArray;
+				*LevelPtr = Level;
+
+				// Go to next position
+				++LevelPtr;
 
 				// Set neighbour level
-				*IndexArray = (uint16)(NeighbourLevel & UINT16_SUFFIX(0xFFFF));
-				++IndexArray;
+				*LevelPtr = NeighbourLevel;
+
+				// Go to next position
+				++LevelPtr;
+
+				// Restore index array pointer to the first triangle list element (the triangle count)
+				IndexArray = (uint16 *)LevelPtr;
 			}
 			else
 			{
@@ -1160,9 +1916,9 @@ void TerrainRenderSetMipLevelRecursive(struct TerrainComponentBaseData * BaseDat
 		uinteger ClipFlags = TerrainQuadtreeGetClipFlags(Node);
 
 		// Check if node is outside
-		if (ClipFlags != FRUSTUM_OUTSIDE)
+		if (FrustumInside(ClipFlags) || FrustumOverlap(ClipFlags))
 		{
-			uinteger Width = Right - Left;
+			uinteger Width = (Right >= Left) ? Right - Left : 0;
 			uinteger X, Y;
 
 			X = (Left + Right) >> 1;
@@ -1188,11 +1944,11 @@ void TerrainRenderSetMipLevelRecursive(struct TerrainComponentBaseData * BaseDat
 			{
 				// Leaf case, set the patch mip level
 				struct TerrainPatchRenderData * Patch = TerrainRenderPatch(BaseData, RenderData, Left / BaseData->PatchSize, Top / BaseData->PatchSize);
-				
+
 				float * ErrorArray = TerrainRenderPatchError(RenderData, ParentIndex);
 
 				uinteger LevelIt, Level = RenderData->PatchLevels - 1;
-				
+
 				struct EntityType * Camera = EntityGet(ENTITY_TYPE_CAMERA, RenderData->CameraEntityId);
 
 				// Obtain camera base component data reference
@@ -1318,7 +2074,7 @@ uinteger TerrainRenderQuadtreeInitializeRecursive(struct TerrainComponentBaseDat
 {
 	if (BaseData && RenderData)
 	{
-		uinteger Width = Right - Left;
+		uinteger Width = (Right >= Left) ? Right - Left : 0;
 		uinteger X, Y;
 		uint8 Z[2] = ExprInit(ArrayInit(0, UINT8_MAX_RANGE), ArrayInit(1, UINT8_MIN_RANGE)); // 0 = Min, 1 = Max
 
@@ -1455,6 +2211,7 @@ void TerrainRenderClipRecursive(struct TerrainComponentBaseData * BaseData, stru
 		uinteger Node = RenderData->Quadtree[NodeIndex];
 		uinteger ClipFlags = TerrainQuadtreeGetClipFlags(Node);
 		uinteger ParentClipFlags = ClipFlags;
+		uinteger Width = (Right >= Left) ? Right - Left : 0;
 
 		// Test clip flags
 		if (FrustumInside(ParentClipFlags))
@@ -1506,7 +2263,7 @@ void TerrainRenderClipRecursive(struct TerrainComponentBaseData * BaseData, stru
 			// all of them have not changed too
 			return;
 		}
-		else if (Right - Left > BaseData->PatchSize)
+		else if (Width > BaseData->PatchSize)
 		{
 			// If this node is not a leaf, go deeper
 			uinteger X, Y;

@@ -48,21 +48,24 @@ struct EntityType * TerrainCollisionInitialize(struct EntityType * Entity /*, ..
 void TerrainCollisionDestroy(struct EntityType * Entity);
 
 ////////////////////////////////////////////////////////////
-// Member data
+/// Check collision of a terrain collision component
 ////////////////////////////////////////////////////////////
-const struct TerrainComponentCollisionType TerrainComponentCollisionAttr = {
+bool TerrainCollisionCollideImpl(struct ComponentType * Collider, struct ComponentType * Target);
 
-    // ...
+////////////////////////////////////////////////////////////
+/// Implementation of terrain to box collision between entities
+////////////////////////////////////////////////////////////
+bool TerrainCollisionCollideImplBox(struct ComponentType * Collider, struct ComponentCollisionData * Target);
 
-	{ NULL }
-	
-};
+////////////////////////////////////////////////////////////
+/// Implementation of terrain to sphere collision between entities
+////////////////////////////////////////////////////////////
+bool TerrainCollisionCollideImplSphere(struct ComponentType * Collider, struct ComponentCollisionData * Target);
 
-const struct ComponentImplType TerrainComponentCollisionTypeImpl = {
-	ExprInit(Base, TypeInit(Create, &TerrainCollisionCreate), TypeInit(Destroy, &TerrainCollisionDestroy)),
-	TypeInit(Type, COMPONENT_TYPE_COLLISION),
-	UnionInit(Attributes, Derived, (void *)(&TerrainComponentCollisionAttr))
-};
+////////////////////////////////////////////////////////////
+/// Implementation of terrain to frustum collision between entities
+////////////////////////////////////////////////////////////
+bool TerrainCollisionCollideImplFrustum(struct ComponentType * Collider, struct ComponentCollisionData * Target);
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -94,10 +97,41 @@ void TerrainFactoryDestroyCollision()
 }
 
 ////////////////////////////////////////////////////////////
+/// Return the terrain collision implementation attributes
+////////////////////////////////////////////////////////////
+const struct ComponentCollisionType * TerrainComponentCollisionAttr()
+{
+	static struct TerrainComponentCollisionType TerrainComponentCollisionAttrImpl = {
+		TypeInit(TODO, NULL)
+	};
+
+	static const struct ComponentCollisionType TerrainComponentCollisionAttr = {
+		TypeInit(Collide, &TerrainCollisionCollideImpl),
+		ExprInit(DispatchImpl,
+			ExprInit(Collide,
+					ArrayInit(COMPONENT_TYPE_COLLISION_IMPL_BOX, &TerrainCollisionCollideImplBox),
+					ArrayInit(COMPONENT_TYPE_COLLISION_IMPL_SPHERE, &TerrainCollisionCollideImplSphere),
+					ArrayInit(COMPONENT_TYPE_COLLISION_IMPL_FRUSTUM, &TerrainCollisionCollideImplFrustum)
+				)
+			),
+		UnionInit(TypeImpl, Derived, (const void *)&TerrainComponentCollisionAttrImpl)
+
+	};
+
+	return (const struct ComponentCollisionType *)&TerrainComponentCollisionAttr;
+}
+
+////////////////////////////////////////////////////////////
 /// Return the terrain collision implementation
 ////////////////////////////////////////////////////////////
 const struct ComponentImplType * TerrainComponentCollisionImpl()
 {
+	static const struct ComponentImplType TerrainComponentCollisionTypeImpl = {
+		ExprInit(Base, TypeInit(Create, &TerrainCollisionCreate), TypeInit(Destroy, &TerrainCollisionDestroy)),
+		TypeInit(Type, COMPONENT_TYPE_COLLISION),
+		UnionInit(Attributes, Collision, &TerrainComponentCollisionAttr)
+	};
+
 	return &TerrainComponentCollisionTypeImpl;
 }
 
@@ -163,4 +197,49 @@ void TerrainCollisionDestroy(struct EntityType * Entity)
 
 		// ..
 	}
+}
+
+////////////////////////////////////////////////////////////
+/// Check collision of a terrain collision component
+////////////////////////////////////////////////////////////
+bool TerrainCollisionCollideImpl(struct ComponentType * Collider, struct ComponentType * Target)
+{
+	if (Collider && Target)
+	{
+		struct ComponentCollisionType * TargetType = ComponentTypeCollision(Target);
+
+		return TargetType->DispatchImpl.Collide[ComponentCollisionTypeGetImpl(Collider->DataImpl.Type)](Target, (struct ComponentCollisionData *)ComponentDataDerived(Collider, struct TerrainComponentCollisionData));
+	}
+
+	return false;
+}
+
+////////////////////////////////////////////////////////////
+/// Implementation of terrain to box collision between entities
+////////////////////////////////////////////////////////////
+bool TerrainCollisionCollideImplBox(struct ComponentType * Collider, struct ComponentCollisionData * Target)
+{
+	// todo
+
+	return true;
+}
+
+////////////////////////////////////////////////////////////
+/// Implementation of terrain to sphere collision between entities
+////////////////////////////////////////////////////////////
+bool TerrainCollisionCollideImplSphere(struct ComponentType * Collider, struct ComponentCollisionData * Target)
+{
+	// todo
+
+	return true;
+}
+
+////////////////////////////////////////////////////////////
+/// Implementation of terrain to frustum collision between entities
+////////////////////////////////////////////////////////////
+bool TerrainCollisionCollideImplFrustum(struct ComponentType * Collider, struct ComponentCollisionData * Target)
+{
+	// todo
+
+	return true;
 }

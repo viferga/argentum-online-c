@@ -462,6 +462,10 @@ void CameraTransformUpdate(struct EntityType * Entity, float ElapsedTime)
 		struct ComponentType * Transform = EntityComponentTransform(Entity);
 		struct CameraComponentTransformData * TransformData = ComponentDataDerived(Transform, struct CameraComponentTransformData);
 
+		// Get collision component
+		struct ComponentType * Collision = EntityComponentCollisionFrustum(Entity);
+		struct ComponentCollisionFrustumType * CollisionType = ComponentTypeCollisionFrustum(Collision);
+
 		// Update orientation
 		CameraTransformOrientationUpdate(BaseData, TransformData, ElapsedTime);
 
@@ -478,5 +482,9 @@ void CameraTransformUpdate(struct EntityType * Entity, float ElapsedTime)
 		{
 			CameraTransformViewUpdate(BaseData, TransformData);
 		}
+
+		// Update frustum
+		// CollisionType->Update(Entity, &TransformData->ViewProjectionMatrix);
+		CollisionType->UpdateProjection(Entity, &TransformData->ViewMatrix, &TransformData->ProjectionMatrix, &TransformData->ViewProjectionMatrix, BaseData->Far);
 	}
 }

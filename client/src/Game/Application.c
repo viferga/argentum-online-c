@@ -219,7 +219,7 @@ bool GameInitialize()
 				return false;
 
 			// Initialize user entity (todo: temporary, must go on packet entity creation)
-			UserGetData()->Entity = 1; // use 1 as hardcoded value, 0 is the camera (-> sure??)
+			UserGetData()->Entity = 0; // use 0 as hardcoded value
 			{
 				struct EntityType * Entity = EntityGet(ENTITY_TYPE_POINT, UserGetData()->Entity);
 
@@ -375,6 +375,8 @@ void GameEvents()
 
 						// Update camera
 						CameraTransformType->Update(Camera, ElapsedTime);
+
+						// Update camera frustum
 
 						// Update scene
 						SceneUpdate(SceneManagerGet(0), ElapsedTime);
@@ -553,13 +555,13 @@ bool GameDestroy()
 
 	// World destruction block
 	{
-		// Destroy entity system
-		EntitySystemDestroy();
+		// Destroy scene
+		SceneManagerDestroy(0);
 
 		// ...
 
-		// Destroy scene
-		//SceneManagerDestroy(Scene);
+		// Destroy entity system
+		EntitySystemDestroy();
 	}
 
 	// Destroy Fonts

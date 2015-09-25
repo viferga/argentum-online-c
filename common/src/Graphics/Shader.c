@@ -49,7 +49,7 @@ bool ShaderCreate(struct ShaderType * Shader, GLenum Type, const char * Path)
 			return true;
 		}
 
-		// Couldn't read shader, destroy it
+		// Could not read shader, destroy it
 		ShaderDestroy(Shader);
 	}
 
@@ -86,14 +86,14 @@ void ShaderSetSource(struct ShaderType * Shader, const char * Source, uinteger L
 	}
 }
 
-bool ShaderCheckError(struct ShaderType * Shader, GLenum Status)
+bool ShaderCheckError(struct ShaderType * Shader, GLenum State)
 {
 	if (Shader)
 	{
 		GLint Result = 0;
 
-		// Retreive the result of the operation
-		DeviceGetExt()->glGetShaderiv(Shader->Id, Status, &Result);
+		// Retrieve the result of the operation
+		DeviceGetExt()->glGetShaderiv(Shader->Id, State, &Result);
 
 		// Check for errors
 		if (Result == 0)

@@ -34,7 +34,6 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define TERRAIN_BASE_PATCH_LEVEL_INVALID		UINTEGER_MAX_RANGE
 #define TERRAIN_BASE_NODES_SIZE_INVALID			UINTEGER_MAX_RANGE
 
 ////////////////////////////////////////////////////////////
@@ -54,16 +53,16 @@ struct TerrainComponentBaseData
 struct TerrainComponentBaseType
 {
 	//< Initialize base terrain properties	
-	struct EntityType * (*Initialize)(struct EntityType * Entity, struct Vector3f * Scale/*,  ... */);
+	struct EntityType * (*Initialize)(struct EntityType * Entity, uinteger Index, uinteger HeightMapSize, uinteger HeightMapTile, uinteger PatchSize, struct Vector3f * Scale);
 
 	//< Calculate quadtree nodes for a given patch size
-	uinteger (*PatchNodes)(struct TerrainComponentBaseData * TerrainBase, uinteger Size);
-	
+	uinteger (*PatchNodes)(struct EntityType * Entity, uinteger Size);
+
 	//< Return number of quadtree nodes for the heightmap
-	uinteger (*HeightMapNodesSize)(struct TerrainComponentBaseData * TerrainBase);
+	uinteger (*HeightMapNodesSize)(struct EntityType * Entity);
 	
 	//< Return number of quadtree nodes for the terrain
-	uinteger (*NodesSize)(struct TerrainComponentBaseData * TerrainBase);
+	uinteger (*NodesSize)(struct EntityType * Entity);
 };
 
 ////////////////////////////////////////////////////////////

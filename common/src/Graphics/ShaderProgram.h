@@ -55,6 +55,8 @@ void ShaderProgramDisable(struct ShaderProgramType * Program);
 
 bool ShaderProgramAppend(struct ShaderProgramType * Program, GLenum Type, const char * Path);
 
+bool ShaderProgramCheckError(struct ShaderProgramType * Program, GLenum State);
+
 bool ShaderProgramLink(struct ShaderProgramType * Program);
 
 GLint ShaderProgramGetUniformLocation(struct ShaderProgramType * Program, const char * UniformName);

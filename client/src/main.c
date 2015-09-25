@@ -54,5 +54,5 @@ int main(int argc, char *argv[])
 	GameRun();
 
 	// Application destroy
-    return GameDestroy();
+    return ((GameDestroy() == true) ? 0 : 1);
 }
