@@ -144,7 +144,7 @@ uint16 * TerrainRenderPatchIndex(struct TerrainComponentBaseData * BaseData, str
 /// Create the vertex array with vertexes in mip level order
 ////////////////////////////////////////////////////////////
 void TerrainRenderPatchVertexInitialize(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData,
-	uinteger NodeIndex, uinteger Left, uinteger Right, uinteger Top, uinteger Bottom, float * VertexArray);
+	uinteger Left, uinteger Right, uinteger Top, uinteger Bottom, float * VertexArray);
 
 ////////////////////////////////////////////////////////////
 /// Return the cached vertex array for a patch
@@ -352,13 +352,13 @@ struct EntityType * TerrainRenderAllocate(struct EntityType * Entity)
 			#endif
 
 			// Initialize vertex array cache object
-			CacheInitialize(&RenderData->PatchVertexCache, RenderData->PatchVertexCacheSize);
+			CacheInitialize(&RenderData->PatchVertexCache, RenderData->PatchVertexCacheSize, RenderData->PatchVertexCache.Fast);
 
 			// Initialize index array cache
 			MemorySet(&RenderData->PatchIndexCache, 0, sizeof(struct CacheType));
 
 			// Initialize index array cache object
-			CacheInitialize(&RenderData->PatchIndexCache, RenderData->PatchIndexCacheSize);
+			CacheInitialize(&RenderData->PatchIndexCache, RenderData->PatchIndexCacheSize, false);
 
 			return Entity;
 		}
@@ -1094,11 +1094,10 @@ float TerrainRenderPatchErrorCompute(struct TerrainComponentBaseData * BaseData,
 		uinteger Step = 1 << Level;
 		float Error = 0.0f;
 		uinteger i0, i1, i2, j0, j1, j2;
+		uinteger LimitX, LimitY;
 
 		for (j0 = 0; j0 < BaseData->PatchSize; j0 = j1)
 		{
-			uinteger LimitX, LimitY;
-
 			j1 = j0 + Step;
 
 			if (j1 == BaseData->PatchSize)
@@ -1158,7 +1157,9 @@ float TerrainRenderPatchErrorCompute(struct TerrainComponentBaseData * BaseData,
 						{
 							// Max error
 							if ((float)fabs(LerpedZ - RealZ) > Error)
+							{
 								Error = (float)fabs(LerpedZ - RealZ);
+							}
 						}
 						else if (ComputeType == TERRAIN_RENDER_PATCH_ERROR_AVERAGE)
 						{
@@ -1174,7 +1175,9 @@ float TerrainRenderPatchErrorCompute(struct TerrainComponentBaseData * BaseData,
 		if (ComputeType == TERRAIN_RENDER_PATCH_ERROR_AVERAGE)
 		{
 			if (Count > 0)
+			{
 				Error /= (float)Count;
+			}
 		}
 
 		return Error;
@@ -1269,7 +1272,8 @@ void TerrainRenderPatchIndexInitialize(struct EntityType * Entity)
 	struct TerrainComponentRenderData * RenderData = ComponentDataDerived(Render, struct TerrainComponentRenderData);
 
 	uinteger Step = BaseData->PatchSize;
-	uinteger i;
+	uinteger IndexCount = 0;
+	uinteger i, j;
 
 	// Initialize all index
 	for (i = 0; i < sqr(BaseData->PatchSize + 1); ++i)
@@ -1280,8 +1284,6 @@ void TerrainRenderPatchIndexInitialize(struct EntityType * Entity)
 	// Convert to row major order
 	while (Step > 0)
 	{
-		uinteger j, k = 0;
-
 		for (j = 0; j <= BaseData->PatchSize; j += Step)
 		{
 			for (i = 0; i <= BaseData->PatchSize; i += Step)
@@ -1290,7 +1292,7 @@ void TerrainRenderPatchIndexInitialize(struct EntityType * Entity)
 
 				if (*Index == TERRAIN_RENDER_INVALID_VERTEX_INDEX)
 				{
-					*Index = k++;
+					*Index = IndexCount++;
 				}
 			}
 		}
@@ -1303,44 +1305,45 @@ void TerrainRenderPatchIndexInitialize(struct EntityType * Entity)
 /// Create the vertex array with vertexes in mip level order
 ////////////////////////////////////////////////////////////
 void TerrainRenderPatchVertexInitialize(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData,
-	uinteger NodeIndex, uinteger Left, uinteger Right, uinteger Top, uinteger Bottom, float * VertexArray)
+	uinteger Left, uinteger Right, uinteger Top, uinteger Bottom, float * VertexArray)
 {
-	if (BaseData && RenderData && VertexArray)
+	if (VertexArray)
 	{
-		float TextureScale = (float)(RenderData->TextureTile / BaseData->HeightMapSize);
-		float BaseTextureScale = (float)(RenderData->BaseTextureTile / BaseData->HeightMapSize);
+		uinteger i, j;
+		uint8 * HeightMap = BaseData->HeightMap;
+		float TextureScale = (float)RenderData->TextureTile / (float)BaseData->HeightMapSize;
+		float BaseTextureScale = (float)RenderData->BaseTextureTile / (float)BaseData->HeightMapSize;
 		uinteger CoordS = Left % (BaseData->HeightMapSize / RenderData->TextureTile);
 		uinteger CoordT = Top % (BaseData->HeightMapSize / RenderData->TextureTile);
-		uint8 * HeightMap = NULL;
-		uinteger i, j;
 
-		if (BaseData->HeightMap)
+		if (HeightMap)
 		{
-			HeightMap = &BaseData->HeightMap[Left + Top * (BaseData->HeightMapSize + 1)];
+			HeightMap = &HeightMap[Left + Top * (BaseData->HeightMapSize + 1)];
 		}
 
 		for (j = 0; j <= BaseData->PatchSize; ++j)
 		{
 			for (i = 0; i <= BaseData->PatchSize; ++i)
 			{
-				uinteger k = RenderData->PatchIndex[j * (BaseData->PatchSize + 1) + i];
 				struct Vector3f Vertex;
+
+				uinteger Index = RenderData->PatchIndex[j * (BaseData->PatchSize + 1) + i];
 
 				Vertex.x = (float)(i + Left);
 				Vertex.y = (float)(j + Top);
 
 				// Texture 0
-				VertexArray[TERRAIN_RENDER_VERTEX_STRIDE * k + 4] = (CoordS + i) * TextureScale;
-				VertexArray[TERRAIN_RENDER_VERTEX_STRIDE * k + 5] = (CoordT + j) * TextureScale;
+				VertexArray[TERRAIN_RENDER_VERTEX_STRIDE * Index + 4] = (CoordS + i) * TextureScale;
+				VertexArray[TERRAIN_RENDER_VERTEX_STRIDE * Index + 5] = (CoordT + j) * TextureScale;
 
 				// Texture 1
-				VertexArray[TERRAIN_RENDER_VERTEX_STRIDE * k + 6] = Vertex.x * BaseTextureScale;
-				VertexArray[TERRAIN_RENDER_VERTEX_STRIDE * k + 7] = Vertex.y * BaseTextureScale;
+				VertexArray[TERRAIN_RENDER_VERTEX_STRIDE * Index + 6] = Vertex.x * BaseTextureScale;
+				VertexArray[TERRAIN_RENDER_VERTEX_STRIDE * Index + 7] = Vertex.y * BaseTextureScale;
 
-				// Height vertex
+				// Vertex
 				if (HeightMap)
 				{
-					Vertex.z = HeightMap[j * (BaseData->HeightMapSize + 1) + i];
+					Vertex.z = HeightMap[j*(BaseData->HeightMapSize + 1) + i];
 				}
 				else
 				{
@@ -1351,9 +1354,9 @@ void TerrainRenderPatchVertexInitialize(struct TerrainComponentBaseData * BaseDa
 				Vector3fMultiplyVectorEx(&Vertex, &Vertex, &BaseData->Scale);
 
 				// Copy the vertex to the array
-				VertexArray[TERRAIN_RENDER_VERTEX_STRIDE * k + 0] = Vertex.x;
-				VertexArray[TERRAIN_RENDER_VERTEX_STRIDE * k + 1] = Vertex.y;
-				VertexArray[TERRAIN_RENDER_VERTEX_STRIDE * k + 2] = Vertex.z;
+				VertexArray[8 * Index] = Vertex.x;
+				VertexArray[8 * Index + 1] = Vertex.y;
+				VertexArray[8 * Index + 2] = Vertex.z;
 			}
 		}
 	}
@@ -1393,8 +1396,7 @@ float * TerrainRenderPatchVertex(struct TerrainComponentBaseData * BaseData, str
 				Bottom %= BaseData->HeightMapSize;
 
 				// Initialize vertex array
-				TerrainRenderPatchVertexInitialize(BaseData, RenderData,
-					NodeIndex, Left, Right, Top, Bottom, VertexArray);
+				TerrainRenderPatchVertexInitialize(BaseData, RenderData, Left, Right, Top, Bottom, VertexArray);
 			}
 		}
 		else
@@ -1411,28 +1413,28 @@ float * TerrainRenderPatchVertex(struct TerrainComponentBaseData * BaseData, str
 ////////////////////////////////////////////////////////////
 /// Write a horizontal triangle strip into a patch index array
 ////////////////////////////////////////////////////////////
-static uinteger TerrainRenderPatchIndexStripAcross(uint16 * PatchIndex, uinteger PatchSize,
+uint16 TerrainRenderPatchIndexStripAcross(uint16 * PatchIndex, uinteger PatchSize,
 	uint16 * TriangleIndex, uinteger * Index, uinteger X, uinteger Y, uinteger Step, uinteger End)
 {
 	uint16 TriangleCount = 0;
-	uinteger i, j0 = Y, j1 = Y + Step, k = *Index;
+	uinteger i, j0 = Y, j1 = Y + Step, IndexCount = *Index;
 
 	for (i = X; i < End; i += Step)
 	{
-		TriangleIndex[k++] = PatchIndex[j1 * (PatchSize + 1) + i];
-		TriangleIndex[k++] = PatchIndex[j0 * (PatchSize + 1) + i];
-		TriangleIndex[k++] = PatchIndex[j1 * (PatchSize + 1) + i + Step];
+		TriangleIndex[IndexCount++] = PatchIndex[j1 * (PatchSize + 1) + i];
+		TriangleIndex[IndexCount++] = PatchIndex[j0 * (PatchSize + 1) + i];
+		TriangleIndex[IndexCount++] = PatchIndex[j1 * (PatchSize + 1) + i + Step];
 
-		TriangleIndex[k++] = PatchIndex[j0 * (PatchSize + 1) + i + Step];
-		TriangleIndex[k] = TriangleIndex[k - 2];
-		k++;
-		TriangleIndex[k] = TriangleIndex[k - 4];
-		k++;
+		TriangleIndex[IndexCount++] = PatchIndex[j0 * (PatchSize + 1) + i + Step];
+		TriangleIndex[IndexCount] = TriangleIndex[IndexCount - 2];
+		IndexCount++;
+		TriangleIndex[IndexCount] = TriangleIndex[IndexCount - 4];
+		IndexCount++;
 
 		TriangleCount += 2;
 	}
 
-	*Index = k;
+	*Index = IndexCount;
 
 	return TriangleCount;
 }
@@ -1440,28 +1442,28 @@ static uinteger TerrainRenderPatchIndexStripAcross(uint16 * PatchIndex, uinteger
 ////////////////////////////////////////////////////////////
 /// Write a vertical triangle strip into a patch index array
 ////////////////////////////////////////////////////////////
-static uint16 TerrainRenderPatchIndexStripDown(uint16 * PatchIndex, uinteger PatchSize,
+uint16 TerrainRenderPatchIndexStripDown(uint16 * PatchIndex, uinteger PatchSize,
 	uint16 * TriangleIndex, uinteger * Index, uinteger X, uinteger Y, uinteger Step, uinteger End)
 {
 	uint16 TriangleCount = 0;
-	uinteger i0 = X, i1 = X + Step, j, k = *Index;
+	uinteger i0 = X, i1 = X + Step, j, IndexCount = *Index;
 
 	for (j = Y; j < End; j += Step)
 	{
-		TriangleIndex[k++] = PatchIndex[j * (PatchSize + 1) + i0];
-		TriangleIndex[k++] = PatchIndex[j * (PatchSize + 1) + i1];
-		TriangleIndex[k++] = PatchIndex[(j + Step) * (PatchSize + 1) + i0];
+		TriangleIndex[IndexCount++] = PatchIndex[j * (PatchSize + 1) + i0];
+		TriangleIndex[IndexCount++] = PatchIndex[j * (PatchSize + 1) + i1];
+		TriangleIndex[IndexCount++] = PatchIndex[(j + Step) * (PatchSize + 1) + i0];
 
-		TriangleIndex[k++] = PatchIndex[(j + Step) * (PatchSize + 1) + i1];
-		TriangleIndex[k] = TriangleIndex[k - 2];
-		k++;
-		TriangleIndex[k] = TriangleIndex[k - 4];
-		k++;
+		TriangleIndex[IndexCount++] = PatchIndex[(j + Step) * (PatchSize + 1) + i1];
+		TriangleIndex[IndexCount] = TriangleIndex[IndexCount - 2];
+		IndexCount++;
+		TriangleIndex[IndexCount] = TriangleIndex[IndexCount - 4];
+		IndexCount++;
 
 		TriangleCount += 2;
 	}
 
-	*Index = k;
+	*Index = IndexCount;
 
 	return TriangleCount;
 }
@@ -1471,38 +1473,38 @@ static uint16 TerrainRenderPatchIndexStripDown(uint16 * PatchIndex, uinteger Pat
 /// index array, to glue the patch to a neighbour at
 /// a higher mip level
 ////////////////////////////////////////////////////////////
-static uint16 TerrainRenderPatchIndexFansBottom(uint16 * PatchIndex, uinteger PatchSize,
+uint16 TerrainRenderPatchIndexFansBottom(uint16 * PatchIndex, uinteger PatchSize,
 	uint16 * TriangleIndex, uinteger * Index, uinteger MinLevel, uinteger MaxLevel)
 {
 	uint16 TriangleCount = 0;
 	uinteger MaxStep = 1 << MaxLevel;
 	uinteger MinStep = 1 << MinLevel;
-	uinteger i = 0, k = *Index;
+	uinteger i = 0, IndexCount = *Index;
+	uinteger j0 = MinStep, j1 = 2 * MinStep;
 
 	while (i < PatchSize)
 	{
-		uinteger j0, j1;
-
-		for (j0 = MinStep, j1 = 2 * MinStep; j0 < (i + MaxStep) && j0 < (PatchSize - MinStep); j1 += MinStep)
+		while (j0 < (i + MaxStep) && j0 < (PatchSize - MinStep))
 		{
-			TriangleIndex[k++] = PatchIndex[i];
-			TriangleIndex[k++] = PatchIndex[MinStep * (PatchSize + 1) + j1];
-			TriangleIndex[k++] = PatchIndex[MinStep * (PatchSize + 1) + j0];
+			TriangleIndex[IndexCount++] = PatchIndex[i];
+			TriangleIndex[IndexCount++] = PatchIndex[MinStep*(PatchSize + 1) + j1];
+			TriangleIndex[IndexCount++] = PatchIndex[MinStep*(PatchSize + 1) + j0];
 
 			j0 = j1;
+			j1 += MinStep;
 
 			++TriangleCount;
 		}
 
-		TriangleIndex[k++] = PatchIndex[i];
+		TriangleIndex[IndexCount++] = PatchIndex[i];
 		i += MaxStep;
-		TriangleIndex[k++] = PatchIndex[i];
-		TriangleIndex[k++] = PatchIndex[MinStep * (PatchSize + 1) + j0];
+		TriangleIndex[IndexCount++] = PatchIndex[i];
+		TriangleIndex[IndexCount++] = PatchIndex[MinStep*(PatchSize + 1) + j0];
 
 		++TriangleCount;
 	}
 
-	*Index = k;
+	*Index = IndexCount;
 
 	return TriangleCount;
 }
@@ -1512,39 +1514,39 @@ static uint16 TerrainRenderPatchIndexFansBottom(uint16 * PatchIndex, uinteger Pa
 /// index array, to glue the patch to a neighbour at
 /// a higher mip level
 ////////////////////////////////////////////////////////////
-static uint16 TerrainRenderPatchIndexFansTop(uint16 * PatchIndex, uinteger PatchSize,
+uint16 TerrainRenderPatchIndexFansTop(uint16 * PatchIndex, uinteger PatchSize,
 	uint16 * TriangleIndex, uinteger * Index, uinteger MinLevel, uinteger MaxLevel)
 {
 	uint16 TriangleCount = 0;
 	uinteger MaxStep = 1 << MaxLevel;
 	uinteger MinStep = 1 << MinLevel;
-	uinteger i = 0, k = *Index;
+	uinteger i = 0, IndexCount = *Index, PatchSizeSqr = sqr(PatchSize);
+	uinteger j0 = MinStep, j1 = 2 * MinStep;
 
 	while (i < PatchSize)
 	{
-		uinteger PatchSizeSqr = sqr(PatchSize);
-		uinteger j0, j1;
 
-		for (j0 = MinStep, j1 = 2 * MinStep; j0 < (i + MaxStep) && j0 < (PatchSize - MinStep); j1 += MinStep)
+		while (j0 < (i + MaxStep) && j0 < (PatchSize - MinStep))
 		{
-			TriangleIndex[k++] = PatchIndex[PatchSizeSqr + PatchSize + i];
-			TriangleIndex[k++] = PatchIndex[(PatchSize - MinStep) * (PatchSize + 1) + j0];
-			TriangleIndex[k++] = PatchIndex[(PatchSize - MinStep) * (PatchSize + 1) + j1];
+			TriangleIndex[IndexCount++] = PatchIndex[PatchSizeSqr + PatchSize + i];
+			TriangleIndex[IndexCount++] = PatchIndex[(PatchSize - MinStep) * (PatchSize + 1) + j0];
+			TriangleIndex[IndexCount++] = PatchIndex[(PatchSize - MinStep) * (PatchSize + 1) + j1];
 
 			j0 = j1;
+			j1 += MinStep;
 
 			++TriangleCount;
 		}
 
-		TriangleIndex[k++] = PatchIndex[PatchSizeSqr + PatchSize + i];
-		TriangleIndex[k++] = PatchIndex[(PatchSize - MinStep) * (PatchSize + 1) + j0];
+		TriangleIndex[IndexCount++] = PatchIndex[PatchSizeSqr + PatchSize + i];
+		TriangleIndex[IndexCount++] = PatchIndex[(PatchSize - MinStep) * (PatchSize + 1) + j0];
 		i += MaxStep;
-		TriangleIndex[k++] = PatchIndex[PatchSizeSqr + PatchSize + i];
+		TriangleIndex[IndexCount++] = PatchIndex[PatchSizeSqr + PatchSize + i];
 
 		++TriangleCount;
 	}
 
-	*Index = k;
+	*Index = IndexCount;
 
 	return TriangleCount;
 }
@@ -1554,38 +1556,38 @@ static uint16 TerrainRenderPatchIndexFansTop(uint16 * PatchIndex, uinteger Patch
 /// index array, to glue the patch to a neighbour at
 /// a higher mip level
 ////////////////////////////////////////////////////////////
-static uint16 TerrainRenderPatchIndexFansRight(uint16 * PatchIndex, uinteger PatchSize,
+uint16 TerrainRenderPatchIndexFansRight(uint16 * PatchIndex, uinteger PatchSize,
 	uint16 * TriangleIndex, uinteger * Index, uinteger MinLevel, uinteger MaxLevel)
 {
 	uint16 TriangleCount = 0;
 	uinteger MaxStep = 1 << MaxLevel;
 	uinteger MinStep = 1 << MinLevel;
-	uinteger i = 0, k = *Index;
+	uinteger i = 0, IndexCount = *Index;
+	uinteger j0 = MinStep, j1 = 2 * MinStep;
 
 	while (i < PatchSize)
 	{
-		uinteger j0, j1;
-
-		for (j0 = MinStep, j1 = 2 * MinStep; j0 < (i + MaxStep) && j0 < (PatchSize - MinStep); j1 += MinStep)
+		while (j0 < (i + MaxStep) && j0 < (PatchSize - MinStep))
 		{
-			TriangleIndex[k++] = PatchIndex[PatchSize + i * (PatchSize + 1)];
-			TriangleIndex[k++] = PatchIndex[PatchSize - MinStep + (PatchSize + 1) * j1];
-			TriangleIndex[k++] = PatchIndex[PatchSize - MinStep + (PatchSize + 1) * j0];
-
+			TriangleIndex[IndexCount++] = PatchIndex[PatchSize + i*(PatchSize + 1)];
+			TriangleIndex[IndexCount++] = PatchIndex[PatchSize - MinStep + j1 * (PatchSize + 1)];
+			TriangleIndex[IndexCount++] = PatchIndex[PatchSize - MinStep + j0 * (PatchSize + 1)];
+			
 			j0 = j1;
-
+			j1 += MinStep;
+		
 			++TriangleCount;
 		}
-
-		TriangleIndex[k++] = PatchIndex[PatchSize + i * (PatchSize + 1)];
+		
+		TriangleIndex[IndexCount++] = PatchIndex[PatchSize + i * (PatchSize + 1)];
 		i += MaxStep;
-		TriangleIndex[k++] = PatchIndex[PatchSize + i * (PatchSize + 1)];
-		TriangleIndex[k++] = PatchIndex[PatchSize - MinStep * j0 * (PatchSize + 1)];
+		TriangleIndex[IndexCount++] = PatchIndex[PatchSize + i * (PatchSize + 1)];
+		TriangleIndex[IndexCount++] = PatchIndex[PatchSize - MinStep + j0 * (PatchSize + 1)];
 
 		++TriangleCount;
 	}
 
-	*Index = k;
+	*Index = IndexCount;
 
 	return TriangleCount;
 }
@@ -1595,38 +1597,38 @@ static uint16 TerrainRenderPatchIndexFansRight(uint16 * PatchIndex, uinteger Pat
 /// index array, to glue the patch to a neighbour at
 /// a higher mip level
 ////////////////////////////////////////////////////////////
-static uint16 TerrainRenderPatchIndexFansLeft(uint16 * PatchIndex, uinteger PatchSize,
+uint16 TerrainRenderPatchIndexFansLeft(uint16 * PatchIndex, uinteger PatchSize,
 	uint16 * TriangleIndex, uinteger * Index, uinteger MinLevel, uinteger MaxLevel)
 {
 	uint16 TriangleCount = 0;
 	uinteger MaxStep = 1 << MaxLevel;
 	uinteger MinStep = 1 << MinLevel;
-	uinteger i = 0, k = *Index;
+	uinteger i = 0, IndexCount = *Index;
+	uinteger j0 = MinStep, j1 = 2 * MinStep;
 
 	while (i < PatchSize)
 	{
-		uinteger j0, j1;
-
-		for (j0 = MinStep, j1 = 2 * MinStep; j0 < (i + MaxStep) && j0 < (PatchSize - MinStep); j1 += MinStep)
+		while (j0 < (i + MaxStep) && j0 < (PatchSize - MinStep))
 		{
-			TriangleIndex[k++] = PatchIndex[i * (PatchSize + 1)];
-			TriangleIndex[k++] = PatchIndex[MinStep + (PatchSize + 1) * j0];
-			TriangleIndex[k++] = PatchIndex[MinStep + (PatchSize + 1) * j1];
+			TriangleIndex[IndexCount++] = PatchIndex[i * (PatchSize + 1)];
+			TriangleIndex[IndexCount++] = PatchIndex[MinStep + (PatchSize + 1) * j0];
+			TriangleIndex[IndexCount++] = PatchIndex[MinStep + (PatchSize + 1) * j1];
 
 			j0 = j1;
+			j1 += MinStep;
 
 			++TriangleCount;
 		}
 
-		TriangleIndex[k++] = PatchIndex[i * (PatchSize + 1)];
-		TriangleIndex[k++] = PatchIndex[MinStep + (PatchSize + 1) * j0];
+		TriangleIndex[IndexCount++] = PatchIndex[i * (PatchSize + 1)];
+		TriangleIndex[IndexCount++] = PatchIndex[MinStep + (PatchSize + 1) * j0];
 		i += MaxStep;
-		TriangleIndex[k++] = PatchIndex[i * (PatchSize + 1)];
+		TriangleIndex[IndexCount++] = PatchIndex[i * (PatchSize + 1)];
 
 		++TriangleCount;
 	}
 
-	*Index = k;
+	*Index = IndexCount;
 
 	return TriangleCount;
 }
@@ -1636,44 +1638,41 @@ static uint16 TerrainRenderPatchIndexFansLeft(uint16 * PatchIndex, uinteger Patc
 ///	taking into account the mip levels of its neighbour patches
 ////////////////////////////////////////////////////////////
 void TerrainRenderPatchIndexArrayInitialize(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData,
-	uinteger NodeIndex, uinteger Level, uinteger NeighbourLevel, uint16 * IndexArray)
+	uinteger Level, uinteger NeighbourLevel, uint16 * IndexArray)
 {
-	uinteger j, k = 1;
+	uinteger Index = 1;
+	uinteger EdgeMask = 0;
 	uinteger Step = 1 << Level;
 	uint16 TriangleCount = 0;
-	uinteger EdgeMask = 0;
+	uinteger i;
 
-	// Calculate edge mask
-	for (j = 0; j < TERRAIN_RENDER_QUADTREE_FACTOR; ++j)
+	for (i = 0; i < TERRAIN_RENDER_QUADTREE_FACTOR; i++)
 	{
-		if (((NeighbourLevel >> (j * 8)) & UINTEGER_SUFFIX(0xFF)) > Level)
+		if (((NeighbourLevel >> (i * 8)) & UINTEGER_SUFFIX(0xFF)) > Level)
 		{
-			EdgeMask |= 0x01 << j;
+			EdgeMask |= UINTEGER_SUFFIX(0x01) << i;
 		}
 	}
 
-	// If all neighbours at same or lower level
 	if (EdgeMask == 0)
 	{
-		// Output all triangle strips
-		for (j = 0; j < BaseData->PatchSize; j += Step)
+		// All neighbours at same or lower level, just output all triangle strips
+		for (i = 0; i < BaseData->PatchSize; i += Step)
 		{
-			TriangleCount += TerrainRenderPatchIndexStripAcross(
-				RenderData->PatchIndex, BaseData->PatchSize,
-				IndexArray, &k,
-				0, j,
+			TriangleCount += TerrainRenderPatchIndexStripAcross(RenderData->PatchIndex, BaseData->PatchSize,
+				IndexArray, &Index,
+				0, i,
 				Step, BaseData->PatchSize);
 		}
 	}
 	else
 	{
 		// Output triangle strips for patch middle
-		for (j = Step; j < BaseData->PatchSize - Step; j += Step)
+		for (i = Step; i < BaseData->PatchSize - Step; i += Step)
 		{
-			TriangleCount += TerrainRenderPatchIndexStripAcross(
-				RenderData->PatchIndex, BaseData->PatchSize,
-				IndexArray, &k,
-				Step, j,
+			TriangleCount += TerrainRenderPatchIndexStripAcross(RenderData->PatchIndex, BaseData->PatchSize,
+				IndexArray, &Index,
+				Step, i,
 				Step, BaseData->PatchSize - Step);
 		}
 
@@ -1681,29 +1680,27 @@ void TerrainRenderPatchIndexArrayInitialize(struct TerrainComponentBaseData * Ba
 		if (EdgeMask & UINTEGER_SUFFIX(0x01))
 		{
 			// Output triangle fans
-			TriangleCount += TerrainRenderPatchIndexFansLeft(
-				RenderData->PatchIndex, BaseData->PatchSize,
-				IndexArray, &k,
+			TriangleCount += TerrainRenderPatchIndexFansLeft(RenderData->PatchIndex, BaseData->PatchSize,
+				IndexArray, &Index,
 				Level, NeighbourLevel & UINTEGER_SUFFIX(0xFF));
 		}
 		else
 		{
 			// Output triangle strip
-			IndexArray[k++] = RenderData->PatchIndex[0];
-			IndexArray[k++] = RenderData->PatchIndex[Step * (BaseData->PatchSize + 2)];
-			IndexArray[k++] = RenderData->PatchIndex[Step * (BaseData->PatchSize + 1)];
+			IndexArray[Index++] = RenderData->PatchIndex[0];
+			IndexArray[Index++] = RenderData->PatchIndex[Step * (BaseData->PatchSize + 2)];
+			IndexArray[Index++] = RenderData->PatchIndex[Step * (BaseData->PatchSize + 1)];
 
 			++TriangleCount;
 
-			TriangleCount += TerrainRenderPatchIndexStripDown(
-				RenderData->PatchIndex, BaseData->PatchSize,
-				IndexArray, &k,
+			TriangleCount += TerrainRenderPatchIndexStripDown(RenderData->PatchIndex, BaseData->PatchSize,
+				IndexArray, &Index,
 				0, Step,
 				Step, BaseData->PatchSize - Step);
 
-			IndexArray[k++] = RenderData->PatchIndex[(BaseData->PatchSize - Step) * (BaseData->PatchSize + 1)];
-			IndexArray[k++] = RenderData->PatchIndex[BaseData->PatchSize * (BaseData->PatchSize + 1 - Step)];
-			IndexArray[k++] = RenderData->PatchIndex[BaseData->PatchSize * (BaseData->PatchSize + 1)];
+			IndexArray[Index++] = RenderData->PatchIndex[(BaseData->PatchSize - Step)*(BaseData->PatchSize + 1)];
+			IndexArray[Index++] = RenderData->PatchIndex[BaseData->PatchSize * (BaseData->PatchSize + 1 - Step)];
+			IndexArray[Index++] = RenderData->PatchIndex[BaseData->PatchSize * (BaseData->PatchSize + 1)];
 
 			++TriangleCount;
 		}
@@ -1712,29 +1709,27 @@ void TerrainRenderPatchIndexArrayInitialize(struct TerrainComponentBaseData * Ba
 		if (EdgeMask & UINTEGER_SUFFIX(0x02))
 		{
 			// Output triangle fans
-			TriangleCount += TerrainRenderPatchIndexFansRight(
-				RenderData->PatchIndex, BaseData->PatchSize,
-				IndexArray, &k,
+			TriangleCount += TerrainRenderPatchIndexFansRight(RenderData->PatchIndex, BaseData->PatchSize,
+				IndexArray, &Index,
 				Level, (NeighbourLevel >> 8) & UINTEGER_SUFFIX(0xFF));
 		}
 		else
 		{
 			// Output triangle strip
-			IndexArray[k++] = RenderData->PatchIndex[BaseData->PatchSize];
-			IndexArray[k++] = RenderData->PatchIndex[BaseData->PatchSize * (Step + 1) + Step];
-			IndexArray[k++] = RenderData->PatchIndex[(Step + 1)* BaseData->PatchSize];
+			IndexArray[Index++] = RenderData->PatchIndex[BaseData->PatchSize];
+			IndexArray[Index++] = RenderData->PatchIndex[BaseData->PatchSize * (Step + 1) + Step];
+			IndexArray[Index++] = RenderData->PatchIndex[(Step + 1) * BaseData->PatchSize];
 
 			++TriangleCount;
 
-			TriangleCount += TerrainRenderPatchIndexStripDown(
-				RenderData->PatchIndex, BaseData->PatchSize,
-				IndexArray, &k,
+			TriangleCount += TerrainRenderPatchIndexStripDown(RenderData->PatchIndex, BaseData->PatchSize,
+				IndexArray, &Index,
 				BaseData->PatchSize - Step, Step,
 				Step, BaseData->PatchSize - Step);
 
-			IndexArray[k++] = RenderData->PatchIndex[BaseData->PatchSize * (BaseData->PatchSize + 2)];
-			IndexArray[k++] = RenderData->PatchIndex[(BaseData->PatchSize - Step) * (BaseData->PatchSize + 2)];
-			IndexArray[k++] = RenderData->PatchIndex[BaseData->PatchSize * (BaseData->PatchSize + 2 - Step) - Step];
+			IndexArray[Index++] = RenderData->PatchIndex[BaseData->PatchSize * (BaseData->PatchSize + 2)];
+			IndexArray[Index++] = RenderData->PatchIndex[(BaseData->PatchSize - Step)*(BaseData->PatchSize + 2)];
+			IndexArray[Index++] = RenderData->PatchIndex[BaseData->PatchSize * (BaseData->PatchSize + 2 - Step) - Step];
 
 			++TriangleCount;
 		}
@@ -1743,29 +1738,27 @@ void TerrainRenderPatchIndexArrayInitialize(struct TerrainComponentBaseData * Ba
 		if (EdgeMask & UINTEGER_SUFFIX(0x04))
 		{
 			// Output triangle fans
-			TriangleCount = TerrainRenderPatchIndexFansTop(
-				RenderData->PatchIndex, BaseData->PatchSize,
-				IndexArray, &k,
+			TriangleCount += TerrainRenderPatchIndexFansTop(RenderData->PatchIndex, BaseData->PatchSize,
+				IndexArray, &Index,
 				Level, (NeighbourLevel >> 16) & UINTEGER_SUFFIX(0xFF));
 		}
 		else
 		{
 			// Output triangle strip
-			IndexArray[k++] = RenderData->PatchIndex[BaseData->PatchSize * (BaseData->PatchSize + 1) + Step];
-			IndexArray[k++] = RenderData->PatchIndex[BaseData->PatchSize * (BaseData->PatchSize + 1)];
-			IndexArray[k++] = RenderData->PatchIndex[BaseData->PatchSize * (BaseData->PatchSize + 1 - Step)];
+			IndexArray[Index++] = RenderData->PatchIndex[BaseData->PatchSize * (BaseData->PatchSize + 1) + Step];
+			IndexArray[Index++] = RenderData->PatchIndex[BaseData->PatchSize * (BaseData->PatchSize + 1)];
+			IndexArray[Index++] = RenderData->PatchIndex[BaseData->PatchSize * (BaseData->PatchSize + 1 - Step)];
 
 			++TriangleCount;
 
-			TriangleCount += TerrainRenderPatchIndexStripAcross(
-				RenderData->PatchIndex, BaseData->PatchSize,
-				IndexArray, &k,
+			TriangleCount += TerrainRenderPatchIndexStripAcross(RenderData->PatchIndex, BaseData->PatchSize,
+				IndexArray, &Index,
 				Step, BaseData->PatchSize - Step,
 				Step, BaseData->PatchSize - Step);
 
-			IndexArray[k++] = RenderData->PatchIndex[(BaseData->PatchSize - Step) * (BaseData->PatchSize + 2)];
-			IndexArray[k++] = RenderData->PatchIndex[BaseData->PatchSize * (BaseData->PatchSize + 2)];
-			IndexArray[k++] = RenderData->PatchIndex[BaseData->PatchSize * (BaseData->PatchSize + 2) - Step];
+			IndexArray[Index++] = RenderData->PatchIndex[(BaseData->PatchSize - Step) * (BaseData->PatchSize + 2)];
+			IndexArray[Index++] = RenderData->PatchIndex[BaseData->PatchSize * (BaseData->PatchSize + 2)];
+			IndexArray[Index++] = RenderData->PatchIndex[BaseData->PatchSize * (BaseData->PatchSize + 2) - Step];
 
 			++TriangleCount;
 		}
@@ -1774,35 +1767,32 @@ void TerrainRenderPatchIndexArrayInitialize(struct TerrainComponentBaseData * Ba
 		if (EdgeMask & UINTEGER_SUFFIX(0x08))
 		{
 			// Output triangle fans
-			TriangleCount = TerrainRenderPatchIndexFansBottom(
-				RenderData->PatchIndex, BaseData->PatchSize,
-				IndexArray, &k,
+			TriangleCount += TerrainRenderPatchIndexFansBottom(RenderData->PatchIndex, BaseData->PatchSize,
+				IndexArray, &Index,
 				Level, (NeighbourLevel >> 24) & UINTEGER_SUFFIX(0xFF));
 		}
 		else
 		{
 			// Output triangle strip
-			IndexArray[k++] = RenderData->PatchIndex[Step * (BaseData->PatchSize + 2)];
-			IndexArray[k++] = RenderData->PatchIndex[0];
-			IndexArray[k++] = RenderData->PatchIndex[Step];
+			IndexArray[Index++] = RenderData->PatchIndex[Step * (BaseData->PatchSize + 2)];
+			IndexArray[Index++] = RenderData->PatchIndex[0];
+			IndexArray[Index++] = RenderData->PatchIndex[Step];
 
 			++TriangleCount;
 
-			TriangleCount += TerrainRenderPatchIndexStripAcross(
-				RenderData->PatchIndex, BaseData->PatchSize,
-				IndexArray, &k,
+			TriangleCount += TerrainRenderPatchIndexStripAcross(RenderData->PatchIndex, BaseData->PatchSize,
+				IndexArray, &Index,
 				Step, 0,
 				Step, BaseData->PatchSize - Step);
 
-			IndexArray[k++] = RenderData->PatchIndex[BaseData->PatchSize - Step];
-			IndexArray[k++] = RenderData->PatchIndex[BaseData->PatchSize];
-			IndexArray[k++] = RenderData->PatchIndex[(Step + 1) * BaseData->PatchSize];
+			IndexArray[Index++] = RenderData->PatchIndex[BaseData->PatchSize - Step];
+			IndexArray[Index++] = RenderData->PatchIndex[BaseData->PatchSize];
+			IndexArray[Index++] = RenderData->PatchIndex[(Step + 1) * BaseData->PatchSize];
 
 			++TriangleCount;
 		}
 	}
 
-	// Set triangle count in the first array element
 	IndexArray[0] = TriangleCount;
 }
 
@@ -1895,7 +1885,7 @@ uint16 * TerrainRenderPatchIndex(struct TerrainComponentBaseData * BaseData, str
 		// Rebuild if need
 		if (Build)
 		{
-			TerrainRenderPatchIndexArrayInitialize(BaseData, RenderData, NodeIndex, Level, NeighbourLevel, IndexArray);
+			TerrainRenderPatchIndexArrayInitialize(BaseData, RenderData, Level, NeighbourLevel, IndexArray);
 		}
 
 		return IndexArray;
@@ -1955,17 +1945,24 @@ void TerrainRenderSetMipLevelRecursive(struct TerrainComponentBaseData * BaseDat
 				struct ComponentType * CameraBase = EntityComponentBase(Camera);
 				struct CameraComponentBaseData * CameraBaseData = ComponentDataDerived(CameraBase, struct CameraComponentBaseData);
 
+				// Get transform component
+				struct ComponentType * CameraTransform = EntityComponentTransform(Camera);
+				struct CameraComponentTransformData * CameraTransformData = ComponentDataDerived(CameraTransform, struct CameraComponentTransformData);
+
 				float LogDistance, Distance;
 
-				struct Vector3f Middle;
+				struct Vector3f Middle, Orientation;
 
 				// Calculate the middle point of the patch bounding box
 				Middle.x = X * BaseData->Scale.x;
 				Middle.y = Y * BaseData->Scale.y;
 				Middle.z = ((TerrainQuadtreeGetMinZ(Node) + TerrainQuadtreeGetMaxZ(Node)) >> 1) * BaseData->Scale.z;
 
+				// Retreive orientation vector
+				QuaternionToAxisAngle(&CameraTransformData->Orientation, &Orientation, NULL);
+
 				// Get perpendicular distance between viewpoint and patch middle
-				Distance = fabsf(Vector3fDot(&CameraBaseData->Target, &CameraBaseData->Eye) - Vector3fDot(&Middle, &CameraBaseData->Eye));
+				Distance = fabsf(Vector3fDot(&CameraBaseData->Target, &Orientation) - Vector3fDot(&Middle, &Orientation));
 
 				Patch->ViewPointDistance = Distance;
 
@@ -1978,7 +1975,7 @@ void TerrainRenderSetMipLevelRecursive(struct TerrainComponentBaseData * BaseDat
 				}
 				else
 				{
-					LevelIt = (BaseData->PatchSize * (uinteger)LogDistance);
+					LevelIt = (uinteger)(BaseData->PatchSize * LogDistance);
 
 					while (LevelIt)
 					{
@@ -2144,10 +2141,10 @@ uinteger TerrainRenderQuadtreeInitializeRecursive(struct TerrainComponentBaseDat
 			// Get max and min z for patch
 			for (j = 0; j <= BaseData->PatchSize; ++j)
 			{
-				for (i = 0; i <= BaseData->PatchSize; i++)
+				for (i = 0; i <= BaseData->PatchSize; ++i)
 				{
-					uinteger k = RenderData->PatchIndex[j * (BaseData->PatchSize + 1) + i];
-					uint8 VertexZ = (uint8)(VertexArray[TERRAIN_RENDER_VERTEX_STRIDE * k + 2] / BaseData->Scale.z);
+					uinteger Index = RenderData->PatchIndex[j * (BaseData->PatchSize + 1) + i];
+					uint8 VertexZ = (uint8)(VertexArray[TERRAIN_RENDER_VERTEX_STRIDE * Index + 2] / BaseData->Scale.z);
 
 					if (VertexZ < Z[0])
 					{
@@ -2168,7 +2165,7 @@ uinteger TerrainRenderQuadtreeInitializeRecursive(struct TerrainComponentBaseDat
 		RenderData->Quadtree[NodeIndex] = TerrainQuadtreeSetMaxZ(RenderData->Quadtree[NodeIndex], Z[1]);
 
 		// Set all clip flags on initially
-		RenderData->Quadtree[NodeIndex] = TerrainQuadtreeSetClipFlags(RenderData->Quadtree[NodeIndex], 0x7E);
+		RenderData->Quadtree[NodeIndex] = TerrainQuadtreeSetClipFlags(RenderData->Quadtree[NodeIndex], FRUSTUM_OVERLAP);
 
 		return RenderData->Quadtree[NodeIndex];
 	}

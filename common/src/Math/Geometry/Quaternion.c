@@ -354,13 +354,19 @@ void QuaternionFromMatrix(struct Quaternion * Quat, struct Matrix4f * Matrix)
 
 void QuaternionToAxisAngle(struct Quaternion * Quat, struct Vector3f * Axis, float * Angle)
 {
-	float Scale = (float)sqrt(Quat->x * Quat->x + Quat->y * Quat->y + Quat->z * Quat->z);
+	if (Quat && Axis)
+	{
+		float Scale = (float)sqrt(Quat->x * Quat->x + Quat->y * Quat->y + Quat->z * Quat->z);
 
-	Axis->x = Quat->x / Scale;
-	Axis->y = Quat->y / Scale;
-	Axis->z = Quat->z / Scale;
-	
-	*Angle = (float)acos(Quat->w) * 2.0f;
+		Axis->x = Quat->x / Scale;
+		Axis->y = Quat->y / Scale;
+		Axis->z = Quat->z / Scale;
+
+		if (Angle)
+		{
+			*Angle = (float)acos(Quat->w) * 2.0f;
+		}
+	}
 }
 
 void QuaternionFromAxisAngle(struct Quaternion * Quat, struct Vector3f * Axis, float Angle)
