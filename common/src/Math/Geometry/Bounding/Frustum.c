@@ -120,10 +120,14 @@ uinteger FrustumCheckSpherePosition(struct FrustumType * Frustum, struct Boundin
 			Distance = PlaneDotCoord(&Frustum->Planes[i], &Sphere->Center);
 
 			if (Distance <= -Sphere->Radius)
+			{
 				return FRUSTUM_OUTSIDE;
+			}
 
 			if (Distance > Sphere->Radius)
-				Count++;
+			{
+				++Count;
+			}
 		}
 
 		return (Count == FRUSTUM_PLANES_SIZE) ? FRUSTUM_INSIDE : FRUSTUM_OVERLAP;
@@ -144,11 +148,14 @@ float FrustumCheckSphereDistance(struct FrustumType * Frustum, struct BoundingSp
 		float Distance;
 
 		// Check if the radius of the sphere is inside the view frustum
-		for (i = 0; i < FRUSTUM_PLANES_SIZE; i++)
+		for (i = 0; i < FRUSTUM_PLANES_SIZE; ++i)
 		{
 			Distance = PlaneDotCoord(&Frustum->Planes[i], &Sphere->Center);
+
 			if (Distance < -Sphere->Radius)
+			{
 				return 0;
+			}
 		}
 
 		return Distance + Sphere->Radius;
@@ -423,6 +430,21 @@ uinteger FrustumCheckBoundingBox(struct FrustumType * Frustum, struct BoundingBo
 
 	return FRUSTUM_OUTSIDE;
 }
+
+////////////////////////////////////////////////////////////
+/// Normalize frustum planes and update sing bits
+////////////////////////////////////////////////////////////
+void FrustumUpdatePlanes(struct FrustumType * Frustum)
+{
+	uinteger i;
+
+	for (i = 0; i < FRUSTUM_PLANES_SIZE; ++i)
+	{
+		PlaneNormalize(&Frustum->Planes[i]);
+		PlaneSetSignBits(&Frustum->Planes[i]);
+	}
+}
+
 ////////////////////////////////////////////////////////////
 /// Update frustum using a view projection matrix
 ////////////////////////////////////////////////////////////
@@ -430,8 +452,6 @@ void FrustumUpdate(struct FrustumType * Frustum, struct Matrix4f * ViewProj)
 {
 	if (Frustum && ViewProj)
 	{
-		uinteger i;
-
 		// Calculate the left plane of frustum
 		Frustum->Planes[FRUSTUM_LEFT].a = ViewProj->v[3] + ViewProj->v[0];
 		Frustum->Planes[FRUSTUM_LEFT].b = ViewProj->v[7] + ViewProj->v[4];
@@ -468,11 +488,8 @@ void FrustumUpdate(struct FrustumType * Frustum, struct Matrix4f * ViewProj)
 		Frustum->Planes[FRUSTUM_FAR].c = ViewProj->v[11] - ViewProj->v[10];
 		Frustum->Planes[FRUSTUM_FAR].d = ViewProj->v[15] - ViewProj->v[14];
 
-		for (i = 0; i < FRUSTUM_PLANES_SIZE; i++)
-		{
-			PlaneNormalize(&Frustum->Planes[i]);
-			PlaneSetSignBits(&Frustum->Planes[i]);
-		}
+		// Normalize planes
+		FrustumUpdatePlanes(Frustum);
 	}
 }
 
@@ -485,7 +502,6 @@ void FrustumUpdateEx(struct FrustumType * Frustum, struct Matrix4f * View,
 	if (Frustum && View && Proj && ViewProj)
 	{
 		float MinZ, Result;
-		uinteger i;
 
 		// Calculate the minimum z distance in the frustum
 		MinZ = -Proj->v[14] / Proj->v[10];
@@ -550,10 +566,7 @@ void FrustumUpdateEx(struct FrustumType * Frustum, struct Matrix4f * View,
 		Frustum->Planes[FRUSTUM_NEAR].c = ViewProj->v[11] + ViewProj->v[10];
 		Frustum->Planes[FRUSTUM_NEAR].d = ViewProj->v[15] + ViewProj->v[14];
 
-		for (i = 0; i < FRUSTUM_PLANES_SIZE; i++)
-		{
-			PlaneNormalize(&Frustum->Planes[i]);
-			PlaneSetSignBits(&Frustum->Planes[i]);
-		}
+		// Normalize planes
+		FrustumUpdatePlanes(Frustum);
 	}
 }

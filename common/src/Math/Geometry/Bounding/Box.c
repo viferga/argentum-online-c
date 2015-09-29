@@ -304,14 +304,15 @@ uinteger BoundingBoxCollisionPlane(struct BoundingBox * Box, struct PlaneType * 
 	struct Vector3f Accept, Reject;
 	uinteger i;
 
-	for (i = 0; i < 3; i++)
+	for (i = 0; i < 3; ++i)
 	{
 		if (Plane->SignBits & (8 << i))
 		{
 			Reject.v[i] = Box->Bounds[BOUNDING_BOX_MAX].v[i];
 			Accept.v[i] = Box->Bounds[BOUNDING_BOX_MIN].v[i];
 		}
-		else {
+		else
+		{
 			Reject.v[i] = Box->Bounds[BOUNDING_BOX_MIN].v[i];
 			Accept.v[i] = Box->Bounds[BOUNDING_BOX_MAX].v[i];
 		}

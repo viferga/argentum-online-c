@@ -172,7 +172,6 @@ void Matrix4fRotateAngle(struct Matrix4f * Matrix, float Angle, uint32 Axis)
 	}
 }
 
-
 void Matrix4fRotateVector(struct Matrix4f * Matrix, struct Vector3f * Vector)
 {
 	Matrix4fIdentity(Matrix);
@@ -325,16 +324,142 @@ struct Matrix4f * Matrix4fLoadView(struct Matrix4f * Matrix, struct Vector3f * F
 	return Matrix;
 }
 
-void Vector3fRotateAxis(struct Vector3f * Axis, struct Vector3f * Target, float Radians)
+bool Matrix4fInverse(struct Matrix4f * Inverse, struct Matrix4f * Matrix)
 {
-	struct Matrix3f Matrix;
-	struct Vector3f OriginTarget;
+	if (Inverse && Matrix)
+	{
+		struct Matrix4f InverseMatrix;
+		float Determinant;
 
-	Vector3fCopy(&OriginTarget, Target);
+		InverseMatrix.m[0][0] = Matrix->m[1][2] * Matrix->m[2][2] * Matrix->m[3][3] -
+			Matrix->m[1][2] * Matrix->m[2][3] * Matrix->m[3][2] -
+			Matrix->m[2][1] * Matrix->m[1][2] * Matrix->m[3][3] +
+			Matrix->m[2][1] * Matrix->m[1][3] * Matrix->m[3][2] +
+			Matrix->m[3][1] * Matrix->m[1][2] * Matrix->m[2][3] -
+			Matrix->m[3][1] * Matrix->m[1][3] * Matrix->m[2][2];
 
-	Matrix3fRotationVector(&Matrix, Axis, Radians);
+		InverseMatrix.m[1][0] = -Matrix->m[1][1] * Matrix->m[2][2] * Matrix->m[3][3] +
+			Matrix->m[1][1] * Matrix->m[2][3] * Matrix->m[3][2] +
+			Matrix->m[2][0] * Matrix->m[1][2] * Matrix->m[3][3] -
+			Matrix->m[2][0] * Matrix->m[1][3] * Matrix->m[3][2] -
+			Matrix->m[3][0] * Matrix->m[1][2] * Matrix->m[2][3] +
+			Matrix->m[3][0] * Matrix->m[1][3] * Matrix->m[2][2];
 
-	Target->x = OriginTarget.x * Matrix.m[0][0] + OriginTarget.y * Matrix.m[1][0] + OriginTarget.z * Matrix.m[2][0];
-	Target->y = OriginTarget.x * Matrix.m[0][1] + OriginTarget.y * Matrix.m[1][1] + OriginTarget.z * Matrix.m[2][1];
-	Target->z = OriginTarget.x * Matrix.m[0][2] + OriginTarget.y * Matrix.m[1][2] + OriginTarget.z * Matrix.m[2][2];
+		InverseMatrix.m[2][0] = Matrix->m[1][1] * Matrix->m[2][1] * Matrix->m[3][3] -
+			Matrix->m[1][1] * Matrix->m[2][3] * Matrix->m[3][1] -
+			Matrix->m[2][0] * Matrix->m[1][2] * Matrix->m[3][3] +
+			Matrix->m[2][0] * Matrix->m[1][3] * Matrix->m[3][1] +
+			Matrix->m[3][0] * Matrix->m[1][2] * Matrix->m[2][3] -
+			Matrix->m[3][0] * Matrix->m[1][3] * Matrix->m[2][1];
+
+		InverseMatrix.m[3][0] = -Matrix->m[1][1] * Matrix->m[2][1] * Matrix->m[3][2] +
+			Matrix->m[1][1] * Matrix->m[2][2] * Matrix->m[3][1] +
+			Matrix->m[2][0] * Matrix->m[1][2] * Matrix->m[3][2] -
+			Matrix->m[2][0] * Matrix->m[1][2] * Matrix->m[3][1] -
+			Matrix->m[3][0] * Matrix->m[1][2] * Matrix->m[2][2] +
+			Matrix->m[3][0] * Matrix->m[1][2] * Matrix->m[2][1];
+
+		Determinant = Matrix->m[0][0] * InverseMatrix.m[0][0] + Matrix->m[0][1] * InverseMatrix.m[1][0] + Matrix->m[0][2] * InverseMatrix.m[2][0] + Matrix->m[0][3] * InverseMatrix.m[3][0];
+
+		if (Determinant != 0.0f)
+		{
+			uinteger i;
+
+			InverseMatrix.m[0][1] = -Matrix->m[0][1] * Matrix->m[2][2] * Matrix->m[3][3] +
+				Matrix->m[0][1] * Matrix->m[2][3] * Matrix->m[3][2] +
+				Matrix->m[2][1] * Matrix->m[0][2] * Matrix->m[3][3] -
+				Matrix->m[2][1] * Matrix->m[0][3] * Matrix->m[3][2] -
+				Matrix->m[3][1] * Matrix->m[0][2] * Matrix->m[2][3] +
+				Matrix->m[3][1] * Matrix->m[0][3] * Matrix->m[2][2];
+
+			InverseMatrix.m[1][1] = Matrix->m[0][0] * Matrix->m[2][2] * Matrix->m[3][3] -
+				Matrix->m[0][0] * Matrix->m[2][3] * Matrix->m[3][2] -
+				Matrix->m[2][0] * Matrix->m[0][2] * Matrix->m[3][3] +
+				Matrix->m[2][0] * Matrix->m[0][3] * Matrix->m[3][2] +
+				Matrix->m[3][0] * Matrix->m[0][2] * Matrix->m[2][3] -
+				Matrix->m[3][0] * Matrix->m[0][3] * Matrix->m[2][2];
+
+			InverseMatrix.m[2][1] = -Matrix->m[0][0] * Matrix->m[2][1] * Matrix->m[3][3] +
+				Matrix->m[0][0] * Matrix->m[2][3] * Matrix->m[3][1] +
+				Matrix->m[2][0] * Matrix->m[0][1] * Matrix->m[3][3] -
+				Matrix->m[2][0] * Matrix->m[0][3] * Matrix->m[3][1] -
+				Matrix->m[3][0] * Matrix->m[0][1] * Matrix->m[2][3] +
+				Matrix->m[3][0] * Matrix->m[0][3] * Matrix->m[2][1];
+
+			InverseMatrix.m[3][1] = Matrix->m[0][0] * Matrix->m[2][1] * Matrix->m[3][2] -
+				Matrix->m[0][0] * Matrix->m[2][2] * Matrix->m[3][1] -
+				Matrix->m[2][0] * Matrix->m[0][1] * Matrix->m[3][2] +
+				Matrix->m[2][0] * Matrix->m[0][2] * Matrix->m[3][1] +
+				Matrix->m[3][0] * Matrix->m[0][1] * Matrix->m[2][2] -
+				Matrix->m[3][0] * Matrix->m[0][2] * Matrix->m[2][1];
+
+			InverseMatrix.m[0][2] = Matrix->m[0][1] * Matrix->m[1][2] * Matrix->m[3][3] -
+				Matrix->m[0][1] * Matrix->m[1][3] * Matrix->m[3][2] -
+				Matrix->m[1][2] * Matrix->m[0][2] * Matrix->m[3][3] +
+				Matrix->m[1][2] * Matrix->m[0][3] * Matrix->m[3][2] +
+				Matrix->m[3][1] * Matrix->m[0][2] * Matrix->m[1][3] -
+				Matrix->m[3][1] * Matrix->m[0][3] * Matrix->m[1][2];
+
+			InverseMatrix.m[1][2] = -Matrix->m[0][0] * Matrix->m[1][2] * Matrix->m[3][3] +
+				Matrix->m[0][0] * Matrix->m[1][3] * Matrix->m[3][2] +
+				Matrix->m[1][1] * Matrix->m[0][2] * Matrix->m[3][3] -
+				Matrix->m[1][1] * Matrix->m[0][3] * Matrix->m[3][2] -
+				Matrix->m[3][0] * Matrix->m[0][2] * Matrix->m[1][3] +
+				Matrix->m[3][0] * Matrix->m[0][3] * Matrix->m[1][2];
+
+			InverseMatrix.m[2][2] = Matrix->m[0][0] * Matrix->m[1][2] * Matrix->m[3][3] -
+				Matrix->m[0][0] * Matrix->m[1][3] * Matrix->m[3][1] -
+				Matrix->m[1][1] * Matrix->m[0][1] * Matrix->m[3][3] +
+				Matrix->m[1][1] * Matrix->m[0][3] * Matrix->m[3][1] +
+				Matrix->m[3][0] * Matrix->m[0][1] * Matrix->m[1][3] -
+				Matrix->m[3][0] * Matrix->m[0][3] * Matrix->m[1][2];
+
+			InverseMatrix.m[3][2] = -Matrix->m[0][0] * Matrix->m[1][2] * Matrix->m[3][2] +
+				Matrix->m[0][0] * Matrix->m[1][2] * Matrix->m[3][1] +
+				Matrix->m[1][1] * Matrix->m[0][1] * Matrix->m[3][2] -
+				Matrix->m[1][1] * Matrix->m[0][2] * Matrix->m[3][1] -
+				Matrix->m[3][0] * Matrix->m[0][1] * Matrix->m[1][2] +
+				Matrix->m[3][0] * Matrix->m[0][2] * Matrix->m[1][2];
+
+			InverseMatrix.m[0][3] = -Matrix->m[0][1] * Matrix->m[1][2] * Matrix->m[2][3] +
+				Matrix->m[0][1] * Matrix->m[1][3] * Matrix->m[2][2] +
+				Matrix->m[1][2] * Matrix->m[0][2] * Matrix->m[2][3] -
+				Matrix->m[1][2] * Matrix->m[0][3] * Matrix->m[2][2] -
+				Matrix->m[2][1] * Matrix->m[0][2] * Matrix->m[1][3] +
+				Matrix->m[2][1] * Matrix->m[0][3] * Matrix->m[1][2];
+
+			InverseMatrix.m[1][3] = Matrix->m[0][0] * Matrix->m[1][2] * Matrix->m[2][3] -
+				Matrix->m[0][0] * Matrix->m[1][3] * Matrix->m[2][2] -
+				Matrix->m[1][1] * Matrix->m[0][2] * Matrix->m[2][3] +
+				Matrix->m[1][1] * Matrix->m[0][3] * Matrix->m[2][2] +
+				Matrix->m[2][0] * Matrix->m[0][2] * Matrix->m[1][3] -
+				Matrix->m[2][0] * Matrix->m[0][3] * Matrix->m[1][2];
+
+			InverseMatrix.m[2][3] = -Matrix->m[0][0] * Matrix->m[1][2] * Matrix->m[2][3] +
+				Matrix->m[0][0] * Matrix->m[1][3] * Matrix->m[2][1] +
+				Matrix->m[1][1] * Matrix->m[0][1] * Matrix->m[2][3] -
+				Matrix->m[1][1] * Matrix->m[0][3] * Matrix->m[2][1] -
+				Matrix->m[2][0] * Matrix->m[0][1] * Matrix->m[1][3] +
+				Matrix->m[2][0] * Matrix->m[0][3] * Matrix->m[1][2];
+
+			InverseMatrix.m[3][3] = Matrix->m[0][0] * Matrix->m[1][2] * Matrix->m[2][2] -
+				Matrix->m[0][0] * Matrix->m[1][2] * Matrix->m[2][1] -
+				Matrix->m[1][1] * Matrix->m[0][1] * Matrix->m[2][2] +
+				Matrix->m[1][1] * Matrix->m[0][2] * Matrix->m[2][1] +
+				Matrix->m[2][0] * Matrix->m[0][1] * Matrix->m[1][2] -
+				Matrix->m[2][0] * Matrix->m[0][2] * Matrix->m[1][2];
+
+			// Calculate the determinant
+			Determinant = 1.0f / Determinant;
+
+			for (i = 0; i < 16; ++i)
+			{
+				Inverse->v[i] = InverseMatrix.v[i] * Determinant;
+			}
+
+			return true;
+		}
+	}
+
+	return false;
 }

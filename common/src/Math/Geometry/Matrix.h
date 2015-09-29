@@ -105,4 +105,6 @@ struct Matrix4f * Matrix4fLoadOrtho(struct Matrix4f * Matrix, float Left, float 
 
 struct Matrix4f * Matrix4fLoadView(struct Matrix4f * Matrix, struct Vector3f * Front, struct Vector3f * Up, struct Vector3f * Side);
 
+bool Matrix4fInverse(struct Matrix4f * Inverse, struct Matrix4f * Matrix);
+
 #endif // MATH_GEOMETRY_MATRIX_H

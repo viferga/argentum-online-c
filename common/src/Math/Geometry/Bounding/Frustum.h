@@ -146,6 +146,11 @@ bool FrustumCheckPolygon(struct FrustumType * Frustum, struct Vector3f * Points,
 uinteger FrustumCheckBoundingBox(struct FrustumType * Frustum, struct BoundingBox * Box, uinteger ClipFlags);
 
 ////////////////////////////////////////////////////////////
+/// Normalize frustum planes and update sing bits
+////////////////////////////////////////////////////////////
+void FrustumUpdatePlanes(struct FrustumType * Frustum);
+
+////////////////////////////////////////////////////////////
 /// Update frustum using a view projection matrix
 ////////////////////////////////////////////////////////////
 void FrustumUpdate(struct FrustumType * Frustum, struct Matrix4f * ViewProj);

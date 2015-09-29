@@ -27,6 +27,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Math/Geometry/Vector.h>
+#include <Math/Geometry/Matrix.h>
 
 struct Vector3f Vector3fInstance = { 0.0f, 0.0f, 0.0f };
 
@@ -549,4 +550,18 @@ void Vector3fRotateSpherical(struct Vector3f * Vector, float ThetaOffset, float 
 	Vector->x = (float)(Length * sin(Phi) * cos(Theta));
 	Vector->y = (float)(Length * sin(Phi) * sin(Theta));
 	Vector->z = (float)(Length * cos(Phi));
+}
+
+void Vector3fRotateAxis(struct Vector3f * Axis, struct Vector3f * Target, float Radians)
+{
+	struct Matrix3f Matrix;
+	struct Vector3f OriginTarget;
+
+	Vector3fCopy(&OriginTarget, Target);
+
+	Matrix3fRotationVector(&Matrix, Axis, Radians);
+
+	Target->x = OriginTarget.x * Matrix.m[0][0] + OriginTarget.y * Matrix.m[1][0] + OriginTarget.z * Matrix.m[2][0];
+	Target->y = OriginTarget.x * Matrix.m[0][1] + OriginTarget.y * Matrix.m[1][1] + OriginTarget.z * Matrix.m[2][1];
+	Target->z = OriginTarget.x * Matrix.m[0][2] + OriginTarget.y * Matrix.m[1][2] + OriginTarget.z * Matrix.m[2][2];
 }
