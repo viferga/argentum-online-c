@@ -27,6 +27,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <World/Terrain.h>
+#include <World/TerrainTexture.h>
 #include <World/Camera.h>
 #include <Math/General.h>
 #include <Graphics/Device.h>
@@ -37,6 +38,8 @@
 #define TERRAIN_RENDER_QUADTREE_FACTOR			4
 #define TERRAIN_RENDER_INVALID_VERTEX_INDEX		UINT16_SUFFIX(0xFFFF)
 #define TERRAIN_RENDER_VERTEX_STRIDE			8
+
+#define TERRAIN_RENDER_DEBUG_INDICES			0
 
 ////////////////////////////////////////////////////////////
 // Type definitions
@@ -121,7 +124,12 @@ uinteger TerrainRenderPatchTriangleSize(struct TerrainComponentBaseData * BaseDa
 ////////////////////////////////////////////////////////////
 /// Return a pointer to the patch
 ////////////////////////////////////////////////////////////
-struct TerrainPatchRenderData * TerrainRenderPatch(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData, uinteger X, uinteger Y);
+struct TerrainPatchRenderData * TerrainRenderPatchImpl(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData, uinteger X, uinteger Y);
+
+////////////////////////////////////////////////////////////
+/// Retreive a patch
+////////////////////////////////////////////////////////////
+struct TerrainPatchRenderData * TerrainRenderPatch(struct EntityType * Entity, uinteger X, uinteger Y);
 
 ////////////////////////////////////////////////////////////
 /// Create the patch error arrays
@@ -210,7 +218,8 @@ const struct ComponentRenderType * TerrainComponentRenderAttr()
 		TypeInit(Initialize, &TerrainRenderInitialize),
 		TypeInit(SetErrorMetric, &TerrainRenderSetErrorMetric),
 		TypeInit(SetMipLevel, &TerrainRenderSetMipLevel),
-		TypeInit(ForceMipLevel, &TerrainRenderForceMipLevel)
+		TypeInit(ForceMipLevel, &TerrainRenderForceMipLevel),
+		TypeInit(Patch, &TerrainRenderPatch)
 	};
 
 	static const struct ComponentRenderType TerrainComponentRenderAttr = {
@@ -247,7 +256,12 @@ struct EntityType * TerrainRenderCreate(struct EntityType * Entity)
 		struct TerrainComponentRenderData * RenderData = ComponentDataDerived(Render, struct TerrainComponentRenderData);
 
 		// Initialize by default the terrain render component
+#if (TERRAIN_RENDER_DEBUG_INDICES == 1)
 		RenderData->DrawMode = TERRAIN_RENDER_DRAW_WIREFRAME;
+#else
+		//RenderData->DrawMode = TERRAIN_RENDER_DRAW_TEXTURE_SPLAT;
+		RenderData->DrawMode = TERRAIN_RENDER_DRAW_TEXTURE_SPLAT_CVA;
+#endif
 		RenderData->TextureCombine = false;
 		RenderData->CameraEntityId = ENTITY_INDEX_INVALID;
 		RenderData->SourceHeight = 0;
@@ -463,6 +477,31 @@ struct EntityType * TerrainRenderInitialize(struct EntityType * Entity,
 				glEnableClientState(GL_VERTEX_ARRAY_RANGE_NV);
 			}
 
+			// Create color map textures
+			if (TerrainTextureColorMapCreate(Entity, 1.0f))
+			{
+				// Create texture splatting
+				if (TerrainTextureSplatCreate(Entity, 1.0f))
+				{
+					float FogColor[4] = { 0.5f, 0.5f, 0.5f, 1.0f };
+
+					struct EntityType * Camera = EntityGet(ENTITY_TYPE_CAMERA, RenderData->CameraEntityId);
+
+					// Obtain camera base component data reference
+					struct ComponentType * CameraBase = EntityComponentBase(Camera);
+					struct CameraComponentBaseData * CameraBaseData = ComponentDataDerived(CameraBase, struct CameraComponentBaseData);
+
+					// Enable fog
+					glEnable(GL_FOG);
+					glFogi(GL_FOG_MODE, GL_LINEAR);
+					glFogfv(GL_FOG_COLOR, FogColor);
+					glHint(GL_FOG_HINT, GL_DONT_CARE);
+					glFogf(GL_FOG_START, 0.6f * CameraBaseData->Far);
+					glFogf(GL_FOG_END, 0.9f * CameraBaseData->Far);
+					glDisable(GL_FOG);
+				}
+			}
+
 			return Entity;
 		}
 	}
@@ -519,7 +558,7 @@ uinteger TerrainRenderPatchNeighbourLevel(struct TerrainComponentBaseData * Base
 
 		if (X < Size && Y < Size)
 		{
-			return (TerrainRenderPatch(BaseData, RenderData, X, Y)->Level & UINTEGER_SUFFIX(0xFF)) << (Index * 8);
+			return (TerrainRenderPatchImpl(BaseData, RenderData, X, Y)->Level & UINTEGER_SUFFIX(0xFF)) << (Index * 8);
 		}
 	}
 
@@ -535,7 +574,7 @@ void TerrainRenderPatchDraw(struct TerrainComponentBaseData * BaseData, struct T
 
 	uinteger X = Left / BaseData->PatchSize;
 	uinteger Y = Top / BaseData->PatchSize;
-	struct TerrainPatchRenderData * Patch = TerrainRenderPatch(BaseData, RenderData, X, Y);
+	struct TerrainPatchRenderData * Patch = TerrainRenderPatchImpl(BaseData, RenderData, X, Y);
 	uinteger NeighbourLevel = 0, IndexCount = 0;
 	float * VertexArray;
 	uint16 * IndexArray;
@@ -566,7 +605,7 @@ void TerrainRenderPatchDraw(struct TerrainComponentBaseData * BaseData, struct T
 	VertexArray = TerrainRenderPatchVertex(BaseData, RenderData, ParentIndex, Left, Right, Top, Bottom);
 	IndexArray = TerrainRenderPatchIndex(BaseData, RenderData, NodeIndex, Patch->Level, NeighbourLevel);
 
-	// Retreive triangle count (in the first element)
+	// Retrieve triangle count (in the first element)
 	IndexCount = IndexArray[0] * 3;
 
 	// Advance index array pointer (to the index array)
@@ -926,11 +965,18 @@ void TerrainRenderDraw(struct EntityType * Entity)
 		TerrainRenderClip(Entity, &CameraCollisionData->Frustum);
 
 		// Calculate mip level
+#if (TERRAIN_RENDER_DEBUG_INDICES == 1)
 		TerrainRenderSetMipLevel(Entity);
+#else
+		TerrainRenderForceMipLevel(Entity, 0); // todo: remove this
+#endif
 
 		// Initialize cache frame
 		CacheReset(&RenderData->PatchVertexCache);
 		CacheReset(&RenderData->PatchIndexCache);
+
+		// Enable fog
+		glEnable(GL_FOG);
 
 		if (RenderData->DrawMode == TERRAIN_RENDER_DRAW_WIREFRAME)
 		{
@@ -1007,7 +1053,11 @@ void TerrainRenderDraw(struct EntityType * Entity)
 		glEnable(GL_TEXTURE_2D);
 		glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
 		glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+
+		// Disable fog
+		glDisable(GL_FOG);
 	}
+
 }
 
 ////////////////////////////////////////////////////////////
@@ -1072,11 +1122,32 @@ uinteger TerrainRenderPatchTriangleSize(struct TerrainComponentBaseData * BaseDa
 ////////////////////////////////////////////////////////////
 /// Return a pointer to the patch
 ////////////////////////////////////////////////////////////
-struct TerrainPatchRenderData * TerrainRenderPatch(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData, uinteger X, uinteger Y)
+struct TerrainPatchRenderData * TerrainRenderPatchImpl(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData, uinteger X, uinteger Y)
 {
 	if (BaseData && RenderData)
 	{
 		return &RenderData->Patches[X + Y * BaseData->PatchTile * BaseData->HeightMapTile];
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Retreive a patch
+////////////////////////////////////////////////////////////
+struct TerrainPatchRenderData * TerrainRenderPatch(struct EntityType * Entity, uinteger X, uinteger Y)
+{
+	if (Entity)
+	{
+		// Get base component and obtain data reference
+		struct ComponentType * Base = EntityComponentBase(Entity);
+		struct TerrainComponentBaseData * BaseData = ComponentDataDerived(Base, struct TerrainComponentBaseData);
+
+		// Get render component and obtain data reference
+		struct ComponentType * Render = EntityComponentRender(Entity);
+		struct TerrainComponentRenderData * RenderData = ComponentDataDerived(Render, struct TerrainComponentRenderData);
+
+		return TerrainRenderPatchImpl(BaseData, RenderData, X, Y);
 	}
 
 	return NULL;
@@ -1572,13 +1643,13 @@ uint16 TerrainRenderPatchIndexFansRight(uint16 * PatchIndex, uinteger PatchSize,
 			TriangleIndex[IndexCount++] = PatchIndex[PatchSize + i*(PatchSize + 1)];
 			TriangleIndex[IndexCount++] = PatchIndex[PatchSize - MinStep + j1 * (PatchSize + 1)];
 			TriangleIndex[IndexCount++] = PatchIndex[PatchSize - MinStep + j0 * (PatchSize + 1)];
-			
+
 			j0 = j1;
 			j1 += MinStep;
-		
+
 			++TriangleCount;
 		}
-		
+
 		TriangleIndex[IndexCount++] = PatchIndex[PatchSize + i * (PatchSize + 1)];
 		i += MaxStep;
 		TriangleIndex[IndexCount++] = PatchIndex[PatchSize + i * (PatchSize + 1)];
@@ -1933,7 +2004,7 @@ void TerrainRenderSetMipLevelRecursive(struct TerrainComponentBaseData * BaseDat
 			else
 			{
 				// Leaf case, set the patch mip level
-				struct TerrainPatchRenderData * Patch = TerrainRenderPatch(BaseData, RenderData, Left / BaseData->PatchSize, Top / BaseData->PatchSize);
+				struct TerrainPatchRenderData * Patch = TerrainRenderPatchImpl(BaseData, RenderData, Left / BaseData->PatchSize, Top / BaseData->PatchSize);
 
 				float * ErrorArray = TerrainRenderPatchError(RenderData, ParentIndex);
 
@@ -2054,7 +2125,7 @@ void TerrainRenderForceMipLevel(struct EntityType * Entity, uinteger Level)
 		{
 			for (i = 0; i < PatchCount; ++i)
 			{
-				struct TerrainPatchRenderData * Patch = TerrainRenderPatch(BaseData, RenderData, i, j);
+				struct TerrainPatchRenderData * Patch = TerrainRenderPatchImpl(BaseData, RenderData, i, j);
 
 				// Set the level
 				Patch->Level = Level;

@@ -81,9 +81,13 @@ void MainMenuInitialize()
 ////////////////////////////////////////////////////////////
 void MainMenuOpen()
 {
+#if 0
 	ChatOpen();
+#endif
 	MainBarsOpen();
+#if 0
 	ShortcutsOpen();
+#endif
 	// InventoryOpen();
 
 	GuiLostFocusAll();

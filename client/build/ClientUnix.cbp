@@ -775,6 +775,10 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/World/TerrainSound.h" />
+		<Unit filename="../../common/src/World/TerrainTexture.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/TerrainTexture.h" />
 		<Unit filename="../../common/src/World/TerrainTransform.c">
 			<Option compilerVar="CC" />
 		</Unit>

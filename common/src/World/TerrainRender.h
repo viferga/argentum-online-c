@@ -108,6 +108,9 @@ struct TerrainComponentRenderType
 
 	//< Force all patches to a given geo-mip level
 	void (*ForceMipLevel)(struct EntityType * Entity, uinteger Level);
+
+	//< Retreive a patch
+	struct TerrainPatchRenderData * (*Patch)(struct EntityType * Entity, uinteger X, uinteger Y);
 };
 
 ////////////////////////////////////////////////////////////

@@ -40,12 +40,36 @@
 //		 the problem appears making the entity number 256 as null
 
 #define SCENE_DEFAULT_ENTITIES_SIZE		0x02FF
-#define SCENE_DEFAULT_SIZE				1024.0f
+#define SCENE_DEFAULT_SIZE				512.0f
 #define SCENE_DEFAULT_SIZE_HALF			SCENE_DEFAULT_SIZE / 2.0f
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
+
+
+
+struct Vector3f * SceneMinBound()
+{
+    static struct Vector3f MinBound = { -SCENE_DEFAULT_SIZE_HALF, -SCENE_DEFAULT_SIZE_HALF, -SCENE_DEFAULT_SIZE_HALF };
+
+    return &MinBound;
+}
+
+struct Vector3f * SceneMaxBound()
+{
+    static struct Vector3f MaxBound = { SCENE_DEFAULT_SIZE_HALF, SCENE_DEFAULT_SIZE_HALF, SCENE_DEFAULT_SIZE_HALF };
+
+    return &MaxBound;
+}
+
+struct Vector3f * SceneScale()
+{
+    static struct Vector3f Scale = { 5.0f, 5.0f, 1.0f };
+    // static struct Vector3f Scale = { 50.0f, 50.0f, 10.0f };
+
+    return &Scale;
+}
 
 ////////////////////////////////////////////////////////////
 /// Create an entity and insert it into the scene
@@ -142,7 +166,6 @@ void SceneTerrainCreate(struct SceneType * Scene)
 			uinteger HeightMapSize = 512;
 			uinteger HeightMapTile = 2;
 			uinteger PatchSize = 16;
-			struct Vector3f Scale = { 50.0f, 50.0f, 10.0f };
 
 			// Default render properties
 			uinteger TextureSize = 512;
@@ -154,8 +177,8 @@ void SceneTerrainCreate(struct SceneType * Scene)
 			struct EntityType * Entity = EntityGet(ENTITY_TYPE_TERRAIN, EntityId);
 
 			// Obtain transform component data reference
-			// struct ComponentType * Transform = EntityComponentTransform(Entity);
-			// struct ComponentTransformType * TransformType = ComponentTypeTransform(Transform);
+			struct ComponentType * Transform = EntityComponentTransform(Entity);
+			struct ComponentTransformType * TransformType = ComponentTypeTransform(Transform);
 
 			// Obtain base component data reference
 			struct ComponentType * Base = EntityComponentBase(Entity);
@@ -166,10 +189,12 @@ void SceneTerrainCreate(struct SceneType * Scene)
 			struct TerrainComponentRenderType * RenderType = ComponentTypeRenderDerived(Render, struct TerrainComponentRenderType);
 
 			// Initialize terrain transform
-			// TransformType->Scale(Entity, &Scale);
+			TransformType->Scale(Entity, SceneScale());
+
+			TransformType->Move(Entity, SceneMinBound());
 
 			// Initialize terrain base
-			BaseType->Initialize(Entity, Index, HeightMapSize, HeightMapTile, PatchSize, &Scale);
+			BaseType->Initialize(Entity, Index, HeightMapSize, HeightMapTile, PatchSize, SceneScale());
 
 			// Initialize terrain render camera target
 			RenderType->SetCameraTarget(Entity, Scene->CameraId);
@@ -206,15 +231,35 @@ bool SceneCreateDefault(struct SceneType * Scene)
 		SceneCameraCreate(Scene);
 
 		// Copy entities to the scene
-		for (i = 1; i < SCENE_DEFAULT_ENTITIES_SIZE; ++i)
+		for (i = 0; i < SCENE_DEFAULT_ENTITIES_SIZE; ++i)
 		{
-			if (SceneEntityCreate(Scene, ENTITY_TYPE_POINT, true) == ENTITY_INDEX_INVALID)
+			EntityIdType EntityId = SceneEntityCreate(Scene, ENTITY_TYPE_POINT, true);
+
+            if (EntityId != ENTITY_INDEX_INVALID)
 			{
-				// Error
+			    struct EntityType * Entity = EntityGet(ENTITY_TYPE_POINT, EntityId);
 
-				// Clear
+                // Obtain base component data reference
+                struct ComponentType * Transform = EntityComponentTransform(Entity);
+                struct ComponentTransformType * TransformType = ComponentTypeTransform(Transform);
 
-				return false;
+                // Randomize position
+                #define FloatRandom(Range, Half)	((((float)rand() / (float)(RAND_MAX)) * Range) - Half)
+
+                struct Vector3f Position =
+                {
+                    FloatRandom(SCENE_DEFAULT_SIZE, SCENE_DEFAULT_SIZE_HALF),
+                    FloatRandom(SCENE_DEFAULT_SIZE, SCENE_DEFAULT_SIZE_HALF),
+                    FloatRandom(SCENE_DEFAULT_SIZE, SCENE_DEFAULT_SIZE_HALF)
+                };
+
+                #undef FloatRandom
+
+                // Set position
+                TransformType->Move(Entity, &Position);
+
+                // Scale
+                TransformType->Scale(Entity, SceneScale());
 			}
 		}
 
@@ -240,15 +285,17 @@ bool SceneLoad(struct SceneType * Scene, uinteger Index)
 		// Copy index
 		Scene->Index = Index;
 
-		// Initialize octree
+		// Create octree
 		Scene->Octree = OctreeCreate();
 
 		// Initialize octree bounds
-		Vector3fSet(&OctreeMinBound, -SCENE_DEFAULT_SIZE_HALF, -SCENE_DEFAULT_SIZE_HALF, -SCENE_DEFAULT_SIZE_HALF);
-		Vector3fSet(&OctreeMaxBound, SCENE_DEFAULT_SIZE_HALF, SCENE_DEFAULT_SIZE_HALF, SCENE_DEFAULT_SIZE_HALF);
+		Vector3fMultiplyVectorEx(&OctreeMinBound, SceneMinBound(), SceneScale());
+
+		Vector3fMultiplyVectorEx(&OctreeMaxBound, SceneMaxBound(), SceneScale());
 
 		BoundingBoxSet(&OctreeBounds, &OctreeMinBound, &OctreeMaxBound);
 
+        // Initialize octree
 		if (OctreeInitialize(Scene->Octree, NULL, &OctreeBounds, 0, OCTREE_NODE_TYPE_ROOT))
 		{
 			// Initialize entity manager
