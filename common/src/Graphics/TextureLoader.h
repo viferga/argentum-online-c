@@ -82,6 +82,6 @@ bool TextureLoadFromFileEx(char * Filename, struct Texture * TextureData, struct
 /// \return true if loading was successful
 ///
 ////////////////////////////////////////////////////////////
-bool TextureLoadFromMemory(uint8 * Data, int32 SizeInBytes, struct Texture * TextureData);
+bool TextureLoadFromMemory(uint8 * Data, uinteger SizeInBytes, struct Texture * TextureData);
 
 #endif // GRAPHICS_TEXTURE_LOADER_H

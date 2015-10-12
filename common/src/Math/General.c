@@ -173,9 +173,9 @@ float MathCos(float Radians)
 ////////////////////////////////////////////////////////////
 /// Calculate the next power of two
 ////////////////////////////////////////////////////////////
-uint32 MathPowerOfTwo(uint32 Value)
+uinteger MathPowerOfTwo(uinteger Value)
 {
-	register uint32 Result;
+	register uinteger Result;
 
 	for (Result = Value & (~Value + 1); Result < Value; Result <<= 1);
 

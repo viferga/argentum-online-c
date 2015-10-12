@@ -220,6 +220,8 @@
 
 #define STBI_VERSION 1
 
+#define STBI_CUSTOM_TGA 1
+
 enum
 {
    STBI_default = 0, // only used for req_comp
@@ -505,6 +507,7 @@ static int      stbi_bmp_test(stbi *s);
 static stbi_uc *stbi_bmp_load(stbi *s, int *x, int *y, int *comp, int req_comp);
 static int      stbi_tga_test(stbi *s);
 static stbi_uc *stbi_tga_load(stbi *s, int *x, int *y, int *comp, int req_comp);
+static stbi_uc *stbi_tga_load_custom(stbi *s, int *x, int *y, int *comp, int req_comp);
 static int      stbi_tga_info(stbi *s, int *x, int *y, int *comp);
 static int      stbi_psd_test(stbi *s);
 static stbi_uc *stbi_psd_load(stbi *s, int *x, int *y, int *comp, int req_comp);
@@ -573,8 +576,14 @@ static unsigned char *stbi_load_main(stbi *s, int *x, int *y, int *comp, int req
    #endif
 
    // test tga last because it's a crappy test!
+#ifdef STBI_CUSTOM_TGA
+   if (stbi_tga_test(s))
+	   return stbi_tga_load_custom(s, x, y, comp, req_comp);
+#else
    if (stbi_tga_test(s))
       return stbi_tga_load(s,x,y,comp,req_comp);
+#endif
+
    return epuc("unknown image type", "Image not of any known type, or corrupt");
 }
 
@@ -3474,7 +3483,99 @@ static stbi_uc *tga_load(stbi *s, int *x, int *y, int *comp, int req_comp)
 
 static stbi_uc *stbi_tga_load(stbi *s, int *x, int *y, int *comp, int req_comp)
 {
-   return tga_load(s,x,y,comp,req_comp);
+	return tga_load(s, x, y, comp, req_comp);
+}
+
+static stbi_uc * tga_getData(stbi *s, int x, int y, int comp, int req_comp)
+{
+	stbi_uc *d, temp;
+	int bpp = comp;
+	int size = y * x;
+	int i, bread = 0;
+
+	/* Alocate space for image bytes */
+	d = (unsigned char *)malloc(size * bpp);
+	if (!d)
+		return d;
+
+	/* Read image bytes */
+	/*
+	for (i = y - 1; i >= 0; i--)
+		bread += fread(&d[i * x * bpp], sizeof(unsigned char), x * bpp, f);
+	*/
+	for (i = y - 1; i >= 0; i--)
+		bread += getn(s, &d[i * x * bpp], x * bpp);
+	
+
+	/* All bytes properly read ? */
+	/*
+	if (bread != size * bpp) {
+		free(d);
+		return NULL;
+	}*/
+
+	if (bpp > 1) {
+		/* Swap the R & B bytes */
+		for (i = 0; i < size; i++) {
+			temp = d[i * bpp + 0];
+			d[i * bpp + 0] = d[i * bpp + 2];
+			d[i * bpp + 2] = temp;
+		}
+	}
+
+	return d;
+}
+
+static stbi_uc *tga_load_custom(stbi *s, int *x, int *y, int *comp, int req_comp)
+{
+	stbi_uc type[4];
+	stbi_uc info[7];
+
+	/* Read in type and info blocks */
+	/*
+	fread(type, sizeof(unsigned char), 3, f);
+	fseek(f, 12, SEEK_SET);
+	fread(info, sizeof(unsigned char), 6, f);
+	*/
+
+	type[0] = get8u(s);
+	type[1] = get8u(s);
+	type[2] = get8u(s);
+
+	skip(s, 9);
+
+	info[0] = get8u(s);
+	info[1] = get8u(s);
+	info[2] = get8u(s);
+	info[3] = get8u(s);
+	info[4] = get8u(s);
+	info[5] = get8u(s);
+
+	/* Skip to image data */
+	//fseek(f, type[0], SEEK_CUR);
+
+	skip(s, type[0]);
+
+	/* Wrong file type ? */
+	if (type[1] == 0 && (type[2] == 2 || type[2] == 3))
+	{
+		*x = (unsigned int)info[0] + (unsigned int)info[1] * 256;
+		*y = (unsigned int)info[2] + (unsigned int)info[3] * 256;
+		*comp = (unsigned int)info[4] / 8;
+
+		/* Make sure we are loading a supported type */
+		if (*comp == 1 || *comp == 3 || *comp == 4)
+		{
+			return tga_getData(s, *x, *y, *comp, req_comp);
+		}
+	}
+
+	return NULL;
+}
+
+static stbi_uc *stbi_tga_load_custom(stbi *s, int *x, int *y, int *comp, int req_comp)
+{
+	return tga_load_custom(s, x, y, comp, req_comp);
 }
 
 

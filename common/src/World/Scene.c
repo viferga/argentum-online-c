@@ -65,8 +65,8 @@ struct Vector3f * SceneMaxBound()
 
 struct Vector3f * SceneScale()
 {
-    static struct Vector3f Scale = { 5.0f, 5.0f, 1.0f };
-    // static struct Vector3f Scale = { 50.0f, 50.0f, 10.0f };
+    //static struct Vector3f Scale = { 5.0f, 5.0f, 1.0f };
+    static struct Vector3f Scale = { 50.0f, 50.0f, 10.0f };
 
     return &Scale;
 }
@@ -116,7 +116,7 @@ void SceneCameraCreate(struct SceneType * Scene)
 		if (EntityId != ENTITY_INDEX_INVALID)
 		{
 			struct Vector3f Target = { 0.0f, 0.0f, 0.0f }; // todo: change by target position
-			struct Vector3f Eye = { 0.0f, -8000.0f, 10000.0f }; // todo: change target Z by the height when target is updated
+			struct Vector3f Eye = { 0.0f, 2000.0f, 3000.0f }; // todo: change target Z by the height when target is updated
 			struct Vector3f Up = { 0.0f, 0.0f, 1.0f };
 
 			struct EntityType * Entity = EntityGet(ENTITY_TYPE_CAMERA, EntityId);

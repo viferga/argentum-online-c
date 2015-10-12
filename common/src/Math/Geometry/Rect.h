@@ -40,13 +40,13 @@ struct Rect
 	{
 		struct
 		{
-			int32 Left;   ///< Left coordinate of the rectangle
-			int32 Top;    ///< Top coordinate of the rectangle
-			int32 Right;  ///< Right coordinate of the rectangle
-			int32 Bottom; ///< Bottom coordinate of the rectangle
+			integer Left;   ///< Left coordinate of the rectangle
+			integer Top;    ///< Top coordinate of the rectangle
+			integer Right;  ///< Right coordinate of the rectangle
+			integer Bottom; ///< Bottom coordinate of the rectangle
 		};
 
-		int32 Side[4];
+		integer Side[4];
 	};
 };
 
@@ -58,7 +58,7 @@ struct Rect
 /// \param OffsetY : Vertical offset
 ///
 ////////////////////////////////////////////////////////////
-void RectMove(struct Rect * Rectangle, int32 OffsetX, int32 OffsetY);
+void RectMove(struct Rect * Rectangle, integer OffsetX, integer OffsetY);
 
 ////////////////////////////////////////////////////////////
 /// Check if a point is inside the rectangle's area
@@ -70,12 +70,12 @@ void RectMove(struct Rect * Rectangle, int32 OffsetX, int32 OffsetY);
 /// \return true if the point is inside
 ///
 ////////////////////////////////////////////////////////////
-bool RectContains(struct Rect * Rectangle, int32 X, int32 Y);
+bool RectContains(struct Rect * Rectangle, integer X, integer Y);
 
 ////////////////////////////////////////////////////////////
 /// Check if a point is inside the rectangle's area
 ////////////////////////////////////////////////////////////
-bool RectContainsEx(int32 Left, int32 Top, int32 Right, int32 Bottom, int32 X, int32 Y);
+bool RectContainsEx(integer Left, integer Top, integer Right, integer Bottom, integer X, integer Y);
 
 ////////////////////////////////////////////////////////////
 /// Check intersection between two rectangles

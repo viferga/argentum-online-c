@@ -47,14 +47,10 @@ bool TextureLoadFromFile(char * Filename, struct Texture * TextureData)
     if (PixelsPtr)
     {
         // Copy the loaded pixels to the pixel buffer
-		TextureData->Pixels = (struct Color4ub *)(MemoryAllocate(Width * Height * sizeof(struct Color4ub)));
-        MemoryCopy(TextureData->Pixels, PixelsPtr, Width * Height * sizeof(struct Color4ub));
-
+        TextureData->Pixels = PixelsPtr;
         TextureData->Width = Width;
         TextureData->Height = Height;
-
-        // Free the loaded pixels (they are now in our own pixel buffer)
-        MemoryDeallocate(PixelsPtr);
+        TextureData->Channels = Channels;
 
         return true;
     }
@@ -73,34 +69,36 @@ bool TextureLoadFromFileEx(char * Filename, struct Texture * TextureData, struct
 {
     // Load the image and get a pointer to the pixels in memory
     int32 Width, Height, Channels;
-    
 	uint8 * PixelsPtr = stbi_load(Filename, &Width, &Height, &Channels, TEXTURE_LOAD_RGBA);
 
     if (PixelsPtr)
     {
-		int32 x0, x1, y0, y1;
-		int32 SubWidth = SubTexture->Right - SubTexture->Left;
-		int32 SubHeight = SubTexture->Bottom - SubTexture->Top;
+		integer x, y;
+		uinteger SubWidth = (uinteger)abs(SubTexture->Right - SubTexture->Left);
+		uinteger SubHeight = (uinteger)abs(SubTexture->Bottom - SubTexture->Top);
 
         // Copy the loaded pixels to the pixel buffer
-		TextureData->Pixels = (struct Color4ub *)(MemoryAllocate(SubWidth * SubHeight * sizeof(struct Color4ub)));
-        
-		for (x0 = 0, x1 = (SubTexture->Left * 4); x0 < SubWidth && x1 < (Width * 4); x0++, x1+=4)
-		{
-			for (y0 = 0, y1 = (SubTexture->Top * 4); y0 < SubHeight && y1 < (Height * 4); y0++, y1+=4)
-			{
-				uint32 Position0 = x0 + y0 * SubWidth;
-				uint32 Position1 = x1 + y1 * Width;
+        uint8 * SubPixels = MemoryAllocate(SubWidth * SubHeight * Channels * sizeof(uint8));
 
-				TextureData->Pixels[Position0].r = PixelsPtr[Position1];
-				TextureData->Pixels[Position0].g = PixelsPtr[Position1 + 1];
-				TextureData->Pixels[Position0].b = PixelsPtr[Position1 + 2];
-				TextureData->Pixels[Position0].a = PixelsPtr[Position1 + 3];
-			}
-		}
+        for (x = SubTexture->Left; x < SubTexture->Right; ++x)
+        {
+            for (y = SubTexture->Top; y < SubTexture->Bottom; ++y)
+            {
+                uinteger PixelPos = (x + y * Width) * Channels;
+                uinteger SubPixelPos = ((x - SubTexture->Left) + (y - SubTexture->Top) * SubWidth) * Channels;
+                integer ChannelCount;
 
+                for (ChannelCount = 0; ChannelCount < Channels; ++ChannelCount)
+                {
+                    SubPixels[SubPixelPos + ChannelCount] = PixelsPtr[PixelPos + ChannelCount];
+                }
+            }
+        }
+
+        TextureData->Pixels = SubPixels;
         TextureData->Width = SubWidth;
         TextureData->Height = SubHeight;
+        TextureData->Channels = Channels;
 
         // Free the loaded pixels (they are now in our own pixel buffer)
         MemoryDeallocate(PixelsPtr);
@@ -118,7 +116,7 @@ bool TextureLoadFromFileEx(char * Filename, struct Texture * TextureData, struct
 ////////////////////////////////////////////////////////////
 /// Load pixels from an image file in memory
 ////////////////////////////////////////////////////////////
-bool TextureLoadFromMemory(uint8 * Data, int32 SizeInBytes, struct Texture * TextureData)
+bool TextureLoadFromMemory(uint8 * Data, uinteger SizeInBytes, struct Texture * TextureData)
 {
     // Load the image and get a pointer to the pixels in memory
     int32 Width, Height, Channels;
@@ -126,16 +124,11 @@ bool TextureLoadFromMemory(uint8 * Data, int32 SizeInBytes, struct Texture * Tex
 
     if (PixelsPtr)
     {
-
         // Copy the loaded pixels to the pixel buffer
-        TextureData->Pixels = (struct Color4ub *)(MemoryAllocate(Width * Height * sizeof(struct Color4ub)));
-        MemoryCopy(TextureData->Pixels, PixelsPtr, Width * Height * sizeof(struct Color4ub));
-
+        TextureData->Pixels = PixelsPtr;
         TextureData->Width = Width;
         TextureData->Height = Height;
-
-        // Free the loaded pixels (they are now in our own pixel buffer)
-        MemoryDeallocate(PixelsPtr);
+        TextureData->Channels = Channels;
 
         return true;
     }

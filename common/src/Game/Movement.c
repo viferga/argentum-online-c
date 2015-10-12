@@ -254,22 +254,22 @@ void CharacterMoveApply(uint32 State, struct Vector3f * Velocity,
 		// Apply speed
 		if (CharacterMovementCheck(State, MoveUp))
 		{
-			ForwardSpeed = MOVEMENT_FORWARD_SPEED;
+			ForwardSpeed = -MOVEMENT_FORWARD_SPEED;
 		}
 
 		if (CharacterMovementCheck(State, MoveRight))
 		{
-			HeadingSpeed = MOVEMENT_HEADING_SPEED;
+			HeadingSpeed = -MOVEMENT_HEADING_SPEED;
 		}
 
 		if (CharacterMovementCheck(State, MoveDown))
 		{
-			ForwardSpeed = -MOVEMENT_FORWARD_SPEED;
+			ForwardSpeed = MOVEMENT_FORWARD_SPEED;
 		}
 
 		if (CharacterMovementCheck(State, MoveLeft))
 		{
-			HeadingSpeed = -MOVEMENT_HEADING_SPEED;
+			HeadingSpeed = MOVEMENT_HEADING_SPEED;
 		}
 
 		// Apply rotation

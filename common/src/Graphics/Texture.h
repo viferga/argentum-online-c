@@ -36,7 +36,7 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define TEXTURE_SCREENSHOT_SIZE	0xFFFF	///< Max size of screenshots
+#define TEXTURE_SCREENSHOT_SIZE     UINTEGER_MAX_RANGE	///< Max size of screenshots
 
 enum
 {
@@ -55,19 +55,21 @@ enum
 ////////////////////////////////////////////////////////////
 struct Texture
 {
-	uint32			  Target;
-	uint32			  Id;				///< Internal texture ID
-    uint32			  Width;			///< Image width
-    uint32			  Height;			///< Image Height
-    uint32			  TextureWidth;		///< Actual texture width (can be greater than image width because of padding)
-    uint32			  TextureHeight;	///< Actual texture height (can be greater than image height because of padding)
-    struct Color4ub * Pixels;			///< Pixels of the image
+	uinteger 			  Target;           ///< Texture target
+	integer 			  Id;				///< Internal texture ID
+	integer 			  Format;			///< Internal texture format
+	uinteger              Channels;         ///< Number of color channels
+    uinteger			  Width;			///< Image width
+    uinteger			  Height;			///< Image Height
+    uinteger			  TextureWidth;		///< Actual texture width (can be greater than image width because of padding)
+    uinteger			  TextureHeight;	///< Actual texture height (can be greater than image height because of padding)
+    uint8 *               Pixels;			///< Pixels of the image
 };
 
 ////////////////////////////////////////////////////////////
 /// Update correct size from GL_ARB
 ////////////////////////////////////////////////////////////
-uint32 TextureValidSize(uint32 Size);
+uinteger TextureValidSize(uinteger Size);
 
 ////////////////////////////////////////////////////////////
 /// Create 2D texture with loaded data
@@ -77,12 +79,12 @@ bool TextureCreate(struct Texture * TextureData, bool Mipmap, bool ColorKey);
 ////////////////////////////////////////////////////////////
 /// Bind 2D texture with previous cache
 ////////////////////////////////////////////////////////////
-void TextureBind(struct Texture * TextureData, uint32 TextureUnit);
+void TextureBind(struct Texture * TextureData);
 
 ////////////////////////////////////////////////////////////
 /// Render a static 2D texture with triangle strip
 ////////////////////////////////////////////////////////////
-void TextureRenderEx(struct Texture * TextureData, int32 X, int32 Y, struct Rect * RectData, struct Color4ub * Color);
+void TextureRenderEx(struct Texture * TextureData, integer X, integer Y, struct Rect * RectData, struct Color4ub * Color);
 
 ////////////////////////////////////////////////////////////
 /// Delete the texture from memory and OpenGL
@@ -90,16 +92,16 @@ void TextureRenderEx(struct Texture * TextureData, int32 X, int32 Y, struct Rect
 void TextureDelete(struct Texture * TextureData);
 
 ////////////////////////////////////////////////////////////
-/// Save texture from pixels as a bmp
+/// Save texture from pixels as a file
 ///
 /// \return true if saving was successful
 ///
 ////////////////////////////////////////////////////////////
-bool TextureSave(char * Filename, int32 Width, int32 Height, int32 Channels, uint8 * Data, uint32 Format);
+bool TextureSave(char * Filename, integer Width, integer Height, integer Channels, uint8 * Data, uinteger Format);
 
 ////////////////////////////////////////////////////////////
 /// Take a screenshot
 ////////////////////////////////////////////////////////////
-void TextureScreenShot(int32 Width, int32 Height);
+void TextureScreenShot(uinteger Width, uinteger Height);
 
 #endif // GRAPHICS_TEXTURE_H

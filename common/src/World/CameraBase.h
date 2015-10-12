@@ -37,9 +37,9 @@
 #define CAMERA_BASE_NAME_LENGTH			UINTEGER_SUFFIX(0x20)
 #define CAMERA_BASE_SPRING_DEFAULT		16.0f
 #define CAMERA_BASE_SPRING_DISABLE		0.0f
-#define CAMERA_BASE_FOVX_DEFAULT		45.0f // 80.0f
-#define CAMERA_BASE_ZNEAR_DEFAULT		5.0f // 1.0f
-#define CAMERA_BASE_ZFAR_DEFAULT		2048.0f // 0.9f * 25600.0f 
+#define CAMERA_BASE_FOVX_DEFAULT		80.0f
+#define CAMERA_BASE_ZNEAR_DEFAULT		1.0f
+#define CAMERA_BASE_ZFAR_DEFAULT		4096.0f // 0.9f * 25600.0f
 
 ////////////////////////////////////////////////////////////
 // Member data

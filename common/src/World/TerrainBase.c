@@ -145,7 +145,7 @@ struct EntityType * TerrainBaseCreate(struct EntityType * Entity)
 		BaseData->HeightMapTile = 0;
 		BaseData->PatchSize = 0;
 		BaseData->PatchTile = 0;
-		
+
 		Vector3fCopy(&BaseData->Scale, &Vector3fIdentity);
 
 		return Entity;
@@ -192,7 +192,7 @@ bool TerrainBaseHeightMapLoad(struct TerrainComponentBaseData * BaseData, uinteg
 				bool Result = false;
 
 				uinteger BufferSize = sqr(Size);
-				
+
 				// Allocate intermediate buffer for loading the raw heightmap
 				uint8 * HeightMapBuffer = MemoryAllocate(sizeof(uint8) * BufferSize);
 
@@ -216,7 +216,7 @@ bool TerrainBaseHeightMapLoad(struct TerrainComponentBaseData * BaseData, uinteg
 						// The first shall be last
 						MemoryCopy(&BaseData->HeightMap[Size * (Size + 1)], BaseData->HeightMap, Size + 1);
 
-						// Correclty loaded
+						// Correctly loaded
 						Result = true;
 					}
 

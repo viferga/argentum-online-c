@@ -256,6 +256,7 @@
     <ClCompile Include="..\..\common\src\World\SceneRender.c" />
     <ClCompile Include="..\..\common\src\World\TerrainBase.c" />
     <ClCompile Include="..\..\common\src\World\TerrainSound.c" />
+    <ClCompile Include="..\..\common\src\World\TerrainTexture.c" />
     <ClCompile Include="..\..\common\src\World\TerrainTransform.c" />
     <ClCompile Include="..\src\Game\MainBars.c" />
     <ClCompile Include="..\src\Game\Shortcuts.c" />
@@ -475,6 +476,7 @@
     <ClInclude Include="..\..\common\src\World\SceneRender.h" />
     <ClInclude Include="..\..\common\src\World\TerrainBase.h" />
     <ClInclude Include="..\..\common\src\World\TerrainSound.h" />
+    <ClInclude Include="..\..\common\src\World\TerrainTexture.h" />
     <ClInclude Include="..\..\common\src\World\TerrainTransform.h" />
     <ClInclude Include="..\src\Config.h" />
     <ClInclude Include="..\..\common\src\Debug.h" />

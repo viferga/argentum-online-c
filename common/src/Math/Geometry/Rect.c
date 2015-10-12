@@ -31,7 +31,7 @@
 ////////////////////////////////////////////////////////////
 /// Move the whole rectangle by the given offset
 ////////////////////////////////////////////////////////////
-void RectMove(struct Rect * Rectangle, int32 OffsetX, int32 OffsetY)
+void RectMove(struct Rect * Rectangle, integer OffsetX, integer OffsetY)
 {
     Rectangle->Left   += OffsetX;
     Rectangle->Right  += OffsetX;
@@ -42,7 +42,7 @@ void RectMove(struct Rect * Rectangle, int32 OffsetX, int32 OffsetY)
 ////////////////////////////////////////////////////////////
 /// Check if a point is inside the rectangle's area
 ////////////////////////////////////////////////////////////
-bool RectContains(struct Rect * Rectangle, int32 X, int32 Y)
+bool RectContains(struct Rect * Rectangle, integer X, integer Y)
 {
     return (X >= Rectangle->Left) && (X <= Rectangle->Right) && (Y >= Rectangle->Top) && (Y <= Rectangle->Bottom);
 }
@@ -50,7 +50,7 @@ bool RectContains(struct Rect * Rectangle, int32 X, int32 Y)
 ////////////////////////////////////////////////////////////
 /// Check if a point is inside the rectangle's area (Ex)
 ////////////////////////////////////////////////////////////
-bool RectContainsEx(int32 Left, int32 Top, int32 Right, int32 Bottom, int32 X, int32 Y)
+bool RectContainsEx(integer Left, integer Top, integer Right, integer Bottom, integer X, integer Y)
 {
 	if ( (X >= Left) && (X <= Right) && (Y >= Top) && (Y <= Bottom) )
 		return true;

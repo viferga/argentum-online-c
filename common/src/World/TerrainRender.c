@@ -38,8 +38,7 @@
 #define TERRAIN_RENDER_QUADTREE_FACTOR			4
 #define TERRAIN_RENDER_INVALID_VERTEX_INDEX		UINT16_SUFFIX(0xFFFF)
 #define TERRAIN_RENDER_VERTEX_STRIDE			8
-
-#define TERRAIN_RENDER_DEBUG_INDICES			0
+#define TERRAIN_RENDER_FOG                      1
 
 ////////////////////////////////////////////////////////////
 // Type definitions
@@ -256,12 +255,10 @@ struct EntityType * TerrainRenderCreate(struct EntityType * Entity)
 		struct TerrainComponentRenderData * RenderData = ComponentDataDerived(Render, struct TerrainComponentRenderData);
 
 		// Initialize by default the terrain render component
-#if (TERRAIN_RENDER_DEBUG_INDICES == 1)
-		RenderData->DrawMode = TERRAIN_RENDER_DRAW_WIREFRAME;
-#else
+		//RenderData->DrawMode = TERRAIN_RENDER_DRAW_WIREFRAME;
+		//RenderData->DrawMode = TERRAIN_RENDER_DRAW_TEXTURE;
 		//RenderData->DrawMode = TERRAIN_RENDER_DRAW_TEXTURE_SPLAT;
 		RenderData->DrawMode = TERRAIN_RENDER_DRAW_TEXTURE_SPLAT_CVA;
-#endif
 		RenderData->TextureCombine = false;
 		RenderData->CameraEntityId = ENTITY_INDEX_INVALID;
 		RenderData->SourceHeight = 0;
@@ -441,6 +438,7 @@ struct EntityType * TerrainRenderInitialize(struct EntityType * Entity,
 			glEnable(GL_DEPTH_TEST);
 			glDepthFunc(GL_LEQUAL);
 			glEnable(GL_CULL_FACE);
+			glCullFace(GL_BACK);
 			glEnableClientState(GL_VERTEX_ARRAY);
 
 			if (DeviceGet()->Info.Limits.Units > 1)
@@ -492,13 +490,15 @@ struct EntityType * TerrainRenderInitialize(struct EntityType * Entity,
 					struct CameraComponentBaseData * CameraBaseData = ComponentDataDerived(CameraBase, struct CameraComponentBaseData);
 
 					// Enable fog
-					glEnable(GL_FOG);
-					glFogi(GL_FOG_MODE, GL_LINEAR);
-					glFogfv(GL_FOG_COLOR, FogColor);
-					glHint(GL_FOG_HINT, GL_DONT_CARE);
-					glFogf(GL_FOG_START, 0.6f * CameraBaseData->Far);
-					glFogf(GL_FOG_END, 0.9f * CameraBaseData->Far);
-					glDisable(GL_FOG);
+                    #if (TERRAIN_RENDER_FOG == 1)
+                        glEnable(GL_FOG);
+                        glFogi(GL_FOG_MODE, GL_LINEAR);
+                        glFogfv(GL_FOG_COLOR, FogColor);
+                        glHint(GL_FOG_HINT, GL_DONT_CARE);
+                        glFogf(GL_FOG_START, 0.6f * CameraBaseData->Far);
+                        glFogf(GL_FOG_END, 0.9f * CameraBaseData->Far);
+                        glDisable(GL_FOG);
+					#endif
 				}
 			}
 
@@ -965,18 +965,16 @@ void TerrainRenderDraw(struct EntityType * Entity)
 		TerrainRenderClip(Entity, &CameraCollisionData->Frustum);
 
 		// Calculate mip level
-#if (TERRAIN_RENDER_DEBUG_INDICES == 1)
 		TerrainRenderSetMipLevel(Entity);
-#else
-		TerrainRenderForceMipLevel(Entity, 0); // todo: remove this
-#endif
 
 		// Initialize cache frame
 		CacheReset(&RenderData->PatchVertexCache);
 		CacheReset(&RenderData->PatchIndexCache);
 
-		// Enable fog
-		glEnable(GL_FOG);
+        // Enable fog
+        #if (TERRAIN_RENDER_FOG == 1)
+            glEnable(GL_FOG);
+		#endif
 
 		if (RenderData->DrawMode == TERRAIN_RENDER_DRAW_WIREFRAME)
 		{
@@ -1055,7 +1053,9 @@ void TerrainRenderDraw(struct EntityType * Entity)
 		glEnableClientState(GL_TEXTURE_COORD_ARRAY);
 
 		// Disable fog
-		glDisable(GL_FOG);
+		#if (TERRAIN_RENDER_FOG == 1)
+            glDisable(GL_FOG);
+		#endif
 	}
 
 }

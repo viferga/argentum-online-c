@@ -105,7 +105,7 @@ void TextureRenderGrhColorRepeat(int32 GrhID, int32 Left, int32 Top, int32 Right
 		int32 Height = Bottom - Top;
 
 		// Bind texture
-		TextureBind(Tex, GL_TEXTURE_2D);
+		TextureBind(Tex);
 
 		// Calculate coordinates
 		CoordX = Width / (float)Tex->TextureWidth;
@@ -161,7 +161,7 @@ void TextureRenderGrhRound(int32 GrhID, int32 CX, int32 CY, int32 Radio, uintege
 
 		glColor4ub(Color->r, Color->g, Color->b, Color->a);
 
-		TextureBind(Tex, GL_TEXTURE_2D);
+		TextureBind(Tex);
 
 		glEnable(GL_TEXTURE_2D);
 
@@ -169,7 +169,7 @@ void TextureRenderGrhRound(int32 GrhID, int32 CX, int32 CY, int32 Radio, uintege
 
 		glTexCoord2f(0.5f, 0.5f);
 
-		// Center vertex 
+		// Center vertex
 		glVertex2i(CX, CY);
 
 		// Get the current angle  i / Smoothness
@@ -179,13 +179,13 @@ void TextureRenderGrhRound(int32 GrhID, int32 CX, int32 CY, int32 Radio, uintege
 
 		for (i = 0; i <= Smoothness; i++)
 		{
-			// Get the current angle 
+			// Get the current angle
 			Theta = StartRad + (AlphaRad * i / Smoothness);
 
-			// Calculate the x component 
+			// Calculate the x component
 			x = (float)(Radio * cos(Theta));
 
-			// Calculate the y component 
+			// Calculate the y component
 			y = (float)(-Radio * sin(Theta));
 
 			glTexCoord2f(0.5f + ((GLfloat)(cos(Theta)) / 2.0f), 0.5f + ((GLfloat)(-sin(Theta)) / 2.0f));
