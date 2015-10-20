@@ -116,7 +116,7 @@ void SceneCameraCreate(struct SceneType * Scene)
 		if (EntityId != ENTITY_INDEX_INVALID)
 		{
 			struct Vector3f Target = { 0.0f, 0.0f, 0.0f }; // todo: change by target position
-			struct Vector3f Eye = { 0.0f, 2000.0f, 3000.0f }; // todo: change target Z by the height when target is updated
+			struct Vector3f Eye = { 0.0f, 3000.0f, 4000.0f }; // todo: change target Z by the height when target is updated
 			struct Vector3f Up = { 0.0f, 0.0f, 1.0f };
 
 			struct EntityType * Entity = EntityGet(ENTITY_TYPE_CAMERA, EntityId);
@@ -131,7 +131,7 @@ void SceneCameraCreate(struct SceneType * Scene)
 
 			// Initialize camera
 			BaseType->Initialize(Entity, "Scene Main Camera");
-			// BaseType->InitializeSpring(Entity, "Scene Main Camera", CAMERA_BASE_SPRING_DEFAULT);
+			//BaseType->InitializeSpring(Entity, "Scene Main Camera", CAMERA_BASE_SPRING_DEFAULT);
 
 			// Reset camera projection
 			BaseType->Perspective(Entity, CAMERA_BASE_FOVX_DEFAULT, (float)(WindowWidth) / (float)(WindowHeight), CAMERA_BASE_ZNEAR_DEFAULT, CAMERA_BASE_ZFAR_DEFAULT);

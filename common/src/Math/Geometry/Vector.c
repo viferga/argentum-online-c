@@ -246,21 +246,9 @@ void Vector3fOpposite(struct Vector3f * Dest, struct Vector3f * Src)
 {
 	if (Dest && Src)
 	{
-		// Avoid -0.0f
-		if (Dest->x != 0.0f)
-		{
-			Dest->x = -Src->x;
-		}
-
-		if (Dest->x != 0.0f)
-		{
-			Dest->y = -Src->y;
-		}
-
-		if (Dest->x != 0.0f)
-		{
-			Dest->z = -Src->z;
-		}
+		Dest->x = -Src->x;
+		Dest->y = -Src->y;
+		Dest->z = -Src->z;
 	}
 }
 

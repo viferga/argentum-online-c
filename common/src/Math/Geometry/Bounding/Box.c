@@ -46,7 +46,7 @@ struct BoundingBox * BoundingBoxCreate()
 }
 
 ////////////////////////////////////////////////////////////
-/// Initiaize a bounding box
+/// Initialize a bounding box
 ////////////////////////////////////////////////////////////
 struct BoundingBox * BoundingBoxInitialize(struct BoundingBox * Box)
 {
@@ -75,7 +75,9 @@ void BoundingBoxCopy(struct BoundingBox * Dest, struct BoundingBox * Source)
 {
 	if (Dest && Source)
 	{
-		BoundingBoxSet(Dest, &Source->Bounds[BOUNDING_BOX_MIN], &Source->Bounds[BOUNDING_BOX_MAX]);
+	    Vector3fCopy(&Dest->Bounds[BOUNDING_BOX_MIN], &Source->Bounds[BOUNDING_BOX_MIN]);
+	    Vector3fCopy(&Dest->Bounds[BOUNDING_BOX_MAX], &Source->Bounds[BOUNDING_BOX_MAX]);
+	    Vector3fCopy(&Dest->Center, &Source->Center);
 	}
 }
 
@@ -96,8 +98,13 @@ void BoundingBoxSetNull(struct BoundingBox * Box)
 void BoundingBoxSet(struct BoundingBox * Box, struct Vector3f * Min, struct Vector3f * Max)
 {
 	// Copy the vectors
-	Vector3fCopy(&Box->Bounds[BOUNDING_BOX_MIN], Min);
-	Vector3fCopy(&Box->Bounds[BOUNDING_BOX_MAX], Max);
+    Box->Bounds[BOUNDING_BOX_MIN].x = min(Min->x, Max->x);
+    Box->Bounds[BOUNDING_BOX_MIN].y = min(Min->y, Max->y);
+    Box->Bounds[BOUNDING_BOX_MIN].z = min(Min->z, Max->z);
+
+    Box->Bounds[BOUNDING_BOX_MAX].x = max(Min->x, Max->x);
+    Box->Bounds[BOUNDING_BOX_MAX].y = max(Min->y, Max->y);
+    Box->Bounds[BOUNDING_BOX_MAX].z = max(Min->z, Max->z);
 
 	// Recalculate the center
 	BoundingBoxUpdateCenter(Box);
@@ -115,6 +122,78 @@ void BoundingBoxSetRadius(struct BoundingBox * Box, struct Vector3f * Center, fl
 		Vector3fSet(&Box->Bounds[BOUNDING_BOX_MIN], Center->x - Radius, Center->y - Radius, Center->z - Radius);
 		Vector3fSet(&Box->Bounds[BOUNDING_BOX_MAX], Center->x + Radius, Center->y + Radius, Center->z + Radius);
 	}
+}
+
+////////////////////////////////////////////////////////////
+/// Get positive corner according to the normal
+////////////////////////////////////////////////////////////
+void BoundingBoxGetVertexPositive(struct BoundingBox * Box, struct Vector3f * Normal, struct Vector3f * Result)
+{
+    if (Box && Normal && Result)
+    {
+        if (Normal->x >= 0.0f)
+        {
+            Result->x = Box->Bounds[BOUNDING_BOX_MAX].x;
+        }
+        else
+        {
+            Result->x = Box->Bounds[BOUNDING_BOX_MIN].x;
+        }
+
+        if (Normal->y >= 0.0f)
+        {
+            Result->y = Box->Bounds[BOUNDING_BOX_MAX].y;
+        }
+        else
+        {
+            Result->y = Box->Bounds[BOUNDING_BOX_MIN].y;
+        }
+
+        if (Normal->z >= 0.0f)
+        {
+            Result->z = Box->Bounds[BOUNDING_BOX_MAX].z;
+        }
+        else
+        {
+            Result->z = Box->Bounds[BOUNDING_BOX_MIN].z;
+        }
+    }
+}
+
+////////////////////////////////////////////////////////////
+/// Get negative corner according to the normal
+////////////////////////////////////////////////////////////
+void BoundingBoxGetVertexNegative(struct BoundingBox * Box, struct Vector3f * Normal, struct Vector3f * Result)
+{
+    if (Box && Normal && Result)
+    {
+        if (Normal->x >= 0.0f)
+        {
+            Result->x = Box->Bounds[BOUNDING_BOX_MIN].x;
+        }
+        else
+        {
+            Result->x = Box->Bounds[BOUNDING_BOX_MAX].x;
+        }
+
+        if (Normal->y >= 0.0f)
+        {
+            Result->y = Box->Bounds[BOUNDING_BOX_MIN].y;
+        }
+        else
+        {
+            Result->y = Box->Bounds[BOUNDING_BOX_MAX].y;
+        }
+
+        if (Normal->z >= 0.0f)
+        {
+            Result->z = Box->Bounds[BOUNDING_BOX_MIN].z;
+        }
+        else
+        {
+            Result->z = Box->Bounds[BOUNDING_BOX_MAX].z;
+        }
+    }
 }
 
 ////////////////////////////////////////////////////////////
@@ -296,7 +375,7 @@ uinteger BoundingBoxCollisionSphere(struct BoundingBox * Box, struct BoundingSph
 ///  inside the plane are only visible from inside the plane (back facing).
 ///                                 The plane equation is  ax + by + cz + d = 0.
 ///       Points inside (behind) the plane are defined by  ax + by + cz + d < 0
-///  Points ouside (in front of) the plane are defined by  ax + by + cz + d > 0
+///  Points outside (in front of) the plane are defined by  ax + by + cz + d > 0
 ////////////////////////////////////////////////////////////
 uinteger BoundingBoxCollisionPlane(struct BoundingBox * Box, struct PlaneType * Plane)
 {
@@ -351,8 +430,8 @@ bool BoundingBoxCollisionLine(struct BoundingBox * Box, struct Vector3f * p0, st
 	uinteger i;
 	float d, t0, t1, temp;
 
-	*s0 = -(float)INT_MAX;
-	*s1 =  (float)INT_MAX;
+	*s0 = -(float)FLT_MAX;
+	*s1 =  (float)FLT_MAX;
 
 	// For each dimension
 	for (i = 0; i < 3; i++)

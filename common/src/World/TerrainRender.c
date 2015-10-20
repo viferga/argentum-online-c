@@ -2272,13 +2272,13 @@ void TerrainRenderQuadtreeInitialize(struct EntityType * Entity)
 ////////////////////////////////////////////////////////////
 void TerrainRenderClipRecursive(struct TerrainComponentBaseData * BaseData, struct TerrainComponentRenderData * RenderData,
 	uinteger NodeIndex, uinteger Left, uinteger Right, uinteger Top, uinteger Bottom,
-	struct FrustumType * Frustum, uinteger ClipFlags)
+	struct FrustumType * Frustum, uinteger ParentClipFlags)
 {
 	if (BaseData && RenderData)
 	{
 		uinteger Node = RenderData->Quadtree[NodeIndex];
 		uinteger ClipFlags = TerrainQuadtreeGetClipFlags(Node);
-		uinteger ParentClipFlags = ClipFlags;
+		uinteger PrevClipFlags = ClipFlags;
 		uinteger Width = (Right >= Left) ? Right - Left : 0;
 
 		// Test clip flags
@@ -2313,7 +2313,7 @@ void TerrainRenderClipRecursive(struct TerrainComponentBaseData * BaseData, stru
 		}
 
 		// Store the clip flags in the node
-		if (ClipFlags != ParentClipFlags)
+		if (ClipFlags != PrevClipFlags)
 		{
 			Node = TerrainQuadtreeSetClipFlags(Node, ClipFlags);
 			RenderData->Quadtree[NodeIndex] = Node;
@@ -2325,7 +2325,7 @@ void TerrainRenderClipRecursive(struct TerrainComponentBaseData * BaseData, stru
 			// If node is outside, don't go more deep
 			return;
 		}
-		else if ((ClipFlags == ParentClipFlags) && FrustumInside(ClipFlags))
+		else if ((ClipFlags == PrevClipFlags) && FrustumInside(ClipFlags))
 		{
 			// If clip has not changed and all children nodes are inside,
 			// all of them have not changed too

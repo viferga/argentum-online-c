@@ -428,21 +428,23 @@ void CameraTransformOrientationUpdate(struct CameraComponentBaseData * BaseData,
 	{
 		struct Quaternion Rotation;
 
-		QuaternionIdentity(&Rotation);
-
 		TransformData->Pitch *= ElapsedTime;
 		TransformData->Heading *= ElapsedTime;
 
 		if (TransformData->Heading != 0.0f)
 		{
+			QuaternionIdentity(&Rotation);
+
 			QuaternionFromAxisAngle(&Rotation, &BaseData->TargetAxisY, TransformData->Heading);
-			QuaternionMultQuaternion(&Rotation, &TransformData->Orientation, &TransformData->Orientation);
+			QuaternionMultQuaternion(&TransformData->Orientation, &Rotation, &TransformData->Orientation);
 		}
 
 		if (TransformData->Pitch != 0.0f)
 		{
+			QuaternionIdentity(&Rotation);
+
 			QuaternionFromAxisAngle(&Rotation, &Vector3fAxisX, TransformData->Pitch);
-			QuaternionMultQuaternion(&TransformData->Orientation, &Rotation, &TransformData->Orientation);
+			QuaternionMultQuaternion(&Rotation, &TransformData->Orientation, &TransformData->Orientation);
 		}
 	}
 }
@@ -484,7 +486,7 @@ void CameraTransformUpdate(struct EntityType * Entity, float ElapsedTime)
 		}
 
 		// Update frustum
-		// CollisionType->Update(Entity, &TransformData->ViewProjectionMatrix);
-		CollisionType->UpdateProjection(Entity, &TransformData->ViewMatrix, &TransformData->ProjectionMatrix, &TransformData->ViewProjectionMatrix, BaseData->Far);
+		CollisionType->Update(Entity, &TransformData->ViewProjectionMatrix);
+		//CollisionType->UpdateProjection(Entity, &TransformData->ViewMatrix, &TransformData->ProjectionMatrix, &TransformData->ViewProjectionMatrix, BaseData->Far);
 	}
 }

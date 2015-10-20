@@ -67,9 +67,9 @@ bool PlaneCheckPoint(struct PlaneType * Plane, struct Vector3f * Point)
 
 	if (Plane->SignBits & 7)
 	{
-		uint32 i;
+		uinteger i;
 
-		for (i = 0; i < 3; i++)
+		for (i = 0; i < 3; ++i)
 		{
 			if (Plane->SignBits & (1 << i))
 			{

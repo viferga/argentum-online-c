@@ -54,8 +54,7 @@ bool FrustumOutside(uinteger Flags)
 ////////////////////////////////////////////////////////////
 bool FrustumOverlap(uinteger Flags)
 {
-    return (Flags & FRUSTUM_OVERLAP);
-    // return (Flags & (FRUSTUM_OVERLAP));
+    return (Flags & (FRUSTUM_OVERLAP));
 }
 
 ////////////////////////////////////////////////////////////
@@ -77,7 +76,7 @@ void FrustumCopy(struct FrustumType * Dest, struct FrustumType * Src)
 	{
 		uinteger i;
 
-		for (i = 0; i < FRUSTUM_PLANES_SIZE; i++)
+		for (i = 0; i < FRUSTUM_PLANES_SIZE; ++i)
 		{
 			PlaneCopy(&Dest->Planes[i], &Src->Planes[i]);
 		}
@@ -115,7 +114,7 @@ bool FrustumCheckPoint(struct FrustumType * Frustum, struct Vector3f * Point)
 		uinteger i;
 
 		// Check if the point is inside all six planes of the view frustum
-		for (i = 0; i < FRUSTUM_PLANES_SIZE; i++)
+		for (i = 0; i < FRUSTUM_PLANES_SIZE; ++i)
 		{
 			// if (Frustum->Planes[i].a * Point->x + Frustum->Planes[i].b * Point->y + Frustum->Planes[i].c * Point->z <= 0.0f)
 			if (PlaneDotCoord(&Frustum->Planes[i], Point) <= 0.0f)
@@ -198,7 +197,7 @@ bool FrustumCheckCube(struct FrustumType * Frustum, struct Vector3f * Position, 
 		uinteger i;
 
 		// Check if any one point of the cube is in the view frustum
-		for (i = 0; i < FRUSTUM_PLANES_SIZE; i++)
+		for (i = 0; i < FRUSTUM_PLANES_SIZE; ++i)
 		{
 			struct Vector3f VectorAux;
 
@@ -261,7 +260,7 @@ uinteger FrustumCheckCubePosition(struct FrustumType * Frustum, struct Vector3f 
 		uinteger i, j, k;
 
 		// Check if any one point of the cube is in the view frustum
-		for (i = 0, j = 0; i < FRUSTUM_PLANES_SIZE; i++)
+		for (i = 0, j = 0; i < FRUSTUM_PLANES_SIZE; ++i)
 		{
 			struct Vector3f VectorAux;
 
@@ -311,7 +310,7 @@ uinteger FrustumCheckCubePosition(struct FrustumType * Frustum, struct Vector3f 
 				return FRUSTUM_OUTSIDE;
 
 			if (k == 8)
-				j++;
+				++j;
 		}
 
 		return (j == FRUSTUM_PLANES_SIZE) ? FRUSTUM_INSIDE : FRUSTUM_OVERLAP;
@@ -330,7 +329,7 @@ bool FrustumCheckRectangle(struct FrustumType * Frustum, struct Vector3f * Posit
 		uinteger i;
 
 		// Check if any of the 6 planes of the rectangle are inside the view frustum
-		for (i = 0; i < FRUSTUM_PLANES_SIZE; i++)
+		for (i = 0; i < FRUSTUM_PLANES_SIZE; ++i)
 		{
 			struct Vector3f VectorAux;
 
@@ -393,9 +392,9 @@ bool FrustumCheckPolygon(struct FrustumType * Frustum, struct Vector3f * Points,
 		uinteger i, j;
 
 		// Check if the polygon is inside the view frustum
-		for (i = 0; i < FRUSTUM_PLANES_SIZE; i++)
+		for (i = 0; i < FRUSTUM_PLANES_SIZE; ++i)
 		{
-			for (j = 0; j < PointSize; j++)
+			for (j = 0; j < PointSize; ++j)
 			{
 				if (PlaneDotCoord(&Frustum->Planes[i], &Points[j]) > 0.0f)
 					break;
@@ -419,15 +418,21 @@ uinteger FrustumCheckBoundingBox(struct FrustumType * Frustum, struct BoundingBo
 	if (Frustum && Box)
 	{
 		// If parent box is wholly inside the frustum there is no need to test again
-		if (ClipFlags)
+        if (FrustumInside(ClipFlags))
 		{
-			uinteger Side, i;
+		    return ClipFlags;
+		}
+		else
+        {
+            #if 0
+            // todo: optimized version not working properly
+            uinteger Side, i;
 
 			// For each clip plane
-			for (i = 0; i < FRUSTUM_PLANES_SIZE; i++)
+			for (i = 0; i < FRUSTUM_PLANES_SIZE; ++i)
 			{
 				// If parent box is wholly inside this frustum plane there is no need to test again
-				if (!(ClipFlags & (2 << i)))
+				if (FrustumInside(ClipFlags & (2 << i)))
 					continue;
 
 				Side = BoundingBoxCollisionPlane(Box, &Frustum->Planes[i]);
@@ -436,8 +441,7 @@ uinteger FrustumCheckBoundingBox(struct FrustumType * Frustum, struct BoundingBo
 				if (Side == BOUNDING_BOX_OUTSIDE)
 				{
 					// Reject the bounding box completely
-					ClipFlags = FRUSTUM_OUTSIDE;
-					break;
+					return FRUSTUM_OUTSIDE;
 				}
 
 				// If box is wholly inside the clipping plane
@@ -447,9 +451,33 @@ uinteger FrustumCheckBoundingBox(struct FrustumType * Frustum, struct BoundingBo
 					ClipFlags &= ~(2 << i);
 				}
 			}
-		}
 
-		return ClipFlags;
+            return ClipFlags;
+            #else
+            uinteger i;
+
+            ClipFlags = FRUSTUM_INSIDE;
+
+            for (i = 0; i < FRUSTUM_PLANES_SIZE; ++i)
+            {
+                struct Vector3f PositiveCorner, NegativeCorner;
+
+                BoundingBoxGetVertexPositive(Box, &Frustum->Planes[i].v, &PositiveCorner);
+                BoundingBoxGetVertexNegative(Box, &Frustum->Planes[i].v, &NegativeCorner);
+
+                if (PlaneCheckPoint(&Frustum->Planes[i], &PositiveCorner))
+                {
+                    return FRUSTUM_OUTSIDE;
+                }
+                else if (PlaneCheckPoint(&Frustum->Planes[i], &NegativeCorner))
+                {
+                    ClipFlags = FRUSTUM_OVERLAP;
+                }
+            }
+
+            return ClipFlags;
+            #endif
+		}
 	}
 
 	return FRUSTUM_OUTSIDE;
@@ -501,10 +529,10 @@ void FrustumUpdate(struct FrustumType * Frustum, struct Matrix4f * ViewProj)
 		Frustum->Planes[FRUSTUM_TOP].d = ViewProj->v[15] - ViewProj->v[13];
 
 		// Calculate the near plane of frustum
-		Frustum->Planes[FRUSTUM_NEAR].a = ViewProj->v[2];
-		Frustum->Planes[FRUSTUM_NEAR].b = ViewProj->v[6];
-		Frustum->Planes[FRUSTUM_NEAR].c = ViewProj->v[10];
-		Frustum->Planes[FRUSTUM_NEAR].d = ViewProj->v[14];
+		Frustum->Planes[FRUSTUM_NEAR].a = ViewProj->v[3] + ViewProj->v[2];
+		Frustum->Planes[FRUSTUM_NEAR].b = ViewProj->v[7] + ViewProj->v[6];
+		Frustum->Planes[FRUSTUM_NEAR].c = ViewProj->v[11] + ViewProj->v[10];
+		Frustum->Planes[FRUSTUM_NEAR].d = ViewProj->v[15] + ViewProj->v[14];
 
 		// Calculate the far plane of frustum
 		Frustum->Planes[FRUSTUM_FAR].a = ViewProj->v[3] - ViewProj->v[2];

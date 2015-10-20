@@ -95,6 +95,16 @@ void BoundingBoxSet(struct BoundingBox * Box, struct Vector3f * Min, struct Vect
 void BoundingBoxSetRadius(struct BoundingBox * Box, struct Vector3f * Center, float Radius);
 
 ////////////////////////////////////////////////////////////
+/// Get positive corner according to the normal
+////////////////////////////////////////////////////////////
+void BoundingBoxGetVertexPositive(struct BoundingBox * Box, struct Vector3f * Normal, struct Vector3f * Result);
+
+////////////////////////////////////////////////////////////
+/// Get negative corner according to the normal
+////////////////////////////////////////////////////////////
+void BoundingBoxGetVertexNegative(struct BoundingBox * Box, struct Vector3f * Normal, struct Vector3f * Result);
+
+////////////////////////////////////////////////////////////
 /// Update the center of the bounding box
 ////////////////////////////////////////////////////////////
 void BoundingBoxUpdateCenter(struct BoundingBox * Box);
