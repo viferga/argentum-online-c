@@ -1,0 +1,38 @@
+# Skeleton file
+#
+# File: Human-Kinect-1.txt
+#
+# A Human skeleton.
+# For joint names and order the kinect sdk standard is used.
+#
+# 28.03.2015 RR: First editon of this file
+#
+
+# name of joint                   X              Y              Z  parent name
+
+HipCenter                 -0.171231              0        16.4809                        #   0  - Render Torso
+Spine                    -0.0604345              0        4.33114  HipCenter             #   1
+ShoulderCenter            -0.231666              0         3.7268  Spine                 #   2
+Head                       0.352535              0        1.51086  -successor-           #   3
+
+ShoulderLeft              -0.337802        2.41618        2.10738  Spine                 #   4  - Left Arm
+ElbowLeft                 0.0546216        2.84221       0.153079  -successor-           #   5
+WristLeft                 -0.063341        3.59132      -0.135811  -successor-           #   6
+HandLeft                   0.228759       0.986311      0.0449673  -successor-           #   7
+
+ShoulderRight             -0.337802       -2.41618        2.10738  Spine                 #   8  - Right Arm
+ElbowRight                0.0546216       -2.84221       0.153079  -successor-           #   9
+WristRight                -0.063341       -3.59132      -0.135811  -successor-           #  10
+HandRight                  0.228759      -0.986311      0.0449673  -successor-           #  11
+
+HipLeft                    0.115889        1.60344       -1.10095  HipCenter             #  12  - Left Leg
+KneeLeft                  0.0579446      0.0774109       -6.92183  -successor-           #  13
+AnkleLeft                -0.0579447      -0.521502       -6.86388  -successor-           #  14
+FootLeft                    1.70635              0      -0.289724  -successor-           #  15
+
+HipRight                   0.115889       -1.60344       -1.10095  HipCenter             #  16  - Right Leg
+KneeRight                 0.0579446     -0.0774109       -6.92183  -successor-           #  17
+AnkleRight               -0.0579447       0.521502       -6.86388  -successor-           #  18
+FootRight                   1.70635              0      -0.289724  -successor-           #  19
+
+# End Of File

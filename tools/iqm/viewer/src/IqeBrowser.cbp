@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_project_file>
+	<FileVersion major="1" minor="6" />
+	<Project>
+		<Option title="IqeBrowser" />
+		<Option pch_mode="2" />
+		<Option compiler="gcc" />
+		<Build>
+			<Target title="Debug">
+				<Option output="../IqeBrowser" prefix_auto="1" extension_auto="1" />
+				<Option working_dir=".." />
+				<Option object_output="obj/Debug/" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-g" />
+					<Add option="-D_DEBUG" />
+				</Compiler>
+				<Linker>
+					<Add library="AssimpD" />
+					<Add library="fltkgld" />
+					<Add library="fltkd" />
+					<Add library="jpegd" />
+					<Add library="glu32" />
+					<Add library="opengl32" />
+					<Add library="winmm" />
+					<Add library="gdi32" />
+					<Add library="comctl32" />
+					<Add library="ole32" />
+					<Add library="uuid" />
+					<Add library="Comdlg32" />
+					<Add library="Kinect10" />
+				</Linker>
+			</Target>
+			<Target title="Release">
+				<Option output="../IqeBrowser" prefix_auto="1" extension_auto="1" />
+				<Option working_dir=".." />
+				<Option object_output="obj/Release/" />
+				<Option type="0" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-O2" />
+				</Compiler>
+				<Linker>
+					<Add option="-s" />
+					<Add library="Assimp" />
+					<Add library="fltkgl" />
+					<Add library="fltk" />
+					<Add library="jpeg" />
+					<Add library="glu32" />
+					<Add library="opengl32" />
+					<Add library="winmm" />
+					<Add library="gdi32" />
+					<Add library="comctl32" />
+					<Add library="ole32" />
+					<Add library="uuid" />
+					<Add library="Comdlg32" />
+					<Add library="Kinect10" />
+				</Linker>
+			</Target>
+		</Build>
+		<Compiler>
+			<Add option="-Wall" />
+			<Add option="-Wno-deprecated" />
+			<Add option="-Wc++0x-compat" />
+			<Add option="-Wunknown-pragmas" />
+			<Add option="-D_WIN32" />
+			<Add option="-DWIN32" />
+			<Add option="-DPINOCCHIO_STATIC" />
+			<Add option="-DPINOCCHIO_NO_WIN32" />
+			<Add option="-DPINOCCHIO_SKEL_XYZ_ROT" />
+			<Add option="-DASSIMP_BUILD_NO_IFC_IMPORTER" />
+			<Add directory="./Pinocchio" />
+			<Add directory="./vcglib" />
+			<Add directory="./assimp/include" />
+			<Add directory="./assimp" />
+			<Add directory="./fltk-1.3.3" />
+			<Add directory="./Kinect/inc" />
+		</Compiler>
+		<Linker>
+			<Add option="-Wl,--subsystem,windows" />
+			<Add directory="./freeglut/lib" />
+			<Add directory="./glui-2.36/src/msvc/lib" />
+			<Add directory="./assimp/lib32" />
+			<Add directory="./fltk-1.3.3/lib" />
+			<Add directory="./Kinect/lib/x86" />
+		</Linker>
+		<Unit filename="../AA_Docs_Draft/History.txt" />
+		<Unit filename="../AA_Docs_Draft/Manual-IqeBrowser-V2.10.txt" />
+		<Unit filename="../ReadMe.txt" />
+		<Unit filename="IqeB_Display.cpp" />
+		<Unit filename="IqeB_Export_File_IQM_IQE.cpp" />
+		<Unit filename="IqeB_GUI_Main.cpp" />
+		<Unit filename="IqeB_GUI_ToolsAnimEdit.cpp" />
+		<Unit filename="IqeB_GUI_ToolsAnimKinect.cpp" />
+		<Unit filename="IqeB_GUI_ToolsAnimManager.cpp" />
+		<Unit filename="IqeB_GUI_ToolsDispBox.cpp" />
+		<Unit filename="IqeB_GUI_ToolsDispColors.cpp" />
+		<Unit filename="IqeB_GUI_ToolsMeshParts.cpp" />
+		<Unit filename="IqeB_GUI_ToolsMeshTransform.cpp" />
+		<Unit filename="IqeB_GUI_ToolsMeshWorkbench.cpp" />
+		<Unit filename="IqeB_GUI_ToolsSkelEdit.cpp" />
+		<Unit filename="IqeB_GUI_ToolsSkelNew.cpp" />
+		<Unit filename="IqeB_GUI_ToolsSkinBind.cpp" />
+		<Unit filename="IqeB_Import_AssimpLib.cpp" />
+		<Unit filename="IqeB_Import_FileIQE.cpp" />
+		<Unit filename="IqeB_Import_FileIQM.cpp" />
+		<Unit filename="IqeB_Import_Utils.cpp" />
+		<Unit filename="IqeB_Texture_Utils.cpp" />
+		<Unit filename="IqeB_Tools_Animation.cpp" />
+		<Unit filename="IqeB_Tools_Mesh.cpp" />
+		<Unit filename="IqeB_Tools_Model.cpp" />
+		<Unit filename="IqeB_Tools_Pinocchio.cpp" />
+		<Unit filename="IqeB_Tools_Skeleton.cpp" />
+		<Unit filename="IqeB_Tools_SkinBind.cpp" />
+		<Unit filename="IqeB_Tools_Voxel.cpp" />
+		<Unit filename="IqeB_Util_Math.cpp" />
+		<Unit filename="IqeB_VCGLib_Tridecimator.cpp" />
+		<Unit filename="IqeBrowser.h" />
+		<Unit filename="Kinect/inc/NuiApi.h" />
+		<Unit filename="Kinect/inc/NuiImageCamera.h" />
+		<Unit filename="Kinect/inc/NuiSensor.h" />
+		<Unit filename="Kinect/inc/NuiSkeleton.h" />
+		<Unit filename="Pinocchio/Pinocchio.cpp" />
+		<Unit filename="Pinocchio/Pinocchio.h" />
+		<Unit filename="Pinocchio/attachment.cpp" />
+		<Unit filename="Pinocchio/attachment.h" />
+		<Unit filename="Pinocchio/debugging.h" />
+		<Unit filename="Pinocchio/deriv.h" />
+		<Unit filename="Pinocchio/discretization.cpp" />
+		<Unit filename="Pinocchio/dtree.h" />
+		<Unit filename="Pinocchio/embedding.cpp" />
+		<Unit filename="Pinocchio/graphutils.cpp" />
+		<Unit filename="Pinocchio/graphutils.h" />
+		<Unit filename="Pinocchio/hashutils.h" />
+		<Unit filename="Pinocchio/indexer.cpp" />
+		<Unit filename="Pinocchio/indexer.h" />
+		<Unit filename="Pinocchio/intersector.cpp" />
+		<Unit filename="Pinocchio/intersector.h" />
+		<Unit filename="Pinocchio/lsqSolver.cpp" />
+		<Unit filename="Pinocchio/lsqSolver.h" />
+		<Unit filename="Pinocchio/mathutils.h" />
+		<Unit filename="Pinocchio/matrix.cpp" />
+		<Unit filename="Pinocchio/matrix.h" />
+		<Unit filename="Pinocchio/mesh.cpp" />
+		<Unit filename="Pinocchio/mesh.h" />
+		<Unit filename="Pinocchio/multilinear.h" />
+		<Unit filename="Pinocchio/pinocchioApi.cpp" />
+		<Unit filename="Pinocchio/pinocchioApi.h" />
+		<Unit filename="Pinocchio/pointprojector.h" />
+		<Unit filename="Pinocchio/quaddisttree.h" />
+		<Unit filename="Pinocchio/rect.h" />
+		<Unit filename="Pinocchio/refinement.cpp" />
+		<Unit filename="Pinocchio/skeleton.cpp" />
+		<Unit filename="Pinocchio/skeleton.h" />
+		<Unit filename="Pinocchio/transform.h" />
+		<Unit filename="Pinocchio/utils.h" />
+		<Unit filename="Pinocchio/vector.h" />
+		<Unit filename="Pinocchio/vecutils.h" />
+		<Unit filename="PolygonReduction/IqeBrowserInterface.cpp" />
+		<Unit filename="PolygonReduction/IqeBrowserInterface.h" />
+		<Unit filename="PolygonReduction/list.h" />
+		<Unit filename="PolygonReduction/progmesh.cpp" />
+		<Unit filename="PolygonReduction/progmesh.h" />
+		<Unit filename="PolygonReduction/vector.cpp" />
+		<Unit filename="PolygonReduction/vector.h" />
+		<Unit filename="Resource/IqeBrower.rc">
+			<Option compilerVar="WINDRES" />
+		</Unit>
+		<Unit filename="iqm.h" />
+		<Unit filename="util.h" />
+		<Extensions>
+			<code_completion />
+			<envvars />
+			<debugger />
+		</Extensions>
+	</Project>
+</CodeBlocks_project_file>

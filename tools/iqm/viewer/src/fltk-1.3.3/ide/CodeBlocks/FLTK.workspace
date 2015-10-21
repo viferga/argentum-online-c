@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_workspace_file>
+	<Workspace title="Workspace">
+		<Project filename="fltk.lib.cbp" />
+		<Project filename="fltkforms.cbp" />
+		<Project filename="fltkgl.cbp" />
+		<Project filename="fltkimages.cbp" />
+		<Project filename="fractals.cbp" />
+		<Project filename="jpeg.cbp" />
+		<Project filename="libpng.cbp" />
+		<Project filename="zlib.cbp" />
+		<Project filename="IqeBrowserTest.cbp" />
+	</Workspace>
+</CodeBlocks_workspace_file>

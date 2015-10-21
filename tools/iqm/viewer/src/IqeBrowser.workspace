@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_workspace_file>
+	<Workspace title="Workspace">
+		<Project filename="IqeBrowser.cbp" />
+		<Project filename="assimp/Assimp_library.cbp" />
+		<Project filename="fltk-1.3.3/ide/CodeBlocks/fltk.lib.cbp" />
+		<Project filename="fltk-1.3.3/ide/CodeBlocks/fltkforms.cbp" />
+		<Project filename="fltk-1.3.3/ide/CodeBlocks/fltkgl.cbp" />
+		<Project filename="fltk-1.3.3/ide/CodeBlocks/fltkimages.cbp" />
+		<Project filename="fltk-1.3.3/ide/CodeBlocks/jpeg.cbp" />
+		<Project filename="fltk-1.3.3/ide/CodeBlocks/libpng.cbp" />
+		<Project filename="fltk-1.3.3/ide/CodeBlocks/zlib.cbp" />
+	</Workspace>
+</CodeBlocks_workspace_file>

@@ -1,0 +1,11 @@
+//
+// IqeBrowser.rc
+//
+// 28.02.2015 RR: First editon.
+//                Windows icon for IqeBrowser.
+//
+
+#include <winresrc.h>
+
+101 ICON DISCARDABLE "IqeBrowser.ico"
+
