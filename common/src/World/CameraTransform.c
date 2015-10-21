@@ -337,7 +337,8 @@ void CameraTransformViewUpdateElapsed(struct CameraComponentBaseData * BaseData,
 {
 	if (BaseData && TransformData && PhysicsData)
 	{
-		struct Vector3f IdealPosition, Displacement, SpringAcceleration;
+		struct Vector3f OffsetZAxis, IdealPosition, Displacement, SpringAcceleration;
+		struct Vector3f SpringDisplacement, DampingVelocity, EyeIncrement;
 
 		// Get view matrix from orientation
 		QuaternionToMatrix(&TransformData->Orientation, &TransformData->ViewMatrix);
@@ -358,21 +359,20 @@ void CameraTransformViewUpdateElapsed(struct CameraComponentBaseData * BaseData,
 		//   Stone, Jonathan, "Third-Person Camera Navigation," Game Programming
 		//     Gems 4, Andrew Kirmse, Editor, Charles River Media, Inc., 2004.
 
-		Vector3fCopy(&IdealPosition, &BaseData->AxisZ);
-		Vector3fMultiply(&IdealPosition, TransformData->OffsetDistance);
-		Vector3fAdd(&IdealPosition, &BaseData->Target);
+		Vector3fMultiplyEx(&OffsetZAxis, &BaseData->AxisZ, TransformData->OffsetDistance);
+		Vector3fAddEx(&IdealPosition, &BaseData->Target, &OffsetZAxis);
 
-		Vector3fCopy(&Displacement, &BaseData->Eye);
-		Vector3fSubtract(&Displacement, &IdealPosition);
+		Vector3fSubtractEx(&Displacement, &BaseData->Eye, &IdealPosition);
 
-		Vector3fMultiply(&Displacement, -BaseData->SpringConstant);
-		Vector3fCopy(&SpringAcceleration, &PhysicsData->Velocity);
-		Vector3fMultiply(&SpringAcceleration, BaseData->DampingConstant);
-		Vector3fSubtractEx(&SpringAcceleration, &Displacement, &SpringAcceleration);
+		Vector3fMultiplyEx(&SpringDisplacement, &Displacement, -BaseData->SpringConstant);
+		Vector3fMultiplyEx(&DampingVelocity, &PhysicsData->Velocity, BaseData->DampingConstant);
+		Vector3fSubtractEx(&SpringAcceleration, &SpringDisplacement, &DampingVelocity);
+
 		Vector3fMultiply(&SpringAcceleration, ElapsedTime);
-
 		Vector3fAdd(&PhysicsData->Velocity, &SpringAcceleration);
-		Vector3fMultiplyEx(&BaseData->Eye, &PhysicsData->Velocity, ElapsedTime);
+
+		Vector3fMultiplyEx(&EyeIncrement, &PhysicsData->Velocity, ElapsedTime);
+		Vector3fAdd(&BaseData->Eye, &EyeIncrement);
 
 		// The view matrix is always relative to the camera's current position
 		// 'Eye'. Since a spring system is being used here 'Eye' will be
@@ -383,8 +383,7 @@ void CameraTransformViewUpdateElapsed(struct CameraComponentBaseData * BaseData,
 		// to recompute these axes so that they're relative to 'Eye'. Once
 		// that's done we can use those axes to reconstruct the view matrix.
 
-		Vector3fCopy(&BaseData->AxisZ, &BaseData->Eye);
-		Vector3fSubtract(&BaseData->AxisZ, &BaseData->Target);
+		Vector3fSubtractEx(&BaseData->AxisZ, &BaseData->Eye, &BaseData->Target);
 		Vector3fNormalize(&BaseData->AxisZ);
 
 		Vector3fCross(&BaseData->TargetAxisY, &BaseData->AxisZ, &BaseData->AxisX);
@@ -487,6 +486,5 @@ void CameraTransformUpdate(struct EntityType * Entity, float ElapsedTime)
 
 		// Update frustum
 		CollisionType->Update(Entity, &TransformData->ViewProjectionMatrix);
-		//CollisionType->UpdateProjection(Entity, &TransformData->ViewMatrix, &TransformData->ProjectionMatrix, &TransformData->ViewProjectionMatrix, BaseData->Far);
 	}
 }

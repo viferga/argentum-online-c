@@ -39,16 +39,20 @@
 // todo: check why entity system breaks when using more than 256 entities
 //		 the problem appears making the entity number 256 as null
 
-#define SCENE_DEFAULT_ENTITIES_SIZE		0x02FF
-#define SCENE_DEFAULT_SIZE				512.0f
-#define SCENE_DEFAULT_SIZE_HALF			SCENE_DEFAULT_SIZE / 2.0f
+#define SCENE_DEFAULT_ENTITIES_SIZE			0x02FF
+#define SCENE_DEFAULT_SIZE					512.0f
+#define SCENE_DEFAULT_SIZE_HALF				SCENE_DEFAULT_SIZE / 2.0f
+#define SCENE_DEFAULT_CAMERA_TYPE_BASE		0x00
+#define SCENE_DEFAULT_CAMERA_TYPE_SPRING	0x01
+#define SCENE_DEFAULT_CAMERA_TYPE			SCENE_DEFAULT_CAMERA_TYPE_BASE
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
-
-
+////////////////////////////////////////////////////////////
+/// Returns the scene min bound
+////////////////////////////////////////////////////////////
 struct Vector3f * SceneMinBound()
 {
     static struct Vector3f MinBound = { -SCENE_DEFAULT_SIZE_HALF, -SCENE_DEFAULT_SIZE_HALF, -SCENE_DEFAULT_SIZE_HALF };
@@ -56,6 +60,9 @@ struct Vector3f * SceneMinBound()
     return &MinBound;
 }
 
+////////////////////////////////////////////////////////////
+/// Returns the scene max bound
+////////////////////////////////////////////////////////////
 struct Vector3f * SceneMaxBound()
 {
     static struct Vector3f MaxBound = { SCENE_DEFAULT_SIZE_HALF, SCENE_DEFAULT_SIZE_HALF, SCENE_DEFAULT_SIZE_HALF };
@@ -63,6 +70,9 @@ struct Vector3f * SceneMaxBound()
     return &MaxBound;
 }
 
+////////////////////////////////////////////////////////////
+/// Returns the scene scale
+////////////////////////////////////////////////////////////
 struct Vector3f * SceneScale()
 {
     //static struct Vector3f Scale = { 5.0f, 5.0f, 1.0f };
@@ -116,7 +126,7 @@ void SceneCameraCreate(struct SceneType * Scene)
 		if (EntityId != ENTITY_INDEX_INVALID)
 		{
 			struct Vector3f Target = { 0.0f, 0.0f, 0.0f }; // todo: change by target position
-			struct Vector3f Eye = { 0.0f, 3000.0f, 4000.0f }; // todo: change target Z by the height when target is updated
+			struct Vector3f Eye = { 0.0f, 2000.0f, 2000.0f }; // todo: change target Z by the height when target is updated
 			struct Vector3f Up = { 0.0f, 0.0f, 1.0f };
 
 			struct EntityType * Entity = EntityGet(ENTITY_TYPE_CAMERA, EntityId);
@@ -130,8 +140,11 @@ void SceneCameraCreate(struct SceneType * Scene)
 			struct CameraComponentTransformType * TransformType = ComponentTypeDerived(Transform, struct CameraComponentTransformType);
 
 			// Initialize camera
-			BaseType->Initialize(Entity, "Scene Main Camera");
-			//BaseType->InitializeSpring(Entity, "Scene Main Camera", CAMERA_BASE_SPRING_DEFAULT);
+			#if (SCENE_DEFAULT_CAMERA_TYPE == SCENE_DEFAULT_CAMERA_TYPE_BASE)
+				BaseType->Initialize(Entity, "Scene Main Camera");
+			#elif (SCENE_DEFAULT_CAMERA_TYPE == SCENE_DEFAULT_CAMERA_TYPE_SPRING)
+				BaseType->InitializeSpring(Entity, "Scene Main Camera", CAMERA_BASE_SPRING_DEFAULT);
+			#endif
 
 			// Reset camera projection
 			BaseType->Perspective(Entity, CAMERA_BASE_FOVX_DEFAULT, (float)(WindowWidth) / (float)(WindowHeight), CAMERA_BASE_ZNEAR_DEFAULT, CAMERA_BASE_ZFAR_DEFAULT);
