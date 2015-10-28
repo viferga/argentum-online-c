@@ -221,7 +221,7 @@ bool GameInitialize()
 			// Initialize user entity (todo: temporary, must go on packet entity creation)
 			UserGetData()->Entity = 0; // use 0 as hardcoded value
 			{
-				struct EntityType * Entity = EntityGet(ENTITY_TYPE_POINT, UserGetData()->Entity);
+				struct EntityType * Entity = EntityGet(ENTITY_TYPE_MODEL, UserGetData()->Entity);
 
 				struct ComponentType * Transform = EntityComponentTransform(Entity);
 				struct ComponentTransformType * TransformType = ComponentTypeTransform(Transform);
@@ -230,10 +230,10 @@ bool GameInitialize()
 				struct ComponentCollisionSphereType * CollisionType = ComponentTypeCollisionSphere(Collision);
 
 				struct ComponentType * Render = EntityComponentRender(Entity);
-				struct PointComponentRenderType * RenderType = ComponentTypeRenderDerived(Render, struct PointComponentRenderType);
+				struct PointComponentRenderType * RenderType = ComponentTypeRenderDerived(Render, struct ModelComponentRenderType);
 
 				struct Vector3f Position = { 0.0f, 0.0f, 0.0f };
-				struct Color4ub Color = { 0xFF, 0x7F, 0x00, 0xFF };
+				// struct Color4ub Color = { 0xFF, 0x7F, 0x00, 0xFF };
 
 				// Set initial position
 				TransformType->Move(Entity, &Position);
@@ -242,7 +242,7 @@ bool GameInitialize()
 				CollisionType->SetBounds(Entity, &Position, 15.0f);
 
 				// Initialize point render component
-				RenderType->Color(Entity, &Color);
+				// RenderType->Color(Entity, &Color);
 			}
 		}
 
@@ -317,20 +317,20 @@ void GameEvents()
 						// ...
 					}
 
-					if (UserGetData()->Character.Movement != MoveNot)
+					//if (UserGetData()->Character.Movement != MoveNot)
 					{
-						// Get the camera
-						struct EntityType * Camera = SceneCameraGet(SceneManagerGet(0));
+                        // Get the camera
+                        struct EntityType * Camera = SceneCameraGet(SceneManagerGet(0));
 
-						struct ComponentType * CameraTransform = EntityComponentTransform(Camera);
-						struct CameraComponentTransformType * CameraTransformType = ComponentTypeDerived(CameraTransform, struct CameraComponentTransformType);
+                        struct ComponentType * CameraTransform = EntityComponentTransform(Camera);
+                        struct CameraComponentTransformType * CameraTransformType = ComponentTypeDerived(CameraTransform, struct CameraComponentTransformType);
 
-						struct ComponentType * CameraPhysics = EntityComponentPhysics(Camera);
-						struct ComponentPhysicsData * CameraPhysicsData = ComponentDataPhysics(CameraPhysics);
-						struct ComponentPhysicsType * CameraPhysicsType = ComponentTypePhysics(CameraPhysics);
+                        struct ComponentType * CameraPhysics = EntityComponentPhysics(Camera);
+                        struct ComponentPhysicsData * CameraPhysicsData = ComponentDataPhysics(CameraPhysics);
+                        struct ComponentPhysicsType * CameraPhysicsType = ComponentTypePhysics(CameraPhysics);
 
 						// Get entity (use entity point by now)
-						struct EntityType * Entity = EntityGet(ENTITY_TYPE_POINT, UserGetData()->Entity);
+						struct EntityType * Entity = EntityGet(ENTITY_TYPE_MODEL, UserGetData()->Entity);
 
 						struct ComponentType * Transform = EntityComponentTransform(Entity);
 						struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
@@ -367,16 +367,14 @@ void GameEvents()
 						// Set camera velocity
 						CameraPhysicsType->Velocity(Camera, &Velocity);
 
-						// Update phyisics velocity with elapsed time
-						CameraPhysicsType->Generate(Camera, ElapsedTime);
+                        // Update phyisics velocity with elapsed time
+                        CameraPhysicsType->Generate(Camera, ElapsedTime);
 
 						// Reset camera view
 						CameraTransformType->Move(Camera, &TransformData->Position);
 
-						// Update camera
-						CameraTransformType->Update(Camera, ElapsedTime);
-
-						// Update camera frustum
+                        // Update camera
+                        CameraTransformType->Update(Camera, ElapsedTime);
 
 						// Update scene
 						SceneUpdate(SceneManagerGet(0), ElapsedTime);

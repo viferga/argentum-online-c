@@ -57,6 +57,21 @@ struct Matrix3f
 	};
 };
 
+struct Matrix34f
+{
+	union
+	{
+		float m[3][4];
+		float v[12];
+		struct
+		{
+		    float _11, _12, _13, _14;
+		    float _21, _22, _23, _24;
+		    float _31, _32, _33, _34;
+		};
+	};
+};
+
 struct Matrix4f
 {
 	union
@@ -73,19 +88,30 @@ struct Matrix4f
 	};
 };
 
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
+
+void Matrix3fIdentity(struct Matrix3f * Matrix);
+
+float Matrix3fDeterminant(struct Matrix3f * Matrix);
+
+void Matrix3fRotationVector(struct Matrix3f * Matrix, struct Vector3f * Vector, float Radians);
+
+
+void Matrix34fFromMatrixRotation(struct Matrix34f * Matrix, struct Matrix3f * Rotation, struct Vector3f * Translation);
+
+
 void Matrix4fIdentity(struct Matrix4f * Matrix);
 
 void Matrix4fCopy(struct Matrix4f * Dest, struct Matrix4f * Source);
 
 void Matrix4fMultiply(struct Matrix4f * Matrix, struct Matrix4f * A, struct Matrix4f * B);
 
-void Matrix4fVertor3fMultiply(struct Vector3f * VertOut, struct Matrix4f * Matrix, struct Vector3f * Vert);
+void Matrix4fVertorMultiply(struct Vector3f * Result, struct Matrix4f * Matrix, struct Vector3f * Vector);
 
-float Matrix3fDeterminant(struct Matrix3f * Matrix);
-
-void Matrix3fRotationVector(struct Matrix3f * Matrix, struct Vector3f * Vector, float Radians);
-
-void Matrix4fRotateAngle(struct Matrix4f * Matrix, float Angle, uint32 Axis);
+void Matrix4fRotateAngle(struct Matrix4f * Matrix, float Angle, uinteger Axis);
 
 void Matrix4fRotateVector(struct Matrix4f * Matrix, struct Vector3f * Vector);
 

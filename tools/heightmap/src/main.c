@@ -35,15 +35,15 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define OUTPUT_PATH		"../data/heightmap/"
-#define OUTPUT_FORMAT		"heightmap%u_%u.%c.raw"
-#define INPUT_PATH		"../data/texture/"
-#define INPUT_FORMAT		"texture%u.png"
+#define OUTPUT_PATH		    "../data/heightmap/"
+#define OUTPUT_FORMAT		"heightmap%d_%d.%c.raw"
+#define INPUT_PATH		    "../data/texture/"
+#define INPUT_FORMAT		"texture%d.png"
 #define INDEX_MAX_SIZE		0x7FFFFFFF
 
 typedef enum
 {
-	CHANNEL_RED		= 0x01,
+	CHANNEL_RED		    = 0x01,
 	CHANNEL_GREEN		= 0x02,
 	CHANNEL_BLUE		= 0x04,
 	CHANNEL_ALPHA		= 0x08,
@@ -177,30 +177,35 @@ uint8 * ReadInputBuffer(struct Texture * HeightMapTexture, ChannelMask InputChan
 {
 	uinteger TextureSizeInPixels = HeightMapTexture->Width * HeightMapTexture->Height;
 
-	uint8 * InputBuffer = MemoryAllocate(sizeof(uint8) * TextureSizeInPixels * BUFFER_CHANNEL_COUNT);
+	uint8 * InputBuffer = MemoryAllocate(sizeof(uint8) * TextureSizeInPixels * HeightMapTexture->Channels);
 
 	if (InputBuffer)
 	{
-		uinteger BufferCount = 0;
+        ChannelMask Channel;
+        uinteger InputBufferCount = 0;
 
-		ChannelMask Channel;
+        // Store texture in channels instead of by pixels
+        ForEachChannel(Channel)
+        {
+            if (ChannelMaskCheck(Channel, InputChannel) && ChannelMaskToArray[Channel] < HeightMapTexture->Channels)
+            {
+                uinteger Pixel;
 
-		ForEachChannel(Channel)
-		{
-			if (ChannelMaskCheck(Channel, InputChannel))
-			{
-				uinteger Pixel;
+                for (Pixel = 0; Pixel < TextureSizeInPixels; ++Pixel)
+                {
+                    uinteger HeightMapIndex = Pixel * HeightMapTexture->Channels + ChannelMaskToArray[Channel];
 
-				for (Pixel = 0; Pixel < TextureSizeInPixels; ++Pixel, ++BufferCount)
-				{
-					InputBuffer[BufferCount] = HeightMapTexture->Pixels[Pixel].rgba[ChannelMaskToArray[Channel]];
-				}
-			}
-			else
-			{
-				BufferCount += TextureSizeInPixels;
-			}
-		}
+                    InputBuffer[InputBufferCount++] = HeightMapTexture->Pixels[HeightMapIndex];
+                }
+            }
+        }
+
+        if (InputBufferCount != (TextureSizeInPixels * HeightMapTexture->Channels))
+        {
+            MemoryDeallocate(InputBuffer);
+
+            return NULL;
+        }
 
 		return InputBuffer;
 	}
@@ -353,7 +358,7 @@ bool ParseArguments(struct ArgumentInfo * Arg, int argc, char * argv[])
 	else
 	{
 		// Default arguments
-		Arg->Index = 1;
+		Arg->Index = 2;
 		Arg->InputChannel = CHANNEL_RED;
 		Arg->OutputChannel = CHANNEL_RED;
 		Arg->Operation = OPERATION_NONE;
@@ -367,7 +372,7 @@ bool ParseArguments(struct ArgumentInfo * Arg, int argc, char * argv[])
 ////////////////////////////////////////////////////////////
 uint8 * OperationCallbackNone(ChannelMask InputChannel, ChannelMask OutputChannel, OperationArguments * Args, uint8 * InputBuffer, uint8 * OutputBuffer, uinteger SizeInPixels)
 {
-	uinteger InputBufferCount = 0;
+    uinteger InputBufferCount = 0;
 	uinteger OutputBufferCount = 0;
 
 	ChannelMask Channel;
@@ -377,10 +382,11 @@ uint8 * OperationCallbackNone(ChannelMask InputChannel, ChannelMask OutputChanne
 		if (ChannelMaskCheck(Channel, InputChannel) && ChannelMaskCheck(Channel, OutputChannel))
 		{
 			MemoryCopy(&OutputBuffer[OutputBufferCount], &InputBuffer[InputBufferCount], SizeInPixels);
+
+            OutputBufferCount += SizeInPixels;
 		}
 
 		InputBufferCount += SizeInPixels;
-		OutputBufferCount += SizeInPixels;
 	}
 
 	return OutputBuffer;

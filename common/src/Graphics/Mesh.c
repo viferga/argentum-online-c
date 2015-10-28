@@ -27,7 +27,279 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Graphics/Mesh.h>
+#include <Graphics/Texture.h>
+#include <Graphics/Device.h>
+
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define MESH_MATERIAL_INVALID   UINTEGER_MAX_RANGE
+
+enum MeshLocationId
+{
+    MESH_POSITION_LOCATION_ID   = 0x00,
+    MESH_TEX_COORD_LOCATION_ID  = 0x01,
+    MESH_NORMAL_LOCATION_ID     = 0x02,
+
+    MESH_LOCATION_ID_SIZE
+};
+
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
+struct MeshEntryType
+{
+    uinteger IndexSize;
+    uinteger BaseVertex;
+    uinteger BaseIndex;
+    uinteger MaterialIndex;
+};
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Initialize a mesh entry
+////////////////////////////////////////////////////////////
+void MeshEntryInitialize(struct MeshEntryType * MeshEntry)
+{
+    if (MeshEntry)
+    {
+        MeshEntry->IndexSize = MeshEntry->BaseVertex = MeshEntry->BaseIndex = 0;
+        MeshEntry->MaterialIndex = MESH_MATERIAL_INVALID;
+    }
+}
+
+////////////////////////////////////////////////////////////
+/// Initialize a basic static mesh
+////////////////////////////////////////////////////////////
+void MeshInitialize(struct MeshType * Mesh)
+{
+    if (Mesh)
+    {
+        uinteger i;
+
+        // Initialize buffers
+        for (i = 0; i < MESH_VERTEX_BUFFER_ID_SIZE; ++i)
+        {
+            Mesh->Buffers[i] = 0;
+        }
+
+        // Initialize vertex array object
+        Mesh->VAO = 0;
+
+        // Create texture list
+        Mesh->TextureList = VectorNew(sizeof(struct Texture));
+
+        // Create entry list
+        Mesh->EntryList = VectorNew(sizeof(struct MeshEntryType));
+    }
+}
+
+#if 0
+struct ModelLoaderStaticOnLoadCallbackType
+{
+    char * FileName;
+    Vector Positions;
+    Vector Normals;
+    Vector TextureCoords;
+    Vector Indices;
+    Vector Textures;
+};
+
+typedef bool (*ModelLoaderStaticOnLoadCallbackFunc)(void * Model, struct ModelLoaderStaticOnLoadCallbackType *);
+
+////////////////////////////////////////////////////////////
+/// Callback for on load static mesh loading
+////////////////////////////////////////////////////////////
+bool MeshOnLoadCallbackImpl(void * Model, struct ModelLoaderStaticOnLoadCallbackType * Data)
+{
+    if (Model && Data)
+    {
+        struct MeshType * Mesh = (struct MeshType *)Model;
+
+        // Initialize meshes...?
+
+    }
+    /*
+    bool InitFromScene(const aiScene* pScene, const std::string& Filename);
+    void InitMesh(const aiMesh* paiMesh,
+                  std::vector<Vector3f>& Positions,
+                  std::vector<Vector3f>& Normals,
+                  std::vector<Vector2f>& TexCoords,
+                  std::vector<unsigned int>& Indices);
+
+    bool InitMaterials(const aiScene* pScene, const std::string& Filename);
+*/
+}
+#endif
+
+////////////////////////////////////////////////////////////
+/// Load a basic static mesh
+////////////////////////////////////////////////////////////
+bool MeshLoadFromFile(struct MeshType * Mesh, char * FileName)
+{
+    if (Mesh && FileName)
+    {
+        bool Result = false;
+
+        // Clear mesh if it already exists
+        MeshClear(Mesh);
+
+        // Generate the vertex array object
+        glGenVertexArrays(1, &Mesh->VAO);
+        glBindVertexArray(Mesh->VAO);
+
+        // Create buffers for vertex attributes
+        glGenBuffers(MESH_VERTEX_BUFFER_ID_SIZE, Mesh->Buffers);
+
+        // Load static mesh from file
+        #if 0
+        Result = ModelLoaderLoadStaticFromFile((void *)Mesh, FileName, &MeshOnLoadCallbackImpl);
+        #endif
+
+        // Disable vertex array object
+        glBindVertexArray(0);
+
+        return Result;
+    }
+}
+
+////////////////////////////////////////////////////////////
+/// Clear a basic static mesh
+////////////////////////////////////////////////////////////
+void MeshClear(struct MeshType * Mesh)
+{
+    if (Mesh)
+    {
+        // Clear index buffer
+        if (Mesh->Buffers[MESH_INDEX_BUFFER_ID] != 0)
+        {
+            glDeleteBuffers(MESH_VERTEX_BUFFER_ID_SIZE, Mesh->Buffers);
+        }
+
+        // Clear vertex array object
+        if (Mesh->VAO != 0)
+        {
+            glDeleteVertexArrays(1, &Mesh->VAO);
+            Mesh->VAO = 0;
+        }
+
+        // Clear texture list
+        VectorClear(Mesh->TextureList);
+
+        // Clear entry list
+        VectorClear(Mesh->EntryList);
+    }
+}
+
+////////////////////////////////////////////////////////////
+/// Destroy a basic static mesh
+////////////////////////////////////////////////////////////
+void MeshDestroy(struct MeshType * Mesh)
+{
+    if (Mesh)
+    {
+        // Clear mesh
+        MeshClear(Mesh);
+
+        // Destroy texture list
+        VectorDestroy(Mesh->TextureList);
+
+        // Destroy entry list
+        VectorDestroy(Mesh->EntryList);
+    }
+}
+
+////////////////////////////////////////////////////////////
+/// Render a basic static mesh
+////////////////////////////////////////////////////////////
+void MeshRender(struct MeshType * Mesh)
+{
+    uinteger i;
+
+    // Bind vertex array object
+    glBindVertexArray(Mesh->VAO);
+
+    // Iterate through each mesh entry
+    for (i = 0; i < VectorSize(Mesh->EntryList); ++i)
+    {
+        struct MeshEntryType * Entry = (struct MeshEntryType *)VectorAt(Mesh->EntryList, i);
+
+        if (Entry->MaterialIndex < VectorSize(Mesh->TextureList))
+        {
+            // Retrieve entry material index
+            struct Texture * MaterialTexture = (struct Texture *)VectorAt(Mesh->TextureList, Entry->MaterialIndex);
+
+            // Bind material texture
+            if (MaterialTexture)
+            {
+                glActiveTexture(GL_TEXTURE0);
+
+                TextureBind(MaterialTexture);
+            }
+
+            // Draw elements
+            glDrawElementsBaseVertex(GL_TRIANGLES,
+                                     Entry->IndexSize,
+                                     GL_UNSIGNED_INT,
+                                     (void *)(sizeof(uinteger) * Entry->BaseIndex), // Not sure if this is legal
+                                     Entry->BaseVertex);
+        }
+    }
+
+    // Disable vertex array object
+    glBindVertexArray(0);
+}
+
+////////////////////////////////////////////////////////////
+/// Render a basic static mesh instanced
+////////////////////////////////////////////////////////////
+void MeshRenderInstanced(struct MeshType * Mesh,
+    uinteger Instances, struct Matrix4f * MVPMatrixList, struct Matrix4f * WorldMatrixList)
+{
+    uinteger i;
+
+    // Bind world view projection matrix list
+    glBindBuffer(GL_ARRAY_BUFFER, Mesh->Buffers[MESH_WVP_MAT_BUFFER_ID]);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(struct Matrix4f) * Instances, MVPMatrixList, GL_DYNAMIC_DRAW);
+
+    // Bind world matrix list
+    glBindBuffer(GL_ARRAY_BUFFER, Mesh->Buffers[MESH_WORLD_MAT_BUFFER_ID]);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(struct Matrix4f) * Instances, WorldMatrixList, GL_DYNAMIC_DRAW);
+
+    // Bind vertex array object
+    glBindVertexArray(Mesh->VAO);
+
+    // Iterate through each mesh entry
+    for (i = 0; i < VectorSize(Mesh->EntryList); ++i)
+    {
+        struct MeshEntryType * Entry = (struct MeshEntryType *)VectorAt(Mesh->EntryList, i);
+
+        if (Entry->MaterialIndex < VectorSize(Mesh->TextureList))
+        {
+            // Retrieve entry material index
+            struct Texture * MaterialTexture = (struct Texture *)VectorAt(Mesh->TextureList, Entry->MaterialIndex);
+
+            // Bind material texture
+            if (MaterialTexture)
+            {
+                glActiveTexture(GL_TEXTURE0);
+
+                TextureBind(MaterialTexture);
+            }
+
+            // Draw elements instanced
+            glDrawElementsInstancedBaseVertex(GL_TRIANGLES,
+                                              Entry->IndexSize,
+                                              GL_UNSIGNED_INT,
+                                              (void *)(sizeof(uinteger) * Entry->BaseIndex), // Not sure if this is legal
+                                              Instances,
+                                              Entry->BaseVertex);
+        }
+    }
+
+    // Disable vertex array object
+    glBindVertexArray(0);
+}

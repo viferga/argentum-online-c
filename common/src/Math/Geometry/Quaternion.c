@@ -142,7 +142,7 @@ void QuaternionRotatePoint(struct Quaternion * Quat, struct Vector3f * Src, stru
 	QuaternionNormalize(&Inv);
 
 	QuaternionMultVector3f(Quat, Src, &Tmp);
-	
+
 	QuaternionMultQuaternion(&Tmp, &Inv, &Final);
 
 	Dest->x = Final.x;
@@ -167,10 +167,10 @@ void QuaternionSlerp(struct Quaternion * Q1, struct Quaternion * Q2, float t, st
 		QuaternionCopy(Result, Q2);
 		return;
 	}
-	
+
 	// Compute cosine of angle between quaternions using dot product
 	CosOmega = QuaternionDotProduct(Q1, Q2);
-	
+
 	// If negative dot, use -QTemp. Two quaternions q and -q
 	// represent the same rotation, but may produce different slerp.
 	// We chose q or -q to rotate using the acute angle.
@@ -194,7 +194,7 @@ void QuaternionSlerp(struct Quaternion * Q1, struct Quaternion * Q2, float t, st
 	// Compute interpolation fraction, checking for quaternions almost exactly the same
 	if (CosOmega > 0.9999f)
 	{
-		// Very close - just use linear interpolation, which will protect againt a divide by zero
+		// Very close - just use linear interpolation, which will protect again a divide by zero
 		k0 = 1.0f - t;
 		k1 = t;
 	}
@@ -227,35 +227,34 @@ void QuaternionFromEuler(struct Quaternion * Quat, float Pitch, float Yaw, float
 	float p = Pitch * MATH_RADIAN / 2.0f;
 	float y = Yaw * MATH_RADIAN / 2.0f;
 	float r = Roll * MATH_RADIAN / 2.0f;
- 
+
 	float sinp = (float)sin(p);
 	float siny = (float)sin(y);
 	float sinr = (float)sin(r);
 	float cosp = (float)cos(p);
 	float cosy = (float)cos(y);
 	float cosr = (float)cos(r);
- 
+
 	Quat->x = sinr * cosp * cosy - cosr * sinp * siny;
 	Quat->y = cosr * sinp * cosy + sinr * cosp * siny;
 	Quat->z = cosr * cosp * siny - sinr * sinp * cosy;
 	Quat->w = cosr * cosp * cosy + sinr * sinp * siny;
- 
+
 	QuaternionNormalize(Quat);
 }
-
 
 void QuaternionFromAxis(struct Quaternion * Quat, struct Vector3f * Vector, float Angle)
 {
 	float Sin;
 	struct Vector3f Vect;
-	
+
 	Angle *= 0.5f;
 
 	Vector3fCopy(&Vect, Vector);
 	Vector3fNormalize(&Vect);
- 
+
 	Sin = (float)sin(Angle);
- 
+
 	Quat->x = (Vect.x * Sin);
 	Quat->y = (Vect.y * Sin);
 	Quat->z = (Vect.z * Sin);
@@ -271,8 +270,8 @@ void QuaternionToMatrix(struct Quaternion * Quat, struct Matrix4f * Matrix)
     //  | 2(xz + wy)		2(yz - wx)			1 - 2(x^2 + y^2)	0  |
     //  | 0					0					0					1  |
 
-    float x2 = Quat->x + Quat->x; 
-    float y2 = Quat->y + Quat->y; 
+    float x2 = Quat->x + Quat->x;
+    float y2 = Quat->y + Quat->y;
     float z2 = Quat->z + Quat->z;
     float xx = Quat->x * x2;
     float xy = Quat->x * y2;
@@ -307,17 +306,17 @@ void QuaternionToMatrix(struct Quaternion * Quat, struct Matrix4f * Matrix)
 
 void QuaternionFromMatrix(struct Quaternion * Quat, struct Matrix4f * Matrix)
 {
-    // Creates a quaternion from a rotation matrix. 
-    // The algorithm used is from Allan and Mark Watt's "Advanced 
+    // Creates a quaternion from a rotation matrix.
+    // The algorithm used is from Allan and Mark Watt's "Advanced
     // Animation and Rendering Techniques" (ACM Press 1992).
 
 	float s = 0.0f;
     float q[4] = { 0.0f };
-    float trace = Matrix->m[0][0] + Matrix->m[1][1] + Matrix->m[2][2];
+    float Trace = Matrix->m[0][0] + Matrix->m[1][1] + Matrix->m[2][2];
 
-    if (trace > 0.0f)
+    if (Trace > 0.0f)
     {
-        s = sqrtf(trace + 1.0f);
+        s = sqrtf(Trace + 1.0f);
         q[3] = s * 0.5f;
         s = 0.5f / s;
         q[0] = (Matrix->m[1][2] - Matrix->m[2][1]) * s;

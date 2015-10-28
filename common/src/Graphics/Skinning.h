@@ -29,119 +29,27 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Math/Geometry/Vector.h>
 #include <Graphics/Device.h>
-#include <Graphics/ShaderProgram.h>
+#include <Graphics/LightingBase.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define SKINNING_LIGHT_POINT_MAX		2
-#define SKINNING_LIGHT_SPOT_MAX			2
 #define SKINNING_BONES_MAX				100
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct LightBase
-{
-    struct Vector3f Color;
-    float AmbientIntensity;
-    float DiffuseIntensity;
-};
-
-struct LightDirectional
-{
-	struct LightBase Base;
-	struct Vector3f Direction;
-};
-
-struct LightPoint
-{
-	struct LightBase Base;
-	struct Vector3f Position;
-
-    struct
-    {
-        float Constant;
-        float Linear;
-        float Exp;
-    } Attenuation;
-};
-
-struct LightSpot
-{
-	struct LightPoint Point;
-	struct Vector3f Direction;
-    float Cutoff;
-};
-
 struct SkinningTechniqueType
 {
-	GLuint WVPLocation;
-	GLuint WorldMatrixLocation;
-	GLuint ColorTextureLocation;
-	GLuint EyeWorldPosLocation;
-	GLuint MatSpecularIntensityLocation;
-	GLuint MatSpecularPowerLocation;
-	GLuint LightsPointSizeLocation;
-	GLuint LightsSpotSizeLocation;
-
-	struct
-	{
-		GLuint Color;
-		GLuint AmbientIntensity;
-		GLuint DiffuseIntensity;
-		GLuint Direction;
-	} LightDirectionalLocation;
-
-	struct {
-		GLuint Color;
-		GLuint AmbientIntensity;
-		GLuint DiffuseIntensity;
-		GLuint Position;
-
-		struct
-		{
-			GLuint Constant;
-			GLuint Linear;
-			GLuint Exp;
-		} Attenuation;
-	} LightPointLocations[SKINNING_LIGHT_POINT_MAX];
-
-	struct
-	{
-		GLuint Color;
-		GLuint AmbientIntensity;
-		GLuint DiffuseIntensity;
-		GLuint Position;
-		GLuint Direction;
-		GLuint Cutoff;
-
-		struct
-		{
-			GLuint Constant;
-			GLuint Linear;
-			GLuint Exp;
-		} Atten;
-	} LightSpotLocations[SKINNING_LIGHT_SPOT_MAX];
-
 	GLuint BoneLocations[SKINNING_BONES_MAX];
 
-	struct ShaderProgramType Technique;
+	struct LightingBaseTechniqueType LightingBaseTechnique;
 };
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
-
-void LightBaseInitialize(struct LightBase * Light);
-
-void LightDirectionalInitialize(struct LightDirectional * Light);
-
-void LightPointInitialize(struct LightPoint * Light);
-
-void LightSpotInitialize(struct LightSpot * Light);
 
 bool SkinningInitialize(struct SkinningTechniqueType * Skinning);
 

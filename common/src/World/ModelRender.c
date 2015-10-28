@@ -90,7 +90,7 @@ const struct ComponentRenderType * ModelComponentRenderAttr()
 	};
 
 	static const struct ComponentRenderType ModelComponentRenderAttr = {
-		TypeInit(Draw, NULL),
+		TypeInit(Draw, &ModelRender),
 		TypeInit(TypeImpl, (const void *)(&ModelComponentRenderImplAttr))
 	};
 

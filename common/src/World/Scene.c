@@ -44,7 +44,7 @@
 #define SCENE_DEFAULT_SIZE_HALF				SCENE_DEFAULT_SIZE / 2.0f
 #define SCENE_DEFAULT_CAMERA_TYPE_BASE		0x00
 #define SCENE_DEFAULT_CAMERA_TYPE_SPRING	0x01
-#define SCENE_DEFAULT_CAMERA_TYPE			SCENE_DEFAULT_CAMERA_TYPE_BASE
+#define SCENE_DEFAULT_CAMERA_TYPE			SCENE_DEFAULT_CAMERA_TYPE_SPRING
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -76,6 +76,7 @@ struct Vector3f * SceneMaxBound()
 struct Vector3f * SceneScale()
 {
     //static struct Vector3f Scale = { 5.0f, 5.0f, 1.0f };
+    //static struct Vector3f Scale = { 50.0f, 50.0f, 10.0f };
     static struct Vector3f Scale = { 50.0f, 50.0f, 10.0f };
 
     return &Scale;
@@ -219,6 +220,23 @@ void SceneTerrainCreate(struct SceneType * Scene)
 }
 
 ////////////////////////////////////////////////////////////
+/// Create a player for the scene
+////////////////////////////////////////////////////////////
+void ScenePlayerCreate(struct SceneType * Scene)
+{
+	if (Scene)
+	{
+		// Create terrain entity
+		EntityIdType EntityId = SceneEntityCreate(Scene, ENTITY_TYPE_MODEL, true);
+
+		// Initialize terrain entity
+		if (EntityId != ENTITY_INDEX_INVALID)
+		{
+		    // ..
+		}
+	}
+}
+////////////////////////////////////////////////////////////
 /// Get the camera of the scene
 ////////////////////////////////////////////////////////////
 struct EntityType * SceneCameraGet(struct SceneType * Scene)
@@ -275,6 +293,9 @@ bool SceneCreateDefault(struct SceneType * Scene)
                 TransformType->Scale(Entity, SceneScale());
 			}
 		}
+
+		// Create the player
+		ScenePlayerCreate(Scene);
 
 		// Create the terrain
 		SceneTerrainCreate(Scene);

@@ -40,9 +40,12 @@
 #define MOVEMENT_KEY_DOWN		0x01 << 0x01
 #define MOVEMENT_KEY_LEFT		0x01 << 0x02
 #define MOVEMENT_KEY_RIGHT		0x01 << 0x03
+#define MOVEMENT_KEY_NEAR		0x01 << 0x04
+#define MOVEMENT_KEY_FAR		0x01 << 0x05
 
 #define MOVEMENT_FORWARD_SPEED	120.0f
 #define MOVEMENT_HEADING_SPEED	120.0f
+#define MOVEMENT_HEIGHT_SPEED	120.0f
 #define MOVEMENT_ROLLING_SPEED	280.0f
 
 ////////////////////////////////////////////////////////////

@@ -59,6 +59,14 @@ uint32 CharacterMove(uint32 Previous, uint8 Key, bool Pressed)
 			{
 				return MoveUp;
 			}
+			else if (Key == MOVEMENT_KEY_NEAR)
+			{
+				return MoveNear;
+			}
+			else if (Key == MOVEMENT_KEY_FAR)
+			{
+				return MoveFar;
+			}
 		}
 
 		return MoveInvalid;
@@ -236,6 +244,42 @@ uint32 CharacterMove(uint32 Previous, uint8 Key, bool Pressed)
 		return MoveInvalid;
 	}
 
+    // Status Near
+	if (CharacterMovementIs(Previous, MoveNear))
+	{
+	    if (Key == MOVEMENT_KEY_NEAR)
+        {
+            if (Pressed)
+            {
+                return MoveNear;
+            }
+            else
+            {
+                return MoveNot;
+            }
+        }
+
+		return MoveInvalid;
+	}
+
+    // Status Far
+	if (CharacterMovementIs(Previous, MoveFar))
+	{
+	    if (Key == MOVEMENT_KEY_FAR)
+        {
+            if (Pressed)
+            {
+                return MoveFar;
+            }
+            else
+            {
+                return MoveNot;
+            }
+        }
+
+		return MoveInvalid;
+	}
+
 	return MoveInvalid;
 }
 
@@ -245,9 +289,9 @@ uint32 CharacterMove(uint32 Previous, uint8 Key, bool Pressed)
 void CharacterMoveApply(uint32 State, struct Vector3f * Velocity,
 						struct Quaternion * Orientation, struct Quaternion * Rotation)
 {
-	float ForwardSpeed, HeadingSpeed; //, Heading, Pitch;
+	float ForwardSpeed, HeadingSpeed, HeightSpeed; //, Heading, Pitch;
 
-	ForwardSpeed = HeadingSpeed = 0.0f; //Heading = Pitch = 0.0f;
+	ForwardSpeed = HeadingSpeed = HeightSpeed = 0.0f; //Heading = Pitch = 0.0f;
 
 	if (!CharacterMovementIs(State, MoveNot))
 	{
@@ -272,6 +316,16 @@ void CharacterMoveApply(uint32 State, struct Vector3f * Velocity,
 			HeadingSpeed = MOVEMENT_HEADING_SPEED;
 		}
 
+		if (CharacterMovementCheck(State, MoveNear))
+		{
+			HeightSpeed = MOVEMENT_HEIGHT_SPEED;
+		}
+
+		if (CharacterMovementCheck(State, MoveFar))
+		{
+			HeightSpeed = -MOVEMENT_HEIGHT_SPEED;
+		}
+
 		// Apply rotation
 		// ..
 		// if / else if / else if (height directions begining by diagonals)
@@ -281,7 +335,7 @@ void CharacterMoveApply(uint32 State, struct Vector3f * Velocity,
 		// todo: review orientation (heading)
 	}
 
-	Vector3fSet(Velocity, HeadingSpeed, ForwardSpeed, 0.0f);
+	Vector3fSet(Velocity, HeadingSpeed, ForwardSpeed, HeightSpeed);
 	// Vector3fSet(Velocity, HeadingSpeed, 0.0f, ForwardSpeed);
 	// Vector3fSet(Orientation, Heading, 0.0f, 0.0f);
 	// Vector3fSet(Rotation, 0.0f, Pitch, 0.0f);

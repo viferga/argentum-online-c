@@ -75,22 +75,26 @@ enum CharacterMovement
 	MoveDown		= 0x01 << 0x01,
 	MoveLeft		= 0x01 << 0x02,
 	MoveRight		= 0x01 << 0x03,
-	
+    MoveNear        = 0x01 << 0x04,
+    MoveFar         = 0x01 << 0x05,
+
 	MoveUpLeft		= MoveUp | MoveLeft,
 	MoveUpRight		= MoveUp | MoveRight,
 	MoveDownLeft	= MoveDown | MoveLeft,
 	MoveDownRight	= MoveDown | MoveRight,
-	
+
 	// Invalid controls
 	MoveUpDown		= MoveUp | MoveDown,
 	MoveLeftRight	= MoveRight | MoveLeft,
-	MoveInvalid		= MoveUpDown | MoveLeftRight
+	MoveNearFar     = MoveNear | MoveFar,
+	MoveInvalid		= MoveUpDown | MoveLeftRight | MoveNearFar
 };
 
 
 #define CharacterMovementValid(Movement)			((bool)( \
 													((Movement & MoveUpDown) == MoveUpDown) || \
 													((Movement & MoveLeftRight) == MoveLeftRight) || \
+													((Movement & MoveNearFar) == MoveNearFar) || \
 													((Movement & MoveInvalid) == MoveInvalid) ))
 
 #define CharacterMovementCheck(Status, Movement)	((bool)(((Status & Movement) == Movement) || ((Status | MoveNot) == MoveNot)))

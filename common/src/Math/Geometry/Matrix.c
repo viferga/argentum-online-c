@@ -28,82 +28,38 @@
 ////////////////////////////////////////////////////////////
 #include <Math/Geometry/Matrix.h>
 
-void Matrix4fIdentity(struct Matrix4f * Matrix)
+void Matrix3fIdentity(struct Matrix3f * Matrix)
 {
-    Matrix->m[0][0] = 1.0f, Matrix->m[0][1] = 0.0f, Matrix->m[0][2] = 0.0f, Matrix->m[0][3] = 0.0f;
-    Matrix->m[1][0] = 0.0f, Matrix->m[1][1] = 1.0f, Matrix->m[1][2] = 0.0f, Matrix->m[1][3] = 0.0f;
-    Matrix->m[2][0] = 0.0f, Matrix->m[2][1] = 0.0f, Matrix->m[2][2] = 1.0f, Matrix->m[2][3] = 0.0f;
-    Matrix->m[3][0] = 0.0f, Matrix->m[3][1] = 0.0f, Matrix->m[3][2] = 0.0f, Matrix->m[3][3] = 1.0f;
-}
-
-void Matrix4fCopy(struct Matrix4f * Dest, struct Matrix4f * Source)
-{
-	if (Source && Dest)
-	{
-		Dest->m[0][0] = Source->m[0][0];
-		Dest->m[0][1] = Source->m[0][1];
-		Dest->m[0][2] = Source->m[0][2];
-		Dest->m[0][3] = Source->m[0][3];
-
-		Dest->m[1][0] = Source->m[1][0];
-		Dest->m[1][1] = Source->m[1][1];
-		Dest->m[1][2] = Source->m[1][2];
-		Dest->m[1][3] = Source->m[1][3];
-
-		Dest->m[2][0] = Source->m[2][0];
-		Dest->m[2][1] = Source->m[2][1];
-		Dest->m[2][2] = Source->m[2][2];
-		Dest->m[2][3] = Source->m[2][3];
-
-		Dest->m[3][0] = Source->m[3][0];
-		Dest->m[3][1] = Source->m[3][1];
-		Dest->m[3][2] = Source->m[3][2];
-		Dest->m[3][3] = Source->m[3][3];
-	}
+    if (Matrix)
+    {
+        Matrix->m[0][0] = 1.0f; Matrix->m[0][1] = 0.0f; Matrix->m[0][2] = 0.0f;
+        Matrix->m[1][0] = 0.0f; Matrix->m[1][1] = 1.0f; Matrix->m[1][2] = 0.0f;
+        Matrix->m[2][0] = 0.0f; Matrix->m[2][1] = 0.0f; Matrix->m[2][2] = 1.0f;
+    }
 }
 
 float Matrix3fDeterminant(struct Matrix3f * Matrix)
 {
-	return (Matrix->m[0][0] * Matrix->m[1][1] * Matrix->m[2][2]) +
-		   (Matrix->m[1][0] * Matrix->m[2][1] * Matrix->m[0][2]) +
-		   (Matrix->m[0][1] * Matrix->m[1][2] * Matrix->m[2][0]) -
-		   (Matrix->m[2][0] * Matrix->m[1][1] * Matrix->m[0][2]) -
-		   (Matrix->m[1][0] * Matrix->m[0][1] * Matrix->m[2][2]) -
-		   (Matrix->m[2][1] * Matrix->m[1][2] * Matrix->m[0][0]);
+    if (Matrix)
+    {
+        return (Matrix->m[0][0] * Matrix->m[1][1] * Matrix->m[2][2]) +
+               (Matrix->m[1][0] * Matrix->m[2][1] * Matrix->m[0][2]) +
+               (Matrix->m[0][1] * Matrix->m[1][2] * Matrix->m[2][0]) -
+               (Matrix->m[2][0] * Matrix->m[1][1] * Matrix->m[0][2]) -
+               (Matrix->m[1][0] * Matrix->m[0][1] * Matrix->m[2][2]) -
+               (Matrix->m[2][1] * Matrix->m[1][2] * Matrix->m[0][0]);
+    }
+
+    return 0.0f;
 };
-
-void Matrix4fMultiply(struct Matrix4f * Matrix, struct Matrix4f * A, struct Matrix4f * B)
-{
-	uint32 i, j, k;
-
-	for (i = 0; i < 4; i++)
-	{
-		for (j = 0; j < 4; j++)
-		{
-			for (k = 0, Matrix->m[i][j] = 0; k < 4; k++)
-			{
-				Matrix->m[i][j] += A->m[i][k] * B->m[k][j];
-			}
-		}
-	}
-}
-
-void Matrix4fVertor3fMultiply(struct Vector3f * VertOut, struct Matrix4f * Matrix, struct Vector3f * Vert)
-{
-	VertOut->x = Vert->x * Matrix->m[0][0] + Vert->y * Matrix->m[0][1] + Vert->z * Matrix->m[0][2] + Matrix->m[0][3];
-	VertOut->y = Vert->x * Matrix->m[1][0] + Vert->y * Matrix->m[1][1] + Vert->z * Matrix->m[1][2] + Matrix->m[1][3];
-	VertOut->z = Vert->x * Matrix->m[2][0] + Vert->y * Matrix->m[2][1] + Vert->z * Matrix->m[2][2] + Matrix->m[2][3];
-}
 
 void Matrix3fRotationVector(struct Matrix3f * Matrix, struct Vector3f * Vector, float Radians)
 {
-	// Based on Mesa OpenGL code
-
 	float InvLength, Sin, Cos, InvCos;
 	float vx, vy, vz, xx, yy, zz, xy, yz, zx, xs, ys, zs;
-	
-	Sin = (float)sin(Radians);
-	Cos = (float)cos(Radians);
+
+	Sin = sinf(Radians);
+	Cos = cosf(Radians);
 
 	InvLength = 1.0f / Vector3fLength(Vector);
 
@@ -134,194 +90,317 @@ void Matrix3fRotationVector(struct Matrix3f * Matrix, struct Vector3f * Vector, 
 	Matrix->m[2][2] = (InvCos * zz) + Cos;
 }
 
-void Matrix4fRotateAngle(struct Matrix4f * Matrix, float Angle, uint32 Axis)
+void Matrix34fFromMatrixRotation(struct Matrix34f * Matrix, struct Matrix3f * Rotation, struct Vector3f * Translation)
 {
-	float AngleCos = (float)cos(Angle);
-	float AngleSin = (float)sin(Angle);
+    if (Matrix && Rotation && Translation)
+    {
+        Matrix->m[0][0] = Rotation->m[0][0];
+        Matrix->m[0][1] = Rotation->m[0][1];
+        Matrix->m[0][2] = Rotation->m[0][2];
+        Matrix->m[0][3] = Translation->x;
 
-	Matrix4fIdentity(Matrix);
+        Matrix->m[1][0] = Rotation->m[1][0];
+        Matrix->m[1][1] = Rotation->m[1][1];
+        Matrix->m[1][2] = Rotation->m[1][2];
+        Matrix->m[1][3] = Translation->y;
 
-	switch (Axis)
+        Matrix->m[2][0] = Rotation->m[2][0];
+        Matrix->m[2][1] = Rotation->m[2][1];
+        Matrix->m[2][2] = Rotation->m[2][2];
+        Matrix->m[2][3] = Translation->z;
+    }
+}
+
+void Matrix4fIdentity(struct Matrix4f * Matrix)
+{
+    if (Matrix)
+    {
+        Matrix->m[0][0] = 1.0f; Matrix->m[0][1] = 0.0f; Matrix->m[0][2] = 0.0f; Matrix->m[0][3] = 0.0f;
+        Matrix->m[1][0] = 0.0f; Matrix->m[1][1] = 1.0f; Matrix->m[1][2] = 0.0f; Matrix->m[1][3] = 0.0f;
+        Matrix->m[2][0] = 0.0f; Matrix->m[2][1] = 0.0f; Matrix->m[2][2] = 1.0f; Matrix->m[2][3] = 0.0f;
+        Matrix->m[3][0] = 0.0f; Matrix->m[3][1] = 0.0f; Matrix->m[3][2] = 0.0f; Matrix->m[3][3] = 1.0f;
+    }
+}
+
+void Matrix4fCopy(struct Matrix4f * Dest, struct Matrix4f * Source)
+{
+	if (Source && Dest)
 	{
-		case MATRIX_AXIS_X :
-		{
-			Matrix->m[1][1] = Matrix->m[2][2] = AngleCos;
-			Matrix->m[2][1] = -AngleSin;
-			Matrix->m[1][2] = AngleSin;
-			break;
-		}
+		Dest->m[0][0] = Source->m[0][0];
+		Dest->m[0][1] = Source->m[0][1];
+		Dest->m[0][2] = Source->m[0][2];
+		Dest->m[0][3] = Source->m[0][3];
 
-		case MATRIX_AXIS_Y :
-		{
-			Matrix->m[0][0] = Matrix->m[2][2] = AngleCos;
-			Matrix->m[0][2] = -AngleSin;
-			Matrix->m[2][0] = AngleSin;
-			break;
-		}
+		Dest->m[1][0] = Source->m[1][0];
+		Dest->m[1][1] = Source->m[1][1];
+		Dest->m[1][2] = Source->m[1][2];
+		Dest->m[1][3] = Source->m[1][3];
 
-		case MATRIX_AXIS_Z :
-		{
-			Matrix->m[0][0] = Matrix->m[1][1] = AngleCos;
-			Matrix->m[1][0] = -AngleSin;
-			Matrix->m[0][1] = AngleSin;
-			break;
-		}
+		Dest->m[2][0] = Source->m[2][0];
+		Dest->m[2][1] = Source->m[2][1];
+		Dest->m[2][2] = Source->m[2][2];
+		Dest->m[2][3] = Source->m[2][3];
 
-		default :
-			break;
+		Dest->m[3][0] = Source->m[3][0];
+		Dest->m[3][1] = Source->m[3][1];
+		Dest->m[3][2] = Source->m[3][2];
+		Dest->m[3][3] = Source->m[3][3];
 	}
+}
+
+void Matrix4fMultiply(struct Matrix4f * Matrix, struct Matrix4f * A, struct Matrix4f * B)
+{
+    if (Matrix && A && B)
+    {
+        uinteger i, j, k;
+
+        for (i = 0; i < 4; ++i)
+        {
+            for (j = 0; j < 4; ++j)
+            {
+                for (k = 0, Matrix->m[i][j] = 0; k < 4; ++k)
+                {
+                    Matrix->m[i][j] += A->m[i][k] * B->m[k][j];
+                }
+            }
+        }
+    }
+}
+
+void Matrix4fVertorMultiply(struct Vector3f * Result, struct Matrix4f * Matrix, struct Vector3f * Vector)
+{
+    if (Result && Matrix && Vector)
+    {
+        Result->x = Vector->x * Matrix->m[0][0] + Vector->y * Matrix->m[0][1] + Vector->z * Matrix->m[0][2] + Matrix->m[0][3];
+        Result->y = Vector->x * Matrix->m[1][0] + Vector->y * Matrix->m[1][1] + Vector->z * Matrix->m[1][2] + Matrix->m[1][3];
+        Result->z = Vector->x * Matrix->m[2][0] + Vector->y * Matrix->m[2][1] + Vector->z * Matrix->m[2][2] + Matrix->m[2][3];
+    }
+}
+
+void Matrix4fRotateAngle(struct Matrix4f * Matrix, float Angle, uinteger Axis)
+{
+    if (Matrix && Axis >= MATRIX_AXIS_X && Axis <= MATRIX_AXIS_Z)
+    {
+        float AngleCos = (float)cos(Angle);
+        float AngleSin = (float)sin(Angle);
+
+        Matrix4fIdentity(Matrix);
+
+        switch (Axis)
+        {
+            case MATRIX_AXIS_X :
+            {
+                Matrix->m[1][1] = Matrix->m[2][2] = AngleCos;
+                Matrix->m[2][1] = -AngleSin;
+                Matrix->m[1][2] = AngleSin;
+                break;
+            }
+
+            case MATRIX_AXIS_Y :
+            {
+                Matrix->m[0][0] = Matrix->m[2][2] = AngleCos;
+                Matrix->m[0][2] = -AngleSin;
+                Matrix->m[2][0] = AngleSin;
+                break;
+            }
+
+            case MATRIX_AXIS_Z :
+            {
+                Matrix->m[0][0] = Matrix->m[1][1] = AngleCos;
+                Matrix->m[1][0] = -AngleSin;
+                Matrix->m[0][1] = AngleSin;
+                break;
+            }
+
+            default :
+                break;
+        }
+    }
 }
 
 void Matrix4fRotateVector(struct Matrix4f * Matrix, struct Vector3f * Vector)
 {
-	Matrix4fIdentity(Matrix);
+    if (Matrix && Vector)
+    {
+        Matrix4fIdentity(Matrix);
 
-	if (Vector->x != 0.0f)
-	{
-		float AngleCos = (float)cos(Vector->x);
-		float AngleSin = (float)sin(Vector->x);
+        if (Vector->x != 0.0f)
+        {
+            float AngleCos = (float)cos(Vector->x);
+            float AngleSin = (float)sin(Vector->x);
 
-		Matrix->m[1][1] = Matrix->m[2][2] = AngleCos;
-		Matrix->m[2][1] = -AngleSin;
-		Matrix->m[1][2] = AngleSin;
-	}
+            Matrix->m[1][1] = Matrix->m[2][2] = AngleCos;
+            Matrix->m[2][1] = -AngleSin;
+            Matrix->m[1][2] = AngleSin;
+        }
 
-	if (Vector->y != 0.0f)
-	{
-		float AngleCos = (float)cos(Vector->y);
-		float AngleSin = (float)sin(Vector->y);
+        if (Vector->y != 0.0f)
+        {
+            float AngleCos = (float)cos(Vector->y);
+            float AngleSin = (float)sin(Vector->y);
 
-		Matrix->m[0][0] = Matrix->m[2][2] = AngleCos;
-		Matrix->m[0][2] = -AngleSin;
-		Matrix->m[2][0] = AngleSin;
-	}
+            Matrix->m[0][0] = Matrix->m[2][2] = AngleCos;
+            Matrix->m[0][2] = -AngleSin;
+            Matrix->m[2][0] = AngleSin;
+        }
 
-	if (Vector->z != 0.0f)
-	{
-		float AngleCos = (float)cos(Vector->z);
-		float AngleSin = (float)sin(Vector->z);
+        if (Vector->z != 0.0f)
+        {
+            float AngleCos = (float)cos(Vector->z);
+            float AngleSin = (float)sin(Vector->z);
 
-		Matrix->m[0][0] = Matrix->m[1][1] = AngleCos;
-		Matrix->m[1][0] = -AngleSin;
-		Matrix->m[0][1] = AngleSin;
-	}
+            Matrix->m[0][0] = Matrix->m[1][1] = AngleCos;
+            Matrix->m[1][0] = -AngleSin;
+            Matrix->m[0][1] = AngleSin;
+        }
+    }
 }
 
 void Matrix4fRotateQuaternion(struct Matrix4f * Matrix, struct Quaternion * Quat)
 {
-	float xy = Quat->x * Quat->y;  float xz = Quat->x * Quat->z;  float xw = Quat->x * Quat->w;
-	float yz = Quat->y * Quat->z;  float yw = Quat->y * Quat->w;
-	float zw = Quat->z * Quat->w;
+    if (Matrix && Quat)
+    {
+        float xy = Quat->x * Quat->y;  float xz = Quat->x * Quat->z;  float xw = Quat->x * Quat->w;
+        float yz = Quat->y * Quat->z;  float yw = Quat->y * Quat->w;
+        float zw = Quat->z * Quat->w;
 
-	Matrix->m[3][3] = 1.0f;
+        Matrix->m[3][3] = 1.0f;
 
-	Matrix->m[0][0] = (1-(2*( (Quat->y * Quat->y) + (Quat->z * Quat->z))));
-	Matrix->m[1][0] = 2*(xy-zw);
-	Matrix->m[2][0] = 2*(yw+xz);
+        Matrix->m[0][0] = (1-(2*( (Quat->y * Quat->y) + (Quat->z * Quat->z))));
+        Matrix->m[1][0] = 2*(xy-zw);
+        Matrix->m[2][0] = 2*(yw+xz);
 
-	Matrix->m[0][1] = 2*(xz+zw);
-	Matrix->m[1][1] = (1-(2*( (Quat->x * Quat->x) + (Quat->z * Quat->z))));
-	Matrix->m[2][1] = 2*(yz-xw);
-	
-	Matrix->m[0][2] = 2*(xz-yw);
-	Matrix->m[1][2] = 2*(yz+xw);
-	Matrix->m[2][2] = (1-(2*( (Quat->x * Quat->x) + (Quat->y * Quat->y))));
+        Matrix->m[0][1] = 2*(xz+zw);
+        Matrix->m[1][1] = (1-(2*( (Quat->x * Quat->x) + (Quat->z * Quat->z))));
+        Matrix->m[2][1] = 2*(yz-xw);
+
+        Matrix->m[0][2] = 2*(xz-yw);
+        Matrix->m[1][2] = 2*(yz+xw);
+        Matrix->m[2][2] = (1-(2*( (Quat->x * Quat->x) + (Quat->y * Quat->y))));
+    }
 }
 
 void Matrix4fScale(struct Matrix4f * Matrix, float x, float y, float z)
 {
-	Matrix4fIdentity(Matrix);
+    if (Matrix)
+    {
+        Matrix4fIdentity(Matrix);
 
-	Matrix->m[0][0] = x;
-	Matrix->m[1][1] = y;
-	Matrix->m[2][2] = z;
+        Matrix->m[0][0] = x;
+        Matrix->m[1][1] = y;
+        Matrix->m[2][2] = z;
+    }
 }
 
 void Matrix4fScaleVector(struct Matrix4f * Matrix, struct Vector3f * Vector)
 {
-	Matrix4fIdentity(Matrix);
+    if (Matrix && Vector)
+    {
+        Matrix4fIdentity(Matrix);
 
-	Matrix->m[0][0] = Vector->x;
-	Matrix->m[1][1] = Vector->y;
-	Matrix->m[2][2] = Vector->z;
+        Matrix->m[0][0] = Vector->x;
+        Matrix->m[1][1] = Vector->y;
+        Matrix->m[2][2] = Vector->z;
+    }
 }
 
 struct Matrix4f * Matrix4fTranslate(struct Matrix4f * Matrix, float x, float y, float z)
 {
-	Matrix->v[12] = Matrix->v[0] * x + Matrix->v[4] * y + Matrix->v[8] * z + Matrix->v[12];
-	Matrix->v[13] = Matrix->v[1] * x + Matrix->v[5] * y + Matrix->v[9] * z + Matrix->v[13];
-    Matrix->v[14] = Matrix->v[2] * x + Matrix->v[6] * y + Matrix->v[10] * z + Matrix->v[14];
-    Matrix->v[15] = Matrix->v[3] * x + Matrix->v[7] * y + Matrix->v[11] * z + Matrix->v[15];
+    if (Matrix)
+    {
+        Matrix->v[12] = Matrix->v[0] * x + Matrix->v[4] * y + Matrix->v[8] * z + Matrix->v[12];
+        Matrix->v[13] = Matrix->v[1] * x + Matrix->v[5] * y + Matrix->v[9] * z + Matrix->v[13];
+        Matrix->v[14] = Matrix->v[2] * x + Matrix->v[6] * y + Matrix->v[10] * z + Matrix->v[14];
+        Matrix->v[15] = Matrix->v[3] * x + Matrix->v[7] * y + Matrix->v[11] * z + Matrix->v[15];
 
-	return Matrix;
+        return Matrix;
+    }
+
+    return NULL;
 }
 
 void Matrix4fTransform(struct Matrix4f * Matrix, float x, float y, float z)
 {
-	Matrix4fIdentity(Matrix);
+    if (Matrix)
+    {
+        Matrix4fIdentity(Matrix);
 
-	Matrix->m[3][0] = x;
-	Matrix->m[3][1] = y;
-	Matrix->m[3][2] = z;
+        Matrix->m[3][0] = x;
+        Matrix->m[3][1] = y;
+        Matrix->m[3][2] = z;
+    }
 }
 
 void Matrix4fTransformVector(struct Matrix4f * Matrix, struct Vector3f * Vector)
 {
-	Matrix4fIdentity(Matrix);
+    if (Matrix && Vector)
+    {
+        Matrix4fIdentity(Matrix);
 
-	Matrix->m[3][0] = Vector->x;
-	Matrix->m[3][1] = Vector->y;
-	Matrix->m[3][2] = Vector->z;
+        Matrix->m[3][0] = Vector->x;
+        Matrix->m[3][1] = Vector->y;
+        Matrix->m[3][2] = Vector->z;
+    }
 }
 
 struct Matrix4f * Matrix4fLoadOrtho(struct Matrix4f * Matrix, float Left, float Right, float Bottom, float Top, float Near, float Far)
 {
-	Matrix->m[0][0] = 2 / (Right - Left);
-	Matrix->m[0][1] = 0.0f;
-	Matrix->m[0][2] = 0.0f;
-	Matrix->m[0][3] = 0.0f;
+    if (Matrix)
+    {
+        Matrix->m[0][0] = 2 / (Right - Left);
+        Matrix->m[0][1] = 0.0f;
+        Matrix->m[0][2] = 0.0f;
+        Matrix->m[0][3] = 0.0f;
 
-	Matrix->m[1][0] = 0.0f;
-	Matrix->m[1][1] = 2 / (Top - Bottom);
-	Matrix->m[1][2] = 0.0f;
-	Matrix->m[1][3] = 0.0f;
+        Matrix->m[1][0] = 0.0f;
+        Matrix->m[1][1] = 2 / (Top - Bottom);
+        Matrix->m[1][2] = 0.0f;
+        Matrix->m[1][3] = 0.0f;
 
-	Matrix->m[2][0] = 0.0f;
-	Matrix->m[2][1] = 0.0f;
-	Matrix->m[2][2] = -2 / (Far - Near);
-	Matrix->m[2][3] = 0.0f;
+        Matrix->m[2][0] = 0.0f;
+        Matrix->m[2][1] = 0.0f;
+        Matrix->m[2][2] = -2 / (Far - Near);
+        Matrix->m[2][3] = 0.0f;
 
-	Matrix->m[3][0] = -((Right + Left) / (Right - Left));
-	Matrix->m[3][1] = -((Top + Bottom) / (Top - Bottom));
-	Matrix->m[3][2] = -((Far + Near) / (Far - Near));
-	Matrix->m[3][3] = 1.0f;
+        Matrix->m[3][0] = -((Right + Left) / (Right - Left));
+        Matrix->m[3][1] = -((Top + Bottom) / (Top - Bottom));
+        Matrix->m[3][2] = -((Far + Near) / (Far - Near));
+        Matrix->m[3][3] = 1.0f;
 
-	return Matrix;
+        return Matrix;
+    }
+
+    return NULL;
 }
 
 struct Matrix4f * Matrix4fLoadView(struct Matrix4f * Matrix, struct Vector3f * Front, struct Vector3f * Up, struct Vector3f * Side)
 {
-	Matrix->m[0][0] = Side->x;
-	Matrix->m[0][1] = Up->x;
-	Matrix->m[0][2] = -Front->x;
-	Matrix->m[0][3] = 0.0f;
+    if (Matrix && Front && Up && Side)
+    {
+        Matrix->m[0][0] = Side->x;
+        Matrix->m[0][1] = Up->x;
+        Matrix->m[0][2] = -Front->x;
+        Matrix->m[0][3] = 0.0f;
 
-	Matrix->m[1][0] = Side->y;
-	Matrix->m[1][1] = Up->y;
-	Matrix->m[1][2] = -Front->y;
-	Matrix->m[1][3] = 0.0f;
+        Matrix->m[1][0] = Side->y;
+        Matrix->m[1][1] = Up->y;
+        Matrix->m[1][2] = -Front->y;
+        Matrix->m[1][3] = 0.0f;
 
-	Matrix->m[2][0] = Side->z;
-	Matrix->m[2][1] = Up->z;
-	Matrix->m[2][2] = -Front->z;
-	Matrix->m[2][3] = 0.0f;
+        Matrix->m[2][0] = Side->z;
+        Matrix->m[2][1] = Up->z;
+        Matrix->m[2][2] = -Front->z;
+        Matrix->m[2][3] = 0.0f;
 
-	Matrix->m[3][0] = 0.0f;
-	Matrix->m[3][1] = 0.0f;
-	Matrix->m[3][2] = 0.0f;
-	Matrix->m[3][3] = 1.0f;
+        Matrix->m[3][0] = 0.0f;
+        Matrix->m[3][1] = 0.0f;
+        Matrix->m[3][2] = 0.0f;
+        Matrix->m[3][3] = 1.0f;
 
-	return Matrix;
+        return Matrix;
+    }
+
+    return NULL;
 }
 
 bool Matrix4fInverse(struct Matrix4f * Inverse, struct Matrix4f * Matrix)

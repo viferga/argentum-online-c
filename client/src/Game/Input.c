@@ -29,9 +29,9 @@
 //  Licensed under the Apache License, Version 2.0 (the "License");
 //  you may not use this file except in compliance with the License.
 //  You may obtain a copy of the License at
-//  
+//
 //      http://www.apache.org/licenses/LICENSE-2.0
-//  
+//
 //  Unless required by applicable law or agreed to in writing, software
 //  distributed under the License is distributed on an "AS IS" BASIS,
 //  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -83,6 +83,20 @@ uint32 InputUpdateKey(bool * Pressed)
 		*Pressed = true;
 	}
 
+    #if COMPILE_TYPE == DEBUG_MODE
+        if (KeyboardOnKeyPressed(N))
+        {
+            Key = MOVEMENT_KEY_NEAR;
+            *Pressed = true;
+        }
+
+        if (KeyboardOnKeyPressed(F))
+        {
+            Key = MOVEMENT_KEY_FAR;
+            *Pressed = true;
+        }
+	#endif
+
 	// Released
 	if (KeyboardOnKeyReleased(W) || KeyboardOnKeyReleased(Up))
 	{
@@ -107,6 +121,20 @@ uint32 InputUpdateKey(bool * Pressed)
 		Key = MOVEMENT_KEY_LEFT;
 		*Pressed = false;
 	}
+
+	#if COMPILE_TYPE == DEBUG_MODE
+        if (KeyboardOnKeyReleased(N))
+        {
+            Key = MOVEMENT_KEY_NEAR;
+            *Pressed = false;
+        }
+
+        if (KeyboardOnKeyReleased(F))
+        {
+            Key = MOVEMENT_KEY_FAR;
+            *Pressed = false;
+        }
+	#endif
 
 	return Key;
 }

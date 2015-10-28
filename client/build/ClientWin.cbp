@@ -211,11 +211,19 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/Graphics/IndexBuffer.h" />
+		<Unit filename="../../common/src/Graphics/LightingBase.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/Graphics/LightingBase.h" />
 		<Unit filename="../../common/src/Graphics/Material.h" />
 		<Unit filename="../../common/src/Graphics/MatrixStack.c">
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/Graphics/MatrixStack.h" />
+		<Unit filename="../../common/src/Graphics/Mesh.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/Graphics/Mesh.h" />
 		<Unit filename="../../common/src/Graphics/OpenGLDefinitions.h" />
 		<Unit filename="../../common/src/Graphics/Primitives.h" />
 		<Unit filename="../../common/src/Graphics/Shader.c">
