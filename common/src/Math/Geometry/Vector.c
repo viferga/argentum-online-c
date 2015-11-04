@@ -48,12 +48,21 @@ void Vector2fSet(struct Vector2f * Vector, float x, float y)
 	}
 }
 
-void Vector2iSet(struct Vector2i * Vector, int32 x, int32 y)
+void Vector2iSet(struct Vector2i * Vector, integer x, integer y)
 {
 	if (Vector)
 	{
 		Vector->x = x;
 		Vector->y = y;
+	}
+}
+
+void Vector2iSetNull(struct Vector2i * Vector)
+{
+	if (Vector)
+	{
+		Vector->x = 0;
+		Vector->y = 0;
 	}
 }
 
@@ -102,7 +111,7 @@ void Vector3fSet(struct Vector3f * Vector, float x, float y, float z)
 	}
 }
 
-void Vector3iSet(struct Vector3i * Vector, int32 x, int32 y, int32 z)
+void Vector3iSet(struct Vector3i * Vector, integer x, integer y, integer z)
 {
 	if (Vector)
 	{
@@ -122,14 +131,6 @@ struct Vector3f * Vector3fSetImpl(struct Vector3f * Vector, float x, float y, fl
 	}
 
 	return Vector;
-}
-
-
-struct Vector3f * Vector3fGet(float x, float y, float z)
-{
-	Vector3fSet(&Vector3fInstance, x, y, z);
-
-	return &Vector3fInstance;
 }
 
 void Vector3fAdd(struct Vector3f * Dest, struct Vector3f * Src)
@@ -289,7 +290,7 @@ void Vector3fNormalize(struct Vector3f * Vector)
 	}
 }
 
-void Vector3fRotate(struct Vector3f * Vector, float Degres, uint32 Coord)
+void Vector3fRotate(struct Vector3f * Vector, float Degres, uinteger Coord)
 {
 	if (Vector && Degres != 0.0f)
 	{
@@ -367,7 +368,7 @@ float Vector3fDistance(struct Vector3f * v1, struct Vector3f * v2)
 void Vector3fGetDimensions(struct Vector3f * Vertices, float VertsSize, struct Vector3f * Center, float * Size)
 {
 	float MaxWidth = 0.0f, MaxHeight = 0.0f, MaxDepth = 0.0f;
-	uint32 i;
+	uinteger i;
 
 	if (!Vertices || VertsSize <= 0 || !Center || !Size)
 		return;
@@ -562,4 +563,15 @@ void Vector3fRotateAxis(struct Vector3f * Axis, struct Vector3f * Target, float 
 	Target->x = OriginTarget.x * Matrix.m[0][0] + OriginTarget.y * Matrix.m[1][0] + OriginTarget.z * Matrix.m[2][0];
 	Target->y = OriginTarget.x * Matrix.m[0][1] + OriginTarget.y * Matrix.m[1][1] + OriginTarget.z * Matrix.m[2][1];
 	Target->z = OriginTarget.x * Matrix.m[0][2] + OriginTarget.y * Matrix.m[1][2] + OriginTarget.z * Matrix.m[2][2];
+}
+
+void Vector4fSet(struct Vector4f * Vector, float x, float y, float z, float w)
+{
+	if (Vector)
+	{
+		Vector->x = x;
+		Vector->y = y;
+		Vector->z = z;
+		Vector->w = w;
+	}
 }

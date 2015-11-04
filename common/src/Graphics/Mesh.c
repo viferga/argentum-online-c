@@ -58,7 +58,7 @@ struct MeshEntryType
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
-
+#if 0
 ////////////////////////////////////////////////////////////
 /// Initialize a mesh entry
 ////////////////////////////////////////////////////////////
@@ -98,17 +98,6 @@ void MeshInitialize(struct MeshType * Mesh)
 }
 
 #if 0
-struct ModelLoaderStaticOnLoadCallbackType
-{
-    char * FileName;
-    Vector Positions;
-    Vector Normals;
-    Vector TextureCoords;
-    Vector Indices;
-    Vector Textures;
-};
-
-typedef bool (*ModelLoaderStaticOnLoadCallbackFunc)(void * Model, struct ModelLoaderStaticOnLoadCallbackType *);
 
 ////////////////////////////////////////////////////////////
 /// Callback for on load static mesh loading
@@ -303,3 +292,4 @@ void MeshRenderInstanced(struct MeshType * Mesh,
     // Disable vertex array object
     glBindVertexArray(0);
 }
+#endif

@@ -167,13 +167,14 @@ void Matrix4fMultiply(struct Matrix4f * Matrix, struct Matrix4f * A, struct Matr
     }
 }
 
-void Matrix4fVertorMultiply(struct Vector3f * Result, struct Matrix4f * Matrix, struct Vector3f * Vector)
+void Matrix4fVertorMultiply(struct Vector4f * Result, struct Matrix4f * Matrix, struct Vector4f * Vector)
 {
     if (Result && Matrix && Vector)
     {
-        Result->x = Vector->x * Matrix->m[0][0] + Vector->y * Matrix->m[0][1] + Vector->z * Matrix->m[0][2] + Matrix->m[0][3];
-        Result->y = Vector->x * Matrix->m[1][0] + Vector->y * Matrix->m[1][1] + Vector->z * Matrix->m[1][2] + Matrix->m[1][3];
-        Result->z = Vector->x * Matrix->m[2][0] + Vector->y * Matrix->m[2][1] + Vector->z * Matrix->m[2][2] + Matrix->m[2][3];
+		Result->x = Vector->x * Matrix->m[0][0] + Vector->y * Matrix->m[1][0] + Vector->z * Matrix->m[2][0] + Vector->w * Matrix->m[3][0];
+		Result->y = Vector->x * Matrix->m[0][1] + Vector->y * Matrix->m[1][1] + Vector->z * Matrix->m[2][1] + Vector->w * Matrix->m[3][1];
+		Result->z = Vector->x * Matrix->m[0][2] + Vector->y * Matrix->m[1][2] + Vector->z * Matrix->m[2][2] + Vector->w * Matrix->m[3][2];
+		Result->w = Vector->x * Matrix->m[0][3] + Vector->y * Matrix->m[1][3] + Vector->z * Matrix->m[2][3] + Vector->w * Matrix->m[3][3];
     }
 }
 
@@ -347,19 +348,19 @@ struct Matrix4f * Matrix4fLoadOrtho(struct Matrix4f * Matrix, float Left, float 
 {
     if (Matrix)
     {
-        Matrix->m[0][0] = 2 / (Right - Left);
+        Matrix->m[0][0] = 2.0f / (Right - Left);
         Matrix->m[0][1] = 0.0f;
         Matrix->m[0][2] = 0.0f;
         Matrix->m[0][3] = 0.0f;
 
         Matrix->m[1][0] = 0.0f;
-        Matrix->m[1][1] = 2 / (Top - Bottom);
+        Matrix->m[1][1] = 2.0f / (Top - Bottom);
         Matrix->m[1][2] = 0.0f;
         Matrix->m[1][3] = 0.0f;
 
         Matrix->m[2][0] = 0.0f;
         Matrix->m[2][1] = 0.0f;
-        Matrix->m[2][2] = -2 / (Far - Near);
+        Matrix->m[2][2] = -2.0f / (Far - Near);
         Matrix->m[2][3] = 0.0f;
 
         Matrix->m[3][0] = -((Right + Left) / (Right - Left));

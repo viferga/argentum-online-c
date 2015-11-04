@@ -131,6 +131,8 @@ bool GameInitialize()
 	//DefaultMode.Height = 768;
 	DefaultMode.Width = 1152;
 	DefaultMode.Height = 864;
+	//DefaultMode.Width = 1920;
+	//DefaultMode.Height = 1080;
 	DefaultMode.BitsPerPixel = ConfigGet()->BitsPerPixel;
 
 	Settings.DepthBits = 24;
@@ -139,11 +141,11 @@ bool GameInitialize()
 
 	if (!WindowCreate(&DefaultMode,
 					  APPLICATION_NAME,
-					  #if COMPILE_TYPE == DEBUG_MODE
+					  //#if COMPILE_TYPE == DEBUG_MODE
 						Resize,
-					  #else
-						ConfigGet()->WindowStyle,
-					  #endif
+					  //#else
+						//ConfigGet()->WindowStyle,
+					  //#endif
 					  &Settings))
         return false;
 
@@ -230,7 +232,7 @@ bool GameInitialize()
 				struct ComponentCollisionSphereType * CollisionType = ComponentTypeCollisionSphere(Collision);
 
 				struct ComponentType * Render = EntityComponentRender(Entity);
-				struct PointComponentRenderType * RenderType = ComponentTypeRenderDerived(Render, struct ModelComponentRenderType);
+				struct ModelComponentRenderType * RenderType = ComponentTypeRenderDerived(Render, struct ModelComponentRenderType);
 
 				struct Vector3f Position = { 0.0f, 0.0f, 0.0f };
 				// struct Color4ub Color = { 0xFF, 0x7F, 0x00, 0xFF };

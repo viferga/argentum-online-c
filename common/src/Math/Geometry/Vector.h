@@ -103,7 +103,9 @@ void Vector2fCopy(struct Vector2f * Dest, struct Vector2f * Src);
 
 void Vector2fSet(struct Vector2f * Vector, float x, float y);
 
-void Vector2iSet(struct Vector2i * Vector, int32 x, int32 y); // todo: see here, duplicated code
+void Vector2iSet(struct Vector2i * Vector, integer x, integer y); // todo: see here, duplicated code
+
+void Vector2iSetNull(struct Vector2i * Vector); // todo: see here, duplicated code
 
 struct Vector2f * Vector2fSetImpl(struct Vector2f * Vector, float x, float y);
 
@@ -115,11 +117,9 @@ void Vector3fSetNull(struct Vector3f * Vector);
 
 void Vector3fSet(struct Vector3f * Vector, float x, float y, float z);
 
-void Vector3iSet(struct Vector3i * Vector, int32 x, int32 y, int32 z); // todo: see here, duplicated code
+void Vector3iSet(struct Vector3i * Vector, integer x, integer y, integer z); // todo: see here, duplicated code
 
 struct Vector3f * Vector3fSetImpl(struct Vector3f * Vector, float x, float y, float z);
-
-struct Vector3f * Vector3fGet(float x, float y, float z);
 
 void Vector3fAdd(struct Vector3f * Dest, struct Vector3f * Src);
 
@@ -151,7 +151,7 @@ float Vector3fLengthSquared(struct Vector3f * Vector);
 
 void Vector3fNormalize(struct Vector3f * Vector);
 
-void Vector3fRotate(struct Vector3f * Vector, float Degres, uint32 Coord);
+void Vector3fRotate(struct Vector3f * Vector, float Degres, uinteger Coord);
 
 float Vector3fDot(struct Vector3f * v1, struct Vector3f * v2);
 
@@ -178,5 +178,7 @@ void Vector3fSetTheta(struct Vector3f * Vector, float Theta);
 void Vector3fRotateSpherical(struct Vector3f * Vector, float ThetaOffset, float PhiOffset);
 
 void Vector3fRotateAxis(struct Vector3f * Axis, struct Vector3f * Target, float Radians);
+
+void Vector4fSet(struct Vector4f * Vector, float x, float y, float z, float w);
 
 #endif // MATH_GEOMETRY_VECTOR_H

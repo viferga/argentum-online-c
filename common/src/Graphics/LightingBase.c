@@ -167,8 +167,8 @@ bool LightingBaseInitialize(struct LightingBaseTechniqueType * LightingBase)
 	{
 		// Initialize shader program, load shaders and build the program
 		if (ShaderProgramInitialize(&LightingBase->Technique) &&
-			ShaderProgramAppend(&LightingBase->Technique, GL_VERTEX_SHADER, "data/shaders/LightingBase.vs") &&
-			ShaderProgramAppend(&LightingBase->Technique, GL_FRAGMENT_SHADER, "data/shaders/LightingBase.fs") &&
+			ShaderProgramAppend(&LightingBase->Technique, GL_VERTEX_SHADER, "data/shaders/gl3/LightingBase.vs") &&
+			ShaderProgramAppend(&LightingBase->Technique, GL_FRAGMENT_SHADER, "data/shaders/gl3/LightingBase.fs") &&
 			ShaderProgramLink(&LightingBase->Technique))
 		{
 			return LightingBaseGetLocations(LightingBase);

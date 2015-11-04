@@ -244,10 +244,10 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/Graphics/IndexBuffer.h" />
-		<Unit filename="../../common/src/Graphics/Light.c">
+		<Unit filename="../../common/src/Graphics/LightPrimitives.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="../../common/src/Graphics/Light.h" />
+		<Unit filename="../../common/src/Graphics/LightPrimitives.h" />
 		<Unit filename="../../common/src/Graphics/LightingBase.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -671,6 +671,10 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/World/ModelCollision.h" />
+		<Unit filename="../../common/src/World/ModelLoader.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/ModelLoader.h" />
 		<Unit filename="../../common/src/World/ModelManager.c">
 			<Option compilerVar="CC" />
 		</Unit>

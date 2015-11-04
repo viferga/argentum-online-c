@@ -246,7 +246,7 @@ void TerrainTextureBumpMapNoiseNormal(float fbX, float fbY, uint8 * BumpMap, uin
 /// sharing the vertex and averaging. The three components
 /// of the normal are scaled to the range +-127 and
 /// stored as signed int8 values.
-/// 
+///
 /// If NoiseScale and Frequency are both greater than zero,
 /// a bump map (above) is generated with one point for
 /// every frequency points of the normal map, e.g. if the
@@ -256,7 +256,7 @@ void TerrainTextureBumpMapNoiseNormal(float fbX, float fbY, uint8 * BumpMap, uin
 /// The CutOff parameter is the lower limit to Normal.z above
 /// which noise is applied. This allows noise to only be
 /// applied to the flattest parts of the map if required.
-/// 
+///
 /// The bump map is deleted on completion.
 ////////////////////////////////////////////////////////////
 int8 * TerrainTextureNormalMapGenerate(uint8 * HeightMap, uinteger Size, struct Vector3f * Scale, float NoiseScale, float CutOff, uinteger Frequency)
@@ -289,15 +289,15 @@ int8 * TerrainTextureNormalMapGenerate(uint8 * HeightMap, uinteger Size, struct 
 		}
 
 		BumpMapSize = Size / Frequency;
-		
+
 		BumpMap = TerrainTextureBumpMapGenerate(BumpMapSize);
-		
+
 		InvFrequency = 1.0f / Frequency;
 	}
 
 	// Allocate space for the normal map
 	NormalMap = (int8 *)MemoryAllocate(3 * sqr(Size));
-	
+
 	if (!NormalMap)
 	{
 		MemoryDeallocate(BumpMap);
@@ -687,7 +687,7 @@ static unsigned char *lsc_calcTextures(int mode, bool prelit,
 	*numTextures = 0;
 
 	// Load up to ten texture files, must be square
-	for (i = 0; i < 10; i++)
+	for (i = 0; i < 3; i++)
 	{
 		struct Texture TextureData;
 
@@ -698,7 +698,7 @@ static unsigned char *lsc_calcTextures(int mode, bool prelit,
 		}
 		else
 		{	// If texture%d.tga found and is square
-			sprintf(filename, "data/geomipmaps/test/texture%d.tga", i);
+			sprintf(filename, "data/geomipmaps/hq/texture%d.tga", i);
 		}
 
 		if (TextureLoadFromFile(filename, &TextureData) && TextureData.Width == TextureData.Height)
@@ -1625,12 +1625,12 @@ bool TerrainTextureSplatCreate(struct EntityType * Entity, float texScale)
 
 	// Load splat textures
 	countLoaded = 0;
-	for (k = 0; k < 10; k++) {
+	for (k = 0; k < 3; k++) {
 		struct Texture TextureData;
 		char filename[256];
 
 		// If texture%d.tga found and is square
-		sprintf(filename, "data/geomipmaps/test/texture%d.tga", k);
+		sprintf(filename, "data/geomipmaps/hq/texture%d.tga", k);
 
 		if (TextureLoadFromFile(filename, &TextureData))
 		{

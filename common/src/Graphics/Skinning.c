@@ -66,8 +66,8 @@ bool SkinningInitialize(struct SkinningTechniqueType * Skinning)
 	{
 		// Initialize shader program, load shaders and build the program
 		if (ShaderProgramInitialize(&Skinning->LightingBaseTechnique.Technique) &&
-			ShaderProgramAppend(&Skinning->LightingBaseTechnique.Technique, GL_VERTEX_SHADER, "data/shaders/Skinning.vs") &&
-			ShaderProgramAppend(&Skinning->LightingBaseTechnique.Technique, GL_FRAGMENT_SHADER, "data/shaders/Skinning.fs") &&
+			ShaderProgramAppend(&Skinning->LightingBaseTechnique.Technique, GL_VERTEX_SHADER, "data/shaders/gl3/Skinning.vs") &&
+			ShaderProgramAppend(&Skinning->LightingBaseTechnique.Technique, GL_FRAGMENT_SHADER, "data/shaders/gl3/Skinning.fs") &&
 			ShaderProgramLink(&Skinning->LightingBaseTechnique.Technique))
 		{
 			return LightingBaseGetLocations(&Skinning->LightingBaseTechnique) && SkinningGetLocations(Skinning);

@@ -632,7 +632,7 @@ void DeviceLoadExtensions(struct DeviceType * Device)
 	Device->Info.Support.PBuffer			= DeviceCheckExtension(Device, "WGL_ARB_pixel_format") && DeviceCheckExtension(Device, "WGL_ARB_pbuffer");
 	Device->Info.Support.MakeCurrentRead	= DeviceCheckExtension(Device, "WGL_ARB_make_current_read");
 	Device->Info.Support.Shaders			= DeviceCheckExtension(Device, "GL_ARB_shader_objects") && DeviceCheckExtension(Device, "GL_ARB_vertex_shader")
-												&& DeviceCheckExtension(Device, "GL_ARB_ftagment_shader");
+												&& DeviceCheckExtension(Device, "GL_ARB_fragment_shader");
 
 	// Load library
 	if (DeviceLoadLibrary(Device))

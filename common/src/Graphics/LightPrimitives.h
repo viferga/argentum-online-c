@@ -23,52 +23,60 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
+#ifndef GRAPHICS_LIGHT_PRIMITIVES_H
+#define	GRAPHICS_LIGHT_PRIMITIVES_H
+
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Graphics/Light.h>
+#include <Math/Geometry/Vector.h>
+
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
+struct LightBase
+{
+    struct Vector3f Color;
+    float AmbientIntensity;
+    float DiffuseIntensity;
+};
+
+struct LightDirectional
+{
+	struct LightBase Base;
+	struct Vector3f Direction;
+};
+
+struct LightPoint
+{
+	struct LightBase Base;
+	struct Vector3f Position;
+
+    struct
+    {
+        float Constant;
+        float Linear;
+        float Exp;
+    } Attenuation;
+};
+
+struct LightSpot
+{
+	struct LightPoint Point;
+	struct Vector3f Direction;
+    float Cutoff;
+};
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
-void LightBaseInitialize(struct LightBase * Light)
-{
-	if (Light)
-	{
-		Vector3fSetNull(&Light->Color);
-		Light->AmbientIntensity = 0.0f;
-		Light->DiffuseIntensity = 0.0f;
-	}
-}
+void LightBaseInitialize(struct LightBase * Light);
 
-void LightDirectionalInitialize(struct LightDirectional * Light)
-{
-	if (Light)
-	{
-		LightBaseInitialize(&Light->Base);
-		Vector3fSetNull(&Light->Direction);
-	}
-}
+void LightDirectionalInitialize(struct LightDirectional * Light);
 
-void LightPointInitialize(struct LightPoint * Light)
-{
-	if (Light)
-	{
-		LightBaseInitialize(&Light->Base);
-		Vector3fSetNull(&Light->Position);
-		Light->Attenuation.Constant = 1.0f;
-		Light->Attenuation.Linear = 0.0f;
-		Light->Attenuation.Exp = 0.0f;
-	}
-}
+void LightPointInitialize(struct LightPoint * Light);
 
-void LightSpotInitialize(struct LightSpot * Light)
-{
-	if (Light)
-	{
-		LightPointInitialize(&Light->Point);
-		Vector3fSetNull(&Light->Direction);
-		Light->Cutoff = 0.0f;
-	}
-}
+void LightSpotInitialize(struct LightSpot * Light);
+
+#endif // GRAPHICS_LIGHT_PRIMITIVES_H

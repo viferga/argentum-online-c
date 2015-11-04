@@ -109,7 +109,7 @@ void Matrix4fCopy(struct Matrix4f * Dest, struct Matrix4f * Source);
 
 void Matrix4fMultiply(struct Matrix4f * Matrix, struct Matrix4f * A, struct Matrix4f * B);
 
-void Matrix4fVertorMultiply(struct Vector3f * Result, struct Matrix4f * Matrix, struct Vector3f * Vector);
+void Matrix4fVertorMultiply(struct Vector4f * Result, struct Matrix4f * Matrix, struct Vector4f * Vector);
 
 void Matrix4fRotateAngle(struct Matrix4f * Matrix, float Angle, uinteger Axis);
 

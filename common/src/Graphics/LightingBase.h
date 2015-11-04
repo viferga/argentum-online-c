@@ -30,7 +30,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Graphics/Device.h>
-#include <Graphics/Light.h>
+#include <Graphics/LightPrimitives.h>
 #include <Graphics/ShaderProgram.h>
 
 ////////////////////////////////////////////////////////////
@@ -98,6 +98,8 @@ struct LightingBaseTechniqueType
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
+
+bool LightingBaseGetLocations(struct LightingBaseTechniqueType * LightingBase);
 
 bool LightingBaseInitialize(struct LightingBaseTechniqueType * LightingBase);
 

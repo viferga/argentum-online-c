@@ -35,13 +35,25 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
+#define SCENE_QUALITY_HIGH                  0x00
+#define SCENE_QUALITY_MEDIUM                0x01
+#define SCENE_QUALITY_LOW                   0x02
+#define SCENE_DEFAULT_QUALITY               SCENE_QUALITY_LOW
 
 // todo: check why entity system breaks when using more than 256 entities
 //		 the problem appears making the entity number 256 as null
+#define SCENE_DEFAULT_ENTITIES_SIZE			0x0 // 0x02FF
 
-#define SCENE_DEFAULT_ENTITIES_SIZE			0x02FF
-#define SCENE_DEFAULT_SIZE					512.0f
+#if (SCENE_DEFAULT_QUALITY == SCENE_QUALITY_LOW)
+#   define SCENE_DEFAULT_SIZE				512.0f
+#elif (SCENE_DEFAULT_QUALITY == SCENE_QUALITY_MEDIUM)
+#   define SCENE_DEFAULT_SIZE				1024.0f
+#elif (SCENE_DEFAULT_QUALITY == SCENE_QUALITY_HIGH)
+#   define SCENE_DEFAULT_SIZE				2048.0f
+#endif
+
 #define SCENE_DEFAULT_SIZE_HALF				SCENE_DEFAULT_SIZE / 2.0f
+
 #define SCENE_DEFAULT_CAMERA_TYPE_BASE		0x00
 #define SCENE_DEFAULT_CAMERA_TYPE_SPRING	0x01
 #define SCENE_DEFAULT_CAMERA_TYPE			SCENE_DEFAULT_CAMERA_TYPE_SPRING
@@ -75,9 +87,13 @@ struct Vector3f * SceneMaxBound()
 ////////////////////////////////////////////////////////////
 struct Vector3f * SceneScale()
 {
-    //static struct Vector3f Scale = { 5.0f, 5.0f, 1.0f };
-    //static struct Vector3f Scale = { 50.0f, 50.0f, 10.0f };
+    #if (SCENE_DEFAULT_QUALITY == SCENE_QUALITY_LOW)
+    static struct Vector3f Scale = { 75.0f, 75.0f, 10.0f };
+    #elif (SCENE_DEFAULT_QUALITY == SCENE_QUALITY_MEDIUM)
     static struct Vector3f Scale = { 50.0f, 50.0f, 10.0f };
+    #elif (SCENE_DEFAULT_QUALITY == SCENE_QUALITY_HIGH)
+    static struct Vector3f Scale = { 25.0f, 25.0f, 10.0f };
+    #endif
 
     return &Scale;
 }
@@ -177,13 +193,29 @@ void SceneTerrainCreate(struct SceneType * Scene)
 		{
 			// Default base properties
 			uinteger Index = 1;
+			#if (SCENE_DEFAULT_QUALITY == SCENE_QUALITY_LOW)
 			uinteger HeightMapSize = 512;
 			uinteger HeightMapTile = 2;
+			#elif (SCENE_DEFAULT_QUALITY == SCENE_QUALITY_MEDIUM)
+			uinteger HeightMapSize = 1024;
+			uinteger HeightMapTile = 1;
+			#elif (SCENE_DEFAULT_QUALITY == SCENE_QUALITY_HIGH)
+			uinteger HeightMapSize = 2048;
+			uinteger HeightMapTile = 1;
+			#endif
 			uinteger PatchSize = 16;
 
 			// Default render properties
+			#if (SCENE_DEFAULT_QUALITY == SCENE_QUALITY_LOW)
 			uinteger TextureSize = 512;
 			uinteger TextureTile = 1;
+			#elif (SCENE_DEFAULT_QUALITY == SCENE_QUALITY_MEDIUM)
+			uinteger TextureSize = 1024;
+			uinteger TextureTile = 1;
+			#elif (SCENE_DEFAULT_QUALITY == SCENE_QUALITY_HIGH)
+			uinteger TextureSize = 2048;
+			uinteger TextureTile = 1;
+			#endif
 			uinteger BaseTextureTile = 64;
 			uinteger PatchVertexCacheSize = 4 * 1024;
 			uinteger PatchIndexCacheSize = 1024;
