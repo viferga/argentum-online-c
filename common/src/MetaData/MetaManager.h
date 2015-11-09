@@ -29,7 +29,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Arguments.h>
+#include <Portability/VariableArguments.h>
 
 #include <Preprocessor/Arguments.h>
 
@@ -84,7 +84,7 @@ typedef struct MetadataManagerType
 	MetadataValueType (*ValueCopy)(MetadataValueNameType);
 
 	MetadataValueType (*ValueGet)(MetadataValueNameType);
-	
+
 	bool (*ValueValid)(MetadataValueType);
 
 	bool (*ValueAbstract)(MetadataValueType);
@@ -98,7 +98,7 @@ typedef struct MetadataManagerType
 	bool (*ValueBuiltin)(MetadataValueType);
 
 	bool (*ValueArray)(MetadataValueType);
-	
+
 	MetadataType (*ValueTypeOf)(MetadataValueType);
 
 	MetadataTypeSize (*ValueTypeSize)(MetadataValueType);
@@ -107,7 +107,7 @@ typedef struct MetadataManagerType
 
 	#define MetadataDataModifierGetDecl(Type, Name, Id) \
 		MetadataTypeDecl(Type) (*PREPROCESSOR_CONCAT(ValueGet, Name))(MetadataValueType);
-	
+
 		// Define metadata type declaration
 		METADATA_TYPE_DECL(MetadataDataModifierGetDecl)
 
@@ -115,12 +115,12 @@ typedef struct MetadataManagerType
 
 	#define MetadataDataModifierGetAtDecl(Type, Name, Id) \
 		MetadataTypeDecl(Type) (*PREPROCESSOR_CONCAT(ValueGetAt, Name))(MetadataValueType, MetadataValueCountType);
-	
+
 		// Define metadata type declaration
 		METADATA_TYPE_DECL(MetadataDataModifierGetAtDecl)
 
 	#undef MetadataDataModifierGetAtDecl
-	
+
 	#define MetadataDataModifierSetDecl(Type, Name, Id) \
 		void (*PREPROCESSOR_CONCAT(ValueSet, Name))(MetadataValueType, MetadataTypeDecl(Type));
 
@@ -165,13 +165,13 @@ typedef struct MetadataManagerType
 
 	// Function block
 	MetadataFunctionType (*FunctionCreate)(MetadataFunctionNameType, MetadataParameterListType);
-	
+
 	MetadataFunctionType (*FunctionBind)(MetadataFunctionNameType, MetadataParameterListType, void *);
-	
+
 	MetadataFunctionType (*FunctionCopy)(MetadataFunctionNameType);
 
 	MetadataFunctionType (*FunctionGet)(MetadataFunctionNameType);
-	
+
 	MetadataParameterListType (*FunctionGetSignature)(MetadataFunctionType);
 
 	void (*FunctionExecute)(MetadataFunctionNameType, ...);

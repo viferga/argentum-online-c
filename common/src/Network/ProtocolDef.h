@@ -66,7 +66,9 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Config.h>						///< Basic includes
+#include <Config.h>						///< Config includes
+
+#include <Portability/Type.h>			///< Portability includes
 
 #include <Network/Socket.h>				///< Network includes
 

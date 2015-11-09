@@ -26,6 +26,9 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <Portability/Compiler.h>
+#include <Portability/Assembly.h>
+#include <Portability/Qualifier.h>
 #include <Graphics/VideoRender.h>
 #include <Graphics/Device.h>
 #include <Graphics/Texture.h>

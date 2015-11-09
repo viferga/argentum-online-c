@@ -1,0 +1,77 @@
+/////////////////////////////////////////////////////////////////////////////
+//	Portability Library by Parra Studios
+//
+//	Copyright (C) 2009 - 2015 Vicente Ferrer Garcia <vic798@gmail.com>
+//
+//  A library designed to give support for creating cross-platform software,
+//	taking into account multiple architectures, operative systems, compilers,
+//	and standards, providing an abstraction layer over the low level when
+//	developing portable software.
+//
+/////////////////////////////////////////////////////////////////////////////
+
+#ifndef	@META_PROJECT_NAME_UPPER@_EXPORT_H
+#define @META_PROJECT_NAME_UPPER@_EXPORT_H
+
+////////////////////////////////////////////////////////////
+// Headers
+////////////////////////////////////////////////////////////
+#include <Portability/Compiler.h>
+
+////////////////////////////////////////////////////////////
+// Detection
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Auto-generated portable library export definition
+///
+/// Usage:
+///		For building as static library, declare as a project
+///		constant @META_PROJECT_NAME_UPPER@_STATIC
+///
+///		If building as a dynamic library, declare when
+///		export @META_PROJECT_NAME_UPPER@_EXPORTS
+///
+///		For each function, no matter building mode, use
+///		the @META_PROJECT_NAME_UPPER@_EXPORT qualifier
+///
+////////////////////////////////////////////////////////////
+#ifndef @META_PROJECT_NAME_UPPER@_EXTERN
+#	ifdef __cplusplus
+#		define @META_PROJECT_NAME_UPPER@_EXTERN extern "C"
+#	else
+#		define @META_PROJECT_NAME_UPPER@_EXTERN
+#	endif
+#endif
+
+#ifdef @META_PROJECT_NAME_UPPER@_STATIC
+#	ifndef @META_PROJECT_NAME_UPPER@_EXPORT
+#		define @META_PROJECT_NAME_UPPER@_EXPORT
+#	endif
+#else
+#	ifndef @META_PROJECT_NAME_UPPER@_EXPORT
+#		if COMPILER_TYPE == COMPILER_MSVC
+#			ifdef @META_PROJECT_NAME_UPPER@_EXPORTS
+#				define @META_PROJECT_NAME_UPPER@_EXPORT @META_PROJECT_NAME_UPPER@_EXTERN __declspec(dllexport)
+#			else
+#				define @META_PROJECT_NAME_UPPER@_EXPORT @META_PROJECT_NAME_UPPER@_EXTERN __declspec(dllimport)
+#			endif
+#		elif COMPILER_TYPE == COMPILER_CYGWIN
+#			ifdef @META_PROJECT_NAME_UPPER@_EXPORTS
+#				define @META_PROJECT_NAME_UPPER@_EXPORT @META_PROJECT_NAME_UPPER@_EXTERN __attribute__((dllexport))
+#			else
+#				define @META_PROJECT_NAME_UPPER@_EXPORT @META_PROJECT_NAME_UPPER@_EXTERN __attribute__((dllimport))
+#			endif
+#		elif COMPILER_TYPE == COMPILER_GNUC && COMPILER_VERSION >= CompilerVersionBuild(4, 0, 0)
+#			define @META_PROJECT_NAME_UPPER@_EXPORT @META_PROJECT_NAME_UPPER@_EXTERN __attribute__((visibility("default")))
+#		else
+#			define @META_PROJECT_NAME_UPPER@_EXPORT @META_PROJECT_NAME_UPPER@_EXTERN
+#		endif
+#	endif
+#endif
+
+#ifndef @META_PROJECT_NAME_UPPER@_VERSION
+#	define @META_PROJECT_NAME_UPPER@_VERSION @META_VERSION_HEX@
+#endif
+
+#endif // @META_PROJECT_NAME_UPPER@_EXPORT_H

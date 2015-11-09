@@ -122,7 +122,6 @@
 		<Unit filename="../../common/src/DataType/VectorType.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="../../common/src/Debug.h" />
 		<Unit filename="../../common/src/GUI/Button.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -414,7 +413,6 @@
 		<Unit filename="../../common/src/Network/Win32/SocketHelper.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="../../common/src/Platform.h" />
 		<Unit filename="../../common/src/Plugin/Connector.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -450,6 +448,22 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/Plugin/Provider.h" />
+		<Unit filename="../../common/src/Portability/Architecture.h" />
+		<Unit filename="../../common/src/Portability/Assembly.h" />
+		<Unit filename="../../common/src/Portability/Assertion.h" />
+		<Unit filename="../../common/src/Portability/CallingConvention.h" />
+		<Unit filename="../../common/src/Portability/Compiler.h" />
+		<Unit filename="../../common/src/Portability/Debug.h" />
+		<Unit filename="../../common/src/Portability/Extern.h" />
+		<Unit filename="../../common/src/Portability/ExternBegin.h" />
+		<Unit filename="../../common/src/Portability/ExternEnd.h" />
+		<Unit filename="../../common/src/Portability/General.h" />
+		<Unit filename="../../common/src/Portability/Language.h" />
+		<Unit filename="../../common/src/Portability/Platform.h" />
+		<Unit filename="../../common/src/Portability/Qualifier.h" />
+		<Unit filename="../../common/src/Portability/Thread.h" />
+		<Unit filename="../../common/src/Portability/Type.h" />
+		<Unit filename="../../common/src/Portability/VariableArguments.h" />
 		<Unit filename="../../common/src/Preprocessor/Arguments.h" />
 		<Unit filename="../../common/src/Preprocessor/Bit.h" />
 		<Unit filename="../../common/src/Preprocessor/Boolean.h" />
@@ -527,7 +541,6 @@
 		<Unit filename="../../common/src/System/Win32/vsscanf.win.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="../../common/src/Types.h" />
 		<Unit filename="../../common/src/Window/Event.h" />
 		<Unit filename="../../common/src/Window/Settings.c">
 			<Option compilerVar="CC" />

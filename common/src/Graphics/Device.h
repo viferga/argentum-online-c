@@ -29,8 +29,8 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Types.h>
-#include <Platform.h>
+#include <Portability/Platform.h>
+#include <Portability/Type.h>
 #include <Window/VideoModeSupport.h>
 #include <Window/Settings.h>
 #include <Graphics/StatesManager.h>

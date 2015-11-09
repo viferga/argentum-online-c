@@ -27,11 +27,14 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <World/ModelLoader.h>
+#include <System/IOHelper.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-static const uint8 ModelHeaderIdentifier[16] =
+#define MODEL_HEADER_ID_SIZE			0x10
+
+static const uint8 ModelHeaderIdentifier[MODEL_HEADER_ID_SIZE] =
 {
     0x49, 0x4E, 0x54, 0x45,
     0x52, 0x51, 0x55, 0x41,
@@ -76,7 +79,7 @@ enum
 ////////////////////////////////////////////////////////////
 struct ModelResourceHeaderType
 {
-    uint8 HeaderIdentifier[16];
+	uint8 HeaderIdentifier[MODEL_HEADER_ID_SIZE];
     uinteger Version;
     uinteger FileSize;
     uinteger Flags;
@@ -178,25 +181,53 @@ struct ModelResourceExtensionType
 
 struct ModelResourceImplType
 {
-	Vector Meshes;			//< typename ModelResourceMeshType
-	Vector Triangles;		//< typename ModelResourceTriangleType
-	Vector Neighbors;		//< typename ModelResourceTriangleType
-	Vector VertexMap;		//< typename ModelResourceSharedVertexType
-	Vector VertexArrays;	//< typename ModelResourceVertexArrayType
-	Vector VertexData;		//< typename uint8
-	Vector Animations;		//< typename ModelResourceAnimationType
-	Vector Joints;			//< typename ModelResourceJointType
-	Vector Poses;			//< typename ModelResourcePoseType
-	Vector Frames;			//< typename ModelResourceTransformType
-	Vector Bounds;			//< typename ModelResourceBoundsType
+	struct ModelResourceHeaderType Header;		//< Model file header
+	Vector Meshes;								//< typename ModelResourceMeshType
+	Vector Triangles;							//< typename ModelResourceTriangleType
+	Vector Neighbors;							//< typename ModelResourceTriangleType
+	Vector VertexMap;							//< typename ModelResourceSharedVertexType
+	Vector VertexArrays;						//< typename ModelResourceVertexArrayType
+	Vector VertexData;							//< typename uint8
+	Vector Animations;							//< typename ModelResourceAnimationType
+	Vector Joints;								//< typename ModelResourceJointType
+	Vector Poses;								//< typename ModelResourcePoseType
+	Vector Frames;								//< typename ModelResourceTransformType
+	Vector Bounds;								//< typename ModelResourceBoundsType
 };
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
+////////////////////////////////////////////////////////////
+/// Reset a model resource header
+////////////////////////////////////////////////////////////
+void ModelResourceHeaderReset(struct ModelResourceHeaderType * ModelResourceHeader)
+{
+	if (ModelResourceHeader)
+	{
+		uinteger i;
 
-//bool ModelLoadFromFile
+		for (i = 0; i < MODEL_HEADER_ID_SIZE; ++i)
+		{
+			ModelResourceHeader->HeaderIdentifier[i] = 0x00;
+		}
+
+		ModelResourceHeader->Version = 0;
+		ModelResourceHeader->FileSize = 0;
+		ModelResourceHeader->Flags = 0;
+		ModelResourceHeader->TextureSize = ModelResourceHeader->TextureOffset = 0;
+		ModelResourceHeader->MeshSize = ModelResourceHeader->MeshOffset = 0;
+		ModelResourceHeader->VertexArraySize = ModelResourceHeader->VertexSize = ModelResourceHeader->VertexArrayOffset = 0;
+		ModelResourceHeader->TriangleSize = ModelResourceHeader->TriangleOffset = ModelResourceHeader->AdjacencyOffset = 0;
+		ModelResourceHeader->JointSize = ModelResourceHeader->JointOffset = 0;
+		ModelResourceHeader->PoseSize = ModelResourceHeader->PoseOffset = 0;
+		ModelResourceHeader->AnimSize = ModelResourceHeader->AnimOffset = 0;
+		ModelResourceHeader->FrameSize = ModelResourceHeader->FrameChannelSize = ModelResourceHeader->FrameOffset = ModelResourceHeader->BoundOffset = 0;
+		ModelResourceHeader->CommentSize = ModelResourceHeader->CommentOffset = 0;
+		ModelResourceHeader->ExtensionSize = ModelResourceHeader->ExtensionOffset = 0;
+	}
+}
 
 
 ////////////////////////////////////////////////////////////
@@ -206,6 +237,8 @@ void ModelResourceCreate(struct ModelResourceImplType * ModelResource)
 {
 	if (ModelResource)
 	{
+		ModelResourceHeaderReset(&ModelResource->Header);
+
 		ModelResource->Meshes = VectorNew(sizeof(struct ModelResourceMeshType));
 		ModelResource->Triangles = VectorNew(sizeof(struct ModelResourceTriangleType));
 		ModelResource->Neighbors = VectorNew(sizeof(struct ModelResourceTriangleType));
@@ -227,6 +260,8 @@ void ModelResourceClear(struct ModelResourceImplType * ModelResource)
 {
 	if (ModelResource)
 	{
+		ModelResourceHeaderReset(&ModelResource->Header);
+
 		VectorClear(ModelResource->Meshes);
 		VectorClear(ModelResource->Triangles);
 		VectorClear(ModelResource->Neighbors);
@@ -247,6 +282,8 @@ void ModelResourceDestroy(struct ModelResourceImplType * ModelResource)
 {
 	if (ModelResource)
 	{
+		ModelResourceHeaderReset(&ModelResource->Header);
+
 		VectorDestroy(ModelResource->Meshes);
 		VectorDestroy(ModelResource->Triangles);
 		VectorDestroy(ModelResource->Neighbors);
@@ -259,3 +296,89 @@ void ModelResourceDestroy(struct ModelResourceImplType * ModelResource)
 		VectorDestroy(ModelResource->Bounds);
 	}
 }
+
+////////////////////////////////////////////////////////////
+/// Load model from file
+////////////////////////////////////////////////////////////
+bool ModelLoadFromFile(char * FileName)
+{
+	if (FileName)
+	{
+		FILE * File;
+
+		if (fopen(&File, FileName, "rb"))
+		{
+			struct ModelResourceImplType ModelResource;
+
+			// Initialize model resource
+			ModelResourceCreate(&ModelResource);
+
+			// Read model header
+			if (fread(&ModelResource.Header, 1, sizeof(struct ModelResourceImplType), File) == sizeof(struct ModelResourceImplType))
+			{
+				uinteger i;
+
+				// Check model format integrity
+				for (i = 0; i < MODEL_HEADER_ID_SIZE; ++i)
+				{
+					if (ModelResource.Header.HeaderIdentifier[i] != ModelHeaderIdentifier[i])
+					{
+						// Close file handle
+						fclose(File);
+
+						return false;
+					}
+				}
+
+				// Check model version
+
+				// ...
+
+				// Close file handle
+				fclose(File);
+
+				return true;
+			}
+		}
+	}
+
+	return false;
+}
+
+
+/*
+
+bool loadiqm(const char *filename)
+{
+    FILE *f = fopen(filename, "rb");
+    if(!f) return false;
+
+    uchar *buf = NULL;
+    iqmheader hdr;
+    if(fread(&hdr, 1, sizeof(hdr), f) != sizeof(hdr) || memcmp(hdr.magic, IQM_MAGIC, sizeof(hdr.magic)))
+        goto error;
+    lilswap(&hdr.version, (sizeof(hdr) - sizeof(hdr.magic))/sizeof(uint));
+    if(hdr.version != IQM_VERSION)
+        goto error;
+    if(hdr.filesize > (16<<20)) 
+        goto error; // sanity check... don't load files bigger than 16 MB
+    buf = new uchar[hdr.filesize];
+    if(fread(buf + sizeof(hdr), 1, hdr.filesize - sizeof(hdr), f) != hdr.filesize - sizeof(hdr))
+        goto error;
+
+    if(hdr.num_meshes > 0 && !loadiqmmeshes(filename, hdr, buf)) goto error;
+    if(hdr.num_anims > 0 && !loadiqmanims(filename, hdr, buf)) goto error;
+ 
+    fclose(f);
+    return true;
+
+error:
+    printf("%s: error while loading\n", filename);
+    if(buf != meshdata && buf != animdata) delete[] buf;
+    fclose(f);
+    return false;
+}
+*/
+
+
+

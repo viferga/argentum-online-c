@@ -471,6 +471,7 @@ shader gpuskin("gpu skin",
 "   gl_FrontColor = gl_Color * (clamp(dot(normalize(gl_NormalMatrix * mnormal), gl_LightSource[0].position.xyz), 0.0, 1.0) * gl_LightSource[0].diffuse + gl_LightSource[0].ambient);\n"
 "}\n",
 
+"#version 120\n"
 "uniform sampler2D tex;\n"
 "void main(void)\n"
 "{\n"
@@ -483,6 +484,7 @@ binding noskinattribs[] = { { "vtangent", 1 }, { NULL, -1 } };
 binding noskintexs[] = { { "tex", 0 }, { NULL, -1 } };
 shader noskin("no skin",
 
+"#version 120\n"
 "attribute vec4 vtangent;\n"
 "void main(void)\n"
 "{\n"
@@ -492,6 +494,7 @@ shader noskin("no skin",
 "   gl_FrontColor = gl_Color * (clamp(dot(normalize(gl_NormalMatrix * gl_Normal), gl_LightSource[0].position.xyz), 0.0, 1.0) * gl_LightSource[0].diffuse + gl_LightSource[0].ambient);\n"
 "}\n",
 
+"#version 120\n"
 "uniform sampler2D tex;\n"
 "void main(void)\n"
 "{\n"

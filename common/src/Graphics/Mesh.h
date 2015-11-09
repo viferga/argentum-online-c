@@ -36,32 +36,60 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-enum MeshVertexBufferId
-{
-    MESH_INDEX_BUFFER_ID        = 0x00,
-    MESH_POSITION_BUFFER_ID     = 0x01,
-    MESH_NORMAL_BUFFER_ID       = 0x02,
-    MESH_TEX_COORD_BUFFER_ID    = 0x03,
-    MESH_WVP_MAT_BUFFER_ID      = 0x04,
-    MESH_WORLD_MAT_BUFFER_ID    = 0x05,
+#define MODEL_RENDER_GL2        0x00
+#define MODEL_RENDER_GL3        0x01
 
-    MESH_VERTEX_BUFFER_ID_SIZE
-};
+#define MODEL_RENDER_DEFAULT    MODEL_RENDER_GL2
+
+
+#if (MODEL_RENDER_DEFAULT == MODEL_RENDER_GL2)
+
+        // ...
+
+#elif (MODEL_RENDER_DEFAULT == MODEL_RENDER_GL3)
+
+    enum MeshVertexBufferId
+    {
+        MESH_INDEX_BUFFER_ID        = 0x00,
+        MESH_POSITION_BUFFER_ID     = 0x01,
+        MESH_NORMAL_BUFFER_ID       = 0x02,
+        MESH_TEX_COORD_BUFFER_ID    = 0x03,
+        MESH_WVP_MAT_BUFFER_ID      = 0x04,
+        MESH_WORLD_MAT_BUFFER_ID    = 0x05,
+
+        MESH_VERTEX_BUFFER_ID_SIZE
+    };
+
+#endif
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
 struct MeshType
 {
-    GLuint VAO;
-    GLuint Buffers[MESH_VERTEX_BUFFER_ID_SIZE];
+    #if (MODEL_RENDER_DEFAULT == MODEL_RENDER_GL2)
+
+        GLuint EBO;
+        GLuint VBO;
+        GLuint UBO;
+        GLint UBOSize;
+        GLint BoneMatrixOffset;
+
+    #elif (MODEL_RENDER_DEFAULT == MODEL_RENDER_GL3)
+
+        GLuint VAO;
+        GLuint Buffers[MESH_VERTEX_BUFFER_ID_SIZE];
+
+    #endif
+
+    GLuint TextureInvalid;
     Vector TextureList;
     Vector EntryList;
 };
 
 ////////////////////////////////////////////////////////////
 // Methods
-////////////////////////////////////////////////////////////
+///////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
 /// Initialize a basic static mesh
@@ -72,6 +100,11 @@ void MeshInitialize(struct MeshType * Mesh);
 /// Load a basic static mesh
 ////////////////////////////////////////////////////////////
 bool MeshLoadFromFile(struct MeshType * Mesh, char * FileName);
+
+////////////////////////////////////////////////////////////
+/// Clear a basic static mesh
+////////////////////////////////////////////////////////////
+void MeshClear(struct MeshType * Mesh);
 
 ////////////////////////////////////////////////////////////
 /// Destroy a basic static mesh
