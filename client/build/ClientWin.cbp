@@ -452,8 +452,16 @@
 		<Unit filename="../../common/src/Portability/Assembly.h" />
 		<Unit filename="../../common/src/Portability/Assertion.h" />
 		<Unit filename="../../common/src/Portability/CallingConvention.h" />
+		<Unit filename="../../common/src/Portability/Casting.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/Portability/Casting.h" />
 		<Unit filename="../../common/src/Portability/Compiler.h" />
 		<Unit filename="../../common/src/Portability/Debug.h" />
+		<Unit filename="../../common/src/Portability/Endianness.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/Portability/Endianness.h" />
 		<Unit filename="../../common/src/Portability/Extern.h" />
 		<Unit filename="../../common/src/Portability/ExternBegin.h" />
 		<Unit filename="../../common/src/Portability/ExternEnd.h" />

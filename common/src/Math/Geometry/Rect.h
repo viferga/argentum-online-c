@@ -51,6 +51,18 @@ struct Rect
 };
 
 ////////////////////////////////////////////////////////////
+/// Initialize the rectangle
+///
+/// \param Rectangle : Rect to initiaize
+/// \param Left : Horizontal offset
+/// \param Top : Vertical offset
+/// \param Right : Horizontal offset plus width
+/// \param Bottom : Vertical offset plus height
+///
+////////////////////////////////////////////////////////////
+void RectInitialize(struct Rect * Rectangle, integer Left, integer Top, integer Right, integer Bottom);
+
+////////////////////////////////////////////////////////////
 /// Move the whole rectangle by the given offset
 ///
 /// \param Rectangle : Rect to move

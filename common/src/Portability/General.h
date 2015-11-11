@@ -28,5 +28,6 @@
 #include <Portability/Qualifier.h>
 #include <Portability/Thread.h>
 #include <Portability/Type.h>
+#include <Portability/Endianness.h>
 
 #endif // PORTABILITY_GENERAL_H

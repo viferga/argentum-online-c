@@ -85,7 +85,7 @@ uint8 TerrainTextureLightMapGet(uint8 * LightMap, uinteger Size, uinteger X, uin
 ////////////////////////////////////////////////////////////
 /// Get a normal from the normal map
 ////////////////////////////////////////////////////////////
-uint8 * TerrainTextureNormalMapGet(uint8 * NormalMap, uinteger Size, uinteger X, uinteger Y)
+int8 * TerrainTextureNormalMapGet(int8 * NormalMap, uinteger Size, uinteger X, uinteger Y)
 {
 	uinteger Mask = Size - 1;
 
@@ -126,15 +126,15 @@ void TerrainTextureShadowMapPut(uint8 * ShadowMap, uint8 * HeightMap, uinteger S
 ////////////////////////////////////////////////////////////
 uint8 * TerrainTextureBumpMapGenerate(uinteger Size)
 {
-	uint8 * BumpMap = (uint8 *)MemoryAllocate(sqr(Size));
+	uint8 * BumpMap = (uint8 *)MemoryAllocate(sizeof(uint8) * sqr(Size));
 
 	if (BumpMap)
 	{
-		uinteger i, j;
+		uinteger X, Y;
 
-		for (j = 0; j < Size; ++j)
+		for (Y = 0; Y < Size; ++Y)
 		{
-			for (i = 0; i < Size; ++i)
+			for (X = 0; X < Size; ++X)
 			{
 				float Noise = (float)rand() / (float)RAND_MAX;
 
@@ -143,7 +143,7 @@ uint8 * TerrainTextureBumpMapGenerate(uinteger Size)
 					Noise = 1.0f;
 				}
 
-				BumpMap[j * Size + i] = (uint8)(255.0f * Noise);
+				BumpMap[Y * Size + X] = (uint8)(255.0f * Noise);
 			}
 		}
 
@@ -154,83 +154,92 @@ uint8 * TerrainTextureBumpMapGenerate(uinteger Size)
 }
 
 ////////////////////////////////////////////////////////////
-/// Apply some noise from the bump map if normal z
-/// is above the threshold
+/// Calculate the bump map intensity for a given point
 ////////////////////////////////////////////////////////////
-void TerrainTextureBumpMapNoiseNormal(float fbX, float fbY, uint8 * BumpMap, uinteger BumpMapSize, float BumpMapScale, struct Vector3f * Normal)
+float TerrainTextureBumpMapIntensity(float X, float Y, uint8 * BumpMap, uinteger BumpMapSize)
 {
-	int bX0 = (int)floor(fbX);
-	int bX1 = (int)ceil(fbX);
-	int bY0 = (int)floor(fbY);
-	int bY1 = (int)ceil(fbY);
-	float b;
+	struct Vector2i LowerBound, UpperBound;
 
-	if (bX0 == bX1 && bY0 == bY1)
+	Vector2iSet(&LowerBound, (integer)floorf(X), (integer)floorf(Y));
+	Vector2iSet(&UpperBound, (integer)ceilf(X), (integer)ceilf(Y));
+
+	if (LowerBound.x == UpperBound.x && LowerBound.y == UpperBound.y)
 	{
 		// Heightmap point corresponds to an exact bump map point
-		b = TerrainTextureLightMapGet(BumpMap, BumpMapSize, bX0, bY0);
+		return (float)TerrainTextureLightMapGet(BumpMap, BumpMapSize, LowerBound.x, LowerBound.y);
 	}
 	else
 	{
+		float Bump, LerpScale;
+
 		// Heightmap point falls between bump map points, interpolate
-		float LerpScale;
-		float b00 = TerrainTextureLightMapGet(BumpMap, BumpMapSize, bX0, bY0);
-		float b01 = TerrainTextureLightMapGet(BumpMap, BumpMapSize, bX1, bY0);
-		float b10 = TerrainTextureLightMapGet(BumpMap, BumpMapSize, bX0, bY1);
-		float b11 = TerrainTextureLightMapGet(BumpMap, BumpMapSize, bX1, bY1);
+		float b00 = TerrainTextureLightMapGet(BumpMap, BumpMapSize, LowerBound.x, LowerBound.y);
+		float b01 = TerrainTextureLightMapGet(BumpMap, BumpMapSize, UpperBound.x, LowerBound.y);
+		float b10 = TerrainTextureLightMapGet(BumpMap, BumpMapSize, LowerBound.x, UpperBound.y);
+		float b11 = TerrainTextureLightMapGet(BumpMap, BumpMapSize, UpperBound.x, UpperBound.y);
 		float b0 = b00;
 		float b1 = b10;
 
-		if (bX0 != bX1)
+		if (LowerBound.x != UpperBound.x)
 		{
 			// Lerp x
-			LerpScale = (float)bX1 - fbX;
+			LerpScale = (float)UpperBound.x - X;
 			b0 *= LerpScale;
 			b1 *= LerpScale;
 
-			LerpScale = fbX - (float)bX0;
+			LerpScale = X - (float)LowerBound.x;
 			b0 += LerpScale * b01;
 			b1 += LerpScale * b11;
 		}
 
-		b = b0;
+		Bump = b0;
 
-		if (bY0 != bY1)
+		if (LowerBound.y != UpperBound.y)
 		{
 			// Lerp y
-			LerpScale = (float)bY1 - fbY;
-			b *= LerpScale;
+			LerpScale = (float)UpperBound.y - Y;
+			Bump *= LerpScale;
 
-			LerpScale = fbY - (float)bY0;
-			b += LerpScale * b1;
+			LerpScale = Y - (float)LowerBound.y;
+			Bump += LerpScale * b1;
 		}
+
+		return Bump;
 	}
+}
 
-	// Apply noise and re-normalize
-	b *= BumpMapScale;
+////////////////////////////////////////////////////////////
+/// Apply noise and re-normalize. Assuming z is near 1 and
+///	x, y and noise b are small compared to z, we have to add
+///	something to x & y otherwise when we re-normalize,
+/// z returns to near its previous value. The something
+///	added to x & y should tend to keep the normal's length
+///	unchanged so that when we re-normalize, z retains
+///	its adjusted value.
+///
+/// Since
+///
+///	x^2 + y^2 + z'^2  approx=  x^2 + y^2 + z^2 - 2b
+///	
+///	if we add sqrt(b) to x and y (where b == Bump) we get:
+///	
+///	x'^2 + y'^2 + z'^2  approx=  x^2 + b + y^2 + b + z^2 - 2b
+///
+/// which is equivalent to:
+///
+///	x^2 + y^2 + z^2
+///
+////////////////////////////////////////////////////////////
+void TerrainTextureBumpMapNoise(float Bump, float BumpMapScale, struct Vector3f * Normal)
+{
+	Bump *= BumpMapScale;
 
-	Normal->z -= b;
+	Normal->z -= Bump;
 
-	// Assuming z is near 1 and x, y and noise b are small compared to z,
-	// we have to add something to x & y otherwise when we renormalize,
-	// z returns to near its previous value. The something added to x & y
-	// should tend to keep the normal's length unchanged so that when we
-	// renormalize, z retains its adjusted value.
-	//
-	// Since
-	//
-	//	x^2 + y^2 + z'^2  approx=  x^2 + y^2 + z^2 - 2b
-	//
-	// if we add sqrt(b) to x and y we get
-	//
-	//	x'^2 + y'^2 + z'^2  approx=  x^2 + b + y^2 + b + z^2 - 2b  =  x^2 + y^2 + z^2
-	//
-	// which is what we want
+	Bump = sqrtf(Bump);
 
-	b = sqrtf(b);
-
-	Normal->x += b;
-	Normal->y += b;
+	Normal->x += Bump;
+	Normal->y += Bump;
 
 	if (Normal->z < 0.0f)
 	{
@@ -238,6 +247,18 @@ void TerrainTextureBumpMapNoiseNormal(float fbX, float fbY, uint8 * BumpMap, uin
 	}
 
 	Vector3fNormalize(Normal);
+}
+
+////////////////////////////////////////////////////////////
+/// Apply some noise from the bump map if normal z
+/// is above the threshold
+////////////////////////////////////////////////////////////
+void TerrainTextureBumpMapNoiseNormal(float X, float Y, uint8 * BumpMap, uinteger BumpMapSize, float BumpMapScale, struct Vector3f * Normal)
+{
+	float Bump = TerrainTextureBumpMapIntensity(X, Y, BumpMap, BumpMapSize);
+
+	// Apply noise and re-normalize
+	TerrainTextureBumpMapNoise(Bump, BumpMapScale, Normal);
 }
 
 ////////////////////////////////////////////////////////////
@@ -270,7 +291,7 @@ int8 * TerrainTextureNormalMapGenerate(uint8 * HeightMap, uinteger Size, struct 
 	uinteger i, j;
 	struct Vector3f Normal;
 
-	// Eight vectors connecting a point in the heightmap to each of its neighbours
+	// Eight vectors connecting a point in the heightmap to each of its neighbors
 	float v[24] = { -1, -1,  0,
 					 0, -1,  0,
 					 1, -1,  0,
@@ -309,7 +330,7 @@ int8 * TerrainTextureNormalMapGenerate(uint8 * HeightMap, uinteger Size, struct 
 	{
 		for (X = 0; X < Size; ++X)
 		{
-			// Get the eight vectors connecting this point to its neighbours
+			// Get the eight vectors connecting this point to its neighbors
 			for (i = 0; i < 8; ++i)
 			{
 				int x, y, z;
@@ -375,103 +396,105 @@ int8 * TerrainTextureNormalMapGenerate(uint8 * HeightMap, uinteger Size, struct 
 	return NormalMap;
 }
 
-/*
-  calcShadows()
-
-  For each point in the heightmap we cast a ray in the light direction. Any
-  points intersected in x-y which are below the ray in z are deemed to be in
-  shadow.
-*/
-static unsigned char *lsc_calcShadows(unsigned char *heightMap, int size, struct Vector3f * scale, struct Vector3f * dir)
+////////////////////////////////////////////////////////////
+///	For each point in the heightmap we cast a ray in the
+///	light Directionection. Any points intersected in x-y which
+///	are below the ray in z are deemed to be in shadow.
+////////////////////////////////////////////////////////////
+uint8 * TerrainTextureShadowsGenerate(uint8 * HeightMap, uinteger Size, struct Vector3f * Scale, struct Vector3f * Direction)
 {
-	const float scaleNormal = 1.0f / 127.0f;
-	unsigned char *shadowMap;
-	struct Vector3f L;
-	int X, Y;
+	const float ScaleNormal = 1.0f / 127.0f;
+	uint8 * ShadowMap;
+	struct Vector3f LightDirection;
+	uinteger X, Y;
 
 	// Allocate space for the shadow map
-	shadowMap = (unsigned char*)MemoryAllocate(sqr(size));
-	if (!shadowMap) {
-		//err_report("lsc_calcShadows: cannot allocate %d bytes", sqr(size));
-		return shadowMap;
+	ShadowMap = (unsigned char*)MemoryAllocate(sqr(Size));
+
+	if (!ShadowMap)
+    {
+		return ShadowMap;
 	}
-	MemorySet(shadowMap, 0, sqr(size));
 
-	// Make sure the light source is normalised
-	Vector3fCopy(&L, dir);
-	Vector3fDivideVectorEx(&L, &L, scale);
-	Vector3fNormalize(&L);
+	MemorySet(ShadowMap, 0, sqr(Size));
 
-	if (L.z == 0.0f) {
+	// Make sure the light source is normalized
+	Vector3fCopy(&LightDirection, Direction);
+	Vector3fDivideVectorEx(&LightDirection, &LightDirection, Scale);
+	Vector3fNormalize(&LightDirection);
+
+	if (LightDirection.z == 0.0f)
+    {
 		// Pathological case
-		//err_report("lsc_calcShadows: light vector horizontal");
-		return shadowMap;
+		return ShadowMap;
 	}
 
 	// For each heightmap vertex
-	for (Y = 0; Y < size; Y++)
+	for (Y = 0; Y < Size; ++Y)
 	{
-		for (X = 0; X < size; X++)
+		for (X = 0; X < Size; ++X)
 		{
-			float z;
+			float Height;
 
 			// If vertex already in shadow ignore it
-			if (shadowMap[X + Y*size])
+			if (ShadowMap[X + Y * Size])
 				continue;
 
-			// Step along a line through the vertex in the direction of L
+			// Step along a line through the vertex in the direction of light
+			Height = (float)HeightMap[X + Y * (Size + 1)];
 
-			z = (float)heightMap[X + Y*(size + 1)];
-
-			if (fabs(L.x) < fabs(L.y)) {
-				float incx = L.x / L.y;
-				float incz = L.z / L.y;
-				int y, incy = 1;
+			if (fabsf(LightDirection.x) < fabsf(LightDirection.y))
+            {
+				float incx = LightDirection.x / LightDirection.y;
+				float incz = LightDirection.z / LightDirection.y;
+				integer y, incy = 1;
 				float x;
-				if (L.y < 0) {
+
+				if (LightDirection.y < 0.0f)
+                {
 					incx = -incx; incy = -incy, incz = -incz;
 				}
+
 				x = X + incx;
-				z += incz;
-				for (y = Y + incy; 1; x += incx, y += incy, z += incz) {
-					if (z < 0.0f)
-						break;
-					TerrainTextureShadowMapPut(shadowMap, heightMap, size, (int)x, y, z);
+				Height += incz;
+
+				for (y = Y + incy; Height >= 0.0f; x += incx, y += incy, Height += incz)
+				{
+					TerrainTextureShadowMapPut(ShadowMap, HeightMap, Size, (uinteger)x, y, Height);
 				}
 			}
 			else
 			{
-				float incy = L.y / L.x;
-				float incz = L.z / L.x;
-				int x, incx = 1;
+				float incy = LightDirection.y / LightDirection.x;
+				float incz = LightDirection.z / LightDirection.x;
+				integer x, incx = 1;
 				float y;
-				if (L.x < 0.0f) {
+
+				if (LightDirection.x < 0.0f)
+                {
 					incx = -incx; incy = -incy, incz = -incz;
 				}
+
 				y = Y + incy;
-				z += incz;
-				for (x = X + incx; 1; x += incx, y += incy, z += incz) {
-					if (z < 0.0f)
-						break;
-					TerrainTextureShadowMapPut(shadowMap, heightMap, size, x, (int)y, z);
+				Height += incz;
+
+				for (x = X + incx; Height >= 0.0f; x += incx, y += incy, Height += incz)
+				{
+					TerrainTextureShadowMapPut(ShadowMap, HeightMap, Size, x, (uinteger)y, Height);
 				}
 			}
 		}
 	}
 
-	//printf("\n");
-	//fflush(stdout);
-
-	return shadowMap;
+	return ShadowMap;
 }
 
-/*
-  blurLightMap()
-
-  Applies a simple blurring filter to the light map. The blurring filter is
-  first weighted according to the light direction.
-*/
-static void lsc_blurLightMap(unsigned char *lightMap, int size, struct Vector3f * dir)
+////////////////////////////////////////////////////////////
+/// Applies a simple blurring filter to the light map.
+/// The blurring filter is first weighted according
+/// to the light direction.
+////////////////////////////////////////////////////////////
+void TerrainTextureLightMapBlur(unsigned char *lightMap, int Size, struct Vector3f * Direction)
 {
 	char *lightMap2;
 	int blurMap[9] = { 64,  64,  64,
@@ -479,24 +502,24 @@ static void lsc_blurLightMap(unsigned char *lightMap, int size, struct Vector3f 
 					   64,  64,  64 };
 	int X, Y, i, divisor = 0;
 
-	lightMap2 = (unsigned char*)MemoryAllocate(sqr(size));
+	lightMap2 = (unsigned char*)MemoryAllocate(sqr(Size));
 	if (!lightMap2) {
-		//err_report("lsc_blurLightMap: cannot allocate %d bytes", sqr(size));
+		//err_report("lsc_blurLightMap: cannot allocate %d bytes", sqr(Size));
 		return;
 	}
 
-	MemorySet(lightMap2, 0, sqr(size));
+	MemorySet(lightMap2, 0, sqr(Size));
 
-	if (dir->x > 0.6f) {
+	if (Direction->x > 0.6f) {
 		blurMap[2] = blurMap[5] = blurMap[8] = 128;
 	}
-	else if (dir->x < 0.6f) {
+	else if (Direction->x < 0.6f) {
 		blurMap[0] = blurMap[3] = blurMap[6] = 128;
 	}
-	if (dir->y > 0.6f) {
+	if (Direction->y > 0.6f) {
 		blurMap[0] = blurMap[1] = blurMap[2] = 128;
 	}
-	else if (dir->y < 0.6f) {
+	else if (Direction->y < 0.6f) {
 		blurMap[6] = blurMap[7] = blurMap[8] = 128;
 	}
 
@@ -504,98 +527,111 @@ static void lsc_blurLightMap(unsigned char *lightMap, int size, struct Vector3f 
 		divisor += blurMap[i];
 
 	// For each heightmap vertex
-	for (Y = 0; Y < size; Y++) {
-		for (X = 0; X < size; X++) {
+	for (Y = 0; Y < Size; Y++) {
+		for (X = 0; X < Size; X++) {
 			int x, y, accum = 0;
 			for (y = 0; y < 3; y++) {
 				for (x = 0; x < 3; x++) {
 					accum += blurMap[x + 3*y]
-						* TerrainTextureLightMapGet(lightMap, size, X+x-1, Y+y-1);
+						* TerrainTextureLightMapGet(lightMap, Size, X+x-1, Y+y-1);
 				}
 			}
 			accum /= divisor;
 			if (accum > 255)
 				accum = 255;
-			TerrainTextureLightMapPut(lightMap2, size, X, Y, (unsigned char)accum);
+			TerrainTextureLightMapPut(lightMap2, Size, X, Y, (unsigned char)accum);
 		}
 	}
-	MemoryCopy(lightMap, lightMap2, sqr(size));
+
+	MemoryCopy(lightMap, lightMap2, sqr(Size));
+
 	MemoryDeallocate(lightMap2);
 }
 
-/*
-  calcLighting()
-
-  This uses the normal map and shadow map to calculate a light map for the
-  landscape. A light intensity is calculated for each point in the heightmap,
-  scaled to the range 0 to 255 and stored as an unsigned char. We then apply
-  a blurring filter to soften the shadow edges.
-*/
-static unsigned char *lsc_calcLighting(unsigned char *normalMap,
-	unsigned char *shadowMap, int size,
-	struct Vector3f * scale, float amb, float diff,
-	struct Vector3f * dir)
+////////////////////////////////////////////////////////////
+/// Light intensity is calculated for each point in the
+/// heightmap, scaled to range [0, 255] and
+/// stored in lightmap
+////////////////////////////////////////////////////////////
+void TerrainTextureLightMapGenerateIntensity(uint8 * LightMap, int8 * NormalMap, uint8 * ShadowMap, uinteger Size,
+	struct Vector3f * LightDirection, float Ambient, float Diffuse)
 {
-	const float scaleNormal = 1.0f / 127.0f;
-	const float scaleShadow = 1.0f / 255.0f;
-	unsigned char *lightMap;
-	int X, Y;
-	struct Vector3f L, normal;
+	const float ScaleNormal = 1.0f / 127.0f;
+	const float ScaleShadow = 1.0f / 255.0f;
 
-	//printf("Calculating light map");
-	//fflush(stdout);
-
-	// Allocate space for the light map
-	lightMap = (unsigned char*)MemoryAllocate(sqr(size));
-	if (!lightMap) {
-		//err_report("lsc_calcLighting: cannot allocate %d bytes", sqr(size));
-		return lightMap;
-	}
-
-	// Make sure the light source is normalised
-	Vector3fCopy(&L, dir);
-	Vector3fDivideVectorEx(&L, &L, scale);
-	Vector3fNormalize(&L);
-	Vector3fMultiply(&L, -1.0f);
+	uinteger X, Y;
 
 	// For each point
-	for (Y = 0; Y < size; Y++)
+	for (Y = 0; Y < Size; ++Y)
 	{
-		for (X = 0; X < size; X++)
+		for (X = 0; X < Size; ++X)
 		{
-			float i, s, d;
+		    struct Vector3f Normal;
+			float Light, Shadow, Distance;
+
+            uinteger LightMapIndex = (X + Y * Size);
+			uinteger NormalMapIndex = 3 * LightMapIndex;
 
 			// Get the dot product with the light source direction
-			normal.x = normalMap[3 * (X + Y*size) + 0];
-			normal.y = normalMap[3*(X + Y*size) + 1];
-			normal.z = normalMap[3*(X + Y*size) + 2];
+			Normal.x = NormalMap[NormalMapIndex];
+			Normal.y = NormalMap[NormalMapIndex + 1];
+			Normal.z = NormalMap[NormalMapIndex + 2];
 
-			Vector3fMultiply(&normal, scaleNormal);
-			d = Vector3fDot(&L, &normal);
+			Vector3fMultiply(&Normal, ScaleNormal);
 
-			if (d < 0.0f)
-				d = 0.0f;
+			Distance = Vector3fDot(LightDirection, &Normal);
+
+			if (Distance < 0.0f)
+            {
+				Distance = 0.0f;
+            }
 
 			// Calculate illumination model (ambient plus diffuse)
-			s = 1.0f;
-			if (shadowMap)
-				s = 1.0f - scaleShadow * shadowMap[X + Y*size];
-			i = amb + s * d * diff;
-			if (i < 0.0f)
-				i = 0.0f;
-			else if (i > 1.0f)
-				i = 1.0f;
+			if (ShadowMap)
+            {
+				Shadow = 1.0f - ScaleShadow * ShadowMap[X + Y * Size];
+            }
+            else
+            {
+                Shadow = 1.0f;
+            }
+
+			Light = Ambient + Shadow * Distance * Diffuse;
 
 			// Save in light map
-			lightMap[X + Y*size] = (unsigned char)(i * 255.0f);
+			LightMap[LightMapIndex] = (uint8)(clamp(Light, 0.0f, 1.0f) * 255.0f);
 		}
 	}
+}
 
-	// Blur the light map
-	lsc_blurLightMap(lightMap, size, &L);
-	lsc_blurLightMap(lightMap, size, &L);
+////////////////////////////////////////////////////////////
+/// Calculate light map from normal and shadow map and
+/// then blurring filter to soften the shadow edges
+////////////////////////////////////////////////////////////
+uint8 * TerrainTextureLightMapGenerate(int8 * NormalMap, uint8 * ShadowMap, uinteger Size,
+	struct Vector3f * Scale, float Ambient, float Diffuse, struct Vector3f * Direction)
+{
+	// Allocate space for the light map
+	uint8 * LightMap = (uint8 *)MemoryAllocate(sqr(Size));
 
-	return lightMap;
+	if (LightMap)
+    {
+        struct Vector3f LightDirection;
+
+        // Make sure the light source is normalized
+        Vector3fCopy(&LightDirection, Direction);
+        Vector3fDivideVectorEx(&LightDirection, &LightDirection, Scale);
+        Vector3fNormalize(&LightDirection);
+        Vector3fMultiply(&LightDirection, -1.0f);
+
+        TerrainTextureLightMapGenerateIntensity(LightMap, NormalMap, ShadowMap, Size, &LightDirection, Ambient, Diffuse);
+
+        // Blur the lightmap
+        TerrainTextureLightMapBlur(LightMap, Size, &LightDirection);
+        TerrainTextureLightMapBlur(LightMap, Size, &LightDirection);
+    }
+
+	return LightMap;
 }
 
 /*
@@ -619,10 +655,10 @@ static unsigned char *lsc_calcLighting(unsigned char *normalMap,
 
   One big texture map, size (texPerSide x texSize)^2 is allocated in memory.
   For each point in the texture map a corresponding point in the heightmap
-  is found and the values of normal.z and light are read from the normal and
+  is found and the values of normal's z and light are read from the normal and
   light maps (or more accurately, because the texture map point may lie
-  between heightmap points, the values of normal.z & light are linearly
-  interpolated from the surrounding 4 heightmap points). The normal.z is
+  between heightmap points, the values of normal's z & light are linearly
+  interpolated from the surrounding 4 heightmap points). The normal's z is
   converted to a gradient which is then scaled into the range 0 to N-1, where
   N is the number of texture maps read. The scaled gradient is then used as an
   index to the required texture file from which a texel is copied to the
@@ -664,20 +700,20 @@ static unsigned char *lsc_calcLighting(unsigned char *normalMap,
 
 */
 static unsigned char *lsc_calcTextures(int mode, bool prelit,
-									   unsigned char *heightMap,
-									   char *normalMap,
-									   unsigned char *lightMap,
-									   unsigned char *colourMap,
+									   uint8 * heightMap,
+									   int8 * NormalMap,
+									   uint8 * lightMap,
+									   uint8 * colourMap,
 									   int hmSize,
 									   int texPerSide, int texSize,
 									   float texScale, int *numTextures)
 {
-	const float scaleNormal = 1.0f / 127.0f;
-	const float scaleLights = 1.0f / 255.0f;
+	const float ScaleNormal = 1.0f / 127.0f;
+	const float ScaleLights = 1.0f / 255.0f;
 
 	char filename[256];
 	int countLoaded = 0;
-	int size[10];
+	int Size[10];
 	unsigned char *data[10];
 	unsigned char *textureMap;
 	int textureMapSize, i, X, Y;
@@ -719,23 +755,23 @@ static unsigned char *lsc_calcTextures(int mode, bool prelit,
 				}
 
 				// Copy into memory, scaling if necessary
-				size[countLoaded] = (int)(TextureData.Width * texScale);
-				data[countLoaded] = (unsigned char*)MemoryAllocate(TextureData.Channels * sqr(size[countLoaded]));
+				Size[countLoaded] = (int)(TextureData.Width * texScale);
+				data[countLoaded] = (unsigned char*)MemoryAllocate(TextureData.Channels * sqr(Size[countLoaded]));
 
 				if (!data[countLoaded]) {
-					//err_report("lsc_calcTextures: cannot allocate %d bytes", 3*sqr(size[countLoaded]));
+					//err_report("lsc_calcTextures: cannot allocate %d bytes", 3*sqr(Size[countLoaded]));
 					continue;
 				}
 
-				if (size[countLoaded] == (int)TextureData.Width)
+				if (Size[countLoaded] == (int)TextureData.Width)
 				{
 					// Copy texture to memory
-					MemoryCopy(data[countLoaded], TextureData.Pixels, TextureData.Channels * sqr(size[countLoaded]));
+					MemoryCopy(data[countLoaded], TextureData.Pixels, TextureData.Channels * sqr(Size[countLoaded]));
 				}
 				else {
 					// Copy texture into memory, scaling by texScale
 					int j, k;
-					for (k = 0; k < size[countLoaded]; k++) {
+					for (k = 0; k < Size[countLoaded]; k++) {
 						float fsk = k * invTexScale;
 						int sk0 = (int)floor(fsk);
 						int sk1 = (int)ceil(fsk);
@@ -745,7 +781,7 @@ static unsigned char *lsc_calcTextures(int mode, bool prelit,
 						if (sk1 >= (int)TextureData.Width)
 							sk1 = (int)TextureData.Width - 1;
 
-						for (j = 0; j < size[countLoaded]; j++) {
+						for (j = 0; j < Size[countLoaded]; j++) {
 							float fsj = j * invTexScale;
 							int sj0 = (int)floor(fsj);
 							int sj1 = (int)ceil(fsj);
@@ -757,14 +793,14 @@ static unsigned char *lsc_calcTextures(int mode, bool prelit,
 
 							if (sk0 == sk1 && sj0 == sj1) {
 								MemoryCopy(
-									&data[countLoaded][TextureData.Channels*(k*size[countLoaded] + j)],
+									&data[countLoaded][TextureData.Channels*(k*Size[countLoaded] + j)],
 									&(TextureData.Pixels[TextureData.Channels * (sk0*TextureData.Width + sj0)]),
 									TextureData.Channels);
 							}
 							else {
 								// Lerp texels
 								unsigned char ctex[3];
-								float scale;
+								float Scale;
 								uinteger l;
 								float tex00[3], tex01[3], tex10[3], tex11[3];
 								float tex0[3], tex1[3];
@@ -777,26 +813,26 @@ static unsigned char *lsc_calcTextures(int mode, bool prelit,
 								MemoryCopy(tex1, tex10, TextureData.Channels);
 								if (sj0 != sj1) {
 									// Lerp j
-									scale = (float)sj1 - fsj;
+									Scale = (float)sj1 - fsj;
 									for (l = 0; l < TextureData.Channels; l++) {
-										tex0[l] *= scale;
-										tex1[l] *= scale;
+										tex0[l] *= Scale;
+										tex1[l] *= Scale;
 									}
-									scale = fsj - (float)sj0;
+									Scale = fsj - (float)sj0;
 									for (l = 0; l < TextureData.Channels; l++) {
-										tex0[l] += scale * tex01[l];
-										tex1[l] += scale * tex11[l];
+										tex0[l] += Scale * tex01[l];
+										tex1[l] += Scale * tex11[l];
 									}
 								}
 								MemoryCopy(tex, tex0, TextureData.Channels);
 								if (sk0 != sk1) {
 									// Lerp k
-									scale = (float)sk1 - fsk;
+									Scale = (float)sk1 - fsk;
 									for (l = 0; l < TextureData.Channels; l++)
-										tex[l] *= scale;
-									scale = fsk - (float)sk0;
+										tex[l] *= Scale;
+									Scale = fsk - (float)sk0;
 									for (l = 0; l < 3; l++)
-										tex[l] += scale * tex1[l];
+										tex[l] += Scale * tex1[l];
 								}
 								for (l = 0; l < TextureData.Channels; l++) {
 									if (tex[l] < 0.0f)
@@ -805,7 +841,7 @@ static unsigned char *lsc_calcTextures(int mode, bool prelit,
 										tex[l] = 255.0f;
 									ctex[l] = (unsigned char)(tex[l]);
 								}
-								MemoryCopy(&data[countLoaded][TextureData.Channels*(k*size[countLoaded] + j)],
+								MemoryCopy(&data[countLoaded][TextureData.Channels*(k*Size[countLoaded] + j)],
 									ctex, 3);
 							}
 						}
@@ -887,15 +923,15 @@ static unsigned char *lsc_calcTextures(int mode, bool prelit,
 			float grad;
 			float light;
 			if (hX0 == hX1 && hY0 == hY1) {
-				grad = TerrainTextureNormalMapGet(normalMap, hmSize, hX0, hY0)[2];
+				grad = TerrainTextureNormalMapGet(NormalMap, hmSize, hX0, hY0)[2];
 				light = TerrainTextureLightMapGet(lightMap, hmSize, hX0, hY0);
 			}
 			else {
-				float scale;
-				float grad00 = TerrainTextureNormalMapGet(normalMap, hmSize, hX0, hY0)[2];
-				float grad01 = TerrainTextureNormalMapGet(normalMap, hmSize, hX1, hY0)[2];
-				float grad10 = TerrainTextureNormalMapGet(normalMap, hmSize, hX0, hY1)[2];
-				float grad11 = TerrainTextureNormalMapGet(normalMap, hmSize, hX1, hY1)[2];
+				float Scale;
+				float grad00 = TerrainTextureNormalMapGet(NormalMap, hmSize, hX0, hY0)[2];
+				float grad01 = TerrainTextureNormalMapGet(NormalMap, hmSize, hX1, hY0)[2];
+				float grad10 = TerrainTextureNormalMapGet(NormalMap, hmSize, hX0, hY1)[2];
+				float grad11 = TerrainTextureNormalMapGet(NormalMap, hmSize, hX1, hY1)[2];
 				float light00 = TerrainTextureLightMapGet(lightMap, hmSize, hX0, hY0);
 				float light01 = TerrainTextureLightMapGet(lightMap, hmSize, hX1, hY0);
 				float light10 = TerrainTextureLightMapGet(lightMap, hmSize, hX0, hY1);
@@ -906,33 +942,33 @@ static unsigned char *lsc_calcTextures(int mode, bool prelit,
 				float light1 = light10;
 				if (hX0 != hX1) {
 					// Lerp x
-					scale = (float)hX1 - fhX;
-					grad0 *= scale;
-					grad1 *= scale;
-					light0 *= scale;
-					light1 *= scale;
-					scale = fhX - (float)hX0;
-					grad0 += scale * grad01;
-					grad1 += scale * grad11;
-					light0 += scale * light01;
-					light1 += scale * light11;
+					Scale = (float)hX1 - fhX;
+					grad0 *= Scale;
+					grad1 *= Scale;
+					light0 *= Scale;
+					light1 *= Scale;
+					Scale = fhX - (float)hX0;
+					grad0 += Scale * grad01;
+					grad1 += Scale * grad11;
+					light0 += Scale * light01;
+					light1 += Scale * light11;
 				}
 				grad = grad0;
 				light = light0;
 				if (hY0 != hY1) {
 					// Lerp y
-					scale = (float)hY1 - fhY;
-					grad *= scale;
-					light *= scale;
-					scale = fhY - (float)hY0;
-					grad += scale * grad1;
-					light += scale * light1;
+					Scale = (float)hY1 - fhY;
+					grad *= Scale;
+					light *= Scale;
+					Scale = fhY - (float)hY0;
+					grad += Scale * grad1;
+					light += Scale * light1;
 				}
 			}
 			// Scale grad to range 0 to 1
-			grad *= scaleNormal;
+			grad *= ScaleNormal;
 
-			// Convert grad from normal.z to true gradient in range 0 to 1
+			// Convert grad from normal's z to true gradient in range 0 to 1
 			grad = 2.0f * acosf(grad) / MATH_PI;
 			if (grad < 0.0f)
 				grad = 0.0f;
@@ -940,7 +976,7 @@ static unsigned char *lsc_calcTextures(int mode, bool prelit,
 				grad = 1.0f;
 
 			// Scale light to range 0 to 1
-			light *= scaleLights;
+			light *= ScaleLights;
 			if (light < 0.0f)
 				light = 0.0f;
 			else if (light > 1.0f)
@@ -958,7 +994,7 @@ static unsigned char *lsc_calcTextures(int mode, bool prelit,
 					float fIndex = grad * (float)(countLoaded - 1);
 					int Index0 = (int)floor(fIndex);
 					int Index1 = (int)ceil(fIndex);
-					int sourceSize = size[Index0];
+					int sourceSize = Size[Index0];
 					int sourceX = X%sourceSize;
 					int sourceY = Y%sourceSize;
 
@@ -970,12 +1006,12 @@ static unsigned char *lsc_calcTextures(int mode, bool prelit,
 
 						// Lerp the texture between Index0 and Index1
 						float r2, g2, b2;
-						float scale = (float)Index1 - fIndex;
-						r *= scale;
-						g *= scale;
-						b *= scale;
+						float Scale = (float)Index1 - fIndex;
+						r *= Scale;
+						g *= Scale;
+						b *= Scale;
 
-						sourceSize = size[Index1];
+						sourceSize = Size[Index1];
 						sourceX = X%sourceSize;
 						sourceY = Y%sourceSize;
 
@@ -983,11 +1019,11 @@ static unsigned char *lsc_calcTextures(int mode, bool prelit,
 						g2 = data[Index1][3*(sourceY*sourceSize + sourceX) + 1];
 						b2 = data[Index1][3*(sourceY*sourceSize + sourceX) + 2];
 
-						scale = fIndex - (float)Index0;
+						Scale = fIndex - (float)Index0;
 
-						r += r2 * scale;
-						g += g2 * scale;
-						b += b2 * scale;
+						r += r2 * Scale;
+						g += g2 * Scale;
+						b += b2 * Scale;
 					}
 				}
 
@@ -1026,14 +1062,14 @@ static unsigned char *lsc_calcTextures(int mode, bool prelit,
 					float fIndex = grad * (float)(countLoaded - 1);
 					unsigned char* map = textureMap;
 					int Index0, Index1;
-					float scale0, scale1;
+					float Scale0, Scale1;
 
 					Index0 = (int)floor(fIndex);
 					Index1 = (int)ceil(fIndex);
 					if (Index1 == Index0)
 						Index1++;
-					scale0 = (float)Index1 - fIndex;
-					scale1 = fIndex - (float)Index0;
+					Scale0 = (float)Index1 - fIndex;
+					Scale1 = fIndex - (float)Index0;
 
 					// Write to light map
 					if (colourMap) {
@@ -1066,20 +1102,20 @@ static unsigned char *lsc_calcTextures(int mode, bool prelit,
 								colourMap[3 * (X + Y*textureMapSize) + 2];
 							if (i == Index0)
 								map[4 * (X + Y*textureMapSize) + 3] =
-											(unsigned char)(scale0 * light * 255.0f);
+											(unsigned char)(Scale0 * light * 255.0f);
 							else if (i == Index1)
 								map[4 * (X + Y*textureMapSize) + 3] =
-											(unsigned char)(scale1 * light * 255.0f);
+											(unsigned char)(Scale1 * light * 255.0f);
 							else
 								map[4 * (X + Y*textureMapSize) + 3] = 0;
 						}
 						else {
 							if (i == Index0)
 								map[X + Y*textureMapSize] =
-											(unsigned char)(scale0 * light * 255.0f);
+											(unsigned char)(Scale0 * light * 255.0f);
 							else if (i == Index1)
 								map[X + Y*textureMapSize] =
-											(unsigned char)(scale1 * light * 255.0f);
+											(unsigned char)(Scale1 * light * 255.0f);
 							else
 								map[X + Y*textureMapSize] = 0;
 						}
@@ -1141,7 +1177,7 @@ bool TerrainTextureColorMapCreate(struct EntityType * Entity, float texScale)
 	int texPerSide = RenderData->TextureTile;
 	int texSize = RenderData->TextureSize;
 	int hmSize = BaseData->HeightMapSize;
-	struct Vector3f * scale = &BaseData->Scale;
+	struct Vector3f * Scale = &BaseData->Scale;
 	int px, py, tx, ty, pcount = BaseData->PatchTile * BaseData->HeightMapTile;
 	int patchesPerTextureObj = BaseData->PatchTile / texPerSide;
 	struct Vector3f LightDirection;
@@ -1149,10 +1185,10 @@ bool TerrainTextureColorMapCreate(struct EntityType * Entity, float texScale)
 	int numTextureMaps;
 	int numTextures = sqr(texPerSide);
 	int *textures = NULL;
-	unsigned char *normalMap  = NULL;
-	unsigned char *shadowMap  = NULL;
-	unsigned char *lightMap   = NULL;
-	unsigned char *textureMap = NULL;
+	int8 *NormalMap  = NULL;
+	uint8 *ShadowMap  = NULL;
+	uint8 *lightMap   = NULL;
+	uint8 *textureMap = NULL;
 	struct Texture BaseTextureData;
 	char fileName[256];
 	FILE *f;
@@ -1187,20 +1223,21 @@ bool TerrainTextureColorMapCreate(struct EntityType * Entity, float texScale)
 
 		// AW TODO: calculate best values automatically
 		// This was tuned to a 2048 map single texture map
-		// normalMap = TerrainTextureNormalMapGenerate(hm, hmSize, scale, 0.1f, 0.75f, 32);
-		normalMap = TerrainTextureNormalMapGenerate(BaseData->HeightMap, hmSize, scale, 0.1f, 0.75f, 8);
-		shadowMap = lsc_calcShadows(BaseData->HeightMap, hmSize, scale, &LightDirection);
+		NormalMap = TerrainTextureNormalMapGenerate(BaseData->HeightMap, hmSize, Scale, 0.1f, 0.75f, 32);
+		// 512:
+		//NormalMap = TerrainTextureNormalMapGenerate(BaseData->HeightMap, hmSize, Scale, 0.1f, 0.75f, 8);
+		ShadowMap = TerrainTextureShadowsGenerate(BaseData->HeightMap, hmSize, Scale, &LightDirection);
 
-		if (normalMap && shadowMap)
-			lightMap  = lsc_calcLighting(normalMap, shadowMap, hmSize, scale, 0.5f, 0.5f, &LightDirection);
+		if (NormalMap && ShadowMap)
+			lightMap  = TerrainTextureLightMapGenerate(NormalMap, ShadowMap, hmSize, Scale, 0.5f, 0.5f, &LightDirection);
 
 		if (lightMap)
-			textureMap = lsc_calcTextures(0, true, BaseData->HeightMap, normalMap, lightMap,
+			textureMap = lsc_calcTextures(0, true, BaseData->HeightMap, NormalMap, lightMap,
 				NULL, hmSize, texPerSide, texSize, texScale, &numTextureMaps);
-		if (normalMap)
-			MemoryDeallocate(normalMap);
-		if (shadowMap)
-			MemoryDeallocate(shadowMap);
+		if (NormalMap)
+			MemoryDeallocate(NormalMap);
+		if (ShadowMap)
+			MemoryDeallocate(ShadowMap);
 		if (lightMap)
 			MemoryDeallocate(lightMap);
 
@@ -1392,16 +1429,16 @@ bool TerrainTextureSplatCreate(struct EntityType * Entity, float texScale)
 	int numAlphaMaps;
 	int numAlphas;
 	int hmSize = BaseData->HeightMapSize;
-	struct Vector3f * scale = &BaseData->Scale;
+	struct Vector3f * Scale = &BaseData->Scale;
 	int px, py, tx, ty, pcount = BaseData->PatchTile * BaseData->HeightMapTile;
 	int patchesPerAlphaObj;
 	struct Vector3f LightDirection;
 	int *alphas = NULL;
-	unsigned char *normalMap  = NULL;
-	unsigned char *shadowMap  = NULL;
-	unsigned char *lightMap   = NULL;
-	unsigned char *alphaMaps  = NULL;
-	unsigned char *alphaMap   = NULL;
+	int8 *NormalMap  = NULL;
+	uint8 *ShadowMap  = NULL;
+	uint8 *lightMap   = NULL;
+	uint8 *alphaMaps  = NULL;
+	uint8 *alphaMap   = NULL;
 	int textureMapSize = RenderData->TextureTile * RenderData->TextureSize;
 	unsigned char *textureMap = NULL;
 	int k, countLoaded;
@@ -1442,25 +1479,26 @@ bool TerrainTextureSplatCreate(struct EntityType * Entity, float texScale)
 
 	// AW TODO: calculate best values automatically
 	// This was tuned to a 2048 map single texture map
-	// normalMap = TerrainTextureNormalMapGenerate(hm, hmSize, scale, 0.1f, 0.75f, 32);
-	normalMap = TerrainTextureNormalMapGenerate(BaseData->HeightMap, hmSize, scale, 0.1f, 0.75f, 8);
-	shadowMap = lsc_calcShadows(BaseData->HeightMap, hmSize, scale, &LightDirection);
+	NormalMap = TerrainTextureNormalMapGenerate(BaseData->HeightMap, hmSize, Scale, 0.1f, 0.75f, 32);
+	// 512:
+	// NormalMap = TerrainTextureNormalMapGenerate(BaseData->HeightMap, hmSize, Scale, 0.1f, 0.75f, 8);
+	ShadowMap = TerrainTextureShadowsGenerate(BaseData->HeightMap, hmSize, Scale, &LightDirection);
 
-	if (normalMap && shadowMap)
-		lightMap  = lsc_calcLighting(normalMap, shadowMap, hmSize, scale, 0.5f, 0.5f, &LightDirection);
+	if (NormalMap && ShadowMap)
+		lightMap  = TerrainTextureLightMapGenerate(NormalMap, ShadowMap, hmSize, Scale, 0.5f, 0.5f, &LightDirection);
 
 	if (lightMap && !readFromFile)
-		textureMap = lsc_calcTextures(0, false, BaseData->HeightMap, normalMap, lightMap,
+		textureMap = lsc_calcTextures(0, false, BaseData->HeightMap, NormalMap, lightMap,
 				NULL, hmSize, alphaPerSide, alphaSize, texScale, &numAlphaMaps);
 
 	if (lightMap && textureMap)
-		alphaMaps = lsc_calcTextures(1, false, BaseData->HeightMap, normalMap, lightMap, textureMap,
+		alphaMaps = lsc_calcTextures(1, false, BaseData->HeightMap, NormalMap, lightMap, textureMap,
 				hmSize, alphaPerSide, alphaSize, 1.0f, &numAlphaMaps);
 
-	if (normalMap)
-		MemoryDeallocate(normalMap);
-	if (shadowMap)
-		MemoryDeallocate(shadowMap);
+	if (NormalMap)
+		MemoryDeallocate(NormalMap);
+	if (ShadowMap)
+		MemoryDeallocate(ShadowMap);
 	if (lightMap)
 		MemoryDeallocate(lightMap);
 

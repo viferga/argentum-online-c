@@ -88,11 +88,11 @@ struct Vector3f * SceneMaxBound()
 struct Vector3f * SceneScale()
 {
     #if (SCENE_DEFAULT_QUALITY == SCENE_QUALITY_LOW)
-    static struct Vector3f Scale = { 75.0f, 75.0f, 10.0f };
+    static struct Vector3f Scale = { 100.0f, 100.0f, 10.0f };
     #elif (SCENE_DEFAULT_QUALITY == SCENE_QUALITY_MEDIUM)
-    static struct Vector3f Scale = { 50.0f, 50.0f, 10.0f };
+    static struct Vector3f Scale = { 50.0f, 50.0f, 5.0f };
     #elif (SCENE_DEFAULT_QUALITY == SCENE_QUALITY_HIGH)
-    static struct Vector3f Scale = { 25.0f, 25.0f, 10.0f };
+    static struct Vector3f Scale = { 25.0f, 25.0f, 2.5f };
     #endif
 
     return &Scale;

@@ -28,11 +28,12 @@
 ////////////////////////////////////////////////////////////
 #include <Portability/Assembly.h>
 #include <Portability/Platform.h>
-#include <System/CPUInfo.h>
 
 #if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 #   include <pdh.h>
 #endif
+
+#include <System/CPUInfo.h>
 
 ////////////////////////////////////////////////////////////
 // Member data

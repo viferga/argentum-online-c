@@ -237,6 +237,8 @@
     <ClCompile Include="..\..\common\src\Plugin\PluginLoaderImplScript.c" />
     <ClCompile Include="..\..\common\src\Plugin\PluginManager.c" />
     <ClCompile Include="..\..\common\src\Plugin\Provider.c" />
+    <ClCompile Include="..\..\common\src\Portability\Casting.c" />
+    <ClCompile Include="..\..\common\src\Portability\Endianness.c" />
     <ClCompile Include="..\..\common\src\System\Library.c" />
     <ClCompile Include="..\..\common\src\System\Win32\LibraryImpl.c" />
     <ClCompile Include="..\..\common\src\World\Camera.c" />
@@ -449,8 +451,10 @@
     <ClInclude Include="..\..\common\src\Portability\Assembly.h" />
     <ClInclude Include="..\..\common\src\Portability\Assertion.h" />
     <ClInclude Include="..\..\common\src\Portability\CallingConvention.h" />
+    <ClInclude Include="..\..\common\src\Portability\Casting.h" />
     <ClInclude Include="..\..\common\src\Portability\Compiler.h" />
     <ClInclude Include="..\..\common\src\Portability\Debug.h" />
+    <ClInclude Include="..\..\common\src\Portability\Endianness.h" />
     <ClInclude Include="..\..\common\src\Portability\Extern.h" />
     <ClInclude Include="..\..\common\src\Portability\ExternBegin.h" />
     <ClInclude Include="..\..\common\src\Portability\ExternEnd.h" />
