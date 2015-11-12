@@ -29,5 +29,6 @@
 #include <Portability/Thread.h>
 #include <Portability/Type.h>
 #include <Portability/Endianness.h>
+#include <Portability/Casting.h>
 
 #endif // PORTABILITY_GENERAL_H

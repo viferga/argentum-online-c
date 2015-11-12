@@ -66,7 +66,7 @@ typedef uint32 EndianType;
 	(defined(vax)) || \
 	(defined(WIN32) || defined(_WIN32) || defined(__WIN32__) || defined(_WIN32_WCE) || defined(__NT__))
 
-#	if defined(ENDIAN_TYPE) && (ENDIAN_TYPE == ENDIAN_UNCHECKED)
+#	if (defined(ENDIAN_TYPE) && ENDIAN_TYPE == ENDIAN_UNCHECKED)
 #		undef ENDIAN_TYPE
 #		define ENDIAN_TYPE ENDIAN_LITTLE
 #	endif
@@ -139,30 +139,30 @@ typedef uint32 EndianType;
 #define ENDIANNESS_TYPE_IMPL_float64	Float64
 
 ////////////////////////////////////////////////////////////
-/// Foreach element in array convert them to little-endian
+/// Foreach element in array convert them from any to host
 ////////////////////////////////////////////////////////////
-#define EndiannessForEachLittle(Type, Array, Size) \
+#define EndiannessForEachToHost(Type, Array, Size, Endian) \
 	do \
 	{ \
 		uinteger i; \
 		\
 		for (i = 0; i < Size; ++i) \
 		{ \
-			PREPROCESSOR_CONCAT_VARIDIC(EnddiannessLittle, ENDIANNESS_TYPE_IMPL_, Type)(Array[i]); \
+			PREPROCESSOR_CONCAT_VARIDIC(EnddiannessToHost, ENDIANNESS_TYPE_IMPL_, Type)(Array[i], Endian); \
 		} \
 	} while (0)
 
 ////////////////////////////////////////////////////////////
-/// Foreach element in array convert them to big-endian
+/// Foreach element in array convert them from host to any
 ////////////////////////////////////////////////////////////
-#define EndiannessForEachBig(Type, Array, Size) \
+#define EndiannessForEachFromHost(Type, Array, Size, Endian) \
 	do \
 	{ \
 		uinteger i; \
 		\
 		for (i = 0; i < Size; ++i) \
 		{ \
-			PREPROCESSOR_CONCAT_VARIDIC(EnddiannessBig, ENDIANNESS_TYPE_IMPL_, Type)(Array[i]); \
+			PREPROCESSOR_CONCAT_VARIDIC(EnddiannessFromHost, ENDIANNESS_TYPE_IMPL_, Type)(Array[i], Endian); \
 		} \
 	} while (0)
 
@@ -176,83 +176,83 @@ typedef uint32 EndianType;
 EndianType EndiannessGetType();
 
 ////////////////////////////////////////////////////////////
-/// Convert 16-bit signed integer from host to little-endian
+/// 16-bit signed integer from specified endianness to host
 ////////////////////////////////////////////////////////////
-int16 EndiannessLittleInt16(int16 Value);
+int16 EndiannessToHostInt16(int16 Value, EndianType From);
 
 ////////////////////////////////////////////////////////////
-/// Convert 16-bit unsigned integer from host to little-endian
+/// 16-bit unsigned integer from specified endianness to host
 ////////////////////////////////////////////////////////////
-uint16 EndiannessLittleUInt16(uint16 Value);
+uint16 EndiannessToHostUInt16(uint16 Value, EndianType From);
 
 ////////////////////////////////////////////////////////////
-/// Convert 32-bit signed integer from host to little-endian
+/// 32-bit signed integer from specified endianness to host
 ////////////////////////////////////////////////////////////
-int32 EndiannessLittleInt32(int32 Value);
+int32 EndiannessToHostInt32(int32 Value, EndianType From);
 
 ////////////////////////////////////////////////////////////
-/// Convert 32-bit unsigned integer from host to little-endian
+/// 32-bit unsigned integer from specified endianness to host
 ////////////////////////////////////////////////////////////
-uint32 EndiannessLittleUInt32(uint32 Value);
+uint32 EndiannessToHostUInt32(uint32 Value, EndianType From);
 
 ////////////////////////////////////////////////////////////
-/// Convert 64-bit signed integer from host to little-endian
+/// 64-bit signed integer from specified endianness to host
 ////////////////////////////////////////////////////////////
-int64 EndiannessLittleInt64(int64 Value);
+int64 EndiannessToHostInt64(int64 Value, EndianType From);
 
 ////////////////////////////////////////////////////////////
-/// Convert 64-bit unsigned integer from host to little-endian
+/// 64-bit unsigned integer from specified endianness to host
 ////////////////////////////////////////////////////////////
-uint64 EndiannessLittleUInt64(uint64 Value);
+uint64 EndiannessToHostUInt64(uint64 Value, EndianType From);
 
 ////////////////////////////////////////////////////////////
-/// Convert 32-bit floating point from host to little-endian
+/// 32-bit floating point from specified endianness to host
 ////////////////////////////////////////////////////////////
-float32 EndiannessLittleFloat32(float32 Value);
+float32 EndiannessToHostFloat32(float32 Value, EndianType From);
 
 ////////////////////////////////////////////////////////////
-/// Convert 64-bit floating point from host to little-endian
+/// 64-bit floating point from specified endianness to host
 ////////////////////////////////////////////////////////////
-float64 EndiannessLittleFloat64(float64 Value);
+float64 EndiannessToHostFloat64(float64 Value, EndianType From);
 
 ////////////////////////////////////////////////////////////
-/// Convert 16-bit signed integer from host to big-endian
+/// 16-bit signed integer from host to specified endianness
 ////////////////////////////////////////////////////////////
-int16 EndiannessBigInt16(int16 Value);
+int16 EndiannessFromHostInt16(int16 Value, EndianType To);
 
 ////////////////////////////////////////////////////////////
-/// Convert 16-bit unsigned integer from host to big-endian
+/// 16-bit unsigned integer from host to specified endianness
 ////////////////////////////////////////////////////////////
-uint16 EndiannessBigUInt16(uint16 Value);
+uint16 EndiannessFromHostUInt16(uint16 Value, EndianType To);
 
 ////////////////////////////////////////////////////////////
-/// Convert 32-bit signed integer from host to big-endian
+/// 32-bit signed integer from host to specified endianness
 ////////////////////////////////////////////////////////////
-int32 EndiannessBigInt32(int32 Value);
+int32 EndiannessFromHostInt32(int32 Value, EndianType To);
 
 ////////////////////////////////////////////////////////////
-/// Convert 32-bit unsigned integer from host to big-endian
+/// 32-bit unsigned integer from host to specified endianness
 ////////////////////////////////////////////////////////////
-uint32 EndiannessBigUInt32(uint32 Value);
+uint32 EndiannessFromHostUInt32(uint32 Value, EndianType To);
 
 ////////////////////////////////////////////////////////////
-/// Convert 64-bit signed integer from host to big-endian
+/// 64-bit signed integer from host to specified endianness
 ////////////////////////////////////////////////////////////
-int64 EndiannessBigInt64(int64 Value);
+int64 EndiannessFromHostInt64(int64 Value, EndianType To);
 
 ////////////////////////////////////////////////////////////
-/// Convert 64-bit unsigned integer from host to big-endian
+/// 64-bit unsigned integer from host to specified endianness
 ////////////////////////////////////////////////////////////
-uint64 EndiannessBigUInt64(uint64 Value);
+uint64 EndiannessFromHostUInt64(uint64 Value, EndianType To);
 
 ////////////////////////////////////////////////////////////
-/// Convert 32-bit floating point from host to big-endian
+/// 32-bit floating point from host to specified endianness
 ////////////////////////////////////////////////////////////
-float32 EndiannessBigFloat32(float32 Value);
+float32 EndiannessFromHostFloat32(float32 Value, EndianType To);
 
 ////////////////////////////////////////////////////////////
-/// Convert 64-bit floating point from host to big-endian
+/// 64-bit floating point from host to specified endianness
 ////////////////////////////////////////////////////////////
-float64 EndiannessBigFloat64(float64 Value);
+float64 EndiannessFromHostFloat64(float64 Value, EndianType To);
 
 #endif // PORTABILITY_ENDIANNESS_H

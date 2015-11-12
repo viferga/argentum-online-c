@@ -10,8 +10,8 @@
 //
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef PORTABILITY_TYPES_H
-#define PORTABILITY_TYPES_H
+#ifndef PORTABILITY_TYPE_H
+#define PORTABILITY_TYPE_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -272,8 +272,8 @@ cassert(sizeof(float64) == 8);
 	(LANGUAGE_VERSION_TYPE == LANGUAGE_VERSION_C99) || (LANGUAGE_VERSION_TYPE == LANGUAGE_VERSION_C11) || \
 	(LANGUAGE_VERSION_TYPE == LANGUAGE_VERSION_CPP11) || (LANGUAGE_VERSION_TYPE == LANGUAGE_VERSION_CPP14)
 
-	//	Initialization must be done in same order as
-	//	in structure definition to allow backward compatibility
+//	Initialization must be done in same order as
+//	in structure definition to allow backward compatibility
 #	ifndef TypeInit
 #		define TypeInit(Member, Value)				.Member = Value
 #	endif
@@ -286,6 +286,9 @@ cassert(sizeof(float64) == 8);
 #	endif
 #	ifndef ArrayInit
 #		define ArrayInit(Position, Value)			[Position] = Value
+#	endif
+#	ifndef ArrayExprInit
+#		define ArrayExprInit(Position, ...)			[Position] = { __VA_ARGS__ }
 #	endif
 #else
 #	ifndef TypeInit
@@ -300,6 +303,9 @@ cassert(sizeof(float64) == 8);
 #	ifndef ArrayInit
 #		define ArrayInit(Position, Value)			Value
 #	endif
+#	ifndef ArrayExprInit
+#		define ArrayExprInit(Position, ...)			[Position] = { __VA_ARGS__ }
+#	endif
 #endif
 
-#endif // PORTABILITY_TYPES_H
+#endif // PORTABILITY_TYPE_H
