@@ -485,6 +485,7 @@
 		<Unit filename="../../common/src/Preprocessor/General.h" />
 		<Unit filename="../../common/src/Preprocessor/If.h" />
 		<Unit filename="../../common/src/Preprocessor/Recursion.h" />
+		<Unit filename="../../common/src/Preprocessor/Serial.h" />
 		<Unit filename="../../common/src/Preprocessor/Stringify.h" />
 		<Unit filename="../../common/src/System/CPUInfo.c">
 			<Option compilerVar="CC" />
@@ -674,6 +675,10 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/World/ModelRender.h" />
+		<Unit filename="../../common/src/World/ModelResource.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/ModelResource.h" />
 		<Unit filename="../../common/src/World/ModelTransform.c">
 			<Option compilerVar="CC" />
 		</Unit>

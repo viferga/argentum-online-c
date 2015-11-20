@@ -29,6 +29,7 @@
 #include <World/Scene.h>
 #include <World/Camera.h>
 #include <World/Terrain.h>
+#include <World/Model.h>
 
 #include <Window/Window.h>
 
@@ -265,6 +266,11 @@ void ScenePlayerCreate(struct SceneType * Scene)
 		if (EntityId != ENTITY_INDEX_INVALID)
 		{
 		    // ..
+
+
+			// TEST: Remove
+			ModelLoadFromFile("data/models/test/Test.iqm");
+
 		}
 	}
 }

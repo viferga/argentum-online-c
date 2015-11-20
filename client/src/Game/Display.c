@@ -87,7 +87,7 @@ void DisplayUpdate()
 	    float FramesPerSecond = (((float)FrameCounter) * 1000.0f) / ElapsedTime;
 
 		// Format string
-		sprintf(DisplayText, "FPS: %4.3f - Elapsed Time: %4.3f", FramesPerSecond, ElapsedTime);
+		sprintf(DisplayText, "FPS: %6.8f\nElapsed Time: %6.4f", FramesPerSecond, ElapsedTime);
 
 		// Reset frame counter
 		FrameCounter = 0;

@@ -29,114 +29,80 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Math/Geometry/Vector.h>
-#include <Math/Geometry/Quaternion.h>
-#include <Math/Geometry/Matrix.h>
 #include <DataType/Vector.h>
-#include <DataType/HashMap.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define MODEL_RESOURCE_SMOOTH_GROUP_KEY_INVALID		UINTEGER_MAX_RANGE
-#define MODEL_RESOURCE_SMOOTH_GROUP_FLAG_USED		0x01 << 0x00
-#define MODEL_RESOURCE_SMOOTH_GROUP_FLAG_UV_SMOOTH	0x01 << 0x01
 
-////////////////////////////////////////////////////////////
-// Member data
-////////////////////////////////////////////////////////////
-struct ModelResourceTransformType
-{
-	struct Vector3f Position;
-	struct Quaternion Orientation;
-	struct Vector3f Scale;
-};
-
-struct ModelResourceSmoothGroupType
-{
-	uinteger Key;
-	float Angle;
-	uinteger Flags;
-};
-
-struct ModelResourceType
-{
-	// TODO:
-	Vector Poses;			//< typename ModelResourceTransformType
-	Vector Joints;			//< typename Matrix34f
-	Vector Frames;			//< typename integer
-	Vector Animations;		//< typename integer
-	Vector SmoothEdges;		//< typename uint8
-	Vector SmoothIndexes;	//< typename integer
-	Vector SmoothGroups;	//< typename ModelResourceSmoothGroupType
-
-
-	HashMap Names;			//< key string -> typename string
-};
-
-/*
-vector<Vec4> mpositions, epositions, etexcoords, etangents, ecolors, ecustom[10];
-vector<Vec3> enormals, ebitangents;
-vector<blendcombo> mblends, eblends;
-vector<etriangle> etriangles;
-// --------------------vector<esmoothgroup> esmoothgroups;
-// --------------------vector<int> esmoothindexes;
-// --------------------vector<uchar> esmoothedges;
-vector<ejoint> ejoints;
-// vector<transform> eposes;
-vector<Matrix3x4> mjoints;
-// --------------------vector<int> eframes;
-// --------------------vector<eanim> eanims;
-vector<emesh> emeshes;
-vector<evarray> evarrays;
-//------------hashtable<const char *, char *> enames;
-*/
-
-#if 0
 ////////////////////////////////////////////////////////////
 // Forward declarations
 ////////////////////////////////////////////////////////////
-struct ModelLoaderOnLoadCallbackType;
+struct ModelResourceType;
+
+struct ModelLoadCallbackType;
+
+struct ModelLoadBuildType;
 
 ////////////////////////////////////////////////////////////
 // Type definitions
 ////////////////////////////////////////////////////////////
-typedef bool (*ModelLoaderOnLoadCallbackFunc)(struct ModelLoaderOnLoadCallbackType *);
+typedef struct ModelResourceType * ModelResourceType;				//< Opaque model resource handler type definition
+
+typedef struct ModelLoadCallbackType * ModelLoadCallbackType;		//< On load callback block type (promise)
+
+typedef bool (*ModelLoadCallbackFunc)(ModelLoadCallbackType);		//< On load callback function type (callback)
+
+typedef struct ModelLoadBuildType * ModelLoadBuildType;				//< Builder pattern for register callbacks
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct ModelLoaderStaticMeshOnLoadCallbackImplType
+typedef struct ModelResourceCallbackType
 {
-	Vector Positions;
-	Vector Normals;
-	Vector TextureCoords;
-	Vector Indices;
-	Vector Textures;
+	Vector (*Triangles)(ModelResourceType);							//< Retreive a vector of Vector3ui
+	Vector (*Position)(ModelResourceType);							//< Retreive a vector of Vector3f
+	Vector (*Normal)(ModelResourceType);							//< Retreive a vector of Vector3f
+	Vector (*Tangent)(ModelResourceType);							//< Retreive a vector of Vector4f
+	Vector (*TextureCoord)(ModelResourceType);						//< Retreive a vector of Vector2f
+	Vector (*BlendIndex)(ModelResourceType);						//< Retreive a vector of Vector4ub
+	Vector (*BlendWeight)(ModelResourceType);						//< Retreive a vector of Vector4ub
+
+	// ..
+
+} * ModelResourceCallbackType;
+
+struct ModelLoadCallbackType
+{
+	// ..
+	char * Name;													//< Resource name
+	ModelResourceType Resource;										//< Resource opaque handle
+	ModelResourceCallbackType ResourceTable;						//< Resource vtable for retreive data
+	ModelLoadCallbackFunc Func;										//< Callback pointer to itself
 };
 
-struct ModelLoaderOnLoadCallbackType
+struct ModelLoadBuildType
 {
-	HashData Id;
-	void * Model;
-	
-	union
-	{
-		struct ModelLoaderStaticMeshOnLoadCallbackImplType * StaticMesh;
-		void * Derived;
-	} Callback;
-
-	ModelLoaderOnLoadCallbackFunc Callback;
+	ModelLoadBuildType (*Build)(ModelLoadCallbackFunc);				//< Build callback
 };
 
-struct ModelLoaderOnLoad
-#endif
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
 
-//
-// ModelLoaderLoad("my_model.iqm").
-//	on_callback("render", &my_render_callback).
-//	on_callback("physics", &my_physics_callback).
-//	on_callback("...", ...)
-// ...
+////////////////////////////////////////////////////////////
+/// Register on load callback
+////////////////////////////////////////////////////////////
+ModelLoadBuildType ModelLoadRegisterCallback(ModelLoadCallbackFunc Callback);
+
+////////////////////////////////////////////////////////////
+/// Unregister on load callback
+////////////////////////////////////////////////////////////
+void ModelLoadUnregisterCallback(ModelLoadCallbackFunc Callback);
+
+////////////////////////////////////////////////////////////
+/// Load model from file
+////////////////////////////////////////////////////////////
+bool ModelLoadFromFile(char * FileName);
 
 #endif // WORLD_MODEL_LOADER_H

@@ -27,6 +27,7 @@
 #include <Preprocessor/If.h>
 #include <Preprocessor/Recursion.h>
 #include <Preprocessor/Repeat.h>
+#include <Preprocessor/Serial.h>
 #include <Preprocessor/Stringify.h>
 
 #endif // PREPROCESSOR_GENERAL_H

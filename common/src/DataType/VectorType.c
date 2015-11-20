@@ -153,9 +153,9 @@ uinteger VectorTypeSize(Vector v)
 }
 
 // Returns true if the vector if empty (size is 0)
-uinteger VectorEmpty(Vector v)
+bool VectorEmpty(Vector v)
 {
-	return v->Size == 0;
+	return (bool)(v->Size == 0);
 }
 
 // Returns a pointer to the first object

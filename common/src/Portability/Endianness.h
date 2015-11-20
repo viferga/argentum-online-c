@@ -19,6 +19,7 @@
 #include <Portability/Architecture.h>
 #include <Portability/Type.h>
 #include <Preprocessor/Concatenation.h>
+#include <Preprocessor/Serial.h>
 
 #if (defined(PLATFORM_FAMILY_UNIX) || defined(PLATFORM_FAMILY_BSD))
 #	include <sys/param.h>
@@ -127,7 +128,7 @@ typedef uint32 EndianType;
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
-/// Definitions to implement by preprocessor endian foreach
+/// Definitions for type deducing in endian conversion
 ////////////////////////////////////////////////////////////
 #define ENDIANNESS_TYPE_IMPL_int16		Int16
 #define ENDIANNESS_TYPE_IMPL_uint16		UInt16
@@ -138,31 +139,45 @@ typedef uint32 EndianType;
 #define ENDIANNESS_TYPE_IMPL_float32	Float32
 #define ENDIANNESS_TYPE_IMPL_float64	Float64
 
+#define ENDIANNESS_TYPE_IMPL(Type)		PREPROCESSOR_CONCAT(ENDIANNESS_TYPE_IMPL_, Type)
+
+////////////////////////////////////////////////////////////
+///	Convert to host endianness by type
+////////////////////////////////////////////////////////////
+#define EndiannessToHostType(Type, Value, FromEndian) \
+	PREPROCESSOR_CONCAT(EndiannessToHost, ENDIANNESS_TYPE_IMPL(Type))(Value, FromEndian)
+
+////////////////////////////////////////////////////////////
+///	Convert from host endianness by type
+////////////////////////////////////////////////////////////
+#define EndiannessFromHostType(Type, Value, FromEndian) \
+	PREPROCESSOR_CONCAT(EndiannessFromHost, ENDIANNESS_TYPE_IMPL(Type))(Value, ToEndian)
+
 ////////////////////////////////////////////////////////////
 /// Foreach element in array convert them from any to host
 ////////////////////////////////////////////////////////////
-#define EndiannessForEachToHost(Type, Array, Size, Endian) \
+#define EndiannessForEachToHost(Type, Array, Size, FromEndian) \
 	do \
 	{ \
-		uinteger i; \
+		uinteger PREPROCESSOR_SERIAL_ID(i); \
 		\
-		for (i = 0; i < Size; ++i) \
+		for (PREPROCESSOR_SERIAL_ID(i) = 0; PREPROCESSOR_SERIAL_ID(i) < (Size); ++PREPROCESSOR_SERIAL_ID(i)) \
 		{ \
-			PREPROCESSOR_CONCAT_VARIDIC(EnddiannessToHost, ENDIANNESS_TYPE_IMPL_, Type)(Array[i], Endian); \
+			(Array)[PREPROCESSOR_SERIAL_ID(i)] = EndiannessToHostType(Type, (Array)[PREPROCESSOR_SERIAL_ID(i)], FromEndian); \
 		} \
 	} while (0)
 
 ////////////////////////////////////////////////////////////
 /// Foreach element in array convert them from host to any
 ////////////////////////////////////////////////////////////
-#define EndiannessForEachFromHost(Type, Array, Size, Endian) \
+#define EndiannessForEachFromHost(Type, Array, Size, ToEndian) \
 	do \
 	{ \
-		uinteger i; \
+		uinteger PREPROCESSOR_SERIAL_ID(i); \
 		\
-		for (i = 0; i < Size; ++i) \
+		for (PREPROCESSOR_SERIAL_ID(i) = 0; PREPROCESSOR_SERIAL_ID(i) < (Size); ++PREPROCESSOR_SERIAL_ID(i)) \
 		{ \
-			PREPROCESSOR_CONCAT_VARIDIC(EnddiannessFromHost, ENDIANNESS_TYPE_IMPL_, Type)(Array[i], Endian); \
+			(Array)[PREPROCESSOR_SERIAL_ID(i)] = EndiannessFromHostType(Type, (Array)[PREPROCESSOR_SERIAL_ID(i)], ToEndian); \
 		} \
 	} while (0)
 

@@ -346,7 +346,7 @@ void FontRenderTextEx(int32 FontIndex, float X, float Y, char * Text, struct Col
 void FontRenderText(float X, float Y, char * Text)
 {
 	// Color by default
-	static struct Color4ub Color = { 0, 255, 0, 255 };
+	static struct Color4ub Color = { 255, 255, 255, 255 };
 
 	// Render
 	FontRenderTextEx(FontDefault, X, Y, Text, &Color);

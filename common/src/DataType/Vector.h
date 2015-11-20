@@ -71,7 +71,7 @@ void VectorClear(Vector v);
 uinteger VectorCapacity(Vector v);
 uinteger VectorSize(Vector v);
 uinteger VectorTypeSize(Vector v);
-uinteger VectorEmpty(Vector v);
+bool VectorEmpty(Vector v);
 
 void * VectorFront(Vector v);
 void * VectorBack(Vector v);

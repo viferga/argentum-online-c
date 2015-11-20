@@ -140,14 +140,16 @@ bool GameInitialize()
 	Settings.AntialiasingLevel = 0;
 
 	if (!WindowCreate(&DefaultMode,
-					  APPLICATION_NAME,
-					  //#if COMPILE_TYPE == DEBUG_MODE
-						Resize,
-					  //#else
-						//ConfigGet()->WindowStyle,
-					  //#endif
-					  &Settings))
-        return false;
+		APPLICATION_NAME,
+		//#if COMPILE_TYPE == DEBUG_MODE
+			NonStyle,
+		//#else
+		//	ConfigGet()->WindowStyle,
+		//#endif
+		&Settings))
+	{
+		return false;
+	}
 
 	// Set the processor affinity
 	#if COMPILE_TYPE == DEBUG_MODE
@@ -240,11 +242,8 @@ bool GameInitialize()
 				// Set initial position
 				TransformType->Move(Entity, &Position);
 
-                // Initialize point collision component
+                // Initialize model collision component
 				CollisionType->SetBounds(Entity, &Position, 15.0f);
-
-				// Initialize point render component
-				// RenderType->Color(Entity, &Color);
 			}
 		}
 

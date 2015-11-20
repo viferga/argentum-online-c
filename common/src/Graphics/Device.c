@@ -325,10 +325,6 @@ void DeviceClear(struct DeviceType * Device, bool Depth, bool Stencil)
 	// Reset device first
 	DeviceReset(Device);
 
-	#if COMPILE_TYPE == DEBUG_MODE
-		glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
-    #endif
-
 	// Clear device
 	if (Depth == true)
 	{

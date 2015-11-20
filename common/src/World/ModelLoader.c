@@ -27,273 +27,124 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <World/ModelLoader.h>
-#include <System/IOHelper.h>
+#include <World/ModelResource.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define MODEL_HEADER_ID_SIZE			0x10
 
-static const uint8 ModelHeaderIdentifier[MODEL_HEADER_ID_SIZE] =
-{
-    0x49, 0x4E, 0x54, 0x45,
-    0x52, 0x51, 0x55, 0x41,
-    0x4B, 0x45, 0x4D, 0x4F,
-    0x44, 0x45, 0x4C, 0x00
-};
-
-static const uinteger ModelHeaderVersionIdentifier = 2;
-
-enum
-{
-    MODEL_ATTRIBUTE_POSITION        = 0x00,
-    MODEL_ATTRIBUTE_TEXCOORD        = 0x01,
-    MODEL_ATTRIBUTE_NORMAL          = 0x02,
-    MODEL_ATTRIBUTE_TANGENT         = 0x03,
-    MODEL_ATTRIBUTE_BLENDINDEXES    = 0x04,
-    MODEL_ATTRIBUTE_BLENDWEIGHTS    = 0x05,
-    MODEL_ATTRIBUTE_COLOR           = 0x06,
-    MODEL_ATTRIBUTE_CUSTOM          = 0x10
-};
-
-enum
-{
-    MODEL_STORAGE_TYPE_BYTE         = 0x00,
-    MODEL_STORAGE_TYPE_UBYTE        = 0x01,
-    MODEL_STORAGE_TYPE_SHORT        = 0x02,
-    MODEL_STORAGE_TYPE_USHORT       = 0x03,
-    MODEL_STORAGE_TYPE_INT          = 0x04,
-    MODEL_STORAGE_TYPE_UINT         = 0x05,
-    MODEL_STORAGE_TYPE_HALF         = 0x06,
-    MODEL_STORAGE_TYPE_FLOAT        = 0x07,
-    MODEL_STORAGE_TYPE_DOUBLE       = 0x08
-};
-
-enum
-{
-    MODEL_ANIMATION_FLAG_LOOP		= 1 << 0
-};
+// ...
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct ModelResourceHeaderType
+typedef struct ModelLoadRegisterType
 {
-	uint8 HeaderIdentifier[MODEL_HEADER_ID_SIZE];
-    uinteger Version;
-    uinteger FileSize;
-    uinteger Flags;
-    uinteger TextureSize, TextureOffset;
-    uinteger MeshSize, MeshOffset;
-    uinteger VertexArraySize, VertexSize, VertexArrayOffset;
-    uinteger TriangleSize, TriangleOffset, AdjacencyOffset;
-    uinteger JointSize, JointOffset;
-    uinteger PoseSize, PoseOffset;
-    uinteger AnimSize, AnimOffset;
-    uinteger FrameSize, FrameChannelSize, FrameOffset, BoundOffset;
-    uinteger CommentSize, CommentOffset;
-    uinteger ExtensionSize, ExtensionOffset;
-};
+	Vector CallbackList;
 
-struct ModelResourceMeshType
-{
-    uinteger Name;
-    uinteger Material;
-    uinteger VertexOffset, VertexSize;
-    uinteger TriangleOffset, TriangleSize;
-};
-
-struct ModelResourceTriangleType
-{
-    uinteger Vertex[3];
-};
-
-struct ModelResourceAdjacencyType
-{
-    uinteger Triangle[3];
-};
-
-struct ModelResourceJointOldType
-{
-	uinteger Name;
-	integer Parent;
-	float Translate[3], Rotate[3], Scale[3];
-};
-
-struct ModelResourceJointType
-{
-    uinteger Name;
-    integer Parent;
-    float Translate[3], Rotate[4], Scale[3];
-};
-
-struct ModelResourcePoseOldType
-{
-	integer Parent;
-	uinteger Mask;
-	float ChannelOffset[9];
-	float ChannelScale[9];
-};
-
-struct ModelResourcePoseType
-{
-    integer Parent;
-    uinteger Mask;
-    float ChannelOffset[10];
-    float ChannelScale[10];
-};
-
-struct ModelResourceAnimationType
-{
-    uinteger Name;
-    uinteger FrameOffset, FrameSize;
-    float FrameRate;
-    uinteger Flags;
-};
-
-struct ModelResourceVertexArrayType
-{
-    uinteger Type;
-    uinteger Flags;
-    uinteger Format;
-    uinteger Size;
-    uinteger Offset;
-};
-
-struct ModelResourceSharedVertexType
-{
-	integer Index;
-	integer Weld;
-};
-
-struct ModelResourceBoundsType
-{
-    float BoundingBoxMin[3], BoundingBoxMax[3];
-    float XYRadius, Radius;
-};
-
-struct ModelResourceExtensionType
-{
-	uinteger Name;
-	uinteger DataSize, DataOffset;
-	uinteger ExtensionOffset;
-};
-
-struct ModelResourceImplType
-{
-	struct ModelResourceHeaderType Header;		//< Model file header
-	Vector Meshes;								//< typename ModelResourceMeshType
-	Vector Triangles;							//< typename ModelResourceTriangleType
-	Vector Neighbors;							//< typename ModelResourceTriangleType
-	Vector VertexMap;							//< typename ModelResourceSharedVertexType
-	Vector VertexArrays;						//< typename ModelResourceVertexArrayType
-	Vector VertexData;							//< typename uint8
-	Vector Animations;							//< typename ModelResourceAnimationType
-	Vector Joints;								//< typename ModelResourceJointType
-	Vector Poses;								//< typename ModelResourcePoseType
-	Vector Frames;								//< typename ModelResourceTransformType
-	Vector Bounds;								//< typename ModelResourceBoundsType
-};
+} * ModelLoadRegisterType;
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
-/// Reset a model resource header
+///	Retreive the model register manager
 ////////////////////////////////////////////////////////////
-void ModelResourceHeaderReset(struct ModelResourceHeaderType * ModelResourceHeader)
+static ModelLoadRegisterType ModelLoadRegister()
 {
-	if (ModelResourceHeader)
+	static struct ModelLoadRegisterType Register = {
+		ExprInit(CallbackList, NULL)
+	};
+
+	// Initialize register
+	if (Register.CallbackList == NULL)
+	{
+		Register.CallbackList = VectorNew(sizeof(ModelLoadCallbackFunc));
+	}
+
+	return &Register;
+}
+
+////////////////////////////////////////////////////////////
+/// Register on load callback
+////////////////////////////////////////////////////////////
+ModelLoadBuildType ModelLoadRegisterCallback(ModelLoadCallbackFunc Callback)
+{
+	if (Callback)
+	{
+		static struct ModelLoadBuildType Builder = {
+			TypeInit(Build, &ModelLoadRegisterCallback)
+		};
+
+		if (ModelLoadRegister()->CallbackList)
+		{
+			// Register callback
+			VectorPushBack(ModelLoadRegister()->CallbackList, &Callback);
+		}
+
+		return &Builder;
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// Unregister on load callback
+////////////////////////////////////////////////////////////
+void ModelLoadUnregisterCallback(ModelLoadCallbackFunc Callback)
+{
+	uinteger i;
+
+	// Iterate through each callback
+	for (i = 0; i < VectorSize(ModelLoadRegister()->CallbackList) && Callback != NULL; ++i)
+	{
+		ModelLoadCallbackFunc * Iterator = (ModelLoadCallbackFunc *)VectorAt(ModelLoadRegister()->CallbackList, i);
+
+		if (Callback == *Iterator)
+		{
+			// Remove current callback
+			VectorErase(ModelLoadRegister()->CallbackList, i);
+
+			// Break
+			Callback = NULL;
+		}
+	}
+
+	// Clear callback list if empty
+	if (VectorEmpty(ModelLoadRegister()->CallbackList))
+	{
+		VectorDestroy(ModelLoadRegister()->CallbackList);
+	}
+}
+
+////////////////////////////////////////////////////////////
+///	Execute all callbacks of the register manager
+////////////////////////////////////////////////////////////
+void ModelLoadRegisterExecute(struct ModelResourceImplType * ModelResource)
+{
+	if (ModelResource)
 	{
 		uinteger i;
 
-		for (i = 0; i < MODEL_HEADER_ID_SIZE; ++i)
+		// Iterate through each callback
+		for (i = 0; i < VectorSize(ModelLoadRegister()->CallbackList); ++i)
 		{
-			ModelResourceHeader->HeaderIdentifier[i] = 0x00;
+			struct ModelLoadCallbackType OnLoadCallback;
+
+			// Retreive the function callback
+			OnLoadCallback.Func = VectorAtT(ModelLoadRegister()->CallbackList, i, ModelLoadCallbackFunc);
+
+			// Set resource
+			// ..
+
+
+			// Execute the callback
+			if (OnLoadCallback.Func(&OnLoadCallback) == false)
+			{
+				// Error
+			}
 		}
-
-		ModelResourceHeader->Version = 0;
-		ModelResourceHeader->FileSize = 0;
-		ModelResourceHeader->Flags = 0;
-		ModelResourceHeader->TextureSize = ModelResourceHeader->TextureOffset = 0;
-		ModelResourceHeader->MeshSize = ModelResourceHeader->MeshOffset = 0;
-		ModelResourceHeader->VertexArraySize = ModelResourceHeader->VertexSize = ModelResourceHeader->VertexArrayOffset = 0;
-		ModelResourceHeader->TriangleSize = ModelResourceHeader->TriangleOffset = ModelResourceHeader->AdjacencyOffset = 0;
-		ModelResourceHeader->JointSize = ModelResourceHeader->JointOffset = 0;
-		ModelResourceHeader->PoseSize = ModelResourceHeader->PoseOffset = 0;
-		ModelResourceHeader->AnimSize = ModelResourceHeader->AnimOffset = 0;
-		ModelResourceHeader->FrameSize = ModelResourceHeader->FrameChannelSize = ModelResourceHeader->FrameOffset = ModelResourceHeader->BoundOffset = 0;
-		ModelResourceHeader->CommentSize = ModelResourceHeader->CommentOffset = 0;
-		ModelResourceHeader->ExtensionSize = ModelResourceHeader->ExtensionOffset = 0;
-	}
-}
-
-
-////////////////////////////////////////////////////////////
-/// Create a model resource representation
-////////////////////////////////////////////////////////////
-void ModelResourceCreate(struct ModelResourceImplType * ModelResource)
-{
-	if (ModelResource)
-	{
-		ModelResourceHeaderReset(&ModelResource->Header);
-
-		ModelResource->Meshes = VectorNew(sizeof(struct ModelResourceMeshType));
-		ModelResource->Triangles = VectorNew(sizeof(struct ModelResourceTriangleType));
-		ModelResource->Neighbors = VectorNew(sizeof(struct ModelResourceTriangleType));
-		ModelResource->VertexArrays = VectorNew(sizeof(struct ModelResourceVertexArrayType));
-		ModelResource->VertexMap = VectorNew(sizeof(struct ModelResourceSharedVertexType));
-		ModelResource->VertexData = VectorNew(sizeof(uint8));
-		ModelResource->Animations = VectorNew(sizeof(struct ModelResourceAnimationType));
-		ModelResource->Joints = VectorNew(sizeof(struct ModelResourceJointType));
-		ModelResource->Poses = VectorNew(sizeof(struct ModelResourcePoseType));
-		ModelResource->Frames = VectorNew(sizeof(struct ModelResourceTransformType));
-		ModelResource->Bounds = VectorNew(sizeof(struct ModelResourceBoundsType));
-	}
-}
-
-////////////////////////////////////////////////////////////
-/// Clear a model resource representation
-////////////////////////////////////////////////////////////
-void ModelResourceClear(struct ModelResourceImplType * ModelResource)
-{
-	if (ModelResource)
-	{
-		ModelResourceHeaderReset(&ModelResource->Header);
-
-		VectorClear(ModelResource->Meshes);
-		VectorClear(ModelResource->Triangles);
-		VectorClear(ModelResource->Neighbors);
-		VectorClear(ModelResource->VertexArrays);
-		VectorClear(ModelResource->VertexData);
-		VectorClear(ModelResource->Animations);
-		VectorClear(ModelResource->Joints);
-		VectorClear(ModelResource->Poses);
-		VectorClear(ModelResource->Frames);
-		VectorClear(ModelResource->Bounds);
-	}
-}
-
-////////////////////////////////////////////////////////////
-/// Destroy a model resource representation
-////////////////////////////////////////////////////////////
-void ModelResourceDestroy(struct ModelResourceImplType * ModelResource)
-{
-	if (ModelResource)
-	{
-		ModelResourceHeaderReset(&ModelResource->Header);
-
-		VectorDestroy(ModelResource->Meshes);
-		VectorDestroy(ModelResource->Triangles);
-		VectorDestroy(ModelResource->Neighbors);
-		VectorDestroy(ModelResource->VertexArrays);
-		VectorDestroy(ModelResource->VertexData);
-		VectorDestroy(ModelResource->Animations);
-		VectorDestroy(ModelResource->Joints);
-		VectorDestroy(ModelResource->Poses);
-		VectorDestroy(ModelResource->Frames);
-		VectorDestroy(ModelResource->Bounds);
 	}
 }
 
@@ -310,75 +161,48 @@ bool ModelLoadFromFile(char * FileName)
 		{
 			struct ModelResourceImplType ModelResource;
 
-			// Initialize model resource
-			ModelResourceCreate(&ModelResource);
-
-			// Read model header
-			if (fread(&ModelResource.Header, 1, sizeof(struct ModelResourceImplType), File) == sizeof(struct ModelResourceImplType))
+			// Parse model
+			if (ModelResourceRead(&ModelResource, File))
 			{
-				uinteger i;
-
-				// Check model format integrity
-				for (i = 0; i < MODEL_HEADER_ID_SIZE; ++i)
+				// Load meshes
+				if (ModelResource.Header->MeshSize > 0 && !ModelResourceLoadMeshes(&ModelResource))
 				{
-					if (ModelResource.Header.HeaderIdentifier[i] != ModelHeaderIdentifier[i])
-					{
-						// Close file handle
-						fclose(File);
-
-						return false;
-					}
+					return false;
 				}
 
-				// Check model version
+				// Load animations
+				if (ModelResource.Header->AnimSize > 0 && !ModelResourceLoadAnims(&ModelResource))
+				{
+					return false;
+				}
 
-				// ...
+				// Load comments
+				if (ModelResource.Header->CommentSize > 0)
+				{
+					// TODO
+				}
 
-				// Close file handle
-				fclose(File);
+				// Load extensions
+				if (ModelResource.Header->ExtensionSize > 0)
+				{
+					// TODO
+				}
+
+				// Execute callbacks
+				ModelLoadRegisterExecute(&ModelResource);
+
+				// Clear model resource
+				ModelResourceDestroy(&ModelResource);
 
 				return true;
+			}
+			else
+			{
+				// Close file handle
+				fclose(File);
 			}
 		}
 	}
 
 	return false;
 }
-
-
-/*
-
-bool loadiqm(const char *filename)
-{
-    FILE *f = fopen(filename, "rb");
-    if(!f) return false;
-
-    uchar *buf = NULL;
-    iqmheader hdr;
-    if(fread(&hdr, 1, sizeof(hdr), f) != sizeof(hdr) || memcmp(hdr.magic, IQM_MAGIC, sizeof(hdr.magic)))
-        goto error;
-    lilswap(&hdr.version, (sizeof(hdr) - sizeof(hdr.magic))/sizeof(uint));
-    if(hdr.version != IQM_VERSION)
-        goto error;
-    if(hdr.filesize > (16<<20)) 
-        goto error; // sanity check... don't load files bigger than 16 MB
-    buf = new uchar[hdr.filesize];
-    if(fread(buf + sizeof(hdr), 1, hdr.filesize - sizeof(hdr), f) != hdr.filesize - sizeof(hdr))
-        goto error;
-
-    if(hdr.num_meshes > 0 && !loadiqmmeshes(filename, hdr, buf)) goto error;
-    if(hdr.num_anims > 0 && !loadiqmanims(filename, hdr, buf)) goto error;
- 
-    fclose(f);
-    return true;
-
-error:
-    printf("%s: error while loading\n", filename);
-    if(buf != meshdata && buf != animdata) delete[] buf;
-    fclose(f);
-    return false;
-}
-*/
-
-
-

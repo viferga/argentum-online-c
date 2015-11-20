@@ -57,6 +57,18 @@ void ModelRender(struct EntityType * Entity);
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
+/// On model load render callback
+////////////////////////////////////////////////////////////
+bool ModelRenderOnLoadCallback(ModelLoadCallbackType Callback)
+{
+
+	// Initialize render component from model resource
+	// ....
+	
+	return false;
+}
+
+////////////////////////////////////////////////////////////
 /// Initialize model render components
 ////////////////////////////////////////////////////////////
 bool ModelFactoryInitializeRender()
@@ -68,6 +80,9 @@ bool ModelFactoryInitializeRender()
 		return false;
 	}
 
+	// Register ron model render load callback
+	ModelLoadRegisterCallback(&ModelRenderOnLoadCallback);
+
 	return true;
 }
 
@@ -76,6 +91,9 @@ bool ModelFactoryInitializeRender()
 ////////////////////////////////////////////////////////////
 void ModelFactoryDestroyRender()
 {
+	// Unregister on model render load callback
+	ModelLoadUnregisterCallback(&ModelRenderOnLoadCallback);
+
 	// Destroy render components
 	EntityFactoryDestroyComponents(ModelFactoryGet(), COMPONENT_DATA_RENDER);
 }
@@ -128,22 +146,6 @@ struct EntityType * ModelRenderCreate(struct EntityType * Entity)
 	}
 
 	return NULL;
-}
-
-////////////////////////////////////////////////////////////
-/// Set model render color
-////////////////////////////////////////////////////////////
-void ModelRenderColor(struct EntityType * Entity, struct Color4ub * Color)
-{
-	if (Entity)
-	{
-		// Get base component and obtain data reference
-		struct ComponentType * Render = EntityComponentRender(Entity);
-		struct ModelComponentRenderData * RenderData = ComponentDataDerived(Render, struct ModelComponentRenderData);
-
-		// ...
-
-	}
 }
 
 ////////////////////////////////////////////////////////////
