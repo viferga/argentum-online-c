@@ -28,7 +28,7 @@
 ////////////////////////////////////////////////////////////
 #include <Math/Geometry/Quaternion.h>
 
-void QuaterionSet(struct Quaternion * Quat, float x, float y, float z, float w)
+void QuaternionSet(struct Quaternion * Quat, float x, float y, float z, float w)
 {
 	Quat->x = x;
 	Quat->y = y;

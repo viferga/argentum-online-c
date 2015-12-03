@@ -86,6 +86,11 @@ VectorDefine(3, uinteger, ui);
 VectorDefine(2, integer, i);
 VectorDefine(3, integer, i);
 
+// Define unsigned byte vectors
+VectorDefine(2, uint8, ub);
+VectorDefine(3, uint8, ub);
+VectorDefine(4, uint8, ub);
+
 ////////////////////////////////////////////////////////////
 // Constants
 ////////////////////////////////////////////////////////////
@@ -114,6 +119,8 @@ void Vector2fSetNull(struct Vector2f * Vector);
 void Vector3fCopy(struct Vector3f * Dest, struct Vector3f * Src);
 
 void Vector3fSetNull(struct Vector3f * Vector);
+
+bool Vector3fIsNull(struct Vector3f * Vector);
 
 void Vector3fSet(struct Vector3f * Vector, float x, float y, float z);
 

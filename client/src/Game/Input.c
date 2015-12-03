@@ -83,18 +83,20 @@ uint32 InputUpdateKey(bool * Pressed)
 		*Pressed = true;
 	}
 
-    #if COMPILE_TYPE == DEBUG_MODE
-        if (KeyboardOnKeyPressed(N))
-        {
-            Key = MOVEMENT_KEY_NEAR;
-            *Pressed = true;
-        }
+	#if 0
+	{
+		if (KeyboardOnKeyPressed(N))
+		{
+			Key = MOVEMENT_KEY_NEAR;
+			*Pressed = true;
+		}
 
-        if (KeyboardOnKeyPressed(F))
-        {
-            Key = MOVEMENT_KEY_FAR;
-            *Pressed = true;
-        }
+		if (KeyboardOnKeyPressed(F))
+		{
+			Key = MOVEMENT_KEY_FAR;
+			*Pressed = true;
+		}
+	}
 	#endif
 
 	// Released
@@ -122,18 +124,20 @@ uint32 InputUpdateKey(bool * Pressed)
 		*Pressed = false;
 	}
 
-	#if COMPILE_TYPE == DEBUG_MODE
-        if (KeyboardOnKeyReleased(N))
-        {
-            Key = MOVEMENT_KEY_NEAR;
-            *Pressed = false;
-        }
+	#if 0
+	{
+		if (KeyboardOnKeyReleased(N))
+		{
+			Key = MOVEMENT_KEY_NEAR;
+			*Pressed = false;
+		}
 
-        if (KeyboardOnKeyReleased(F))
-        {
-            Key = MOVEMENT_KEY_FAR;
-            *Pressed = false;
-        }
+		if (KeyboardOnKeyReleased(F))
+		{
+			Key = MOVEMENT_KEY_FAR;
+			*Pressed = false;
+		}
+	}
 	#endif
 
 	return Key;

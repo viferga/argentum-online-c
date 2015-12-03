@@ -30,6 +30,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <DataType/Vector.h>
+#include <World/Entity.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -58,32 +59,47 @@ typedef struct ModelLoadBuildType * ModelLoadBuildType;				//< Builder pattern f
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-typedef struct ModelResourceCallbackType
+struct ModelMeshType
 {
-	Vector (*Triangles)(ModelResourceType);							//< Retreive a vector of Vector3ui
-	Vector (*Position)(ModelResourceType);							//< Retreive a vector of Vector3f
-	Vector (*Normal)(ModelResourceType);							//< Retreive a vector of Vector3f
-	Vector (*Tangent)(ModelResourceType);							//< Retreive a vector of Vector4f
-	Vector (*TextureCoord)(ModelResourceType);						//< Retreive a vector of Vector2f
-	Vector (*BlendIndex)(ModelResourceType);						//< Retreive a vector of Vector4ub
-	Vector (*BlendWeight)(ModelResourceType);						//< Retreive a vector of Vector4ub
+	uinteger IndexSize;
+	uinteger IndexOffset;
+	uinteger VertexSize;
+	uinteger VertexOffset;
+	uinteger Material;
+};
 
-	// ..
+struct ModelResourceType
+{
+	char * Name;											//< Resource name
+	bool Animated;											//< Check if the model is animated
+	Vector Meshes;											//< Mesh list <T = ModelMeshType>
+	Vector Triangles;										//< Triangle list <T = Vector3ui>
+	Vector Positions;										//< Vertex positions <T = Vector3f>
+	Vector Normals;											//< Vertex normals <T = Vector3f>
+	Vector Tangents;										//< Vertex tangents <T = Vector4f>
+	Vector TextureCoords;									//< Texture coordinates <T = Vector2f>
+	Vector BlendIndexes;									//< Blend indexes <T = Vector4ub>
+	Vector BlendWeights;									//< Blend weights <T = Vector4ub>
+	Vector Colors;											//< Colors <T = Vector4ub> -> todo: change to Color4ub
+	Vector Textures;										//< Texture list <T = uint8 *>
+	Vector BaseFrame;										//< Base frame <T = Matrix34f>
+	Vector InverseBaseFrame;								//< Inverse base frame <T = Matrix34f>
 
-} * ModelResourceCallbackType;
+	// ...
+
+};
 
 struct ModelLoadCallbackType
 {
-	// ..
-	char * Name;													//< Resource name
-	ModelResourceType Resource;										//< Resource opaque handle
-	ModelResourceCallbackType ResourceTable;						//< Resource vtable for retreive data
-	ModelLoadCallbackFunc Func;										//< Callback pointer to itself
+	struct ModelResourceType * Resource;					//< Resource handle
+	ModelLoadCallbackFunc Func;								//< Callback pointer to itself
+	EntityIdType EntityId;									//< Id of the entity
+	// ...
 };
 
 struct ModelLoadBuildType
 {
-	ModelLoadBuildType (*Build)(ModelLoadCallbackFunc);				//< Build callback
+	ModelLoadBuildType (*Build)(ModelLoadCallbackFunc);		//< Build callback
 };
 
 ////////////////////////////////////////////////////////////
@@ -103,6 +119,6 @@ void ModelLoadUnregisterCallback(ModelLoadCallbackFunc Callback);
 ////////////////////////////////////////////////////////////
 /// Load model from file
 ////////////////////////////////////////////////////////////
-bool ModelLoadFromFile(char * FileName);
+bool ModelLoadFromFile(char * FileName, EntityIdType EntityId);
 
 #endif // WORLD_MODEL_LOADER_H

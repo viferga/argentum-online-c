@@ -61,6 +61,7 @@
 #include <Graphics/Texture.h>
 #include <Graphics/TextureManager.h>
 #include <Graphics/VideoRender.h>
+#include <Graphics/Index.h>
 
 #include <Audio/OpenALHelper.h> 	///< Audio includes
 #include <Audio/SoundManager.h>
@@ -70,7 +71,6 @@
 #include <Game/Intro.h>
 #include <Game/Login.h>
 #include <Game/MainMenu.h>
-#include <Graphics/Index.h>
 #include <Game/Display.h>
 #include <Game/User.h>
 #include <Game/Input.h>
@@ -139,6 +139,7 @@ bool GameInitialize()
 	Settings.StencilBits = 8;
 	Settings.AntialiasingLevel = 0;
 
+	// Create window handle
 	if (!WindowCreate(&DefaultMode,
 		APPLICATION_NAME,
 		//#if COMPILE_TYPE == DEBUG_MODE
@@ -164,10 +165,10 @@ bool GameInitialize()
 
 	DeviceUseVerticalSync(DeviceGet(), ConfigGet()->Vsync);
 
-	// Initialize Fonts
+	// Initialize fonts
 	FontInitialize();
 
-	// Initialize Audio Device
+	// Initialize audio device
 	AudioInitializeDevice();
 
 	if (!IndexInitialize())
@@ -224,27 +225,6 @@ bool GameInitialize()
 
 			// Initialize user entity (todo: temporary, must go on packet entity creation)
 			UserGetData()->Entity = 0; // use 0 as hardcoded value
-			{
-				struct EntityType * Entity = EntityGet(ENTITY_TYPE_MODEL, UserGetData()->Entity);
-
-				struct ComponentType * Transform = EntityComponentTransform(Entity);
-				struct ComponentTransformType * TransformType = ComponentTypeTransform(Transform);
-
-				struct ComponentType * Collision = EntityComponentCollisionSphere(Entity);
-				struct ComponentCollisionSphereType * CollisionType = ComponentTypeCollisionSphere(Collision);
-
-				struct ComponentType * Render = EntityComponentRender(Entity);
-				struct ModelComponentRenderType * RenderType = ComponentTypeRenderDerived(Render, struct ModelComponentRenderType);
-
-				struct Vector3f Position = { 0.0f, 0.0f, 0.0f };
-				// struct Color4ub Color = { 0xFF, 0x7F, 0x00, 0xFF };
-
-				// Set initial position
-				TransformType->Move(Entity, &Position);
-
-                // Initialize model collision component
-				CollisionType->SetBounds(Entity, &Position, 15.0f);
-			}
 		}
 
 	#endif
@@ -318,67 +298,27 @@ void GameEvents()
 						// ...
 					}
 
-					//if (UserGetData()->Character.Movement != MoveNot)
 					{
-                        // Get the camera
-                        struct EntityType * Camera = SceneCameraGet(SceneManagerGet(0));
-
-                        struct ComponentType * CameraTransform = EntityComponentTransform(Camera);
-                        struct CameraComponentTransformType * CameraTransformType = ComponentTypeDerived(CameraTransform, struct CameraComponentTransformType);
-
-                        struct ComponentType * CameraPhysics = EntityComponentPhysics(Camera);
-                        struct ComponentPhysicsData * CameraPhysicsData = ComponentDataPhysics(CameraPhysics);
-                        struct ComponentPhysicsType * CameraPhysicsType = ComponentTypePhysics(CameraPhysics);
-
-						// Get entity (use entity point by now)
-						struct EntityType * Entity = EntityGet(ENTITY_TYPE_MODEL, UserGetData()->Entity);
-
-						struct ComponentType * Transform = EntityComponentTransform(Entity);
-						struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
-						struct ComponentTransformType * TransformType = ComponentTypeTransform(Transform);
-
-						struct ComponentType * Physics = EntityComponentPhysics(Entity);
-						struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(Physics);
-						struct ComponentPhysicsType * PhysicsType = ComponentTypePhysics(Physics);
+						struct SceneType * Scene = SceneManagerGet(0);
 
 						struct Vector3f Velocity;
-						struct Quaternion Orientation;
-						struct Quaternion Rotation;
+						struct Vector3f Orientation;
+						struct Vector3f Rotation;
 
+						// Speedup elapsed time
 						ElapsedTime *= GAME_RUN_UPDATE_FACTOR;
 
 						// Apply movement
 						CharacterMoveApply(UserGetData()->Character.Movement, &Velocity, &Orientation, &Rotation);
 
-						// Apply velocity to the component
-						PhysicsType->Velocity(Entity, &Velocity);
+						// Update scene player entity
+						SceneModelUpdate(Scene, UserGetData()->Entity, &Velocity, &Orientation, &Rotation, ElapsedTime);
 
-						// Remove from the octree
-						//SceneRemoveEntity(SceneManagerGet(0), Entity);
-
-						// Update phyisics velocity with elapsed time
-						PhysicsType->Generate(Entity, ElapsedTime);
-
-						// Update transform position with elapsed time
-						TransformType->Update(Entity, ElapsedTime);
-
-						// Insert in the octree with the new position
-						//SceneInsertEntity(SceneManagerGet(0), Entity);
-
-						// Set camera velocity
-						CameraPhysicsType->Velocity(Camera, &Velocity);
-
-                        // Update phyisics velocity with elapsed time
-                        CameraPhysicsType->Generate(Camera, ElapsedTime);
-
-						// Reset camera view
-						CameraTransformType->Move(Camera, &TransformData->Position);
-
-                        // Update camera
-                        CameraTransformType->Update(Camera, ElapsedTime);
+						// Update scene campera entity
+						SceneCameraUpdate(Scene, UserGetData()->Entity, ElapsedTime);
 
 						// Update scene
-						SceneUpdate(SceneManagerGet(0), ElapsedTime);
+						SceneUpdate(Scene, ElapsedTime);
 					}
 
 					TimerReset(&GameTimer);
@@ -546,7 +486,7 @@ bool GameDestroy()
 	// Save config
 	ConfigSave();
 
-	// Destroy Video Device
+	// Destroy video device
 	VideoDestroy();
 
 	// Destroy GUI

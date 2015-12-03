@@ -39,17 +39,17 @@
 ////////////////////////////////////////////////////////////
 enum
 {
-	MODEL_RESOURCE_ATTRIBUTE_POSITION			= 0x00,
-	MODEL_RESOURCE_ATTRIBUTE_TEXCOORD			= 0x01,
-	MODEL_RESOURCE_ATTRIBUTE_NORMAL				= 0x02,
-	MODEL_RESOURCE_ATTRIBUTE_TANGENT			= 0x03,
-	MODEL_RESOURCE_ATTRIBUTE_BLENDINDEXES		= 0x04,
-	MODEL_RESOURCE_ATTRIBUTE_BLENDWEIGHTS		= 0x05,
-	MODEL_RESOURCE_ATTRIBUTE_COLOR				= 0x06,
+	MODEL_RESOURCE_ATTRIBUTE_POSITION = 0x00,
+	MODEL_RESOURCE_ATTRIBUTE_TEXCOORD = 0x01,
+	MODEL_RESOURCE_ATTRIBUTE_NORMAL = 0x02,
+	MODEL_RESOURCE_ATTRIBUTE_TANGENT = 0x03,
+	MODEL_RESOURCE_ATTRIBUTE_BLENDINDEXES = 0x04,
+	MODEL_RESOURCE_ATTRIBUTE_BLENDWEIGHTS = 0x05,
+	MODEL_RESOURCE_ATTRIBUTE_COLOR = 0x06,
 
 	// ..
 
-	MODEL_RESOURCE_ATTRIBUTE_CUSTOM				= 0x10,
+	MODEL_RESOURCE_ATTRIBUTE_CUSTOM = 0x10,
 
 	// ..
 
@@ -267,6 +267,14 @@ void ModelResourceClear(struct ModelResourceImplType * ModelResource)
 		ModelResource->Poses = NULL;
 		ModelResource->Frames = NULL;
 		ModelResource->Bounds = NULL;
+
+		ModelResource->Vertex.Positions = NULL;
+		ModelResource->Vertex.Normals = NULL;
+		ModelResource->Vertex.Tangents = NULL;
+		ModelResource->Vertex.TextureCoords = NULL;
+		ModelResource->Vertex.BlendIndexes = NULL;
+		ModelResource->Vertex.BlendWeights = NULL;
+		ModelResource->Vertex.Colors = NULL;
 	}
 }
 
@@ -385,7 +393,10 @@ bool ModelResourceLoadMeshes(struct ModelResourceImplType * ModelResource)
 		uinteger i;
 
 		// Set text pointer
-		ModelResource->Text = (ModelResource->Header->TextOffset > 0) ? (uint8 *)&ModelResource->Buffer[ModelResource->Header->TextOffset] : "";
+		if (ModelResource->Header->TextOffset > 0)
+		{
+			ModelResource->Text = (uint8 *)&ModelResource->Buffer[ModelResource->Header->TextOffset];
+		}
 
 		// Set mesh pointer
 		ModelResource->Meshes = (struct ModelResourceMeshType *)&ModelResource->Buffer[ModelResource->Header->MeshOffset];
@@ -445,6 +456,48 @@ bool ModelResourceLoadMeshes(struct ModelResourceImplType * ModelResource)
 				else if (VertexArray->Format == MODEL_RESOURCE_TYPE_UINT)
 				{
 					ModelResourceEndiannessFormatArray(uint32, ModelResource->Buffer, VertexArray->Offset, ModelResource->Header->VertexSize, VertexArray->Size);
+				}
+				else if (VertexArray->Format == MODEL_RESOURCE_TYPE_BYTE || VertexArray->Format == MODEL_RESOURCE_TYPE_UBYTE)
+				{
+					// Nothing to do
+				}
+				else
+				{
+					return false;
+				}
+
+				// Save intermediate pointers to vertex arrays
+				if (VertexArray->Type == MODEL_RESOURCE_ATTRIBUTE_POSITION)
+				{
+					ModelResource->Vertex.Positions = (float32 *)&ModelResource->Buffer[VertexArray->Offset];
+				}
+				else if (VertexArray->Type == MODEL_RESOURCE_ATTRIBUTE_TEXCOORD)
+				{
+					ModelResource->Vertex.TextureCoords = (float32 *)&ModelResource->Buffer[VertexArray->Offset];
+				}
+				else if (VertexArray->Type == MODEL_RESOURCE_ATTRIBUTE_NORMAL)
+				{
+					ModelResource->Vertex.Normals = (float32 *)&ModelResource->Buffer[VertexArray->Offset];
+				}
+				else if (VertexArray->Type == MODEL_RESOURCE_ATTRIBUTE_TANGENT)
+				{
+					ModelResource->Vertex.Tangents = (float32 *)&ModelResource->Buffer[VertexArray->Offset];
+				}
+				else if (VertexArray->Type == MODEL_RESOURCE_ATTRIBUTE_BLENDINDEXES)
+				{
+					ModelResource->Vertex.BlendIndexes = (uint8 *)&ModelResource->Buffer[VertexArray->Offset];
+				}
+				else if (VertexArray->Type == MODEL_RESOURCE_ATTRIBUTE_BLENDWEIGHTS)
+				{
+					ModelResource->Vertex.BlendWeights = (uint8 *)&ModelResource->Buffer[VertexArray->Offset];
+				}
+				else if (VertexArray->Type == MODEL_RESOURCE_ATTRIBUTE_COLOR)
+				{
+					ModelResource->Vertex.Colors = (uint8 *)&ModelResource->Buffer[VertexArray->Offset];
+				}
+				else
+				{
+					return false;
 				}
 			}
 			else

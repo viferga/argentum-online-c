@@ -49,7 +49,7 @@ struct Quaternion
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
-void  QuaterionSet(struct Quaternion * Quat, float x, float y, float z, float w);
+void  QuaternionSet(struct Quaternion * Quat, float x, float y, float z, float w);
 void  QuaternionCopy(struct Quaternion * Dest, struct Quaternion * Source);
 void  QuaternionIdentity(struct Quaternion * Quat);
 void  QuaternionConjugate(struct Quaternion * Src, struct Quaternion * Dest);

@@ -286,47 +286,51 @@ uint32 CharacterMove(uint32 Previous, uint8 Key, bool Pressed)
 ////////////////////////////////////////////////////////////
 /// Obtain entity spatial properties from movement type
 ////////////////////////////////////////////////////////////
-void CharacterMoveApply(uint32 State, struct Vector3f * Velocity,
-						struct Quaternion * Orientation, struct Quaternion * Rotation)
+void CharacterMoveApply(uint32 Status, struct Vector3f * Velocity,
+						struct Vector3f * Orientation, struct Vector3f * Rotation)
 {
-	float ForwardSpeed, HeadingSpeed, HeightSpeed; //, Heading, Pitch;
+	float ForwardSpeed, HeadingSpeed, HeightSpeed;
+	float Heading, Pitch;
 
-	ForwardSpeed = HeadingSpeed = HeightSpeed = 0.0f; //Heading = Pitch = 0.0f;
+	ForwardSpeed = HeadingSpeed = HeightSpeed = 0.0f;
+	Heading = Pitch = 0.0f;
 
-	if (!CharacterMovementIs(State, MoveNot))
+	if (!CharacterMovementIs(Status, MoveNot))
 	{
 		// Apply speed
-		if (CharacterMovementCheck(State, MoveUp))
+		if (CharacterMovementCheck(Status, MoveUp))
 		{
 			ForwardSpeed = -MOVEMENT_FORWARD_SPEED;
 		}
 
-		if (CharacterMovementCheck(State, MoveRight))
+		if (CharacterMovementCheck(Status, MoveRight))
 		{
 			HeadingSpeed = -MOVEMENT_HEADING_SPEED;
 		}
 
-		if (CharacterMovementCheck(State, MoveDown))
+		if (CharacterMovementCheck(Status, MoveDown))
 		{
 			ForwardSpeed = MOVEMENT_FORWARD_SPEED;
 		}
 
-		if (CharacterMovementCheck(State, MoveLeft))
+		if (CharacterMovementCheck(Status, MoveLeft))
 		{
 			HeadingSpeed = MOVEMENT_HEADING_SPEED;
 		}
 
-		if (CharacterMovementCheck(State, MoveNear))
+		if (CharacterMovementCheck(Status, MoveNear))
 		{
 			HeightSpeed = MOVEMENT_HEIGHT_SPEED;
 		}
 
-		if (CharacterMovementCheck(State, MoveFar))
+		if (CharacterMovementCheck(Status, MoveFar))
 		{
 			HeightSpeed = -MOVEMENT_HEIGHT_SPEED;
 		}
 
 		// Apply rotation
+
+
 		// ..
 		// if / else if / else if (height directions begining by diagonals)
 		//Pitch = -MOVEMENT_ROLLING_SPEED;
@@ -336,8 +340,7 @@ void CharacterMoveApply(uint32 State, struct Vector3f * Velocity,
 	}
 
 	Vector3fSet(Velocity, HeadingSpeed, ForwardSpeed, HeightSpeed);
-	// Vector3fSet(Velocity, HeadingSpeed, 0.0f, ForwardSpeed);
-	// Vector3fSet(Orientation, Heading, 0.0f, 0.0f);
-	// Vector3fSet(Rotation, 0.0f, Pitch, 0.0f);
+	Vector3fSet(Orientation, Heading, 0.0f, 0.0f);
+	Vector3fSet(Rotation, 0.0f, Pitch, 0.0f);
 }
 

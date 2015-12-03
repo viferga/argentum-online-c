@@ -45,7 +45,7 @@ struct ModelResourceType;
 ////////////////////////////////////////////////////////////
 // Type definitions
 ////////////////////////////////////////////////////////////
-typedef struct ModelResourceType * ModelResourceType;				//< Opaque model resource handler type definition
+typedef struct ModelResourceType * ModelResourceType;		//< Opaque model resource handler type definition
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -170,6 +170,17 @@ struct ModelResourceImplType
 		uint16 *								Frames;			//< Model frame list
 		struct ModelResourceBoundsType *		Bounds;			//< Model bounding box list
 	};
+
+	struct
+	{
+		float32 * Positions;
+		float32 * Normals;
+		float32 * Tangents;
+		float32 * TextureCoords;
+		uint8 * BlendIndexes;
+		uint8 * BlendWeights;
+		uint8 * Colors;
+	} Vertex;
 };
 
 ////////////////////////////////////////////////////////////

@@ -28,13 +28,13 @@
 ////////////////////////////////////////////////////////////
 #include <Graphics/Mesh.h>
 #include <Graphics/Texture.h>
+#include <Graphics/TextureLoader.h>
 #include <Graphics/Device.h>
+#include <System/IOHelper.h> // todo: remove
 
 ////////////////////////////////////////////////////////////
-// Definitions
+// Enumerations
 ////////////////////////////////////////////////////////////
-#define MESH_MATERIAL_INVALID   UINTEGER_MAX_RANGE
-
 enum MeshLocationId
 {
     MESH_POSITION_LOCATION_ID   = 0x00,
@@ -47,28 +47,197 @@ enum MeshLocationId
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct MeshEntryType
+struct MeshVertexType
 {
-    uinteger IndexSize;
-    uinteger BaseVertex;
-    uinteger BaseIndex;
-    uinteger MaterialIndex;
+	GLfloat Position[3];
+	GLfloat Normal[3];
+	GLfloat Tangent[4];
+	GLfloat TexCoord[2];
+	GLubyte BlendIndex[4];
+	GLubyte BlendWeight[4];
+	GLubyte Color[4];
 };
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
+
 ////////////////////////////////////////////////////////////
-/// Initialize a mesh entry
+/// Create a basic static mesh
 ////////////////////////////////////////////////////////////
-void MeshEntryInitialize(struct MeshEntryType * MeshEntry)
+struct MeshType * MeshCreate(struct ModelResourceType * Resource)
 {
-    if (MeshEntry)
-    {
-        MeshEntry->IndexSize = MeshEntry->BaseVertex = MeshEntry->BaseIndex = 0;
-        MeshEntry->MaterialIndex = MESH_MATERIAL_INVALID;
-    }
+	// todo: do a proper allocation (factory)
+	struct MeshType * Mesh = (struct MeshType *)MemoryAllocate(sizeof(struct MeshType));
+
+	if (Mesh)
+	{
+		struct MeshVertexType * VertexList;
+		uinteger VertexListSize;
+		uinteger i;
+
+		MeshInitialize(Mesh);
+
+		#if (MODEL_RENDER_DEFAULT == MODEL_RENDER_GL2)
+
+		// Generate element buffer object
+		if (!Mesh->EBO)
+		{
+			DeviceGetExt()->glGenBuffersARB(1, &Mesh->EBO);
+		}
+
+		// Bind triangles
+		DeviceGetExt()->glBindBufferARB(GL_ELEMENT_ARRAY_BUFFER, Mesh->EBO);
+		DeviceGetExt()->glBufferDataARB(GL_ELEMENT_ARRAY_BUFFER,
+			VectorSize(Resource->Triangles) * VectorTypeSize(Resource->Triangles), VectorFront(Resource->Triangles), GL_STATIC_DRAW);
+		DeviceGetExt()->glBindBufferARB(GL_ELEMENT_ARRAY_BUFFER, 0);
+
+		// Calculate vertex list size
+		VertexListSize = sizeof(struct MeshVertexType) * VectorSize(Resource->Positions);
+
+		// Allocate vertex list
+		VertexList = (struct MeshVertexType *)MemoryAllocate(VertexListSize);
+
+		// Set up positions
+		for (i = 0; i < VectorSize(Resource->Positions); ++i)
+		{
+			struct Vector3f * Iterator = (struct Vector3f *)VectorAt(Resource->Positions, i);
+			struct MeshVertexType * Vertex = &VertexList[i];
+
+			Vertex->Position[0] = Iterator->x;
+			Vertex->Position[1] = Iterator->y;
+			Vertex->Position[2] = Iterator->z;
+		}
+
+		// Set up normals
+		for (i = 0; i < VectorSize(Resource->Normals); ++i)
+		{
+			struct Vector3f * Iterator = (struct Vector3f *)VectorAt(Resource->Normals, i);
+			struct MeshVertexType * Vertex = &VertexList[i];
+
+			Vertex->Normal[0] = Iterator->x;
+			Vertex->Normal[1] = Iterator->y;
+			Vertex->Normal[2] = Iterator->z;
+		}
+
+		// Set up tangents
+		for (i = 0; i < VectorSize(Resource->Tangents); ++i)
+		{
+			struct Vector4f * Iterator = (struct Vector4f *)VectorAt(Resource->Tangents, i);
+			struct MeshVertexType * Vertex = &VertexList[i];
+
+			Vertex->Tangent[0] = Iterator->x;
+			Vertex->Tangent[1] = Iterator->y;
+			Vertex->Tangent[2] = Iterator->z;
+			Vertex->Tangent[3] = Iterator->w;
+		}
+
+		// Set up texture coords
+		for (i = 0; i < VectorSize(Resource->TextureCoords); ++i)
+		{
+			struct Vector2f * Iterator = (struct Vector2f *)VectorAt(Resource->TextureCoords, i);
+			struct MeshVertexType * Vertex = &VertexList[i];
+
+			Vertex->TexCoord[0] = Iterator->x;
+			Vertex->TexCoord[1] = Iterator->y;
+		}
+
+		// Set up blend indexes
+		for (i = 0; i < VectorSize(Resource->BlendIndexes); ++i)
+		{
+			struct Vector4ub * Iterator = (struct Vector4ub *)VectorAt(Resource->BlendIndexes, i);
+			struct MeshVertexType * Vertex = &VertexList[i];
+
+			Vertex->BlendIndex[0] = Iterator->x;
+			Vertex->BlendIndex[1] = Iterator->y;
+			Vertex->BlendIndex[2] = Iterator->z;
+			Vertex->BlendIndex[3] = Iterator->w;
+		}
+
+		// Set up blend weights
+		for (i = 0; i < VectorSize(Resource->BlendWeights); ++i)
+		{
+			struct Vector4ub * Iterator = (struct Vector4ub *)VectorAt(Resource->BlendWeights, i);
+			struct MeshVertexType * Vertex = &VertexList[i];
+
+			Vertex->BlendWeight[0] = Iterator->x;
+			Vertex->BlendWeight[1] = Iterator->y;
+			Vertex->BlendWeight[2] = Iterator->z;
+			Vertex->BlendWeight[3] = Iterator->w;
+		}
+
+		// Set up colors (todo: change Vector4ub by Color4ub)
+		for (i = 0; i < VectorSize(Resource->Colors); ++i)
+		{
+			struct Vector4ub * Iterator = (struct Vector4ub *)VectorAt(Resource->Colors, i);
+			struct MeshVertexType * Vertex = &VertexList[i];
+
+			Vertex->Color[0] = Iterator->x;
+			Vertex->Color[1] = Iterator->y;
+			Vertex->Color[2] = Iterator->z;
+			Vertex->Color[3] = Iterator->w;
+		}
+
+		// Generate vertex buffer object
+		if (!Mesh->VBO)
+		{
+			DeviceGetExt()->glGenBuffersARB(1, &Mesh->VBO);
+		}
+
+		DeviceGetExt()->glBindBufferARB(GL_ELEMENT_ARRAY_BUFFER, Mesh->VBO);
+		DeviceGetExt()->glBufferDataARB(GL_ELEMENT_ARRAY_BUFFER, VertexListSize, VertexList, GL_STATIC_DRAW);
+		DeviceGetExt()->glBindBufferARB(GL_ELEMENT_ARRAY_BUFFER, 0);
+
+		// Deallocate vertex list
+		MemoryDeallocate(VertexList);
+
+		#elif (MODEL_RENDER_DEFAULT == MODEL_RENDER_GL3)
+
+		#endif
+
+		// Load textures
+		for (i = 0; i < VectorSize(Resource->Textures); ++i)
+		{
+			char Path[0xFF];
+
+			struct Texture TextureData;
+
+			// Retreive texture name
+			uint8 * TextureName = VectorAtT(Resource->Textures, i, uint8 *);
+
+			// Get the proper path
+			sprintf(Path, "data/models/test/%s", TextureName);
+
+			// Load texture
+			if (TextureLoadFromFile(Path, &TextureData))
+			{
+				if (TextureCreate(&TextureData, true, false))
+				{
+					// Insert into texture list
+					VectorPushBack(Mesh->TextureList, &TextureData);
+				}
+				else
+				{
+					// Clear texture
+					MemoryDeallocate(TextureData.Pixels);
+				}
+			}
+		}
+
+		// Set up mesh entries
+		for (i = 0; i < VectorSize(Resource->Meshes); ++i)
+		{
+			struct ModelMeshType * Iterator = (struct ModelMeshType *)VectorAt(Resource->Meshes, i);
+
+			// Insert model mesh into entry list
+			VectorPushBack(Mesh->EntryList, Iterator);
+		}
+
+		return Mesh;
+	}
+
+	return NULL;
 }
 
 ////////////////////////////////////////////////////////////
@@ -78,8 +247,6 @@ void MeshInitialize(struct MeshType * Mesh)
 {
     if (Mesh)
     {
-        // TODO: Texture list
-
         #if (MODEL_RENDER_DEFAULT == MODEL_RENDER_GL2)
 
             Mesh->EBO = 0;
@@ -107,7 +274,7 @@ void MeshInitialize(struct MeshType * Mesh)
         Mesh->TextureList = VectorNew(sizeof(struct Texture));
 
         // Create entry list
-        Mesh->EntryList = VectorNew(sizeof(struct MeshEntryType));
+        Mesh->EntryList = VectorNew(sizeof(struct ModelMeshType));
     }
 }
 
@@ -137,6 +304,7 @@ bool MeshOnLoadCallbackImpl(void * Model, struct ModelLoaderStaticOnLoadCallback
 }
 #endif
 
+/*
 ////////////////////////////////////////////////////////////
 /// Load a basic static mesh
 ////////////////////////////////////////////////////////////
@@ -188,6 +356,7 @@ bool MeshLoadFromFile(struct MeshType * Mesh, char * FileName)
 
 	return false;
 }
+*/
 
 ////////////////////////////////////////////////////////////
 /// Clear a basic static mesh
@@ -232,7 +401,17 @@ void MeshDestroy(struct MeshType * Mesh)
 {
     if (Mesh)
     {
-        // TODO: Texture list
+		uinteger i;
+
+        // Destroy texture list
+		for (i = 0; i < VectorSize(Mesh->TextureList); ++i)
+		{
+			// Retrieve texture name
+			struct Texture * TextureData = (struct Texture *)VectorAt(Mesh->TextureList, i);
+
+			// Clear pixels
+			MemoryDeallocate(TextureData->Pixels);
+		}
 
         // Clear mesh
         MeshClear(Mesh);
@@ -252,11 +431,79 @@ void MeshRender(struct MeshType * Mesh)
 {
     if (Mesh)
     {
-        // TODO: ALL
-
         #if (MODEL_RENDER_DEFAULT == MODEL_RENDER_GL2)
 
-            // ...
+		GLfloat Zero[4] = { 0.0f, 0.0f, 0.0f, 0.0f },
+			One[4] = { 1.0f, 1.0f, 1.0f, 1.0f },
+			Ambient[4] = { 0.5f, 0.5f, 0.5f, 1.0f },
+			Diffuse[4] = { 0.5f, 0.5f, 0.5f, 1.0f },
+			LightDir[4] = { cosf(degtorad(-60)), 0.0f, sinf(degtorad(-60)), 0.0f };
+
+		uinteger i;
+
+		glLightModelfv(GL_LIGHT_MODEL_AMBIENT, Zero);
+		glMaterialfv(GL_FRONT, GL_SPECULAR, Zero);
+		glMaterialfv(GL_FRONT, GL_EMISSION, Zero);
+		glMaterialfv(GL_FRONT, GL_AMBIENT_AND_DIFFUSE, One);
+		glLightfv(GL_LIGHT0, GL_SPECULAR, Zero);
+		glLightfv(GL_LIGHT0, GL_AMBIENT, Ambient);
+		glLightfv(GL_LIGHT0, GL_DIFFUSE, Diffuse);
+		glLightfv(GL_LIGHT0, GL_POSITION, LightDir);
+
+		glColor3f(1, 1, 1);
+
+		DeviceGetExt()->glBindBufferARB(GL_ELEMENT_ARRAY_BUFFER, Mesh->EBO);
+		DeviceGetExt()->glBindBufferARB(GL_ARRAY_BUFFER, Mesh->VBO);
+
+		glVertexPointer(3, GL_FLOAT, sizeof(struct MeshVertexType), (void *)OffsetOf(struct MeshVertexType, Position));
+		glNormalPointer(GL_FLOAT, sizeof(struct MeshVertexType), (void *)OffsetOf(struct MeshVertexType, Normal));
+		glTexCoordPointer(2, GL_FLOAT, sizeof(struct MeshVertexType), (void *)OffsetOf(struct MeshVertexType, TexCoord));
+		DeviceGetExt()->glVertexAttribPointerARB(1, 4, GL_FLOAT, GL_FALSE, sizeof(struct MeshVertexType), (void *)OffsetOf(struct MeshVertexType, Tangent));
+
+		glEnableClientState(GL_VERTEX_ARRAY);
+		glEnableClientState(GL_NORMAL_ARRAY);
+		glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+		DeviceGetExt()->glEnableVertexAttribArray(1);
+
+		// Iterate through each mesh entry
+		for (i = 0; i < VectorSize(Mesh->EntryList); ++i)
+		{
+			struct ModelMeshType * Entry = (struct ModelMeshType *)VectorAt(Mesh->EntryList, i);
+            struct Vector3f * TriangleList = NULL;
+
+			if (Entry->Material < VectorSize(Mesh->TextureList))
+			{
+				// Retrieve entry material index
+				struct Texture * MaterialTexture = (struct Texture *)VectorAt(Mesh->TextureList, Entry->Material);
+
+				// Bind material texture
+				if (MaterialTexture)
+				{
+					DeviceGetExt()->glActiveTextureARB(GL_TEXTURE0);
+
+					TextureBind(MaterialTexture);
+				}
+			}
+			else
+			{
+				// Bind invalid texture
+				// ...
+			}
+
+			// Draw elements
+			//glDrawElements(GL_TRIANGLES, 3 * Entry->IndexSize, GL_UNSIGNED_INT, (void *)Entry->IndexOffset);
+			glDrawElements(GL_TRIANGLES, 3 * Entry->IndexSize, GL_UNSIGNED_INT, 0);
+			//glDrawElements(GL_TRIANGLES, 3 * Entry->IndexSize, GL_UNSIGNED_INT, &TriangleList[Entry->IndexOffset]);
+			//glDrawElements(GL_TRIANGLES, 3 * Entry->IndexSize, GL_UNSIGNED_INT, (void *)(3 * sizeof(float) * Entry->IndexOffset));
+		}
+
+		glDisableClientState(GL_VERTEX_ARRAY);
+		glDisableClientState(GL_NORMAL_ARRAY);
+		glDisableClientState(GL_TEXTURE_COORD_ARRAY);
+		DeviceGetExt()->glDisableVertexAttribArray(1);
+
+		DeviceGetExt()->glBindBufferARB(GL_ELEMENT_ARRAY_BUFFER, 0);
+		DeviceGetExt()->glBindBufferARB(GL_ARRAY_BUFFER, 0);
 
         #elif (MODEL_RENDER_DEFAULT == MODEL_RENDER_GL3)
             uinteger i;
@@ -267,12 +514,12 @@ void MeshRender(struct MeshType * Mesh)
             // Iterate through each mesh entry
             for (i = 0; i < VectorSize(Mesh->EntryList); ++i)
             {
-                struct MeshEntryType * Entry = (struct MeshEntryType *)VectorAt(Mesh->EntryList, i);
+				struct ModelMeshType * Entry = (struct ModelMeshType *)VectorAt(Mesh->EntryList, i);
 
-                if (Entry->MaterialIndex < VectorSize(Mesh->TextureList))
+                if (Entry->Material < VectorSize(Mesh->TextureList))
                 {
                     // Retrieve entry material index
-                    struct Texture * MaterialTexture = (struct Texture *)VectorAt(Mesh->TextureList, Entry->MaterialIndex);
+                    struct Texture * MaterialTexture = (struct Texture *)VectorAt(Mesh->TextureList, Entry->Material);
 
                     // Bind material texture
                     if (MaterialTexture)
@@ -286,8 +533,8 @@ void MeshRender(struct MeshType * Mesh)
                     glDrawElementsBaseVertex(GL_TRIANGLES,
                                              Entry->IndexSize,
                                              GL_UNSIGNED_INT,
-                                             (void *)(sizeof(uinteger) * Entry->BaseIndex), // Not sure if this is legal
-                                             Entry->BaseVertex);
+                                             (void *)(sizeof(uinteger) * Entry->IndexOffset), // Not sure if this is legal
+                                             Entry->VertexOffset);
                 }
             }
 
@@ -328,12 +575,12 @@ void MeshRenderInstanced(struct MeshType * Mesh,
             // Iterate through each mesh entry
             for (i = 0; i < VectorSize(Mesh->EntryList); ++i)
             {
-                struct MeshEntryType * Entry = (struct MeshEntryType *)VectorAt(Mesh->EntryList, i);
+				struct ModelMeshType * Entry = (struct ModelMeshType *)VectorAt(Mesh->EntryList, i);
 
-                if (Entry->MaterialIndex < VectorSize(Mesh->TextureList))
+                if (Entry->Material < VectorSize(Mesh->TextureList))
                 {
                     // Retrieve entry material index
-                    struct Texture * MaterialTexture = (struct Texture *)VectorAt(Mesh->TextureList, Entry->MaterialIndex);
+                    struct Texture * MaterialTexture = (struct Texture *)VectorAt(Mesh->TextureList, Entry->Material);
 
                     // Bind material texture
                     if (MaterialTexture)
@@ -347,9 +594,9 @@ void MeshRenderInstanced(struct MeshType * Mesh,
                     glDrawElementsInstancedBaseVertex(GL_TRIANGLES,
                                                       Entry->IndexSize,
                                                       GL_UNSIGNED_INT,
-                                                      (void *)(sizeof(uinteger) * Entry->BaseIndex), // Not sure if this is legal
+                                                      (void *)(sizeof(uinteger) * Entry->IndexOffset), // Not sure if this is legal
                                                       Instances,
-                                                      Entry->BaseVertex);
+                                                      Entry->VertexOffset);
                 }
             }
 

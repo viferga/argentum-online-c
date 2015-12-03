@@ -65,6 +65,11 @@ uinteger TerrainBasePatchNodes(struct EntityType * Entity, uinteger Size);
 uinteger TerrainBaseHeightMapNodesSize(struct EntityType * Entity);
 
 ////////////////////////////////////////////////////////////
+//< Get the height at desired position
+////////////////////////////////////////////////////////////
+float TerrainGetHeightAt(struct EntityType * Entity, float X, float Y);
+
+////////////////////////////////////////////////////////////
 /// Return number of quadtree nodes for the terrain
 ////////////////////////////////////////////////////////////
 uinteger TerrainBaseNodesSize(struct EntityType * Entity);
@@ -107,7 +112,8 @@ const void * TerrainComponentBaseAttr()
 		TypeInit(Initialize, &TerrainBaseInitialize),
 		TypeInit(PatchNodes, &TerrainBasePatchNodes),
 		TypeInit(HeightMapNodesSize, &TerrainBaseHeightMapNodesSize),
-		TypeInit(NodesSize, &TerrainBaseNodesSize)
+		TypeInit(NodesSize, &TerrainBaseNodesSize),
+		TypeInit(GetHeightAt, &TerrainGetHeightAt)
 	};
 
 	return (const void *)&TerrainComponentBaseAttr;
@@ -358,6 +364,74 @@ uinteger TerrainBaseHeightMapNodesSize(struct EntityType * Entity)
 	}
 
 	return TERRAIN_BASE_NODES_SIZE_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+//< Get the height at desired position
+////////////////////////////////////////////////////////////
+float TerrainGetHeightAt(struct EntityType * Entity, float X, float Y)
+{
+	if (Entity)
+	{
+		// Obtain base component data reference
+		struct ComponentType * Base = EntityComponentBase(Entity);
+		struct TerrainComponentBaseData * BaseData = ComponentDataDerived(Base, struct TerrainComponentBaseData);
+
+		integer IntX, IntY;
+		float RatioX, RatioY;
+		float OppositeX, OppositeY;
+
+		integer IndexList[4];
+		float HeightMap[4];
+		uinteger i;
+
+		// Get height map size
+		float FloatHeightMapSize = (float)(BaseData->HeightMapSize + 1);
+		integer IntHeightMapSize = (BaseData->HeightMapSize + 1);
+
+		// Calculate correct coordinates
+		X = (X / BaseData->Scale.x) - 0.5f;
+		Y = (Y / BaseData->Scale.y) - 0.5f;
+
+		// Get integer coordinates
+		IntX = (integer)floorf(X);
+		IntY = (integer)floorf(Y);
+
+		// Calculate ratio
+		RatioX = X - (float)(IntX);
+		RatioY = Y - (float)(IntY);
+
+		// Calculate opposite
+		OppositeX = 1.0f - RatioX;
+		OppositeY = 1.0f - RatioY;
+
+		// Calculate height map indexes
+		IndexList[0] = IntX + IntHeightMapSize * IntY;
+		IndexList[1] = (IntX + 1) + IntHeightMapSize * IntY;
+		IndexList[2] = IntX + IntHeightMapSize * (IntY + 1);
+		IndexList[3] = (IntX + 1) + IntHeightMapSize * (IntY + 1);
+
+		// Assert if index list is valid
+		for (i = 0; i < 4; ++i)
+		{
+			const integer IndexSize = sqr(IntHeightMapSize);
+
+			if (IndexList[i] > 0 && IndexList[i] < IndexSize)
+			{
+				HeightMap[i] = (float)(BaseData->HeightMap[IndexList[i]]) * BaseData->Scale.z;
+			}
+			else
+			{
+				return 0.0f;
+			}
+		}
+
+		// Return interpolated result
+		return (((HeightMap[0] * OppositeX) + (HeightMap[1] * RatioX)) * OppositeY) +
+			(((HeightMap[2] * OppositeX) + (HeightMap[3] * RatioX)) * RatioY);
+	}
+
+	return 0.0f;
 }
 
 ////////////////////////////////////////////////////////////

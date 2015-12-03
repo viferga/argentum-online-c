@@ -28,19 +28,21 @@
 ////////////////////////////////////////////////////////////
 #include <World/ModelLoader.h>
 #include <World/ModelResource.h>
+#include <Math/Geometry/Vector.h>
+#include <Math/Geometry/Matrix.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
 
-// ...
+// ..
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
 typedef struct ModelLoadRegisterType
 {
-	Vector CallbackList;
+	Vector Callbacks;
 
 } * ModelLoadRegisterType;
 
@@ -54,13 +56,13 @@ typedef struct ModelLoadRegisterType
 static ModelLoadRegisterType ModelLoadRegister()
 {
 	static struct ModelLoadRegisterType Register = {
-		ExprInit(CallbackList, NULL)
+		ExprInit(Callbacks, NULL)
 	};
 
 	// Initialize register
-	if (Register.CallbackList == NULL)
+	if (Register.Callbacks == NULL)
 	{
-		Register.CallbackList = VectorNew(sizeof(ModelLoadCallbackFunc));
+		Register.Callbacks = VectorNew(sizeof(ModelLoadCallbackFunc));
 	}
 
 	return &Register;
@@ -77,10 +79,10 @@ ModelLoadBuildType ModelLoadRegisterCallback(ModelLoadCallbackFunc Callback)
 			TypeInit(Build, &ModelLoadRegisterCallback)
 		};
 
-		if (ModelLoadRegister()->CallbackList)
+		if (ModelLoadRegister()->Callbacks)
 		{
 			// Register callback
-			VectorPushBack(ModelLoadRegister()->CallbackList, &Callback);
+			VectorPushBack(ModelLoadRegister()->Callbacks, &Callback);
 		}
 
 		return &Builder;
@@ -97,14 +99,14 @@ void ModelLoadUnregisterCallback(ModelLoadCallbackFunc Callback)
 	uinteger i;
 
 	// Iterate through each callback
-	for (i = 0; i < VectorSize(ModelLoadRegister()->CallbackList) && Callback != NULL; ++i)
+	for (i = 0; i < VectorSize(ModelLoadRegister()->Callbacks) && Callback != NULL; ++i)
 	{
-		ModelLoadCallbackFunc * Iterator = (ModelLoadCallbackFunc *)VectorAt(ModelLoadRegister()->CallbackList, i);
+		ModelLoadCallbackFunc * Iterator = (ModelLoadCallbackFunc *)VectorAt(ModelLoadRegister()->Callbacks, i);
 
 		if (Callback == *Iterator)
 		{
 			// Remove current callback
-			VectorErase(ModelLoadRegister()->CallbackList, i);
+			VectorErase(ModelLoadRegister()->Callbacks, i);
 
 			// Break
 			Callback = NULL;
@@ -112,38 +114,442 @@ void ModelLoadUnregisterCallback(ModelLoadCallbackFunc Callback)
 	}
 
 	// Clear callback list if empty
-	if (VectorEmpty(ModelLoadRegister()->CallbackList))
+	if (VectorEmpty(ModelLoadRegister()->Callbacks))
 	{
-		VectorDestroy(ModelLoadRegister()->CallbackList);
+		VectorDestroy(ModelLoadRegister()->Callbacks);
+	}
+}
+
+////////////////////////////////////////////////////////////
+///	Copy resource impl into generic resource
+////////////////////////////////////////////////////////////
+void ModelLoadCopyResource(struct ModelResourceType * Resource, struct ModelResourceImplType * ResourceImpl)
+{
+	if (Resource && ResourceImpl)
+	{
+		// Copy mesh list
+		if (ResourceImpl->Meshes)
+		{
+			uinteger i;
+
+			for (i = 0; i < ResourceImpl->Header->MeshSize; ++i)
+			{
+				struct ModelMeshType * Mesh;
+
+				// Push new mesh
+				VectorPushBackEmpty(Resource->Meshes);
+
+				// Get mesh reference
+				Mesh = (struct ModelMeshType *)VectorBack(Resource->Meshes);
+
+				// Copy resource impl mesh
+				Mesh->IndexSize = ResourceImpl->Meshes[i].TriangleSize;
+				Mesh->IndexOffset = ResourceImpl->Meshes[i].TriangleOffset;
+				Mesh->VertexSize = ResourceImpl->Meshes[i].VertexSize;
+				Mesh->VertexOffset = ResourceImpl->Meshes[i].VertexOffset;
+
+				// Material is directly mapped to resource textures array
+				Mesh->Material = i;
+			}
+		}
+
+		// Copy triangle list
+		if (ResourceImpl->Triangles)
+		{
+			uinteger i;
+
+			for (i = 0; i < ResourceImpl->Header->TriangleSize; ++i)
+			{
+				struct Vector3ui * Triangle;
+
+				// Push new triangle
+				VectorPushBackEmpty(Resource->Triangles);
+
+				// Get triangle reference
+				Triangle = (struct Vector3ui *)VectorBack(Resource->Triangles);
+
+				// Copy resource impl triangle
+				Triangle->x = ResourceImpl->Triangles[i].Vertex[0];
+				Triangle->y = ResourceImpl->Triangles[i].Vertex[1];
+				Triangle->z = ResourceImpl->Triangles[i].Vertex[2];
+			}
+		}
+
+		// Copy position vertex array
+		if (ResourceImpl->Vertex.Positions)
+		{
+			uinteger i;
+
+			for (i = 0; i < ResourceImpl->Header->VertexSize; ++i)
+			{
+				uinteger PositionIndex = i * 3;
+				struct Vector3f * Position;
+
+				// Push new position
+				VectorPushBackEmpty(Resource->Positions);
+
+				// Get position reference
+				Position = (struct Vector3f *)VectorBack(Resource->Positions);
+
+				// Copy resource impl position
+				Position->x = ResourceImpl->Vertex.Positions[PositionIndex + 0];
+				Position->y = ResourceImpl->Vertex.Positions[PositionIndex + 1];
+				Position->z = ResourceImpl->Vertex.Positions[PositionIndex + 2];
+			}
+		}
+
+		// Copy normal vertex array
+		if (ResourceImpl->Vertex.Normals)
+		{
+			uinteger i;
+
+			for (i = 0; i < ResourceImpl->Header->VertexSize; ++i)
+			{
+				uinteger NormalIndex = i * 3;
+				struct Vector3f * Normal;
+
+				// Push new normal
+				VectorPushBackEmpty(Resource->Normals);
+
+				// Get normal reference
+				Normal = (struct Vector3f *)VectorBack(Resource->Normals);
+
+				// Copy resource impl normal
+				Normal->x = ResourceImpl->Vertex.Normals[NormalIndex + 0];
+				Normal->y = ResourceImpl->Vertex.Normals[NormalIndex + 1];
+				Normal->z = ResourceImpl->Vertex.Normals[NormalIndex + 2];
+			}
+		}
+
+		// Copy tangent vertex array
+		if (ResourceImpl->Vertex.Tangents)
+		{
+			uinteger i;
+
+			for (i = 0; i < ResourceImpl->Header->VertexSize; ++i)
+			{
+				uinteger TangentIndex = i * 4;
+				struct Vector4f * Tangent;
+
+				// Push new tangent
+				VectorPushBackEmpty(Resource->Tangents);
+
+				// Get tangent reference
+				Tangent = (struct Vector4f *)VectorBack(Resource->Tangents);
+
+				// Copy resource impl tangent
+				Tangent->x = ResourceImpl->Vertex.Tangents[TangentIndex + 0];
+				Tangent->y = ResourceImpl->Vertex.Tangents[TangentIndex + 1];
+				Tangent->z = ResourceImpl->Vertex.Tangents[TangentIndex + 2];
+				Tangent->w = ResourceImpl->Vertex.Tangents[TangentIndex + 3];
+			}
+		}
+
+		// Copy texture coordinates vertex array
+		if (ResourceImpl->Vertex.TextureCoords)
+		{
+			uinteger i;
+
+			for (i = 0; i < ResourceImpl->Header->VertexSize; ++i)
+			{
+				uinteger TextureCoordIndex = i * 2;
+				struct Vector2f * TextureCoord;
+
+				// Push new texture coordinate
+				VectorPushBackEmpty(Resource->TextureCoords);
+
+				// Get texture coordinate reference
+				TextureCoord = (struct Vector2f *)VectorBack(Resource->TextureCoords);
+
+				// Copy resource impl texture coordinate
+				TextureCoord->x = ResourceImpl->Vertex.TextureCoords[TextureCoordIndex + 0];
+				TextureCoord->y = ResourceImpl->Vertex.TextureCoords[TextureCoordIndex + 1];
+			}
+		}
+
+		// Copy blend indexes vertex array
+		if (ResourceImpl->Vertex.BlendIndexes)
+		{
+			uinteger i;
+
+			for (i = 0; i < ResourceImpl->Header->VertexSize; ++i)
+			{
+				uinteger BlendIndex = i * 4;
+				struct Vector4ub * Blend;
+
+				// Push new blend index
+				VectorPushBackEmpty(Resource->BlendIndexes);
+
+				// Get blend index reference
+				Blend = (struct Vector4ub *)VectorBack(Resource->BlendIndexes);
+
+				// Copy resource impl blend index
+				Blend->x = ResourceImpl->Vertex.BlendIndexes[BlendIndex + 0];
+				Blend->y = ResourceImpl->Vertex.BlendIndexes[BlendIndex + 1];
+				Blend->z = ResourceImpl->Vertex.BlendIndexes[BlendIndex + 2];
+				Blend->w = ResourceImpl->Vertex.BlendIndexes[BlendIndex + 3];
+			}
+		}
+
+		// Copy blend weights vertex array
+		if (ResourceImpl->Vertex.BlendWeights)
+		{
+			uinteger i;
+
+			for (i = 0; i < ResourceImpl->Header->VertexSize; ++i)
+			{
+				uinteger BlendWeightIndex = i * 4;
+				struct Vector4ub * BlendWeight;
+
+				// Push new blend weight
+				VectorPushBackEmpty(Resource->BlendWeights);
+
+				// Get blend weight reference
+				BlendWeight = (struct Vector4ub *)VectorBack(Resource->BlendWeights);
+
+				// Copy resource impl blend weight
+				BlendWeight->x = ResourceImpl->Vertex.BlendWeights[BlendWeightIndex + 0];
+				BlendWeight->y = ResourceImpl->Vertex.BlendWeights[BlendWeightIndex + 1];
+				BlendWeight->z = ResourceImpl->Vertex.BlendWeights[BlendWeightIndex + 2];
+				BlendWeight->w = ResourceImpl->Vertex.BlendWeights[BlendWeightIndex + 3];
+			}
+		}
+
+		// Copy colors vertex array
+		if (ResourceImpl->Vertex.Colors)
+		{
+			uinteger i;
+
+			for (i = 0; i < ResourceImpl->Header->VertexSize; ++i)
+			{
+				uinteger ColorIndex = i * 4;
+				struct Vector4ub * Color;
+
+				// Push new color
+				VectorPushBackEmpty(Resource->Colors);
+
+				// Get color reference
+				Color = (struct Vector4ub *)VectorBack(Resource->Colors);
+
+				// Copy resource impl color
+				Color->x = ResourceImpl->Vertex.Colors[ColorIndex + 0];
+				Color->y = ResourceImpl->Vertex.Colors[ColorIndex + 1];
+				Color->z = ResourceImpl->Vertex.Colors[ColorIndex + 2];
+				Color->w = ResourceImpl->Vertex.Colors[ColorIndex + 3];
+			}
+		}
+
+		// Copy material ids
+		if (ResourceImpl->Text)
+		{
+			uinteger i;
+
+			for (i = 0; i < ResourceImpl->Header->MeshSize; ++i)
+			{
+				uint8 * MaterialImplName = &ResourceImpl->Text[ResourceImpl->Meshes[i].Material];
+				uint8 ** Texture;
+
+				// Push new material id
+				VectorPushBackEmpty(Resource->Textures);
+
+				// Get material id reference
+				Texture = (uint8 **)VectorBack(Resource->Textures);
+
+				// Allocate the string
+				*Texture = (uint8 *)MemoryAllocate((strlen(MaterialImplName) + 1) * sizeof(uint8));
+
+				// Copy name
+				strcpy(*Texture, MaterialImplName);
+			}
+		}
+
+		// Calculate base frame matrix
+		if (ResourceImpl->Joints)
+		{
+			uinteger i;
+
+			for (i = 0; i < ResourceImpl->Header->JointSize; ++i)
+			{
+				struct Quaternion Rotation;
+				struct Vector3f Translate, Scale;
+				struct Matrix34f * BaseFrame;
+				struct Matrix34f * InverseBaseFrame;
+
+				// Push new base frame
+				VectorPushBackEmpty(Resource->BaseFrame);
+
+				// Get base frame matrix reference
+				BaseFrame = (struct Matrix34f *)VectorBack(Resource->BaseFrame);
+
+				// Push new inverted base frame
+				VectorPushBackEmpty(Resource->InverseBaseFrame);
+
+				// Get inverted base frame matrix reference
+				InverseBaseFrame = (struct Matrix34f *)VectorBack(Resource->InverseBaseFrame);
+
+				// Get joint rotation
+				QuaternionSet(&Rotation,
+					ResourceImpl->Joints[i].Rotate[0],
+					ResourceImpl->Joints[i].Rotate[1],
+					ResourceImpl->Joints[i].Rotate[2],
+					ResourceImpl->Joints[i].Rotate[3]);
+
+				// Normalize rotation
+				QuaternionNormalize(&Rotation);
+
+				// Get joint translation
+				Vector3fSet(&Translate,
+					ResourceImpl->Joints[i].Translate[0],
+					ResourceImpl->Joints[i].Translate[1],
+					ResourceImpl->Joints[i].Translate[2]);
+
+				// Get joint scaling
+				Vector3fSet(&Scale,
+					ResourceImpl->Joints[i].Scale[0],
+					ResourceImpl->Joints[i].Scale[1],
+					ResourceImpl->Joints[i].Scale[2]);
+
+				// Set base frame
+				Matrix34fFromQuaternionRotation(BaseFrame, &Rotation, &Translate, &Scale);
+
+				// Calculate inverse base frame
+				Matrix34fInvert(InverseBaseFrame, BaseFrame);
+
+				if (ResourceImpl->Joints[i].Parent >= 0)
+				{
+					struct Matrix34f * ParentBaseFrame = (struct Matrix34f *)VectorAt(Resource->BaseFrame, ResourceImpl->Joints[i].Parent);
+					struct Matrix34f * ParentInverseBaseFrame = (struct Matrix34f *)VectorAt(Resource->InverseBaseFrame, ResourceImpl->Joints[i].Parent);
+					struct Matrix34f Matrix;
+
+					// Multiply base frame by parent
+					Matrix34fMultiply(&Matrix, ParentBaseFrame, BaseFrame);
+
+					// Overwrite base frame
+					Matrix34fCopy(BaseFrame, &Matrix);
+
+					// Multiply inverted base frame by parent
+					Matrix34fMultiply(&Matrix, InverseBaseFrame, ParentInverseBaseFrame);
+
+					// Overwrite inverse base frame
+					Matrix34fCopy(InverseBaseFrame, &Matrix);
+				}
+
+			}
+		}
+	}
+}
+
+////////////////////////////////////////////////////////////
+///	Create a generic model resource
+////////////////////////////////////////////////////////////
+struct ModelResourceType * ModelLoadCreateResource(struct ModelResourceImplType * ModelResourceImpl)
+{
+	if (ModelResourceImpl)
+	{
+		struct ModelResourceType * Resource = (struct ModelResourceType *)MemoryAllocate(sizeof(struct ModelResourceType));
+
+		if (Resource)
+		{
+			// Create vectors
+			Resource->Meshes = VectorNew(sizeof(struct ModelMeshType));
+			Resource->Triangles = VectorNew(sizeof(struct Vector3ui));
+			Resource->Positions = VectorNew(sizeof(struct Vector3f));
+			Resource->Normals = VectorNew(sizeof(struct Vector3f));
+			Resource->Tangents = VectorNew(sizeof(struct Vector4f));
+			Resource->TextureCoords = VectorNew(sizeof(struct Vector2f));
+			Resource->BlendIndexes = VectorNew(sizeof(struct Vector4ub));
+			Resource->BlendWeights = VectorNew(sizeof(struct Vector4ub));
+			Resource->Colors = VectorNew(sizeof(struct Vector4ub));
+			Resource->Textures = VectorNew(sizeof(uint8 *));
+			Resource->BaseFrame = VectorNew(sizeof(struct Matrix34f));
+			Resource->InverseBaseFrame = VectorNew(sizeof(struct Matrix34f));
+
+			// ...
+
+			// Copy resource impl data to resource handle
+			ModelLoadCopyResource(Resource, ModelResourceImpl);
+
+			return Resource;
+		}
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
+///	Destroy a generic model resource
+////////////////////////////////////////////////////////////
+void ModelLoadDestroyResource(struct ModelResourceType * Resource)
+{
+	if (Resource)
+	{
+		uinteger i;
+
+		for (i = 0; i < VectorSize(Resource->Textures); ++i)
+		{
+			uint8 * Texture = VectorAtT(Resource->Textures, i, uint8 *);
+
+			MemoryDeallocate(Texture);
+		}
+
+		VectorDestroy(Resource->Meshes);
+		VectorDestroy(Resource->Triangles);
+		VectorDestroy(Resource->Positions);
+		VectorDestroy(Resource->Normals);
+		VectorDestroy(Resource->Tangents);
+		VectorDestroy(Resource->TextureCoords);
+		VectorDestroy(Resource->BlendIndexes);
+		VectorDestroy(Resource->BlendWeights);
+		VectorDestroy(Resource->Textures);
+		VectorDestroy(Resource->BaseFrame);
+		VectorDestroy(Resource->InverseBaseFrame);
+
+		// ...
 	}
 }
 
 ////////////////////////////////////////////////////////////
 ///	Execute all callbacks of the register manager
 ////////////////////////////////////////////////////////////
-void ModelLoadRegisterExecute(struct ModelResourceImplType * ModelResource)
+void ModelLoadRegisterExecute(char * Name, struct ModelResourceImplType * ModelResource, EntityIdType EntityId)
 {
 	if (ModelResource)
 	{
 		uinteger i;
 
 		// Iterate through each callback
-		for (i = 0; i < VectorSize(ModelLoadRegister()->CallbackList); ++i)
+		for (i = 0; i < VectorSize(ModelLoadRegister()->Callbacks); ++i)
 		{
 			struct ModelLoadCallbackType OnLoadCallback;
 
 			// Retreive the function callback
-			OnLoadCallback.Func = VectorAtT(ModelLoadRegister()->CallbackList, i, ModelLoadCallbackFunc);
+			OnLoadCallback.Func = VectorAtT(ModelLoadRegister()->Callbacks, i, ModelLoadCallbackFunc);
+
+			// Set entity id
+			OnLoadCallback.EntityId = EntityId;
 
 			// Set resource
-			// ..
+			OnLoadCallback.Resource = ModelLoadCreateResource(ModelResource);
 
-
-			// Execute the callback
-			if (OnLoadCallback.Func(&OnLoadCallback) == false)
+			// On successful resource creation
+			if (OnLoadCallback.Resource)
 			{
-				// Error
+				// Set resource name
+				OnLoadCallback.Resource->Name = Name;
+
+				// Set animated flag
+				OnLoadCallback.Resource->Animated = (bool)(ModelResource->Header->AnimSize > 0);
+
+				// Execute the callback
+				if (OnLoadCallback.Func(&OnLoadCallback) == false)
+				{
+					// Error
+					// ...
+				}
 			}
+
+			// Clear resource
+			ModelLoadDestroyResource(OnLoadCallback.Resource);
 		}
 	}
 }
@@ -151,9 +557,9 @@ void ModelLoadRegisterExecute(struct ModelResourceImplType * ModelResource)
 ////////////////////////////////////////////////////////////
 /// Load model from file
 ////////////////////////////////////////////////////////////
-bool ModelLoadFromFile(char * FileName)
+bool ModelLoadFromFile(char * FileName, EntityIdType EntityId)
 {
-	if (FileName)
+	if (FileName && EntityId != ENTITY_INDEX_INVALID)
 	{
 		FILE * File;
 
@@ -189,7 +595,7 @@ bool ModelLoadFromFile(char * FileName)
 				}
 
 				// Execute callbacks
-				ModelLoadRegisterExecute(&ModelResource);
+				ModelLoadRegisterExecute(FileName, &ModelResource, EntityId);
 
 				// Clear model resource
 				ModelResourceDestroy(&ModelResource);

@@ -49,7 +49,7 @@
 ////////////////////////////////////////////////////////////
 struct ModelComponentRenderData
 {
-	struct MeshType Mesh;
+	struct MeshType * Mesh;
 };
 
 struct ModelComponentRenderType

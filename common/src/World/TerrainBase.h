@@ -63,6 +63,9 @@ struct TerrainComponentBaseType
 	
 	//< Return number of quadtree nodes for the terrain
 	uinteger (*NodesSize)(struct EntityType * Entity);
+
+	//< Get the height at desired position
+	float (*GetHeightAt)(struct EntityType * Entity, float X, float Y);
 };
 
 ////////////////////////////////////////////////////////////

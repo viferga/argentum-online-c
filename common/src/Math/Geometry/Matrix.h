@@ -95,12 +95,24 @@ struct Matrix4f
 
 void Matrix3fIdentity(struct Matrix3f * Matrix);
 
+void Matrix3fFromQuaternion(struct Matrix3f * Matrix, struct Quaternion * Quat);
+
+void Matrix3fFromQuaternionScale(struct Matrix3f * Matrix, struct Quaternion * Quat, struct Vector3f * Scale);
+
 float Matrix3fDeterminant(struct Matrix3f * Matrix);
 
 void Matrix3fRotationVector(struct Matrix3f * Matrix, struct Vector3f * Vector, float Radians);
 
 
+void Matrix34fCopy(struct Matrix34f * Dest, struct Matrix34f * Source);
+
+void Matrix34fFromQuaternionRotation(struct Matrix34f * Matrix, struct Quaternion * Rotation, struct Vector3f * Translation, struct Vector3f * Scale);
+
 void Matrix34fFromMatrixRotation(struct Matrix34f * Matrix, struct Matrix3f * Rotation, struct Vector3f * Translation);
+
+void Matrix34fMultiply(struct Matrix34f * Matrix, struct Matrix34f * A, struct Matrix34f * B);
+
+void Matrix34fInvert(struct Matrix34f * Result, struct Matrix34f * Matrix);
 
 
 void Matrix4fIdentity(struct Matrix4f * Matrix);

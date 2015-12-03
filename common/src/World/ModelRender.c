@@ -61,9 +61,30 @@ void ModelRender(struct EntityType * Entity);
 ////////////////////////////////////////////////////////////
 bool ModelRenderOnLoadCallback(ModelLoadCallbackType Callback)
 {
-
 	// Initialize render component from model resource
-	// ....
+	if (Callback->Resource)
+	{
+		// Get entity
+		struct EntityType * Entity = EntityGet(ENTITY_TYPE_MODEL, Callback->EntityId);
+
+		// Get base component and obtain data reference
+		struct ComponentType * Render = EntityComponentRender(Entity);
+		struct ModelComponentRenderData * RenderData = ComponentDataDerived(Render, struct ModelComponentRenderData);
+
+		// Create mesh from resource
+		if (Callback->Resource->Animated)
+		{
+			// TODO: Create animated mesh
+			RenderData->Mesh = MeshCreate(Callback->Resource);
+		}
+		else
+		{
+			// Create static mesh
+			RenderData->Mesh = MeshCreate(Callback->Resource);
+		}
+
+		return (RenderData->Mesh != NULL);
+	}
 	
 	return false;
 }
@@ -186,7 +207,11 @@ void ModelRender(struct EntityType * Entity)
 		struct ComponentType * Collision = EntityComponentCollisionSphere(Entity);
 		struct ComponentCollisionSphereData * CollisionData = ComponentDataCollisionSphere(Collision);
 
+		
+		// TODO
 		// ...
 
+		// Render mesh
+		MeshRender(RenderData->Mesh);
 	}
 }

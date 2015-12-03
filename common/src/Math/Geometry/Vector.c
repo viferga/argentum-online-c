@@ -101,6 +101,16 @@ void Vector3fSetNull(struct Vector3f * Vector)
 	}
 }
 
+bool Vector3fIsNull(struct Vector3f * Vector)
+{
+	if (Vector)
+	{
+		return (bool)(Vector->x == Vector3fNull.x &&
+			Vector->y == Vector3fNull.y &&
+			Vector->z == Vector3fNull.z);
+	}
+}
+
 void Vector3fSet(struct Vector3f * Vector, float x, float y, float z)
 {
 	if (Vector)

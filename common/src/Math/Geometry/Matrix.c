@@ -38,6 +38,49 @@ void Matrix3fIdentity(struct Matrix3f * Matrix)
     }
 }
 
+void Matrix3fFromQuaternion(struct Matrix3f * Matrix, struct Quaternion * Quat)
+{
+	if (Matrix && Quat)
+	{
+		float tx = 2 * Quat->x, ty = 2 * Quat->y, tz = 2 * Quat->z;
+		float txx = tx * Quat->x, tyy = ty * Quat->y, tzz = tz * Quat->z;
+		float txy = tx * Quat->y, txz = tx * Quat->z, tyz = ty * Quat->z;
+		float twx = Quat->w * tx, twy = Quat->w * ty, twz = Quat->w * tz;
+
+		Matrix->m[0][0] = 1.0f - (tyy + tzz);
+		Matrix->m[0][1] = txy - twz;
+		Matrix->m[0][2] = txz + twy;
+
+		Matrix->m[1][0] = txy + twz;
+		Matrix->m[1][1] = 1.0f - (txx + tzz);
+		Matrix->m[1][2] = tyz - twx;
+
+		Matrix->m[2][0] = txz - twy;
+		Matrix->m[2][1] = tyz + twx;
+		Matrix->m[2][2] = 1.0f - (txx + tyy);
+	}
+}
+
+void Matrix3fFromQuaternionScale(struct Matrix3f * Matrix, struct Quaternion * Quat, struct Vector3f * Scale)
+{
+	if (Matrix && Quat && Scale)
+	{
+		Matrix3fFromQuaternion(Matrix, Quat);
+
+		Matrix->m[0][0] *= Scale->x;
+		Matrix->m[0][1] *= Scale->y;
+		Matrix->m[0][2] *= Scale->z;
+
+		Matrix->m[1][0] *= Scale->x;
+		Matrix->m[1][1] *= Scale->y;
+		Matrix->m[1][2] *= Scale->z;
+
+		Matrix->m[2][0] *= Scale->x;
+		Matrix->m[2][1] *= Scale->y;
+		Matrix->m[2][2] *= Scale->z;
+	}
+}
+
 float Matrix3fDeterminant(struct Matrix3f * Matrix)
 {
     if (Matrix)
@@ -90,6 +133,34 @@ void Matrix3fRotationVector(struct Matrix3f * Matrix, struct Vector3f * Vector, 
 	Matrix->m[2][2] = (InvCos * zz) + Cos;
 }
 
+void Matrix34fCopy(struct Matrix34f * Dest, struct Matrix34f * Source)
+{
+	if (Dest && Source)
+	{
+		uinteger i, j;
+
+		for (i = 0; i < 3; ++i)
+		{
+			for (j = 0; j < 4; ++j)
+			{
+				Dest->m[i][j] = Source->m[i][j];
+			}
+		}
+	}
+}
+
+void Matrix34fFromQuaternionRotation(struct Matrix34f * Matrix, struct Quaternion * Rotation, struct Vector3f * Translation, struct Vector3f * Scale)
+{
+	if (Matrix && Rotation && Translation && Scale)
+	{
+		struct Matrix3f RotationScaleMatrix;
+
+		Matrix3fFromQuaternionScale(&RotationScaleMatrix, Rotation, Scale);
+
+		Matrix34fFromMatrixRotation(Matrix, &RotationScaleMatrix, Translation);
+	}
+}
+
 void Matrix34fFromMatrixRotation(struct Matrix34f * Matrix, struct Matrix3f * Rotation, struct Vector3f * Translation)
 {
     if (Matrix && Rotation && Translation)
@@ -109,6 +180,68 @@ void Matrix34fFromMatrixRotation(struct Matrix34f * Matrix, struct Matrix3f * Ro
         Matrix->m[2][2] = Rotation->m[2][2];
         Matrix->m[2][3] = Translation->z;
     }
+}
+
+void Matrix34fMultiply(struct Matrix34f * Matrix, struct Matrix34f * A, struct Matrix34f * B)
+{
+	if (Matrix && A && B)
+	{
+		uinteger i, j, k;
+
+		for (i = 0; i < 3; ++i)
+		{
+			for (j = 0; j < 4; ++j)
+			{
+				for (k = 0, Matrix->m[i][j] = 0.0f; k < 3; ++k)
+				{
+					Matrix->m[i][j] += A->m[i][k] * B->m[k][j];
+				}
+			}
+
+			Matrix->m[i][3] += A->m[i][3];
+		}
+	}
+}
+
+void Matrix34fInvert(struct Matrix34f * Result, struct Matrix34f * Matrix)
+{
+	if (Result && Matrix)
+	{
+		uinteger i;
+		struct Matrix3f InverseRotation;
+		struct Vector3f Translation;
+
+		// Calculate inverse rotation matrix
+		for (i = 0; i < 3; ++i)
+		{
+			struct Vector3f InverseRotationVector;
+
+			Vector3fSet(&InverseRotationVector, Matrix->m[0][i], Matrix->m[1][i], Matrix->m[2][i]);
+
+			Vector3fDivide(&InverseRotationVector, Vector3fLengthSquared(&InverseRotationVector));
+
+			InverseRotation.m[i][0] = InverseRotationVector.x;
+			InverseRotation.m[i][1] = InverseRotationVector.y;
+			InverseRotation.m[i][2] = InverseRotationVector.z;
+
+		}
+
+		// Apply translation
+		Vector3fSet(&Translation, Matrix->m[0][3], Matrix->m[1][3], Matrix->m[2][3]);
+
+		// Calculate final matrix
+		for (i = 0; i < 3; ++i)
+		{
+			struct Vector3f InverseRotationVector;
+
+			Vector3fSet(&InverseRotationVector, InverseRotation.m[i][0], InverseRotation.m[i][1], InverseRotation.m[i][2]);
+
+			Result->m[i][0] = InverseRotationVector.x;
+			Result->m[i][1] = InverseRotationVector.y;
+			Result->m[i][2] = InverseRotationVector.z;
+			Result->m[i][3] = -Vector3fDot(&InverseRotationVector, &Translation);
+		}
+	}
 }
 
 void Matrix4fIdentity(struct Matrix4f * Matrix)
@@ -158,7 +291,7 @@ void Matrix4fMultiply(struct Matrix4f * Matrix, struct Matrix4f * A, struct Matr
         {
             for (j = 0; j < 4; ++j)
             {
-                for (k = 0, Matrix->m[i][j] = 0; k < 4; ++k)
+                for (k = 0, Matrix->m[i][j] = 0.0f; k < 4; ++k)
                 {
                     Matrix->m[i][j] += A->m[i][k] * B->m[k][j];
                 }
@@ -171,10 +304,15 @@ void Matrix4fVertorMultiply(struct Vector4f * Result, struct Matrix4f * Matrix, 
 {
     if (Result && Matrix && Vector)
     {
-		Result->x = Vector->x * Matrix->m[0][0] + Vector->y * Matrix->m[1][0] + Vector->z * Matrix->m[2][0] + Vector->w * Matrix->m[3][0];
-		Result->y = Vector->x * Matrix->m[0][1] + Vector->y * Matrix->m[1][1] + Vector->z * Matrix->m[2][1] + Vector->w * Matrix->m[3][1];
-		Result->z = Vector->x * Matrix->m[0][2] + Vector->y * Matrix->m[1][2] + Vector->z * Matrix->m[2][2] + Vector->w * Matrix->m[3][2];
-		Result->w = Vector->x * Matrix->m[0][3] + Vector->y * Matrix->m[1][3] + Vector->z * Matrix->m[2][3] + Vector->w * Matrix->m[3][3];
+		uinteger i, j;
+
+		for (i = 0; i < 4; ++i)
+		{
+			for (j = 0, Result->v[i] = 0.0f; j < 4; ++j)
+			{
+				Result->v[i] += Vector->v[j] * Matrix->m[j][i];
+			}
+		}
     }
 }
 

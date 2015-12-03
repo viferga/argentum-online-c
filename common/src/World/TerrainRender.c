@@ -976,6 +976,10 @@ void TerrainRenderDraw(struct EntityType * Entity)
             glEnable(GL_FOG);
 		#endif
 
+		// Enable vertex attribs
+		glEnableClientState(GL_VERTEX_ARRAY);
+		glEnableClientState(GL_NORMAL_ARRAY);
+
 		if (RenderData->DrawMode == TERRAIN_RENDER_DRAW_WIREFRAME)
 		{
 			// Line mode
@@ -1051,6 +1055,11 @@ void TerrainRenderDraw(struct EntityType * Entity)
 		glEnable(GL_TEXTURE_2D);
 		glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
 		glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+
+		// Disable vertex attribs
+		glDisableClientState(GL_VERTEX_ARRAY);
+		glDisableClientState(GL_NORMAL_ARRAY);
+
 
 		// Disable fog
 		#if (TERRAIN_RENDER_FOG == 1)
