@@ -639,7 +639,11 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/World/EntityCollision.h" />
-		<Unit filename="../../common/src/World/EntityDef.h" />
+		<Unit filename="../../common/src/World/EntityFactory.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/EntityFactory.h" />
+		<Unit filename="../../common/src/World/EntityIndex.h" />
 		<Unit filename="../../common/src/World/EntityManager.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -660,6 +664,10 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/World/EntitySound.h" />
+		<Unit filename="../../common/src/World/EntitySystem.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/EntitySystem.h" />
 		<Unit filename="../../common/src/World/EntityTransform.c">
 			<Option compilerVar="CC" />
 		</Unit>

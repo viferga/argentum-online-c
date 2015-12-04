@@ -37,5 +37,14 @@
 ////////////////////////////////////////////////////////////
 struct EntityFactoryType * TriggerFactoryGet()
 {
-    return NULL;
+	static struct EntityFactoryType EntityTriggerFactory = {
+		ENTITY_TYPE_TRIGGER,
+		TypeInit(Create, /*&EntityTriggerCreate*/ NULL),
+		TypeInit(Create, /*&EntityTriggerDestroy*/ NULL),
+		NULL,
+		NULL,
+		0
+	};
+
+    return &EntityTriggerFactory;
 }

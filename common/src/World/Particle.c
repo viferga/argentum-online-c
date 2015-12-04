@@ -33,5 +33,14 @@
 ////////////////////////////////////////////////////////////
 struct EntityFactoryType * ParticleFactoryGet()
 {
-    return NULL;
+	static struct EntityFactoryType EntityParticleFactory = {
+		ENTITY_TYPE_PARTICLE,
+		TypeInit(Create, /*&EntityParticleCreate*/ NULL),
+		TypeInit(Destroy, /*&EntityParticleDestroy*/ NULL),
+		NULL,
+		NULL,
+		0
+	};
+
+    return &EntityParticleFactory;
 }

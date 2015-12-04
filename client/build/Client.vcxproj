@@ -248,8 +248,10 @@
     <ClCompile Include="..\..\common\src\World\CameraRender.c" />
     <ClCompile Include="..\..\common\src\World\CameraTransform.c" />
     <ClCompile Include="..\..\common\src\World\EntityAnimation.c" />
+    <ClCompile Include="..\..\common\src\World\EntityFactory.c" />
     <ClCompile Include="..\..\common\src\World\EntityOcclusion.c" />
     <ClCompile Include="..\..\common\src\World\EntitySound.c" />
+    <ClCompile Include="..\..\common\src\World\EntitySystem.c" />
     <ClCompile Include="..\..\common\src\World\ModelAnimation.c" />
     <ClCompile Include="..\..\common\src\World\ModelBase.c" />
     <ClCompile Include="..\..\common\src\World\ModelLoader.c" />
@@ -492,9 +494,11 @@
     <ClInclude Include="..\..\common\src\World\CameraTransform.h" />
     <ClInclude Include="..\..\common\src\World\ComponentDef.h" />
     <ClInclude Include="..\..\common\src\World\EntityAnimation.h" />
-    <ClInclude Include="..\..\common\src\World\EntityDef.h" />
+    <ClInclude Include="..\..\common\src\World\EntityFactory.h" />
+    <ClInclude Include="..\..\common\src\World\EntityIndex.h" />
     <ClInclude Include="..\..\common\src\World\EntityOcclusion.h" />
     <ClInclude Include="..\..\common\src\World\EntitySound.h" />
+    <ClInclude Include="..\..\common\src\World\EntitySystem.h" />
     <ClInclude Include="..\..\common\src\World\ModelAnimation.h" />
     <ClInclude Include="..\..\common\src\World\ModelBase.h" />
     <ClInclude Include="..\..\common\src\World\ModelLoader.h" />

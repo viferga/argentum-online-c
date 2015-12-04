@@ -29,8 +29,44 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <World/EntityDef.h>
+#include <DataType/Vector.h>
+#include <DataType/List.h>
+
 #include <World/ComponentDef.h>
+#include <World/EntityIndex.h>
+
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define COMPONENT_ID_INVALID	UINT32_MAX_RANGE	//< Component invalid id for holding free ids in the table
+
+////////////////////////////////////////////////////////////
+// Type definitions
+////////////////////////////////////////////////////////////
+typedef uint32					ComponentIdType;	//< Component id type for indexing
+
+typedef struct ComponentTypesImplElement
+{
+	const struct ComponentImplType * (*Impl)();		//< Component type implementation
+} ComponentTypesImpl[COMPONENT_DATA_SIZE];
+
+////////////////////////////////////////////////////////////
+// Constants
+////////////////////////////////////////////////////////////
+static const struct ComponentDataTypeInfo			//< Map between component data type id and its type id
+{
+	uint32								Type;		//< Type associated to data component
+} ComponentDataInfoType[COMPONENT_DATA_SIZE];
+
+
+static struct ComponentTagType				//< Map between component type and its tag
+{
+	const char							Name[0x60];	//< Tag descriptor
+} ComponentTags[COMPONENT_TYPE_SIZE];
+
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
 /// Component implementation structure
@@ -44,6 +80,16 @@ struct ComponentType
 	const struct ComponentImplType *	TypeImpl;	    //< Component type implementation
 	char *								Tag;		    //< Component type tag
 	bool								Managed;	    //< Check if data is managed externally or not
+};
+
+////////////////////////////////////////////////////////////
+/// Component pool structure
+////////////////////////////////////////////////////////////
+struct ComponentPoolType
+{
+	Vector				Components;								//< Vector holding contigously all components
+	Vector				Table;									//< Table mapping static ids to dynamic ids (elements of component vector)
+	List				FreeIds;								//< List holding free static ids of the index table
 };
 
 ////////////////////////////////////////////////////////////

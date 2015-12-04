@@ -29,10 +29,17 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <World/EntityDef.h>
+#include <Preprocessor/If.h>
+#include <Preprocessor/For.h>
+
+#include <DataType/HashMap.h>
+
+#include <World/Build.h>
+#include <World/ComponentDef.h>
+#include <World/EntityFactory.h>
 
 #if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_BASE)
-
+//#	include <World/EntityBase.h>
 #endif
 
 #if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_TRANSFORM)
@@ -64,7 +71,26 @@
 #endif
 
 ////////////////////////////////////////////////////////////
-// Data structure
+// Definitions
+////////////////////////////////////////////////////////////
+#define ENTITY_TYPE_TERRAIN			0x00
+#define ENTITY_TYPE_TRIGGER			0x01
+#define ENTITY_TYPE_MODEL			0x02
+#define ENTITY_TYPE_LIGHT			0x03
+#define ENTITY_TYPE_PARTICLE		0x04
+#define ENTITY_TYPE_POINT			0x05
+#define ENTITY_TYPE_CAMERA			0x06
+
+#define ENTITY_TYPE_COUNT			0x07
+#define ENTITY_TYPE_INVALID         UINTEGER_MAX_RANGE
+
+////////////////////////////////////////////////////////////
+// Forward declarations
+////////////////////////////////////////////////////////////
+struct EntityFactoryType;
+
+////////////////////////////////////////////////////////////
+// Member data
 ////////////////////////////////////////////////////////////
 struct EntityIdPairType
 {
@@ -102,6 +128,19 @@ struct EntityType
 
 #define EntityComponentDataType(Entity, Type)		EntityFactoryComponentDataGet(Entity->Factory->ComponentDataMask, Type)
 
+// todo: - WORLD_BUILD_TYPE_IS is not working properly, solve it (implement comparison [equality] preprocessor module)
+#define EntityComponentMask(BuildType, DataType) \
+	PREPROCESSOR_IF(/*WORLD_BUILD_TYPE_IS(BuildType)*/ 1, | EntityFactoryComponentDataSet(DataType), PREPROCESSOR_EMPTY_SYMBOL)
+
+#define EntityComponentMaskDefine(...) \
+	COMPONENT_DATA_MASK_EMPTY PREPROCESSOR_FOR_EACH_TUPLE(EntityComponentMask, __VA_ARGS__)
+
+#define EntityComponentTypes(BuildType, DataType, Pointer) \
+	PREPROCESSOR_IF(/*WORLD_BUILD_TYPE_IS(BuildType)*/ 1, ArrayInit(DataType, Pointer), ArrayInit(DataType, NULL)),
+
+#define EntityComponentTypesDefine(...) \
+	PREPROCESSOR_ARGS_LAST_REMOVE(PREPROCESSOR_FOR_EACH_TUPLE(EntityComponentTypes, __VA_ARGS__))
+
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
@@ -115,41 +154,6 @@ void EntitySystemInitialize();
 /// Destroy all entity factories
 ////////////////////////////////////////////////////////////
 void EntitySystemDestroy();
-
-////////////////////////////////////////////////////////////
-/// Initialize a factory
-////////////////////////////////////////////////////////////
-void EntityFactoryInitialize(struct EntityFactoryType * EntityFactory);
-
-////////////////////////////////////////////////////////////
-/// Destroy a factory from memory
-////////////////////////////////////////////////////////////
-void EntityFactoryDestroy(struct EntityFactoryType * EntityFactory);
-
-////////////////////////////////////////////////////////////
-/// Create a component vector into a factory
-////////////////////////////////////////////////////////////
-bool EntityFactoryCreateComponents(struct EntityFactoryType * EntityFactory, uint32 DataType, uint32 DerivedSize);
-
-////////////////////////////////////////////////////////////
-/// Get component from entity factory
-////////////////////////////////////////////////////////////
-struct ComponentType * EntityFactoryGetComponent(struct EntityFactoryType * EntityFactory, uint32 DataType, ComponentIdType ComponentId);
-
-////////////////////////////////////////////////////////////
-/// Destroy component vector from a factory
-////////////////////////////////////////////////////////////
-void EntityFactoryDestroyComponents(struct EntityFactoryType * EntityFactory, uint32 DataType);
-
-////////////////////////////////////////////////////////////
-/// Create an entity in a factory
-////////////////////////////////////////////////////////////
-struct EntityType * EntityFactoryCreateEntity(struct EntityFactoryType * EntityFactory);
-
-////////////////////////////////////////////////////////////
-/// Destroy an entity from a factory
-////////////////////////////////////////////////////////////
-bool EntityFactoryDestroyEntity(struct EntityType * Entity);
 
 ////////////////////////////////////////////////////////////
 /// Create an entity

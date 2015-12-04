@@ -30,6 +30,14 @@
 #include <Game/Character.h>
 
 ////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define MOVEMENT_FORWARD_SPEED	120.0f
+#define MOVEMENT_HEADING_SPEED	120.0f
+#define MOVEMENT_HEIGHT_SPEED	12.0f
+#define MOVEMENT_ROLLING_SPEED	280.0f
+
+////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
@@ -328,19 +336,19 @@ void CharacterMoveApply(uint32 Status, struct Vector3f * Velocity,
 			HeightSpeed = -MOVEMENT_HEIGHT_SPEED;
 		}
 
-		// Apply rotation
-
+		// Apply orientation
 
 		// ..
 		// if / else if / else if (height directions begining by diagonals)
-		//Pitch = -MOVEMENT_ROLLING_SPEED;
-		//Pitch = MOVEMENT_ROLLING_SPEED;
 
-		// todo: review orientation (heading)
+
+
+		// Pitch = -MOVEMENT_ROLLING_SPEED;
+		// Pitch = MOVEMENT_ROLLING_SPEED;
 	}
 
 	Vector3fSet(Velocity, HeadingSpeed, ForwardSpeed, HeightSpeed);
-	Vector3fSet(Orientation, Heading, 0.0f, 0.0f);
+	Vector3fSet(Orientation, 0.0f, 0.0f, 0.0f);
 	Vector3fSet(Rotation, 0.0f, Pitch, 0.0f);
 }
 

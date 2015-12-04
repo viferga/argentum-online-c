@@ -381,7 +381,7 @@ void SceneModelCreate(struct SceneType * Scene)
 				struct Vector3f Position = { 0.0f, 0.0f, 0.0f };
 				struct Vector3f Scale = { 50.0f, 50.0f, 50.0f };
 				struct Vector3f Rotation = { 0.0f, 0.0f, 0.0f };
-				struct Vector3f Orient = { 150.0f, 280.0f, 90.0f };
+				struct Vector3f Orient = { 0.0f, 0.0f, 0.0f };
 
 				// Set initial position
 				TransformType->Move(Entity, &Position);

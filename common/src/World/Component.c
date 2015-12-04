@@ -36,7 +36,7 @@
 ////////////////////////////////////////////////////////////
 /// Map between component data type id and its type id
 ////////////////////////////////////////////////////////////
-static struct ComponentDataTypeInfo
+static const struct ComponentDataTypeInfo
 	ComponentDataInfoType[COMPONENT_DATA_SIZE] = {
 
 		{ COMPONENT_TYPE_BASE },					//< COMPONENT_DATA_BASE
@@ -55,7 +55,7 @@ static struct ComponentDataTypeInfo
 ////////////////////////////////////////////////////////////
 /// Array holding size of each component data
 ////////////////////////////////////////////////////////////
-static uinteger ComponentDataSize[COMPONENT_DATA_SIZE] = {
+static const uinteger ComponentDataSize[COMPONENT_DATA_SIZE] = {
 	sizeof(struct ComponentBaseData) - 1,
 	sizeof(struct ComponentTransformData),
 	sizeof(struct ComponentCollisionData) - 1,
@@ -89,7 +89,6 @@ static struct ComponentTagType
 ////////////////////////////////////////////////////////////
 /// Table of default component types
 ////////////////////////////////////////////////////////////
-
 #define DEFAULT_COMPONENT_TYPES \
 		EntityComponentTypesDefine( \
 			(WORLD_BUILD_TYPE_BASE, COMPONENT_DATA_BASE, &EntityComponentBaseImpl), \
@@ -301,7 +300,7 @@ struct ComponentType * ComponentCreateType(	struct ComponentType * Component,
 		if (Component->TypeImpl && Component->TypeImpl->Type == TypeId)
 		{
 			// Initialize tag data
-			Component->Tag = &ComponentTags[TypeId].Name[0];
+			Component->Tag = ComponentTags[TypeId].Name;
 
 			// Attach component to the entity
 			if (Entity)

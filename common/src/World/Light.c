@@ -38,7 +38,16 @@
 ////////////////////////////////////////////////////////////
 struct EntityFactoryType * LightFactoryGet()
 {
-    return NULL;
+	static struct EntityFactoryType EntityLightFactory = {
+		ENTITY_TYPE_LIGHT,
+		TypeInit(Create, /*&EntityLightCreate*/ NULL),
+		TypeInit(Destroy, /*&EntityLightDestroy*/ NULL),
+		NULL,
+		NULL,
+		0
+	};
+
+	return &EntityLightFactory;
 }
 
 ////////////////////////////////////////////////////////////

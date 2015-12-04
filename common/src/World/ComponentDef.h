@@ -36,11 +36,6 @@
 #include <Math/Geometry/Vector.h>
 #include <Math/Geometry/Quaternion.h>
 
-#include <World/Build.h>
-
-#include <Preprocessor/If.h>
-#include <Preprocessor/For.h>
-
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
@@ -69,11 +64,6 @@
 
 #define ComponentCollisionTypeGetImpl(DataType)		DataType - COMPONENT_DATA_COLLISION - 1
 
-static struct ComponentDataTypeInfo					//< Map between component data type id and its type id
-{
-	uint32								Type;		//< Type associated to data component
-} ComponentDataInfoType[COMPONENT_DATA_SIZE];
-
 #define COMPONENT_TYPE_BASE							0x00
 #define COMPONENT_TYPE_TRANSFORM					0x01
 #define COMPONENT_TYPE_COLLISION					0x02
@@ -84,20 +74,6 @@ static struct ComponentDataTypeInfo					//< Map between component data type id a
 #define COMPONENT_TYPE_SOUND						0x07
 
 #define COMPONENT_TYPE_SIZE							0x08
-
-static struct ComponentTagType						//< Map between component type and its tag
-{
-	char								Name[0x60];	//< Tag descriptor
-} ComponentTags[COMPONENT_TYPE_SIZE];
-
-typedef struct ComponentTypesImplElement
-{
-	const struct ComponentImplType * (*Impl)();		//< Component type implementation
-} ComponentTypesImpl[COMPONENT_DATA_SIZE];
-
-#define COMPONENT_ID_INVALID	0xFFFFFFFF			//< Component invalid id for holding free ids in the table
-
-typedef uint32					ComponentIdType;	//< Component id type for indexing
 
 ////////////////////////////////////////////////////////////
 // Member data
