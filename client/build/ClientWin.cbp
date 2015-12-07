@@ -485,8 +485,10 @@
 		<Unit filename="../../common/src/Preprocessor/General.h" />
 		<Unit filename="../../common/src/Preprocessor/If.h" />
 		<Unit filename="../../common/src/Preprocessor/Recursion.h" />
+		<Unit filename="../../common/src/Preprocessor/Repeat.h" />
 		<Unit filename="../../common/src/Preprocessor/Serial.h" />
 		<Unit filename="../../common/src/Preprocessor/Stringify.h" />
+		<Unit filename="../../common/src/Preprocessor/Tuple.h" />
 		<Unit filename="../../common/src/System/CPUInfo.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -592,7 +594,6 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/World/Component.h" />
-		<Unit filename="../../common/src/World/ComponentDef.h" />
 		<Unit filename="../../common/src/World/Entity.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -601,6 +602,7 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/World/EntityAnimation.h" />
+		<Unit filename="../../common/src/World/EntityBase.h" />
 		<Unit filename="../../common/src/World/EntityCollision.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -667,6 +669,10 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/World/ModelCollision.h" />
+		<Unit filename="../../common/src/World/ModelFactory.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/ModelFactory.h" />
 		<Unit filename="../../common/src/World/ModelLoader.c">
 			<Option compilerVar="CC" />
 		</Unit>

@@ -29,7 +29,67 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <Math/Geometry/Matrix.h>
+#include <Math/Geometry/Vector.h>
+#include <Math/Geometry/Quaternion.h>
+
 #include <World/Component.h>
+
+////////////////////////////////////////////////////////////
+// Forward declarations
+////////////////////////////////////////////////////////////
+struct EntityType;
+
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Transform component base data
+////////////////////////////////////////////////////////////
+struct ComponentTransformData
+{
+	struct Vector3f				Position;
+	struct Quaternion			Rotation;
+	struct Quaternion			Orientation;
+	struct Vector3f				Scale;
+
+	struct Vector3f				Right;
+	struct Vector3f				Up;
+	struct Vector3f				Forward;
+
+	struct Vector3f				EulerOrient;
+	struct Vector3f				EulerRotate;
+
+	bool						ConstrainedToWorldYAxis;
+
+	struct Matrix4f				WorldMatrix;
+};
+
+
+////////////////////////////////////////////////////////////
+/// Transform base component type
+////////////////////////////////////////////////////////////
+struct ComponentTransformType
+{
+	//< Update transform component data of an entity
+	void (*Update)(struct EntityType * Entity, float ElapsedTime);
+
+	//< Change position of a component
+	void (*Move)(struct EntityType * Entity, struct Vector3f * Position);
+
+	//< Change scale of a component
+	void (*Scale)(struct EntityType * Entity, struct Vector3f * Scale);
+
+	//< Change orientation of a component (heading, pitch, roll)
+	void (*Orient)(struct EntityType * Entity, struct Vector3f * Orientation);
+
+	//< Change rotation of a component (heading, pitch, roll)
+	void (*Rotate)(struct EntityType * Entity, struct Vector3f * Rotation);
+
+	//< Modify world matrix of a component
+	void (*Matrix)(struct EntityType * Entity, struct Matrix4f * WorldMatrix);
+};
 
 ////////////////////////////////////////////////////////////
 // Methods

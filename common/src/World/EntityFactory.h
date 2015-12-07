@@ -29,12 +29,70 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <Preprocessor/For.h>
+
+#include <DataType/List.h>
+#include <DataType/HashMap.h>
+
 #include <World/Component.h>
 #include <World/Entity.h>
 #include <World/EntityIndex.h>
 
-#include <DataType/List.h>
-#include <DataType/HashMap.h>
+////////////////////////////////////////////////////////////
+// Macros
+////////////////////////////////////////////////////////////
+#define EntityFactoryComponentCallback(Callback) \
+	Callback();
+
+#define EntityFactoryComponentCreate(Factory, Type, Size, ...) \
+	do \
+	{ \
+		if (EntityFactoryCreateComponents(Factory, Type, Size())) \
+		{ \
+			PREPROCESSOR_IF(PREPROCESSOR_ARGS_NOT_EMPTY(__VA_ARGS__), \
+				PREPROCESSOR_FOR_EACH(EntityFactoryComponentCallback, PREPROCESSOR_TUPLE_EXPAND(__VA_ARGS__)), \
+				PREPROCESSOR_EMPTY_SYMBOL()) \
+		} \
+		else \
+		{ \
+			return false; \
+		} \
+	} while (0)
+
+#define EntityFactoryComponentCreateImpl(Factory, Type, Size, ...) \
+	EntityFactoryComponentCreate(Factory, Type, Size, __VA_ARGS__);
+
+#define EntityFactoryComponentCreateDefineImpl(Factory, BuildType, DataType, Size, ...) \
+	PREPROCESSOR_IF(WORLD_BUILD_TYPE_IS(BuildType), \
+		EntityFactoryComponentCreateImpl(Factory, DataType, Size, PREPROCESSOR_ARGS_FIRST_OR_EMPTY(__VA_ARGS__)),\
+		PREPROCESSOR_EMPTY_SYMBOL() \
+	)
+
+#define EntityFactoryComponentCreateDefine(Factory, ...) \
+	PREPROCESSOR_FOR_EACH_TUPLE_PREPEND(EntityFactoryComponentCreateDefineImpl, Factory, __VA_ARGS__)
+
+#define EntityFactoryComponentDestroy(Factory, DataType, ...) \
+	do \
+	{ \
+		EntityFactoryDestroyComponents(Factory, DataType); \
+		{ \
+			PREPROCESSOR_IF(PREPROCESSOR_ARGS_NOT_EMPTY(__VA_ARGS__), \
+				PREPROCESSOR_FOR_EACH(EntityFactoryComponentCallback, PREPROCESSOR_TUPLE_EXPAND(__VA_ARGS__)), \
+				PREPROCESSOR_EMPTY_SYMBOL()) \
+		} \
+	} while (0)
+
+#define EntityFactoryComponentDestroyImpl(Factory, DataType, ...) \
+	EntityFactoryComponentDestroy(Factory, DataType, __VA_ARGS__);
+
+#define EntityFactoryComponentDestroyDefineImpl(Factory, BuildType, DataType, Size, ...) \
+	PREPROCESSOR_IF(WORLD_BUILD_TYPE_IS(BuildType), \
+		EntityFactoryComponentDestroyImpl(Factory, DataType, PREPROCESSOR_ARGS_SECOND_OR_EMPTY(__VA_ARGS__)), \
+		PREPROCESSOR_EMPTY_SYMBOL() \
+	)
+
+#define EntityFactoryComponentDestroyDefine(Factory, ...) \
+	PREPROCESSOR_FOR_EACH_TUPLE_PREPEND(EntityFactoryComponentDestroyDefineImpl, Factory, __VA_ARGS__)
 
 ////////////////////////////////////////////////////////////
 // Forward declarations

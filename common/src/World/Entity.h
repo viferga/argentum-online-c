@@ -35,12 +35,8 @@
 #include <DataType/HashMap.h>
 
 #include <World/Build.h>
-#include <World/ComponentDef.h>
+#include <World/Component.h>
 #include <World/EntityFactory.h>
-
-#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_BASE)
-//#	include <World/EntityBase.h>
-#endif
 
 #if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_TRANSFORM)
 #   include <World/EntityTransform.h>
@@ -128,15 +124,14 @@ struct EntityType
 
 #define EntityComponentDataType(Entity, Type)		EntityFactoryComponentDataGet(Entity->Factory->ComponentDataMask, Type)
 
-// todo: - WORLD_BUILD_TYPE_IS is not working properly, solve it (implement comparison [equality] preprocessor module)
 #define EntityComponentMask(BuildType, DataType) \
-	PREPROCESSOR_IF(/*WORLD_BUILD_TYPE_IS(BuildType)*/ 1, | EntityFactoryComponentDataSet(DataType), PREPROCESSOR_EMPTY_SYMBOL)
+	PREPROCESSOR_IF(WORLD_BUILD_TYPE_IS(BuildType), | EntityFactoryComponentDataSet(DataType), PREPROCESSOR_EMPTY_SYMBOL())
 
 #define EntityComponentMaskDefine(...) \
 	COMPONENT_DATA_MASK_EMPTY PREPROCESSOR_FOR_EACH_TUPLE(EntityComponentMask, __VA_ARGS__)
 
 #define EntityComponentTypes(BuildType, DataType, Pointer) \
-	PREPROCESSOR_IF(/*WORLD_BUILD_TYPE_IS(BuildType)*/ 1, ArrayInit(DataType, Pointer), ArrayInit(DataType, NULL)),
+	PREPROCESSOR_IF(WORLD_BUILD_TYPE_IS(BuildType), ArrayInit(DataType, Pointer), ArrayInit(DataType, NULL)),
 
 #define EntityComponentTypesDefine(...) \
 	PREPROCESSOR_ARGS_LAST_REMOVE(PREPROCESSOR_FOR_EACH_TUPLE(EntityComponentTypes, __VA_ARGS__))

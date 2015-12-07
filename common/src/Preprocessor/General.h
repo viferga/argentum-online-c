@@ -29,5 +29,6 @@
 #include <Preprocessor/Repeat.h>
 #include <Preprocessor/Serial.h>
 #include <Preprocessor/Stringify.h>
+#include <Preprocessor/Tuple.h>
 
 #endif // PREPROCESSOR_GENERAL_H

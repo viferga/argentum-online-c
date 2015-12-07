@@ -254,6 +254,7 @@
     <ClCompile Include="..\..\common\src\World\EntitySystem.c" />
     <ClCompile Include="..\..\common\src\World\ModelAnimation.c" />
     <ClCompile Include="..\..\common\src\World\ModelBase.c" />
+    <ClCompile Include="..\..\common\src\World\ModelFactory.c" />
     <ClCompile Include="..\..\common\src\World\ModelLoader.c" />
     <ClCompile Include="..\..\common\src\World\ModelPhysics.c" />
     <ClCompile Include="..\..\common\src\World\ModelResource.c" />
@@ -484,6 +485,7 @@
     <ClInclude Include="..\..\common\src\Preprocessor\Repeat.h" />
     <ClInclude Include="..\..\common\src\Preprocessor\Serial.h" />
     <ClInclude Include="..\..\common\src\Preprocessor\Stringify.h" />
+    <ClInclude Include="..\..\common\src\Preprocessor\Tuple.h" />
     <ClInclude Include="..\..\common\src\System\Library.h" />
     <ClInclude Include="..\..\common\src\System\Win32\LibraryImpl.h" />
     <ClInclude Include="..\..\common\src\World\Camera.h" />
@@ -492,8 +494,8 @@
     <ClInclude Include="..\..\common\src\World\CameraPhysics.h" />
     <ClInclude Include="..\..\common\src\World\CameraRender.h" />
     <ClInclude Include="..\..\common\src\World\CameraTransform.h" />
-    <ClInclude Include="..\..\common\src\World\ComponentDef.h" />
     <ClInclude Include="..\..\common\src\World\EntityAnimation.h" />
+    <ClInclude Include="..\..\common\src\World\EntityBase.h" />
     <ClInclude Include="..\..\common\src\World\EntityFactory.h" />
     <ClInclude Include="..\..\common\src\World\EntityIndex.h" />
     <ClInclude Include="..\..\common\src\World\EntityOcclusion.h" />
@@ -501,6 +503,7 @@
     <ClInclude Include="..\..\common\src\World\EntitySystem.h" />
     <ClInclude Include="..\..\common\src\World\ModelAnimation.h" />
     <ClInclude Include="..\..\common\src\World\ModelBase.h" />
+    <ClInclude Include="..\..\common\src\World\ModelFactory.h" />
     <ClInclude Include="..\..\common\src\World\ModelLoader.h" />
     <ClInclude Include="..\..\common\src\World\ModelPhysics.h" />
     <ClInclude Include="..\..\common\src\World\ModelResource.h" />

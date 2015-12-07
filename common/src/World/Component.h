@@ -32,13 +32,50 @@
 #include <DataType/Vector.h>
 #include <DataType/List.h>
 
-#include <World/ComponentDef.h>
+#include <World/Build.h>
 #include <World/EntityIndex.h>
+
+#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_BASE)
+#	include <World/EntityBase.h>
+#endif
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
+#define COMPONENT_DATA_LENGTH_DEFAULT				0x00
+#define COMPONENT_DATA_MASK_EMPTY					UINTEGER_MIN_RANGE
+
+#define COMPONENT_DATA_BASE							0x00
+#define COMPONENT_DATA_TRANSFORM					0x01
+#define COMPONENT_DATA_COLLISION					0x02
+#define COMPONENT_DATA_COLLISION_BOX				0x03
+#define COMPONENT_DATA_COLLISION_SPHERE				0x04
+#define COMPONENT_DATA_COLLISION_FRUSTUM			0x05
+#define COMPONENT_DATA_ANIMATION					0x06
+#define COMPONENT_DATA_PHYSICS						0x07
+#define COMPONENT_DATA_RENDER						0x08
+#define COMPONENT_DATA_OCCLUSION					0x09
+#define COMPONENT_DATA_SOUND						0x0A
+
+#define COMPONENT_DATA_SIZE							0x0B
+
+#define COMPONENT_TYPE_BASE							0x00
+#define COMPONENT_TYPE_TRANSFORM					0x01
+#define COMPONENT_TYPE_COLLISION					0x02
+#define COMPONENT_TYPE_ANIMATION					0x03
+#define COMPONENT_TYPE_PHYSICS						0x04
+#define COMPONENT_TYPE_RENDER						0x05
+#define COMPONENT_TYPE_OCCLUSION					0x06
+#define COMPONENT_TYPE_SOUND						0x07
+
+#define COMPONENT_TYPE_SIZE							0x08
+
 #define COMPONENT_ID_INVALID	UINT32_MAX_RANGE	//< Component invalid id for holding free ids in the table
+
+////////////////////////////////////////////////////////////
+// Forward declarations
+////////////////////////////////////////////////////////////
+struct EntityType;
 
 ////////////////////////////////////////////////////////////
 // Type definitions
@@ -69,6 +106,88 @@ static struct ComponentTagType				//< Map between component type and its tag
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
+/// Component data implementations and interfaces
+///
+///	The [Impl] attribute is used to make the derivation of
+///	components, so by this way a component can be derivded
+///	although it is being treated as if was of the same type
+///	as parent.
+///
+///	[Impl] is the first byte of the derived structure (that
+///	is allocated contigously in memory if there), so by this
+///	way we can define three kinds of components:
+///
+///	1) Basic component, with no derivation (it doesn't have
+///		the attribute [Impl] so it cannot be derived).
+///
+///	2) Pure interface, with no base implementation (it only
+///		has a one attributed that is [Impl], this is just
+///		a wrapper to make explicit that the component is of
+///		that type).
+///
+///	3) Derived component, with base implementation (the base
+///		component and the derived component have different
+///		attributes, so we can access to base attributes o to
+///		derived attributes, just casting the structure or
+///		doing the OffsetOf trick if we want to access from
+///		derived to the base).
+////////////////////////////////////////////////////////////
+union ComponentAttributesData
+{
+	struct ComponentBaseData *			Base;		//< Base component data interface
+	struct ComponentTransformData *		Transform;	//< Transform component data
+	struct ComponentCollisionData *		Collision;	//< Collision component data interface
+	struct ComponentAnimationData *		Animation;	//< Animation component data interface
+	struct ComponentPhysicsData *		Physics;	//< Physics component data
+	struct ComponentRenderData *		Render;		//< Render component data interface
+	struct ComponentOcclusionData *		Occlusion;	//< Occlusion component data interface
+	struct ComponentSoundData *			Sound;		//< Sound component data
+};
+
+////////////////////////////////////////////////////////////
+/// Component type interfaces (callbacks or handlers)
+///
+///	These are the function virtual types. There are some
+///	declared as base, for components that are basic, and
+///	don't have derivation.
+///
+///	In case of derived components, these functions can be
+///	override just passing a new type implementation.
+////////////////////////////////////////////////////////////
+union ComponentAttributesType
+{
+	const void *							(*Derived)();	//< Custom type implementation for extending the component virtual table
+	const struct ComponentBaseType *		(*Base)();		//< Pointer to parent component type (in case of base type only)
+	const struct ComponentTransformType *	(*Transform)();	//< Transform component type
+	const struct ComponentCollisionType *	(*Collision)();	//< Collision component type
+	const struct ComponentAnimationType *	(*Animation)();	//< Animation component type
+	const struct ComponentPhysicsType *		(*Physics)();	//< Physics component type
+	const struct ComponentRenderType *		(*Render)();	//< Render component type
+	const struct ComponentOcclusionType *	(*Occlusion)();	//< Occlusion component type
+	const struct ComponentSoundType *		(*Sound)();		//< Sound component type
+};
+
+////////////////////////////////////////////////////////////
+/// Component data implementation structure
+////////////////////////////////////////////////////////////
+struct ComponentImplData
+{
+	uinteger							Type;		//< Component type id
+	uinteger							Size;		//< Component data size
+	union ComponentAttributesData *		Attributes;	//< Implementation components
+};
+
+////////////////////////////////////////////////////////////
+/// Component type implementation structure
+////////////////////////////////////////////////////////////
+struct ComponentImplType
+{
+	struct ComponentBaseType			Base;		//< Base component type
+	uinteger							Type;		//< Component type id
+	union ComponentAttributesType		Attributes;	//< Implementation components
+};
+
+////////////////////////////////////////////////////////////
 /// Component implementation structure
 ////////////////////////////////////////////////////////////
 struct ComponentType
@@ -78,7 +197,7 @@ struct ComponentType
 	EntityIdType					    EntityId;	    //< Entity which component is attached
 	struct ComponentImplData			DataImpl;	    //< Component data implementation
 	const struct ComponentImplType *	TypeImpl;	    //< Component type implementation
-	char *								Tag;		    //< Component type tag
+	const char *						Tag;		    //< Component type tag
 	bool								Managed;	    //< Check if data is managed externally or not
 };
 

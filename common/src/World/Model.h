@@ -32,55 +32,13 @@
 #include <World/Build.h>
 #include <World/Entity.h>
 
-#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_BASE)
-#	include <World/ModelBase.h>
-#endif
 
-#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_TRANSFORM)
-#	include <World/ModelTransform.h>
-#endif
-
-#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_COLLISION)
-#	include <World/ModelCollision.h>
-#endif
-
-#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_PHYSICS)
-#	include <World/ModelPhysics.h>
-#endif
-
-#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_ANIMATION)
-#   include <World/ModelAnimation.h>
-#endif
-
-#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
-#	include <World/ModelRender.h>
-#endif
-
-#include <World/ModelLoader.h>
-
-////////////////////////////////////////////////////////////
-// Definitions
-////////////////////////////////////////////////////////////
-
+#include <World/ModelFactory.h> // todo: remove (encapsulate it in model system)
+#include <World/ModelLoader.h> // todo: remove (encapsulate it in model system)
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
-
-////////////////////////////////////////////////////////////
-/// Initialize component pool of model factory
-////////////////////////////////////////////////////////////
-bool ModelFactoryInitialize();
-
-////////////////////////////////////////////////////////////
-/// Get model factory instance
-////////////////////////////////////////////////////////////
-struct EntityFactoryType * ModelFactoryGet();
-
-////////////////////////////////////////////////////////////
-/// Destroy component pool of model factory
-////////////////////////////////////////////////////////////
-void ModelFactoryDestroy();
 
 ////////////////////////////////////////////////////////////
 /// Create a model

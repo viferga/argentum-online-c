@@ -34,35 +34,31 @@
 ////////////////////////////////////////////////////////////
 // World Headers
 ////////////////////////////////////////////////////////////
-#if WORLD_BUILD()
+#include <World/Camera.h>
 
-#	include <World/Camera.h>
+#include <World/Point.h>
 
-#	include <World/Point.h>
+#include <World/Light.h>
+#include <World/LightManager.h>
 
-#	include <World/Light.h>
-#	include <World/LightManager.h>
+#include <World/Model.h>
+#include <World/ModelManager.h>
 
-#	include <World/Model.h>
-#	include <World/ModelManager.h>
+#include <World/Particle.h>
+#include <World/ParticleEmitter.h>
 
-#	include <World/Particle.h>
-#	include <World/ParticleEmitter.h>
+#include <World/Patch.h>
+#include <World/Terrain.h>
+#include <World/TerrainLoader.h>
+#include <World/TerrainManager.h>
 
-#	include <World/Patch.h>
-#	include <World/Terrain.h>
-#	include <World/TerrainLoader.h>
-#	include <World/TerrainManager.h>
+#include <World/Entity.h>
+#include <World/EntityManager.h>
 
-#	include <World/Entity.h>
-#	include <World/EntityManager.h>
+#include <World/Octree.h>
 
-#	include <World/Octree.h>
-
-#	include <World/Scene.h>
-#	include <World/SceneLoader.h>
-#	include <World/SceneManager.h>
-
-#endif // WORLD_BUILD
+#include <World/Scene.h>
+#include <World/SceneLoader.h>
+#include <World/SceneManager.h>
 
 #endif // WORLD_GENERAL_H

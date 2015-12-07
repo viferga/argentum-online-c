@@ -26,7 +26,9 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <World/Model.h>
+#include <World/Entity.h>
+#include <World/ModelRender.h>
+
 #include <Graphics/Device.h>
 
 ////////////////////////////////////////////////////////////
@@ -85,38 +87,26 @@ bool ModelRenderOnLoadCallback(ModelLoadCallbackType Callback)
 
 		return (RenderData->Mesh != NULL);
 	}
-	
+
 	return false;
 }
 
 ////////////////////////////////////////////////////////////
 /// Initialize model render components
 ////////////////////////////////////////////////////////////
-bool ModelFactoryInitializeRender()
+void ModelFactoryInitializeRenderCallback()
 {
-	if (!EntityFactoryCreateComponents(ModelFactoryGet(),
-		COMPONENT_DATA_RENDER, sizeof(struct ModelComponentRenderData)))
-	{
-		// Error: Invalid render allocation
-		return false;
-	}
-
-	// Register ron model render load callback
+	// Register on model render load callback
 	ModelLoadRegisterCallback(&ModelRenderOnLoadCallback);
-
-	return true;
 }
 
 ////////////////////////////////////////////////////////////
 /// Destroy render component pool of model factory
 ////////////////////////////////////////////////////////////
-void ModelFactoryDestroyRender()
+void ModelFactoryDestroyRenderCallback()
 {
 	// Unregister on model render load callback
 	ModelLoadUnregisterCallback(&ModelRenderOnLoadCallback);
-
-	// Destroy render components
-	EntityFactoryDestroyComponents(ModelFactoryGet(), COMPONENT_DATA_RENDER);
 }
 
 ////////////////////////////////////////////////////////////
@@ -207,11 +197,19 @@ void ModelRender(struct EntityType * Entity)
 		struct ComponentType * Collision = EntityComponentCollisionSphere(Entity);
 		struct ComponentCollisionSphereData * CollisionData = ComponentDataCollisionSphere(Collision);
 
-		
+
 		// TODO
 		// ...
 
 		// Render mesh
 		MeshRender(RenderData->Mesh);
 	}
+}
+
+////////////////////////////////////////////////////////////
+/// Return the model render derived data size
+////////////////////////////////////////////////////////////
+uinteger ModelComponentRenderSize()
+{
+	return sizeof(struct ModelComponentRenderData);
 }

@@ -29,12 +29,134 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <Math/Geometry/Bounding/Box.h>
+#include <Math/Geometry/Bounding/Sphere.h>
+#include <Math/Geometry/Bounding/Frustum.h>
+
 #include <World/Component.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
+#define COMPONENT_TYPE_COLLISION_IMPL_BOX			0x00
+#define COMPONENT_TYPE_COLLISION_IMPL_SPHERE		0x01
+#define COMPONENT_TYPE_COLLISION_IMPL_FRUSTUM		0x02
 
+#define COMPONENT_TYPE_COLLISION_IMPL_SIZE			0x03
+
+////////////////////////////////////////////////////////////
+// Macros
+////////////////////////////////////////////////////////////
+#define ComponentCollisionTypeGetImpl(DataType)		DataType - COMPONENT_DATA_COLLISION - 1
+
+////////////////////////////////////////////////////////////
+// Forward declarations
+////////////////////////////////////////////////////////////
+struct EntityType;
+
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Collision component derivable base data interface
+////////////////////////////////////////////////////////////
+struct ComponentCollisionData
+{
+	uint8						Impl[1];
+	// todo: implement a callback for oncollide passing the list of entities ?
+};
+
+////////////////////////////////////////////////////////////
+/// Collision box component data
+////////////////////////////////////////////////////////////
+struct ComponentCollisionBoxData
+{
+	struct BoundingBox			Box;
+};
+
+////////////////////////////////////////////////////////////
+/// Collision sphere component data
+////////////////////////////////////////////////////////////
+struct ComponentCollisionSphereData
+{
+	struct BoundingSphere 		Sphere;
+};
+
+////////////////////////////////////////////////////////////
+/// Collision frustum component data
+////////////////////////////////////////////////////////////
+struct ComponentCollisionFrustumData
+{
+	struct FrustumType			Frustum;
+};
+
+////////////////////////////////////////////////////////////
+/// Collision box component type
+////////////////////////////////////////////////////////////
+struct ComponentCollisionBoxType
+{
+	//< Set the data of a bounding box
+	void (*SetBounds)(struct EntityType * Entity, struct Vector3f * Min, struct Vector3f * Max);
+
+	//< Set the data of a bounding box by its center and radius
+	void (*SetRadius)(struct EntityType * Entity, struct Vector3f * Center, float Radius);
+
+	//< Create a bounding box from a list of vertices
+	void (*Generate)(struct EntityType * Entity, struct Vector3f * VertList, uinteger Size);
+};
+
+////////////////////////////////////////////////////////////
+/// Collision sphere component type
+////////////////////////////////////////////////////////////
+struct ComponentCollisionSphereType
+{
+	//< Set the data of a bounding sphere
+	void (*SetBounds)(struct EntityType * Entity, struct Vector3f * Center, float Radius);
+
+	//< Set the radius of a bounding sphere
+	void (*SetRadius)(struct EntityType * Entity, float Radius);
+
+	//< Set the center of a bounding sphere
+	void (*SetCenter)(struct EntityType * Entity, struct Vector3f * Center);
+};
+
+////////////////////////////////////////////////////////////
+/// Collision frustum component type
+////////////////////////////////////////////////////////////
+struct ComponentCollisionFrustumType
+{
+	//< Update frustum using a view projection matrix
+	void (*Update)(struct EntityType * Entity, struct Matrix4f * ViewProj);
+
+	//< Update frustum using a view projection matrix extended
+	void (*UpdateProjection)(struct EntityType * Entity, struct Matrix4f * View, struct Matrix4f * Proj, struct Matrix4f * ViewProj, float Depth);
+};
+
+////////////////////////////////////////////////////////////
+/// Collision base component type
+////////////////////////////////////////////////////////////
+struct ComponentCollisionType
+{
+	//< Check if collides with another component
+	bool (*Collide)(struct ComponentType * Collider, struct ComponentType * Target);
+
+	//< Double dispatch for holding methods over primitives
+	struct ComponentCollisionDoubleDispatchType
+	{
+		//< Check if collides with another component (double dispatch pattern)
+		bool (*Collide[COMPONENT_TYPE_COLLISION_IMPL_SIZE])(struct ComponentType * Collider, struct ComponentCollisionData * Target);
+	} DispatchImpl;
+
+	//< Type implementation (primitives and derived tables)
+	union ComponentCollisionTypeImpl
+	{
+		const struct ComponentCollisionBoxType *		Box;
+		const struct ComponentCollisionSphereType *		Sphere;
+		const struct ComponentCollisionFrustumType *	Frustum;
+		const void *									Derived;
+	} TypeImpl;
+};
 
 ////////////////////////////////////////////////////////////
 // Methods
