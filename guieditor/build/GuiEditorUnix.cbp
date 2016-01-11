@@ -36,6 +36,7 @@
 			<Add directory="../../common/include/Linux/OpenAL" />
 			<Add directory="../../common/include/Linux/OpenGL" />
 			<Add directory="../../common/include/Linux/SNDFile" />
+			<Add directory="/usr/include/freetype2" />
 		</Compiler>
 		<Linker>
 			<Add option="-lXext -lX11 -lXmu -lXi -lXrandr" />
@@ -150,6 +151,14 @@
 		<Unit filename="../../common/src/GUI/ListBox.c">
 			<Option compilerVar="CC" />
 		</Unit>
+		<Unit filename="../../common/src/GUI/Shape.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/GUI/Shape.h" />
+		<Unit filename="../../common/src/GUI/Table.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/GUI/Table.h" />
 		<Unit filename="../../common/src/GUI/TextBox.c">
 			<Option compilerVar="CC" />
 		</Unit>

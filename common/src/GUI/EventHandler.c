@@ -37,7 +37,7 @@
 struct EventNode
 {
 	struct EventPtr		Data;
-	struct EventNode *	Next;	
+	struct EventNode *	Next;
 };
 
 struct EventNode * First = NULL;
@@ -50,6 +50,18 @@ void GuiEventHandlerInitialize()
 {
 
 }
+
+////////////////////////////////////////////////////////////
+// Common Methods
+////////////////////////////////////////////////////////////
+
+
+void VoidHandler_ButtonReleased(struct MouseButtonEvent * ButtonEvent)
+{
+	// Do stuff
+	printf("Void Function\n");
+}
+
 
 ////////////////////////////////////////////////////////////
 // Create an event for the list
@@ -102,9 +114,13 @@ uint32 GuiEventHandlerGetType(char * FunctionID)
 
 	// Get the type
 	sreadfield(EventTypeStr, FunctionID, '_', 1);
-	
+
 	// Check for the event
-	return GuiEventHandlerType(EventTypeStr);
+	if (GuiEventHandlerType(EventTypeStr) == GUI_EVENT_ERROR)
+        //@TODO: warn that this handler is not defined and is using default handler instead.
+        return GUI_EVENT_BUTTON_RELEASED;
+    else
+        return GuiEventHandlerType(EventTypeStr);
 }
 
 ////////////////////////////////////////////////////////////
@@ -128,7 +144,7 @@ struct EventNode * GuiEventHandlerSearch(char * ID)
 ////////////////////////////////////////////////////////////
 // Add an event to the list
 ////////////////////////////////////////////////////////////
-void GuiEventHandlerAdd(char * ID, void * Func)
+struct EventNode * GuiEventHandlerAdd(char * ID, void * Func)
 {
 	struct EventNode * Node = GuiEventHandlerCreate();
 
@@ -192,6 +208,8 @@ void GuiEventHandlerAdd(char * ID, void * Func)
 			Node->Next = NULL;
 			Last = Node;
 		}
+
+		return Node;
 	}
 }
 
@@ -246,7 +264,14 @@ void GuiEventHandlerRemove(char * ID)
 struct EventPtr * GuiEventHandlerGet(char * ID)
 {
 	// Return the event
-	return &GuiEventHandlerSearch(ID)->Data;
+	if (GuiEventHandlerSearch(ID) != NULL)
+	{
+        return &GuiEventHandlerSearch(ID)->Data;
+    }
+    else
+    {
+        return &GuiEventHandlerAdd(ID, (void*)&VoidHandler_ButtonReleased)->Data;
+    }
 }
 
 ////////////////////////////////////////////////////////////

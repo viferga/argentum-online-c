@@ -27,25 +27,31 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Editor/MainMenu.h>
-#include <Gui/WindowManager.h>
-#include <Gui/EventHandler.h>
+#include <GUI/WindowManager.h>
+#include <GUI/EventHandler.h>
 
 #include <stdio.h> // printf
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct GuiWindow * TestWindow;
-struct GuiWidget * TestHelloWorldButton;
+struct GuiWindow * MainWindow;
+struct GuiWidget * ButtonNew;
+struct GuiWidget * ListNewPopup;
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
-void TestHelloWorld_ButtonReleased(struct MouseButtonEvent * ButtonEvent)
+void TogglePopup_ButtonReleased()
 {
-	// Do stuff
-	printf("Hello World\n");
+
+    ListNewPopup->X = MainWindow->FocusWidget->X;
+    ListNewPopup->Y = MainWindow->FocusWidget->Y;
+    if (!ListNewPopup->Visible)
+        GuiWindowShowWidget(MainWindow, ListNewPopup, true);
+    else
+        GuiWindowShowWidget(MainWindow, ListNewPopup, false);
 }
 
 ////////////////////////////////////////////////////////////
@@ -53,9 +59,8 @@ void TestHelloWorld_ButtonReleased(struct MouseButtonEvent * ButtonEvent)
 ////////////////////////////////////////////////////////////
 void MainMenuRegister()
 {
-	// Test window
-	//GuiEventHandlerAdd("TestFormEnter_KeyReleased", (void*)&TestFormEnter_KeyReleased);
-	GuiEventHandlerAdd("TestHelloWorld_ButtonReleased", (void*)&TestHelloWorld_ButtonReleased);
+	// Void Button action
+	GuiEventHandlerAdd("ToggleNewList_ButtonReleased", (void*)&TogglePopup_ButtonReleased);
 }
 
 ////////////////////////////////////////////////////////////
@@ -64,10 +69,12 @@ void MainMenuRegister()
 void MainMenuInitialize()
 {
 	// Obtain window references
-	TestWindow = GuiGetWindow("frmTest");
-	
+	MainWindow = GuiGetWindow("frmEditorMain");
+
+
 	// Obtain widget references
-	TestHelloWorldButton = GuiWindowGetWidget(TestWindow, "btnHelloWorld");
+	ButtonNew = GuiWindowGetWidget(MainWindow, "ButtonNew");
+	ListNewPopup = GuiWindowGetWidget(MainWindow, "ListNewPopup");
 }
 
 ////////////////////////////////////////////////////////////
@@ -75,10 +82,10 @@ void MainMenuInitialize()
 ////////////////////////////////////////////////////////////
 void MainMenuOpen()
 {
-	if (TestWindow->hStatus == GUI_WINDOW_CLOSED)
+	if (MainWindow->hStatus == GUI_WINDOW_CLOSED)
 	{
 		// Open Test
-		GuiOpenWindow(TestWindow);
+		GuiOpenWindow(MainWindow);
 	}
 }
 
@@ -87,10 +94,10 @@ void MainMenuOpen()
 ////////////////////////////////////////////////////////////
 void MainMenuClose()
 {
-	if (TestWindow->hStatus == GUI_WINDOW_OPENED)
+	if (MainWindow->hStatus == GUI_WINDOW_OPENED)
 	{
 		// Close Test
-		GuiCloseWindow(TestWindow);
+		GuiCloseWindow(MainWindow);
 	}
 }
 
