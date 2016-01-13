@@ -49,8 +49,8 @@
 #include <Audio/OpenALHelper.h> 	//< Audio includes
 #include <Audio/SoundManager.h>
 
-#include <Gui/WindowManager.h>		//< GUI includes
-#include <Gui/WindowParser.h>
+#include <GUI/WindowManager.h>		//< GUI includes
+#include <GUI/WindowParser.h>
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -91,13 +91,13 @@ bool ApplicationInitialize()
 	CPUInitialize();
 
 	// Create the window handle
-	DefaultMode.Width = 1024;
-	DefaultMode.Height = 768;
+	DefaultMode.Width = 1920;
+	DefaultMode.Height = 1080;
 	DefaultMode.BitsPerPixel = 32; // ConfigGet()->BitsPerPixel;
 
 	Settings.DepthBits = 24;
 	Settings.StencilBits = 8;
-	Settings.AntialiasingLevel = 0;
+	Settings.AntialiasingLevel = 4;
 
 	if (!WindowCreate(&DefaultMode, APPLICATION_NAME, NonStyle, &Settings))
         return false;

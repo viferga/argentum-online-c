@@ -152,6 +152,7 @@ void GuiShapeRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct C
 	struct GuiShape *	Shape = &Widget->Attributes.Shape;
 	integer 			Texture = Shape->TextureFill; // texture HardCoded
 	float				Percent = Shape->Percentage;
+    int32				TextX, TextY;
 
 	// Render depends on style property on script
 	if (Shape->StyleType == GUI_SHAPE_TYPE_CIRCUMFERENCE)
@@ -214,16 +215,14 @@ void GuiShapeRender(struct GuiWidget * Form, struct GuiWidget * Widget, struct C
 		}
 	}
 
-	/*
-	todo: not implemented yet
 
 	if (Widget->Text[0] == NULLCHAR)
 		return;
 
 	// Calculate center position
 	TextX = (Widget->Width / 2) - (Widget->FontSize * (Widget->Length / 2));
-	TextY = (Widget->Height / 2) - 4 + OffsetY;
+	TextY = (Widget->Height / 2) - 4;
 
 	FontRenderTextColor((float)(TextX + Widget->X + Form->X), (float)(TextY + Widget->Y + Form->Y), Widget->Text, FontColor);
-	*/
+
 }

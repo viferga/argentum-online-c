@@ -61,7 +61,7 @@
 // Definitions
 ////////////////////////////////////////////////////////////
 #define GUI_EVENTS_SIZE                 0xFF
-#define GUI_PARSER_WINDOWS_PATH         "data/gui/windows.ui"
+#define GUI_PARSER_WINDOWS_PATH         "data/gui/editor.ui"
 #define GUI_PARSER_TEMPLATES_PATH       "data/gui/template%d.ui"
 
 #define GUI_PARSER_WIDGET_START			"<"

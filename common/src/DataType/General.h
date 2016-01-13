@@ -30,7 +30,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <DataType/BinaryTree.h>
-#include <DataType/Bitset.h>
+#include <DataType/BitSet.h>
 #include <DataType/Hash.h>
 #include <DataType/HashMap.h>
 #include <DataType/List.h>

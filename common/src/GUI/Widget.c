@@ -119,6 +119,22 @@ void GuiWidgetCopyEvents(struct GuiWidget * Dest, struct GuiWidget * Src)
 }
 
 ////////////////////////////////////////////////////////////
+// Toggle visibility
+////////////////////////////////////////////////////////////
+struct GuiWidget * GuiWidgetToggleVisibility(struct GuiWidget * Widget)
+{
+    if (Widget)
+    {
+        if(!Widget->Visible)
+            Widget->Visible = true;
+        else
+            Widget->Visible = false;
+    }
+    else
+    return NULL;
+}
+
+////////////////////////////////////////////////////////////
 // Destroy widget and memory
 ////////////////////////////////////////////////////////////
 void GuiWidgetDestroy(struct GuiWidget * Widget)
