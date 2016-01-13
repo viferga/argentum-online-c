@@ -37,34 +37,13 @@
 #include <World/Build.h>
 #include <World/Component.h>
 #include <World/EntityFactory.h>
-
-#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_TRANSFORM)
-#   include <World/EntityTransform.h>
-#endif
-
-#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_COLLISION)
-#   include <World/EntityCollision.h>
-#endif
-
-#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_ANIMATION)
-#   include <World/EntityAnimation.h>
-#endif
-
-#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_PHYSICS)
-#   include <World/EntityPhysics.h>
-#endif
-
-#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
-#   include <World/EntityRender.h>
-#endif
-
-#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_OCCLUSION)
-#	include <World/EntityOcclusion.h>
-#endif
-
-#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_SOUND)
-#	include <World/EntitySound.h>
-#endif
+#include <World/EntityTransform.h>
+#include <World/EntityCollision.h>
+#include <World/EntityAnimation.h>
+#include <World/EntityPhysics.h>
+#include <World/EntityRender.h>
+#include <World/EntityOcclusion.h>
+#include <World/EntitySound.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions

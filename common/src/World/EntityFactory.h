@@ -69,7 +69,10 @@
 	)
 
 #define EntityFactoryComponentCreateDefine(Factory, ...) \
-	PREPROCESSOR_FOR_EACH_TUPLE_PREPEND(EntityFactoryComponentCreateDefineImpl, Factory, __VA_ARGS__)
+	do \
+	{ \
+		PREPROCESSOR_FOR_EACH_TUPLE_PREPEND(EntityFactoryComponentCreateDefineImpl, Factory, __VA_ARGS__) \
+	} while (0)
 
 #define EntityFactoryComponentDestroy(Factory, DataType, ...) \
 	do \
@@ -92,7 +95,10 @@
 	)
 
 #define EntityFactoryComponentDestroyDefine(Factory, ...) \
-	PREPROCESSOR_FOR_EACH_TUPLE_PREPEND(EntityFactoryComponentDestroyDefineImpl, Factory, __VA_ARGS__)
+	do \
+	{ \
+		PREPROCESSOR_FOR_EACH_TUPLE_PREPEND(EntityFactoryComponentDestroyDefineImpl, Factory, __VA_ARGS__) \
+	} while (0)
 
 ////////////////////////////////////////////////////////////
 // Forward declarations

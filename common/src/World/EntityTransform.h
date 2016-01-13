@@ -41,6 +41,17 @@
 struct EntityType;
 
 ////////////////////////////////////////////////////////////
+// Enumerations
+////////////////////////////////////////////////////////////
+enum ComponentTransformMovement
+{
+	COMPONENT_TRANSFORM_MOVEMENT_RELATIVE = 0x00,
+	COMPONENT_TRANSFORM_MOVEMENT_ABSOLUTE = 0x01,
+
+	COMPONENT_TRANSFORM_MOVEMENT_SIZE
+};
+
+////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
 
@@ -49,21 +60,25 @@ struct EntityType;
 ////////////////////////////////////////////////////////////
 struct ComponentTransformData
 {
-	struct Vector3f				Position;
-	struct Quaternion			Rotation;
-	struct Quaternion			Orientation;
-	struct Vector3f				Scale;
+	struct Vector3f					Position;
+	struct Vector3f					Heading;
+	struct Quaternion				Rotation;
+	struct Quaternion				RotationConstraint;
+	struct Quaternion				Orientation;
+	struct Quaternion				OrientationConstraint;
+	struct Vector3f					Scale;
 
-	struct Vector3f				Right;
-	struct Vector3f				Up;
-	struct Vector3f				Forward;
+	struct Vector3f					Right;
+	struct Vector3f					Up;
+	struct Vector3f					Forward;
 
-	struct Vector3f				EulerOrient;
-	struct Vector3f				EulerRotate;
+	struct Vector3f					EulerOrient;
+	struct Vector3f					EulerRotate;
 
-	bool						ConstrainedToWorldYAxis;
+	bool							ConstrainedToWorldYAxis;
+	enum ComponentTransformMovement	Movement;
 
-	struct Matrix4f				WorldMatrix;
+	struct Matrix4f					WorldMatrix;
 };
 
 

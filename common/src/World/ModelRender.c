@@ -134,7 +134,7 @@ const struct ComponentImplType * ModelComponentRenderImpl()
 	static const struct ComponentImplType ModelComponentRenderTypeImpl = {
 		ExprInit(Base, TypeInit(Create, &ModelRenderCreate), TypeInit(Destroy, &ModelRenderDestroy)),
 		TypeInit(Type, COMPONENT_TYPE_RENDER),
-		UnionInit(Attributtes, Render, &ModelComponentRenderAttr)
+		UnionInit(Attributes, Render, &ModelComponentRenderAttr)
 	};
 
 	return &ModelComponentRenderTypeImpl;

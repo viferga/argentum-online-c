@@ -35,7 +35,7 @@
 #define MOVEMENT_FORWARD_SPEED	120.0f
 #define MOVEMENT_HEADING_SPEED	120.0f
 #define MOVEMENT_HEIGHT_SPEED	12.0f
-#define MOVEMENT_ROLLING_SPEED	280.0f
+#define MOVEMENT_ROLLING_SPEED	45.0f
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -292,20 +292,16 @@ uint32 CharacterMove(uint32 Previous, uint8 Key, bool Pressed)
 }
 
 ////////////////////////////////////////////////////////////
-/// Obtain entity spatial properties from movement type
+/// Calculate character speed from movement type
 ////////////////////////////////////////////////////////////
-void CharacterMoveApply(uint32 Status, struct Vector3f * Velocity,
-						struct Vector3f * Orientation, struct Vector3f * Rotation)
+void CharacterCalculateSpeed(uint32 Status, struct Vector3f * Velocity)
 {
-	float ForwardSpeed, HeadingSpeed, HeightSpeed;
-	float Heading, Pitch;
-
-	ForwardSpeed = HeadingSpeed = HeightSpeed = 0.0f;
-	Heading = Pitch = 0.0f;
+	float ForwardSpeed, HeightSpeed;
+	
+	ForwardSpeed = HeightSpeed = 0.0f;
 
 	if (!CharacterMovementIs(Status, MoveNot))
 	{
-		// Apply speed
 		if (CharacterMovementCheck(Status, MoveUp))
 		{
 			ForwardSpeed = -MOVEMENT_FORWARD_SPEED;
@@ -313,17 +309,17 @@ void CharacterMoveApply(uint32 Status, struct Vector3f * Velocity,
 
 		if (CharacterMovementCheck(Status, MoveRight))
 		{
-			HeadingSpeed = -MOVEMENT_HEADING_SPEED;
+			ForwardSpeed = -MOVEMENT_FORWARD_SPEED;
 		}
 
 		if (CharacterMovementCheck(Status, MoveDown))
 		{
-			ForwardSpeed = MOVEMENT_FORWARD_SPEED;
+			ForwardSpeed = -MOVEMENT_FORWARD_SPEED;
 		}
 
 		if (CharacterMovementCheck(Status, MoveLeft))
 		{
-			HeadingSpeed = MOVEMENT_HEADING_SPEED;
+			ForwardSpeed = -MOVEMENT_FORWARD_SPEED;
 		}
 
 		if (CharacterMovementCheck(Status, MoveNear))
@@ -335,20 +331,100 @@ void CharacterMoveApply(uint32 Status, struct Vector3f * Velocity,
 		{
 			HeightSpeed = -MOVEMENT_HEIGHT_SPEED;
 		}
-
-		// Apply orientation
-
-		// ..
-		// if / else if / else if (height directions begining by diagonals)
-
-
-
-		// Pitch = -MOVEMENT_ROLLING_SPEED;
-		// Pitch = MOVEMENT_ROLLING_SPEED;
 	}
 
-	Vector3fSet(Velocity, HeadingSpeed, ForwardSpeed, HeightSpeed);
-	Vector3fSet(Orientation, 0.0f, 0.0f, 0.0f);
-	Vector3fSet(Rotation, 0.0f, Pitch, 0.0f);
+	Vector3fSet(Velocity, 0.0f, ForwardSpeed, HeightSpeed);
 }
 
+////////////////////////////////////////////////////////////
+/// Calculate character orientation from movement type
+////////////////////////////////////////////////////////////
+void CharacterCalculateOrientation(uint32 Status, struct Vector3f * Orientation)
+{
+	if (!CharacterMovementIs(Status, MoveNot))
+	{
+		// Check against diagonals
+		if (CharacterMovementCheck(Status, MoveUpLeft))
+		{
+			Vector3fSet(Orientation, 0.0f, 0.0f, 45.0f);
+
+			return;
+		}
+
+		if (CharacterMovementCheck(Status, MoveDownLeft))
+		{
+			Vector3fSet(Orientation, 0.0f, 0.0f, 135.0f);
+
+			return;
+		}
+
+		if (CharacterMovementCheck(Status, MoveDownRight))
+		{
+			Vector3fSet(Orientation, 0.0f, 0.0f, 225.0f);
+
+			return;
+		}
+
+		if (CharacterMovementCheck(Status, MoveUpRight))
+		{
+			Vector3fSet(Orientation, 0.0f, 0.0f, 315.0f);
+
+			return;
+		}
+
+		// Check simple directions
+		if (CharacterMovementCheck(Status, MoveLeft))
+		{
+			Vector3fSet(Orientation, 0.0f, 0.0f, 90.0f);
+
+			return;
+		}
+
+		if (CharacterMovementCheck(Status, MoveDown))
+		{
+			Vector3fSet(Orientation, 0.0f, 0.0f, 180.0f);
+
+			return;
+		}
+
+		if (CharacterMovementCheck(Status, MoveRight))
+		{
+			Vector3fSet(Orientation, 0.0f, 0.0f, 270.0f);
+
+			return;
+		}
+
+		if (CharacterMovementCheck(Status, MoveUp))
+		{
+			Vector3fSet(Orientation, 0.0f, 0.0f, 360.0f);
+
+			return;
+		}
+	}
+
+	Vector3fSet(Orientation, 0.0f, 0.0f, 0.0f);
+}
+
+////////////////////////////////////////////////////////////
+/// Calculate character rotation from movement type
+////////////////////////////////////////////////////////////
+void CharacterCalculateRotation(uint32 Status, struct Vector3f * Rotation)
+{
+	Vector3fSet(Rotation, 0.0f, 0.0f, 0.0f);
+}
+
+////////////////////////////////////////////////////////////
+/// Obtain entity spatial properties from movement type
+////////////////////////////////////////////////////////////
+void CharacterMoveApply(uint32 Status, struct Vector3f * Velocity,
+						struct Vector3f * Orientation, struct Vector3f * Rotation)
+{
+	// Calculate speed
+	CharacterCalculateSpeed(Status, Velocity);
+	
+	// Calculate orientation
+	CharacterCalculateOrientation(Status, Orientation);
+
+	// Calculate rotation
+	CharacterCalculateRotation(Status, Rotation);
+}

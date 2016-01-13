@@ -51,6 +51,7 @@ struct Quaternion
 ////////////////////////////////////////////////////////////
 void  QuaternionSet(struct Quaternion * Quat, float x, float y, float z, float w);
 void  QuaternionCopy(struct Quaternion * Dest, struct Quaternion * Source);
+bool  QuaternionIsEqual(struct Quaternion * Left, struct Quaternion * Right);
 void  QuaternionIdentity(struct Quaternion * Quat);
 void  QuaternionConjugate(struct Quaternion * Src, struct Quaternion * Dest);
 void  QuaternionInverse(struct Quaternion * Quat);
@@ -59,15 +60,18 @@ float QuaternionMagnitude(struct Quaternion * Quat);
 void  QuaternionComputeW(struct Quaternion * Quat);
 void  QuaternionNormalize(struct Quaternion * Quat);
 void  QuaternionMultQuaternion(struct Quaternion * Q1, struct Quaternion * Q2, struct Quaternion * Result);
-void QuaternionMultQuaternionEx(struct Quaternion * Q1, struct Quaternion * Q2, struct Quaternion * Result);
+void  QuaternionMultQuaternionEx(struct Quaternion * Q1, struct Quaternion * Q2, struct Quaternion * Result);
 void  QuaternionMultVector3f(struct Quaternion * Quat, struct Vector3f * Vec, struct Quaternion * Result);
 void  QuaternionRotatePoint(struct Quaternion * Quat, struct Vector3f * Src, struct Vector3f * Dest);
-void  QuaternionSlerp(struct Quaternion * Q1, struct Quaternion * Q2, float t, struct Quaternion * Result);
+void  QuaternionSlerp(struct Quaternion * Q1, struct Quaternion * Q2, float Delta, struct Quaternion * Result);
+void  QuaternionNlerp(struct Quaternion * Q1, struct Quaternion * Q2, float Delta, struct Quaternion * Result);
+void  QuaternionIntegrate(struct Quaternion * Quat, struct Vector3f * Omega, float Delta, struct Quaternion * Result);
 void  QuaternionToMatrix(struct Quaternion * Quat, struct Matrix4f * Matrix);
 void  QuaternionFromMatrix(struct Quaternion * Quat, struct Matrix4f * Matrix);
 void  QuaternionToAxisAngle(struct Quaternion * Quat, struct Vector3f * Axis, float * Angle);
 void  QuaternionFromAxisAngle(struct Quaternion * Quat, struct Vector3f * Axis, float Angle);
 void  QuaternionFromEuler(struct Quaternion * Quat, float Pitch, float Yaw, float Roll);
+void  QuaternionToEuler(struct Quaternion * Quat, struct Vector3f * Euler);
 void  QuaternionFromEulerEx(struct Quaternion * Quat, struct Matrix4f * Matrix, struct Vector3f * EulerRotation, bool Constrained);
 
 #endif // MATH_GEOMETRY_QUATERNION_H

@@ -47,31 +47,6 @@ void PointPhysicsDestroy(struct EntityType * Entity);
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
-/// Initialize physics components
-////////////////////////////////////////////////////////////
-bool PointFactoryInitializePhysics()
-{
-	// Initialize physics components
-	if (!EntityFactoryCreateComponents(PointFactoryGet(),
-		COMPONENT_DATA_PHYSICS, COMPONENT_DATA_LENGTH_DEFAULT))
-	{
-		// Error: Invalid physics allocation
-		return false;
-	}
-
-	return true;
-}
-
-////////////////////////////////////////////////////////////
-/// Destroy physics component pool of point factory
-////////////////////////////////////////////////////////////
-void PointFactoryDestroyPhysics()
-{
-	// Destroy physics components
-	EntityFactoryDestroyComponents(PointFactoryGet(), COMPONENT_DATA_PHYSICS);
-}
-
-////////////////////////////////////////////////////////////
 /// Return the point physics implementation
 ////////////////////////////////////////////////////////////
 const struct ComponentImplType * PointComponentPhysicsImpl()
@@ -96,7 +71,7 @@ struct EntityType * PointPhysicsCreate(struct EntityType * Entity)
 		struct ComponentType * Physics = EntityComponentPhysics(Entity);
 		struct ComponentPhysicsType * PhysicsType = ComponentTypePhysics(Physics);
 
-		// Set defaut physics values
+		// Set default physics values
 		PhysicsType->Mass(Entity, POINT_PHYSICS_MASS_DEFAULT);
 
 		return Entity;
@@ -118,4 +93,12 @@ void PointPhysicsDestroy(struct EntityType * Entity)
 
 		// ..
 	}
+}
+
+////////////////////////////////////////////////////////////
+/// Return the physics data size
+////////////////////////////////////////////////////////////
+uinteger PointComponentPhysicsSize()
+{
+    return COMPONENT_DATA_LENGTH_DEFAULT;
 }

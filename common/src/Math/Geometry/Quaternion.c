@@ -47,6 +47,19 @@ void QuaternionCopy(struct Quaternion * Dest, struct Quaternion * Source)
 	}
 }
 
+bool QuaternionIsEqual(struct Quaternion * Left, struct Quaternion * Right)
+{
+	if (Left && Right)
+	{
+		float Distance = QuaternionDotProduct(Left, Right);
+		const float Epsilon = 0.0001f;
+
+		return (fabsf(Distance - 1.0f) < Epsilon);
+	}
+
+	return false;
+}
+
 void QuaternionIdentity(struct Quaternion * Quat)
 {
 	Quat->w = 1.0f, Quat->x = Quat->y = Quat->z = 0.0f;
@@ -62,8 +75,17 @@ void QuaternionConjugate(struct Quaternion * Src, struct Quaternion * Dest)
 
 void QuaternionInverse(struct Quaternion * Quat)
 {
-    float InvMag = 1.0f / QuaternionMagnitude(Quat);
-	Quat->w *= InvMag, Quat->x *= -InvMag, Quat->y *= -InvMag, Quat->z *= -InvMag;
+	float Magnitude = QuaternionMagnitude(Quat);
+
+	if (Magnitude > 0.0f)
+	{
+		float InverseMagnitude = -1.0f / Magnitude;
+		
+		Quat->x *= InverseMagnitude;
+		Quat->y *= InverseMagnitude;
+		Quat->z *= InverseMagnitude;
+		Quat->w *= -InverseMagnitude;
+	}
 }
 
 float QuaternionDotProduct(struct Quaternion * Q1, struct Quaternion * Q2)
@@ -121,8 +143,8 @@ void QuaternionMultQuaternionEx(struct Quaternion * Q1, struct Quaternion * Q2, 
     // Multiply so that rotations are applied in a left to right order
 	Result->x = (Q1->w * Q2->w) - (Q1->x * Q2->x) - (Q1->y * Q2->y) - (Q1->z * Q2->z);
 	Result->y = (Q1->w * Q2->x) + (Q1->x * Q2->w) - (Q1->y * Q2->z) + (Q1->z * Q2->y);
-    Result->z = (Q1->w * Q2->y) + (Q1->x * Q2->z) + (Q1->y * Q2->w) - (Q1->z * Q2->x);
-    Result->w = (Q1->w * Q2->z) - (Q1->x * Q2->y) + (Q1->y * Q2->x) + (Q1->z * Q2->w);
+	Result->z = (Q1->w * Q2->y) + (Q1->x * Q2->z) + (Q1->y * Q2->w) - (Q1->z * Q2->x);
+	Result->w = (Q1->w * Q2->z) - (Q1->x * Q2->y) + (Q1->y * Q2->x) + (Q1->z * Q2->w);
 }
 
 void QuaternionMultVector3f(struct Quaternion * Quat, struct Vector3f * Vec, struct Quaternion * Result)
@@ -150,19 +172,19 @@ void QuaternionRotatePoint(struct Quaternion * Quat, struct Vector3f * Src, stru
 	Dest->z = Final.z;
 }
 
-void QuaternionSlerp(struct Quaternion * Q1, struct Quaternion * Q2, float t, struct Quaternion * Result)
+void QuaternionSlerp(struct Quaternion * Q1, struct Quaternion * Q2, float Delta, struct Quaternion * Result)
 {
 	float CosOmega;
 	struct Quaternion QTemp;
 	float k0, k1;
 
 	// Check for out-of range parameter and return edge points if so
-	if (t <= 0.0f)
+	if (Delta <= 0.0f)
 	{
 		QuaternionCopy(Result, Q1);
 		return;
 	}
-	else if (t >= 1.0f)
+	else if (Delta >= 1.0f)
 	{
 		QuaternionCopy(Result, Q2);
 		return;
@@ -195,8 +217,8 @@ void QuaternionSlerp(struct Quaternion * Q1, struct Quaternion * Q2, float t, st
 	if (CosOmega > 0.9999f)
 	{
 		// Very close - just use linear interpolation, which will protect again a divide by zero
-		k0 = 1.0f - t;
-		k1 = t;
+		k0 = 1.0f - Delta;
+		k1 = Delta;
 	}
 	else
 	{
@@ -211,8 +233,8 @@ void QuaternionSlerp(struct Quaternion * Q1, struct Quaternion * Q2, float t, st
 		float OneOverSinOmega = 1.0f / SinOmega;
 
 		// Compute interpolation parameters
-		k0 = (float)sin((1.0f - t) * Omega) * OneOverSinOmega;
-		k1 = (float)sin(t * Omega) * OneOverSinOmega;
+		k0 = (float)sin((1.0f - Delta) * Omega) * OneOverSinOmega;
+		k1 = (float)sin(Delta * Omega) * OneOverSinOmega;
 	}
 
 	// Interpolate and return new quaternion
@@ -222,25 +244,144 @@ void QuaternionSlerp(struct Quaternion * Q1, struct Quaternion * Q2, float t, st
 	Result->z = (k0 * Q1->z) + (k1 * QTemp.z);
 }
 
+void QuaternionNlerp(struct Quaternion * Q1, struct Quaternion * Q2, float Delta, struct Quaternion * Result)
+{
+	if (Q1 && Q2 && Result)
+	{
+		float DeltaInverse = 1.0f - Delta;
+		float CosOmega;
+
+		// Check for out-of range parameter and return edge points if so
+		if (Delta <= 0.0f)
+		{
+			QuaternionCopy(Result, Q1);
+			return;
+		}
+		else if (Delta >= 1.0f)
+		{
+			QuaternionCopy(Result, Q2);
+			return;
+		}
+
+		// Compute cosine of angle between quaternions using dot product
+		CosOmega = QuaternionDotProduct(Q1, Q2);
+
+		// Calculate interpolated quaternion
+		if (CosOmega < 0.0f)
+		{
+			struct Quaternion Quat;
+
+			QuaternionSet(&Quat, -Q2->x, -Q2->y, -Q2->z, -Q2->w);
+
+			QuaternionSet(Result,
+				DeltaInverse * Q1->x + Delta * Quat.x,
+				DeltaInverse * Q1->y + Delta * Quat.y,
+				DeltaInverse * Q1->z + Delta * Quat.z,
+				DeltaInverse * Q1->w + Delta * Quat.w);
+		}
+		else
+		{
+
+			QuaternionSet(Result,
+				DeltaInverse * Q1->x + Delta * Q2->x,
+				DeltaInverse * Q1->y + Delta * Q2->y,
+				DeltaInverse * Q1->z + Delta * Q2->z,
+				DeltaInverse * Q1->w + Delta * Q2->w);
+		}
+		
+		QuaternionNormalize(Result);
+	}
+}
+
+void QuaternionIntegrate(struct Quaternion * Quat, struct Vector3f * Omega, float Delta, struct Quaternion * Result)
+{
+	if (Quat && Omega && Result)
+	{
+		struct Quaternion DeltaQuat;
+		struct Vector3f Theta;
+		float ThetaMagnitudeSqr, Scale;
+
+		// Scale omega by a half delta
+		Vector3fMultiplyEx(&Theta, Omega, Delta * 0.5f);
+
+		// Calculate theta magnitude
+		ThetaMagnitudeSqr = Vector3fLengthSquared(&Theta);
+
+		if (ThetaMagnitudeSqr * ThetaMagnitudeSqr / 24.0f < 0.000001f)
+		{
+			DeltaQuat.w = 1.0f - ThetaMagnitudeSqr / 2.0f;
+
+			Scale = 1.0f - ThetaMagnitudeSqr / 6.0f;
+		}
+		else
+		{
+			float ThetaMagnitude = sqrtf(ThetaMagnitudeSqr);
+
+			DeltaQuat.w = cosf(ThetaMagnitude);
+
+			if (ThetaMagnitude > 0.0f)
+			{
+				Scale = sinf(ThetaMagnitude) / ThetaMagnitude;
+			}
+			else
+			{
+				Scale = 0.0f;
+			}
+		}
+
+		DeltaQuat.x = Theta.x * Scale;
+		DeltaQuat.y = Theta.y * Scale;
+		DeltaQuat.z = Theta.z * Scale;
+
+		QuaternionMultQuaternion(&DeltaQuat, Quat, Result);
+	}
+}
+
 void QuaternionFromEuler(struct Quaternion * Quat, float Pitch, float Yaw, float Roll)
 {
-	float p = Pitch * MATH_RADIAN / 2.0f;
-	float y = Yaw * MATH_RADIAN / 2.0f;
-	float r = Roll * MATH_RADIAN / 2.0f;
+	if (Quat)
+	{
+		float PitchRad = degtorad(Pitch) * 0.5f;
+		float YawRad = degtorad(Yaw) * 0.5f;
+		float RollRad = degtorad(Roll) * 0.5f;
 
-	float sinp = (float)sin(p);
-	float siny = (float)sin(y);
-	float sinr = (float)sin(r);
-	float cosp = (float)cos(p);
-	float cosy = (float)cos(y);
-	float cosr = (float)cos(r);
+		float SinPitch = (float)sinf(PitchRad);
+		float SinYaw = (float)sinf(YawRad);
+		float SinRoll = (float)sinf(RollRad);
 
-	Quat->x = sinr * cosp * cosy - cosr * sinp * siny;
-	Quat->y = cosr * sinp * cosy + sinr * cosp * siny;
-	Quat->z = cosr * cosp * siny - sinr * sinp * cosy;
-	Quat->w = cosr * cosp * cosy + sinr * sinp * siny;
+		float CosPitch = (float)cosf(PitchRad);
+		float CosYaw = (float)cosf(YawRad);
+		float CosRoll = (float)cosf(RollRad);
 
-	QuaternionNormalize(Quat);
+		float CosOmega = CosPitch * CosYaw;
+		float SinOmega = SinPitch * SinYaw;
+
+		float CosTheta = CosPitch * SinYaw;
+		float SinTheta = SinPitch * CosYaw;
+
+		Quat->x = SinRoll * CosOmega - CosRoll * SinOmega;
+		Quat->y = CosRoll * SinTheta + SinRoll * CosTheta;
+		Quat->z = CosRoll * CosTheta - SinRoll * SinTheta;
+		Quat->w = CosRoll * CosOmega + SinRoll * SinOmega;
+
+		QuaternionNormalize(Quat);
+	}
+}
+
+void QuaternionToEuler(struct Quaternion * Quat, struct Vector3f * Euler)
+{
+	float xx = sqr(Quat->x);
+	float yy = sqr(Quat->y);
+	float zz = sqr(Quat->z);
+	float ww = sqr(Quat->w);
+
+	float x = atan2f(2.0f * (Quat->y * Quat->z + Quat->x * Quat->w), - xx - yy + zz + ww);
+	float y = asinf(-2.0f * (Quat->x * Quat->z - Quat->y * Quat->w));
+	float z = atan2f(2.0f * (Quat->x * Quat->y + Quat->z * Quat->w), xx - yy - zz + ww);
+	
+	Euler->x = radtodeg(x);
+	Euler->y = radtodeg(y);
+	Euler->z = radtodeg(z);
 }
 
 void QuaternionFromAxis(struct Quaternion * Quat, struct Vector3f * Vector, float Angle)
@@ -263,45 +404,45 @@ void QuaternionFromAxis(struct Quaternion * Quat, struct Vector3f * Vector, floa
 
 void QuaternionToMatrix(struct Quaternion * Quat, struct Matrix4f * Matrix)
 {
-    // Converts this quaternion to a rotation matrix.
-    //
-    //  | 1 - 2(y^2 + z^2)	2(xy + wz)			2(xz - wy)			0  |
-    //  | 2(xy - wz)		1 - 2(x^2 + z^2)	2(yz + wx)			0  |
-    //  | 2(xz + wy)		2(yz - wx)			1 - 2(x^2 + y^2)	0  |
-    //  | 0					0					0					1  |
+	// Converts this quaternion to a rotation matrix.
+	//
+	//  | 1 - 2(y^2 + z^2)	2(xy + wz)			2(xz - wy)			0  |
+	//  | 2(xy - wz)		1 - 2(x^2 + z^2)	2(yz + wx)			0  |
+	//  | 2(xz + wy)		2(yz - wx)			1 - 2(x^2 + y^2)	0  |
+	//  | 0					0					0					1  |
 
-    float x2 = Quat->x + Quat->x;
-    float y2 = Quat->y + Quat->y;
-    float z2 = Quat->z + Quat->z;
-    float xx = Quat->x * x2;
-    float xy = Quat->x * y2;
-    float xz = Quat->x * z2;
-    float yy = Quat->y * y2;
-    float yz = Quat->y * z2;
-    float zz = Quat->z * z2;
-    float wx = Quat->w * x2;
-    float wy = Quat->w * y2;
-    float wz = Quat->w * z2;
+	float x2 = Quat->x + Quat->x;
+	float y2 = Quat->y + Quat->y;
+	float z2 = Quat->z + Quat->z;
+	float xx = Quat->x * x2;
+	float xy = Quat->x * y2;
+	float xz = Quat->x * z2;
+	float yy = Quat->y * y2;
+	float yz = Quat->y * z2;
+	float zz = Quat->z * z2;
+	float wx = Quat->w * x2;
+	float wy = Quat->w * y2;
+	float wz = Quat->w * z2;
 
-    Matrix->m[0][0] = 1.0f - (yy + zz);
-    Matrix->m[0][1] = xy + wz;
-    Matrix->m[0][2] = xz - wy;
-    Matrix->m[0][3] = 0.0f;
+	Matrix->m[0][0] = 1.0f - (yy + zz);
+	Matrix->m[0][1] = xy + wz;
+	Matrix->m[0][2] = xz - wy;
+	Matrix->m[0][3] = 0.0f;
 
-    Matrix->m[1][0] = xy - wz;
-    Matrix->m[1][1] = 1.0f - (xx + zz);
-    Matrix->m[1][2] = yz + wx;
-    Matrix->m[1][3] = 0.0f;
+	Matrix->m[1][0] = xy - wz;
+	Matrix->m[1][1] = 1.0f - (xx + zz);
+	Matrix->m[1][2] = yz + wx;
+	Matrix->m[1][3] = 0.0f;
 
-    Matrix->m[2][0] = xz + wy;
-    Matrix->m[2][1] = yz - wx;
-    Matrix->m[2][2] = 1.0f - (xx + yy);
-    Matrix->m[2][3] = 0.0f;
+	Matrix->m[2][0] = xz + wy;
+	Matrix->m[2][1] = yz - wx;
+	Matrix->m[2][2] = 1.0f - (xx + yy);
+	Matrix->m[2][3] = 0.0f;
 
-    Matrix->m[3][0] = 0.0f;
-    Matrix->m[3][1] = 0.0f;
-    Matrix->m[3][2] = 0.0f;
-    Matrix->m[3][3] = 1.0f;
+	Matrix->m[3][0] = 0.0f;
+	Matrix->m[3][1] = 0.0f;
+	Matrix->m[3][2] = 0.0f;
+	Matrix->m[3][3] = 1.0f;
 }
 
 void QuaternionFromMatrix(struct Quaternion * Quat, struct Matrix4f * Matrix)
@@ -353,13 +494,23 @@ void QuaternionFromMatrix(struct Quaternion * Quat, struct Matrix4f * Matrix)
 
 void QuaternionToAxisAngle(struct Quaternion * Quat, struct Vector3f * Axis, float * Angle)
 {
-	if (Quat && Axis)
+	if (Quat)
 	{
-		float Scale = (float)sqrt(Quat->x * Quat->x + Quat->y * Quat->y + Quat->z * Quat->z);
+		if (Axis)
+		{
+			float Scale = (float)sqrt(Quat->x * Quat->x + Quat->y * Quat->y + Quat->z * Quat->z);
 
-		Axis->x = Quat->x / Scale;
-		Axis->y = Quat->y / Scale;
-		Axis->z = Quat->z / Scale;
+			if (Scale != 0.0f)
+			{
+				Axis->x = Quat->x / Scale;
+				Axis->y = Quat->y / Scale;
+				Axis->z = Quat->z / Scale;
+			}
+			else
+			{
+				Vector3fSetNull(Axis);
+			}
+		}
 
 		if (Angle)
 		{
@@ -372,7 +523,12 @@ void QuaternionFromAxisAngle(struct Quaternion * Quat, struct Vector3f * Axis, f
 {
     float HalfTheta = degtorad(Angle) * 0.5f;
     float s = sinf(HalfTheta);
-    Quat->w = cosf(HalfTheta); Quat->x = Axis->x * s; Quat->y = Axis->y * s; Quat->z = Axis->z * s;
+
+	Quat->w = cosf(HalfTheta);
+
+    Quat->x = Axis->x * s;
+    Quat->y = Axis->y * s;
+    Quat->z = Axis->z * s;
 }
 
 //void QuaternionFromEulerEx(struct Quaternion * Result, struct Matrix4f * Matrix, float Heading, float Pitch, float Roll, bool Constrained)
@@ -396,28 +552,50 @@ void QuaternionFromEulerEx(struct Quaternion * Quat, struct Matrix4f * Matrix, s
 	Vector3fSet(&LocalYAxis, Matrix->m[1][0], Matrix->m[1][1], Matrix->m[1][2]);
 	Vector3fSet(&LocalZAxis, Matrix->m[2][0], Matrix->m[2][1], Matrix->m[2][2]);
 
-    if (EulerRotation->y != 0.0f)
-    {
-        if (Constrained)
-		{
-			QuaternionFromAxisAngle(&Rotation, &Vector3fAxisY, EulerRotation->y);
-		}
-        else
-		{
-            QuaternionFromAxisAngle(&Rotation, &LocalYAxis, EulerRotation->y);
-		}
-		QuaternionMultQuaternion(Quat, &Rotation, Quat);
-    }
+    // Calculate heading degrees
+	if (EulerRotation->y != 0.0f)
+	{
+		struct Quaternion Result;
 
-    if (EulerRotation->x != 0.0f)
-    {
-        QuaternionFromAxisAngle(&Rotation, &LocalXAxis, EulerRotation->x);
-        QuaternionMultQuaternion(Quat, &Rotation, Quat);
-    }
+		if (Constrained)
+		{
+			struct Vector3f Axis;
 
-    if (EulerRotation->z != 0.0f)
-    {
-        QuaternionFromAxisAngle(&Rotation, &LocalZAxis, EulerRotation->z);
-        QuaternionMultQuaternion(Quat, &Rotation, Quat);
-    }
+			Vector3fSet(&Axis, 0.0f, 1.0f, 0.0f);
+
+			QuaternionFromAxisAngle(&Rotation, &Axis, EulerRotation->y);
+		}
+		else
+		{
+			QuaternionFromAxisAngle(&Rotation, &LocalYAxis, EulerRotation->y);
+		}
+
+		QuaternionMultQuaternion(Quat, &Rotation, &Result);
+
+		QuaternionCopy(Quat, &Result);
+	}
+
+    // Calculate pitch degrees
+	if (EulerRotation->x != 0.0f)
+	{
+		struct Quaternion Result;
+
+		QuaternionFromAxisAngle(&Rotation, &LocalXAxis, EulerRotation->x);
+
+		QuaternionMultQuaternion(Quat, &Rotation, &Result);
+
+		QuaternionCopy(Quat, &Result);
+	}
+
+    // Calculate roll degrees
+	if (EulerRotation->z != 0.0f)
+	{
+		struct Quaternion Result;
+
+		QuaternionFromAxisAngle(&Rotation, &LocalZAxis, EulerRotation->z);
+
+		QuaternionMultQuaternion(Quat, &Rotation, &Result);
+
+		QuaternionCopy(Quat, &Result);
+	}
 }

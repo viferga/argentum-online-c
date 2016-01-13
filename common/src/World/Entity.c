@@ -96,7 +96,10 @@ struct EntityType * EntityGet(uinteger Type, EntityIdType EntityId)
 	{
 		struct EntityType * Entity = SetGetValueByHash(EntityFactoryList(Type)->EntityPool, EntityId);
 
-		return Entity;
+		if (Entity->Index != ENTITY_INDEX_INVALID)
+		{
+			return Entity;
+		}
 	}
 
 	return NULL;

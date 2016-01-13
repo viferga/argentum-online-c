@@ -380,7 +380,7 @@ void SceneModelCreate(struct SceneType * Scene)
 
 				struct Vector3f Position = { 0.0f, 0.0f, 0.0f };
 				struct Vector3f Scale = { 50.0f, 50.0f, 50.0f };
-				struct Vector3f Rotation = { 0.0f, 0.0f, 0.0f };
+				struct Vector3f Rotation = { 0.0f, 0.0f, -90.0f };
 				struct Vector3f Orient = { 0.0f, 0.0f, 0.0f };
 
 				// Set initial position
@@ -394,6 +394,9 @@ void SceneModelCreate(struct SceneType * Scene)
 
 				// Set orientation
 				TransformType->Orient(Entity, &Orient);
+
+				// Update first frame
+				TransformType->Update(Entity, 1.0f);
 
 				// Initialize model collision component
 				CollisionType->SetBounds(Entity, &Position, 15.0f);
@@ -561,6 +564,9 @@ bool SceneCreateDefault(struct SceneType * Scene)
 		}
 
 		// Create the player
+		SceneModelCreate(Scene);
+
+		// Create a second player
 		SceneModelCreate(Scene);
 
 		// Create the terrain

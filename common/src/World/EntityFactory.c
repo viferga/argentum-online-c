@@ -29,8 +29,8 @@
 #include <World/EntityFactory.h>
 
 #include <World/Terrain.h> // todo: invert dependencies
-#include <World/Trigger.h>
 #include <World/Model.h>
+#include <World/Trigger.h>
 #include <World/Light.h>
 #include <World/Particle.h>
 #include <World/Point.h>

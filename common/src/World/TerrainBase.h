@@ -29,12 +29,32 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <World/Entity.h>
+#include <World/Component.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
 #define TERRAIN_BASE_NODES_SIZE_INVALID			UINTEGER_MAX_RANGE
+
+////////////////////////////////////////////////////////////
+// Macros
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Implicit quadtree related macros
+////////////////////////////////////////////////////////////
+#define TerrainQuadtreeBottomLeft(Node)				(((Node) << 2) + 1)
+#define TerrainQuadtreeBottomRight(Node)			(((Node) << 2) + 2)
+#define TerrainQuadtreeTopLeft(Node)				(((Node) << 2) + 3)
+#define TerrainQuadtreeTopRight(Node)				(((Node) << 2) + 4)
+
+#define TerrainQuadtreeGetClipFlags(Node)			((Node) & UINTEGER_SUFFIX(0x000000FF))
+#define TerrainQuadtreeGetMinZ(Node)				(((Node) >> 8) & UINTEGER_SUFFIX(0x000000FF))
+#define TerrainQuadtreeGetMaxZ(Node)				(((Node) >> 16) & UINTEGER_SUFFIX(0x000000FF))
+
+#define TerrainQuadtreeSetClipFlags(Node, Flags)	(((Node) & UINTEGER_SUFFIX(0xFFFFFF00)) | (Flags))
+#define TerrainQuadtreeSetMinZ(Node, MinZ)			(((Node) & UINTEGER_SUFFIX(0xFFFF00FF)) | (MinZ) << 8)
+#define TerrainQuadtreeSetMaxZ(Node, MaxZ)			(((Node) & UINTEGER_SUFFIX(0xFF00FFFF)) | (MaxZ) << 16)
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -52,7 +72,7 @@ struct TerrainComponentBaseData
 
 struct TerrainComponentBaseType
 {
-	//< Initialize base terrain properties	
+	//< Initialize base terrain properties
 	struct EntityType * (*Initialize)(struct EntityType * Entity, uinteger Index, uinteger HeightMapSize, uinteger HeightMapTile, uinteger PatchSize, struct Vector3f * Scale);
 
 	//< Calculate quadtree nodes for a given patch size
@@ -60,7 +80,7 @@ struct TerrainComponentBaseType
 
 	//< Return number of quadtree nodes for the heightmap
 	uinteger (*HeightMapNodesSize)(struct EntityType * Entity);
-	
+
 	//< Return number of quadtree nodes for the terrain
 	uinteger (*NodesSize)(struct EntityType * Entity);
 
@@ -91,5 +111,10 @@ const void * TerrainComponentBaseAttr();
 /// Return the terrain base implementation
 ////////////////////////////////////////////////////////////
 const struct ComponentImplType * TerrainComponentBaseImpl();
+
+////////////////////////////////////////////////////////////
+/// Return the terrain base derived data size
+////////////////////////////////////////////////////////////
+uinteger TerrainComponentBaseSize();
 
 #endif // WORLD_TERRAIN_BASE_H

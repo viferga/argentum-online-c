@@ -26,7 +26,10 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <World/Camera.h>
+#include <World/Entity.h>
+#include <World/CameraBase.h>
+#include <World/CameraTransform.h>
+
 #include <System/IOHelper.h> // todo: refactor this
 
 ////////////////////////////////////////////////////////////
@@ -76,31 +79,6 @@ void CameraBaseLookAt(struct EntityType * Entity, struct Vector3f * Eye, struct 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
-
-////////////////////////////////////////////////////////////
-/// Initialize base components
-////////////////////////////////////////////////////////////
-bool CameraFactoryInitializeBase()
-{
-	// Initialize base components
-	if (!EntityFactoryCreateComponents(CameraFactoryGet(),
-		COMPONENT_DATA_BASE, sizeof(struct CameraComponentBaseData)))
-	{
-		// Error: Invalid base allocation
-		return false;
-	}
-
-	return true;
-}
-
-////////////////////////////////////////////////////////////
-/// Destroy base component pool of camera factory
-////////////////////////////////////////////////////////////
-void CameraFactoryDestroyBase()
-{
-	// Destroy base components
-	EntityFactoryDestroyComponents(CameraFactoryGet(), COMPONENT_DATA_BASE);
-}
 
 ////////////////////////////////////////////////////////////
 /// Return the camera base implementation attributes
@@ -413,4 +391,12 @@ void CameraBaseLookAt(struct EntityType * Entity, struct Vector3f * Eye, struct 
 			TransformType->View(Entity);
 		}
 	}
+}
+
+////////////////////////////////////////////////////////////
+/// Return the camera base derived data size
+////////////////////////////////////////////////////////////
+uinteger CameraComponentBaseSize()
+{
+	return sizeof(struct CameraComponentBaseData);
 }

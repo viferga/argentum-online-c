@@ -65,7 +65,7 @@ const void * ModelComponentAnimationAttr()
 const struct ComponentImplType * ModelComponentAnimationImpl()
 {
 	static const struct ComponentImplType ModelComponentAnimationTypeImpl = {
-		ExprInit(Animation, TypeInit(Create, &ModelAnimationCreate), TypeInit(Destroy, &ModelAnimationDestroy)),
+		ExprInit(Base, TypeInit(Create, &ModelAnimationCreate), TypeInit(Destroy, &ModelAnimationDestroy)),
 		TypeInit(Type, COMPONENT_TYPE_ANIMATION),
 		UnionInit(Attributes, Derived, &ModelComponentAnimationAttr)
 	};

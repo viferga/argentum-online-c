@@ -47,31 +47,6 @@ void PointCollisionDestroy(struct EntityType * Entity);
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
-/// Initialize collision components
-////////////////////////////////////////////////////////////
-bool PointFactoryInitializeCollision()
-{
-	// Initialize collision components
-	if (!EntityFactoryCreateComponents(PointFactoryGet(),
-		COMPONENT_DATA_COLLISION_SPHERE, COMPONENT_DATA_LENGTH_DEFAULT))
-	{
-		// Error: Invalid collision allocation
-		return false;
-	}
-
-	return true;
-}
-
-////////////////////////////////////////////////////////////
-/// Destroy collision component pool of point factory
-////////////////////////////////////////////////////////////
-void PointFactoryDestroyCollision()
-{
-	// Destroy collision components
-	EntityFactoryDestroyComponents(PointFactoryGet(), COMPONENT_DATA_COLLISION_SPHERE);
-}
-
-////////////////////////////////////////////////////////////
 /// Return the point collision implementation
 ////////////////////////////////////////////////////////////
 const struct ComponentImplType * PointComponentCollisionImpl()
@@ -122,4 +97,12 @@ void PointCollisionDestroy(struct EntityType * Entity)
 
 		// ..
 	}
+}
+
+////////////////////////////////////////////////////////////
+/// Return the point collision data size
+////////////////////////////////////////////////////////////
+uinteger PointComponentCollisionSize()
+{
+    return COMPONENT_DATA_LENGTH_DEFAULT;
 }

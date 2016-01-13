@@ -53,31 +53,6 @@ void PointBaseDestroy(struct EntityType * Entity);
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
-/// Initialize base components
-////////////////////////////////////////////////////////////
-bool PointFactoryInitializeBase()
-{
-	// Initialize base components
-	if (!EntityFactoryCreateComponents(PointFactoryGet(),
-		COMPONENT_DATA_BASE, sizeof(struct PointComponentBaseData)))
-	{
-		// Error: Invalid base allocation
-		return false;
-	}
-
-	return true;
-}
-
-////////////////////////////////////////////////////////////
-/// Destroy base component pool of point factory
-////////////////////////////////////////////////////////////
-void PointFactoryDestroyBase()
-{
-	// Destroy base components
-	EntityFactoryDestroyComponents(PointFactoryGet(), COMPONENT_DATA_BASE);
-}
-
-////////////////////////////////////////////////////////////
 /// Return the point base implementation attributes
 ////////////////////////////////////////////////////////////
 const void * PointComponentBaseAttr()
@@ -160,4 +135,12 @@ void PointBaseDestroy(struct EntityType * Entity)
 
 		// ..
 	}
+}
+
+////////////////////////////////////////////////////////////
+/// Return the point base derived data size
+////////////////////////////////////////////////////////////
+uinteger PointComponentBaseSize()
+{
+    return sizeof(struct PointComponentBaseData);
 }

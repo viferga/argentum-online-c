@@ -64,30 +64,6 @@ void PointRender(struct EntityType * Entity);
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
-/// Initialize point render components
-////////////////////////////////////////////////////////////
-bool PointFactoryInitializeRender()
-{
-	if (!EntityFactoryCreateComponents(PointFactoryGet(),
-		COMPONENT_DATA_RENDER, sizeof(struct PointComponentRenderData)))
-	{
-		// Error: Invalid render allocation
-		return false;
-	}
-
-	return true;
-}
-
-////////////////////////////////////////////////////////////
-/// Destroy render component pool of point factory
-////////////////////////////////////////////////////////////
-void PointFactoryDestroyRender()
-{
-	// Destroy render components
-	EntityFactoryDestroyComponents(PointFactoryGet(), COMPONENT_DATA_RENDER);
-}
-
-////////////////////////////////////////////////////////////
 /// Return the point render implementation attributes
 ////////////////////////////////////////////////////////////
 const struct ComponentRenderType * PointComponentRenderAttr()
@@ -112,7 +88,7 @@ const struct ComponentImplType * PointComponentRenderImpl()
 	static const struct ComponentImplType PointComponentRenderTypeImpl = {
 		ExprInit(Base, TypeInit(Create, &PointRenderCreate), TypeInit(Destroy, &PointRenderDestroy)),
 		TypeInit(Type, COMPONENT_TYPE_RENDER),
-		UnionInit(Attributtes, Render, &PointComponentRenderAttr)
+		UnionInit(Attributes, Render, &PointComponentRenderAttr)
 	};
 
 	return &PointComponentRenderTypeImpl;
@@ -221,4 +197,12 @@ void PointRender(struct EntityType * Entity)
 		// Render point name text
 		// ..
 	}
+}
+
+////////////////////////////////////////////////////////////
+/// Return the model render data size
+////////////////////////////////////////////////////////////
+uinteger PointComponentRenderSize()
+{
+    return sizeof(struct PointComponentRenderData);
 }

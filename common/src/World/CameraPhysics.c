@@ -26,7 +26,8 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <World/Camera.h>
+#include <World/Entity.h>
+#include <World/CameraPhysics.h>
 
 ////////////////////////////////////////////////////////////
 // Method prototypes
@@ -45,31 +46,6 @@ void CameraPhysicsDestroy(struct EntityType * Entity);
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
-
-////////////////////////////////////////////////////////////
-/// Initialize physics components
-////////////////////////////////////////////////////////////
-bool CameraFactoryInitializePhysics()
-{
-	// Initialize physics components
-	if (!EntityFactoryCreateComponents(CameraFactoryGet(),
-		COMPONENT_DATA_PHYSICS, COMPONENT_DATA_LENGTH_DEFAULT))
-	{
-		// Error: Invalid physics allocation
-		return false;
-	}
-
-	return true;
-}
-
-////////////////////////////////////////////////////////////
-/// Destroy physics component pool of camera factory
-////////////////////////////////////////////////////////////
-void CameraFactoryDestroyPhysics()
-{
-	// Destroy physics components
-	EntityFactoryDestroyComponents(CameraFactoryGet(), COMPONENT_DATA_PHYSICS);
-}
 
 ////////////////////////////////////////////////////////////
 /// Return the camera physics implementation
@@ -96,7 +72,7 @@ struct EntityType * CameraPhysicsCreate(struct EntityType * Entity)
 		struct ComponentType * Physics = EntityComponentPhysics(Entity);
 		struct ComponentPhysicsType * PhysicsType = ComponentTypePhysics(Physics);
 
-		// Set defaut physics values
+		// Set default physics values
 		PhysicsType->Mass(Entity, CAMERA_PHYSICS_MASS_DEFAULT);
 
 		return Entity;
@@ -118,4 +94,12 @@ void CameraPhysicsDestroy(struct EntityType * Entity)
 
 		// ..
 	}
+}
+
+////////////////////////////////////////////////////////////
+/// Return the camera physics data size
+////////////////////////////////////////////////////////////
+uinteger CameraComponentPhysicsSize()
+{
+    return COMPONENT_DATA_LENGTH_DEFAULT;
 }

@@ -45,7 +45,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Types.h>				///< Type includes
+#include <Portability/Type.h>				///< Type includes
 
 #include <System/Thread.h>		///< System includes
 #include <System/Mutex.h>

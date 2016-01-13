@@ -122,6 +122,8 @@ void Vector3fSetNull(struct Vector3f * Vector);
 
 bool Vector3fIsNull(struct Vector3f * Vector);
 
+bool Vector3fIsEqual(struct Vector3f * Left, struct Vector3f * Right);
+
 void Vector3fSet(struct Vector3f * Vector, float x, float y, float z);
 
 void Vector3iSet(struct Vector3i * Vector, integer x, integer y, integer z); // todo: see here, duplicated code

@@ -26,7 +26,8 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <World/Terrain.h>
+#include <World/Entity.h>
+#include <World/TerrainCollision.h>
 
 ////////////////////////////////////////////////////////////
 // Method prototypes
@@ -70,31 +71,6 @@ bool TerrainCollisionCollideImplFrustum(struct ComponentType * Collider, struct 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
-
-////////////////////////////////////////////////////////////
-/// Initialize collision components
-////////////////////////////////////////////////////////////
-bool TerrainFactoryInitializeCollision()
-{
-	// Initialize collision components
-	if (!EntityFactoryCreateComponents(TerrainFactoryGet(),
-		COMPONENT_DATA_COLLISION, sizeof(struct TerrainComponentCollisionData)))
-	{
-		// Error: Invalid collision allocation
-		return false;
-	}
-
-	return true;
-}
-
-////////////////////////////////////////////////////////////
-/// Destroy collision component pool of terrain factory
-////////////////////////////////////////////////////////////
-void TerrainFactoryDestroyCollision()
-{
-	// Destroy collision components
-	EntityFactoryDestroyComponents(TerrainFactoryGet(), COMPONENT_DATA_COLLISION);
-}
 
 ////////////////////////////////////////////////////////////
 /// Return the terrain collision implementation attributes
@@ -242,4 +218,12 @@ bool TerrainCollisionCollideImplFrustum(struct ComponentType * Collider, struct 
 	// todo
 
 	return true;
+}
+
+////////////////////////////////////////////////////////////
+/// Return the terrain collision derived data size
+////////////////////////////////////////////////////////////
+uinteger TerrainComponentCollisionSize()
+{
+	return sizeof(struct TerrainComponentCollisionData);
 }

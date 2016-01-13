@@ -31,10 +31,7 @@
 ////////////////////////////////////////////////////////////
 #include <World/Build.h>
 #include <World/Entity.h>
-
-
-#include <World/ModelFactory.h> // todo: remove (encapsulate it in model system)
-#include <World/ModelLoader.h> // todo: remove (encapsulate it in model system)
+#include <World/ModelFactory.h>
 
 ////////////////////////////////////////////////////////////
 // Methods

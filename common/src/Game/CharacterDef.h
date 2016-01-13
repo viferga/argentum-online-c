@@ -87,7 +87,9 @@ enum CharacterMovement
 	MoveUpDown		= MoveUp | MoveDown,
 	MoveLeftRight	= MoveRight | MoveLeft,
 	MoveNearFar     = MoveNear | MoveFar,
-	MoveInvalid		= MoveUpDown | MoveLeftRight | MoveNearFar
+	MoveInvalid		= MoveUpDown | MoveLeftRight | MoveNearFar,
+
+	MoveCount
 };
 
 

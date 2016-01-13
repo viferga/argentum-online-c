@@ -25,8 +25,9 @@
 
 ////////////////////////////////////////////////////////////
 // Headers
-////////////////////////////////////////////////////////////
-#include <World/Terrain.h>
+///////////////////////////////////////////////////////////
+#include <World/Entity.h>
+#include <World/TerrainBase.h>
 
 #include <System/IOHelper.h> // todo: refactor this
 
@@ -77,31 +78,6 @@ uinteger TerrainBaseNodesSize(struct EntityType * Entity);
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
-
-////////////////////////////////////////////////////////////
-/// Initialize base components
-////////////////////////////////////////////////////////////
-bool TerrainFactoryInitializeBase()
-{
-	// Initialize base components
-	if (!EntityFactoryCreateComponents(TerrainFactoryGet(),
-		COMPONENT_DATA_BASE, sizeof(struct TerrainComponentBaseData)))
-	{
-		// Error: Invalid base allocation
-		return false;
-	}
-
-	return true;
-}
-
-////////////////////////////////////////////////////////////
-/// Destroy base component pool of terrain factory
-////////////////////////////////////////////////////////////
-void TerrainFactoryDestroyBase()
-{
-	// Destroy base components
-	EntityFactoryDestroyComponents(TerrainFactoryGet(), COMPONENT_DATA_BASE);
-}
 
 ////////////////////////////////////////////////////////////
 /// Return the terrain base implementation attributes
@@ -449,4 +425,12 @@ uinteger TerrainBaseNodesSize(struct EntityType * Entity)
 	}
 
 	return TERRAIN_BASE_NODES_SIZE_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Return the terrain base derived data size
+////////////////////////////////////////////////////////////
+uinteger TerrainComponentBaseSize()
+{
+	return sizeof(struct TerrainComponentBaseData);
 }

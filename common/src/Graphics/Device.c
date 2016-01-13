@@ -576,7 +576,14 @@ void DeviceGetExtensionString(struct DeviceType * Device)
 
 		// Get platform specific extensions
 #		if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
-			DeviceExtensionStringAppend(Device, (char*)((PFNWGLGETEXTENSIONSSTRINGEXTPROC)DeviceGetExtension(Device, "wglGetExtensionsStringEXT"))());
+			{
+				PFNWGLGETEXTENSIONSSTRINGEXTPROC wglGetExtensionsStringEXT = (PFNWGLGETEXTENSIONSSTRINGEXTPROC)DeviceGetExtension(Device, "wglGetExtensionsStringEXT");
+
+				if (wglGetExtensionsStringEXT)
+				{
+					DeviceExtensionStringAppend(Device, (char *)wglGetExtensionsStringEXT());
+				}
+			}
 #		elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_BSD
 			DeviceExtensionStringAppend(Device, (char*)glXQueryExtensionsString(Device->Context, Device->Impl.Screen));
 #		endif

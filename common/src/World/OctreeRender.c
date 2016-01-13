@@ -197,8 +197,7 @@ void OctreeRender(struct OctreeType * Octree, struct FrustumType * Frustum)
 		{
 			uinteger Result = FrustumCheckBoundingBox(Frustum, Octree->Box, FRUSTUM_OVERLAP);
 
-            // todo: not working properly, this method is too heavy
-			// if (FrustumInside(Result) || FrustumOverlap(Result))
+			if (FrustumInside(Result) || FrustumOverlap(Result))
 			{
 				uinteger i;
 

@@ -612,6 +612,10 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/World/CameraCollision.h" />
+		<Unit filename="../../common/src/World/CameraFactory.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/CameraFactory.h" />
 		<Unit filename="../../common/src/World/CameraPhysics.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -628,7 +632,6 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/World/Component.h" />
-		<Unit filename="../../common/src/World/ComponentDef.h" />
 		<Unit filename="../../common/src/World/Entity.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -724,6 +727,10 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/World/ModelRender.h" />
+		<Unit filename="../../common/src/World/ModelRenderSystem.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/ModelRenderSystem.h" />
 		<Unit filename="../../common/src/World/ModelResource.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -764,6 +771,10 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/World/PointCollision.h" />
+		<Unit filename="../../common/src/World/PointFactory.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/PointFactory.h" />
 		<Unit filename="../../common/src/World/PointPhysics.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -808,6 +819,10 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/World/TerrainCollision.h" />
+		<Unit filename="../../common/src/World/TerrainFactory.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/TerrainFactory.h" />
 		<Unit filename="../../common/src/World/TerrainLoader.c">
 			<Option compilerVar="CC" />
 		</Unit>

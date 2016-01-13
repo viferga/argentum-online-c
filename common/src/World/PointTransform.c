@@ -47,31 +47,6 @@ void PointTransformDestroy(struct EntityType * Entity);
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
-/// Initialize transform components
-////////////////////////////////////////////////////////////
-bool PointFactoryInitializeTransform()
-{
-	// Initialize transform components
-	if (!EntityFactoryCreateComponents(PointFactoryGet(),
-		COMPONENT_DATA_TRANSFORM, COMPONENT_DATA_LENGTH_DEFAULT))
-	{
-		// Error: Invalid transform allocation
-		return false;
-	}
-
-	return true;
-}
-
-////////////////////////////////////////////////////////////
-/// Destroy transform component pool of point factory
-////////////////////////////////////////////////////////////
-void PointFactoryDestroyTransform()
-{
-	// Destroy transform components
-	EntityFactoryDestroyComponents(PointFactoryGet(), COMPONENT_DATA_TRANSFORM);
-}
-
-////////////////////////////////////////////////////////////
 /// Return the point transform implementation
 ////////////////////////////////////////////////////////////
 const struct ComponentImplType * PointComponentTransformImpl()
@@ -117,4 +92,12 @@ void PointTransformDestroy(struct EntityType * Entity)
 
 		// ..
 	}
+}
+
+////////////////////////////////////////////////////////////
+/// Return the point transform data size
+////////////////////////////////////////////////////////////
+uinteger PointComponentTransformSize()
+{
+    return COMPONENT_DATA_LENGTH_DEFAULT;
 }

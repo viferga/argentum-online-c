@@ -26,7 +26,9 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <World/Camera.h>
+#include <World/Entity.h>
+#include <World/CameraBase.h>
+#include <World/CameraTransform.h>
 
 ////////////////////////////////////////////////////////////
 // Method prototypes
@@ -86,31 +88,6 @@ void CameraTransformUpdate(struct EntityType * Entity, float ElapsedTime);
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
-
-////////////////////////////////////////////////////////////
-/// Initialize transform components
-////////////////////////////////////////////////////////////
-bool CameraFactoryInitializeTransform()
-{
-	// Initialize transform components
-	if (!EntityFactoryCreateComponents(CameraFactoryGet(),
-		COMPONENT_DATA_TRANSFORM, sizeof(struct CameraComponentTransformData)))
-	{
-		// Error: Invalid transform allocation
-		return false;
-	}
-
-	return true;
-}
-
-////////////////////////////////////////////////////////////
-/// Destroy transform component pool of camera factory
-////////////////////////////////////////////////////////////
-void CameraFactoryDestroyTransform()
-{
-	// Destroy transform components
-	EntityFactoryDestroyComponents(CameraFactoryGet(), COMPONENT_DATA_TRANSFORM);
-}
 
 ////////////////////////////////////////////////////////////
 /// Return the camera transform implementation attributes
@@ -291,6 +268,8 @@ void CameraTransformView(struct EntityType * Entity)
 
 		// Calculate offset distance
 		Vector3fSubtractEx(&Offset, &BaseData->Target, &BaseData->Eye);
+
+		// Calculate offset distance
 		TransformData->OffsetDistance = Vector3fLength(&Offset);
 	}
 }
@@ -432,18 +411,24 @@ void CameraTransformOrientationUpdate(struct CameraComponentBaseData * BaseData,
 
 		if (TransformData->Heading != 0.0f)
 		{
+			struct Quaternion Result;
+
 			QuaternionIdentity(&Rotation);
 
 			QuaternionFromAxisAngle(&Rotation, &BaseData->TargetAxisY, TransformData->Heading);
-			QuaternionMultQuaternion(&TransformData->Orientation, &Rotation, &TransformData->Orientation);
+			QuaternionMultQuaternion(&Rotation, &TransformData->Orientation, &Result);
+			QuaternionCopy(&TransformData->Orientation, &Result);
 		}
 
 		if (TransformData->Pitch != 0.0f)
 		{
+			struct Quaternion Result;
+
 			QuaternionIdentity(&Rotation);
 
 			QuaternionFromAxisAngle(&Rotation, &Vector3fAxisX, TransformData->Pitch);
-			QuaternionMultQuaternion(&Rotation, &TransformData->Orientation, &TransformData->Orientation);
+			QuaternionMultQuaternion(&TransformData->Orientation, &Rotation, &Result);
+			QuaternionCopy(&TransformData->Orientation, &Result);
 		}
 	}
 }
@@ -476,7 +461,6 @@ void CameraTransformUpdate(struct EntityType * Entity, float ElapsedTime)
 			struct ComponentType * Physics = EntityComponentPhysics(Entity);
 			struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(Physics);
 
-			// todo: it doesn't works properly
 			CameraTransformViewUpdateElapsed(BaseData, TransformData, PhysicsData, ElapsedTime);
 		}
 		else
@@ -487,4 +471,12 @@ void CameraTransformUpdate(struct EntityType * Entity, float ElapsedTime)
 		// Update frustum
 		CollisionType->Update(Entity, &TransformData->ViewProjectionMatrix);
 	}
+}
+
+////////////////////////////////////////////////////////////
+/// Return the camera transform data size
+////////////////////////////////////////////////////////////
+uinteger CameraComponentTransformSize()
+{
+    return sizeof(struct CameraComponentTransformData);
 }

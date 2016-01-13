@@ -31,6 +31,30 @@
 ////////////////////////////////////////////////////////////
 #include <World/EntityFactory.h>
 
+#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_BASE)
+#	include <World/ModelBase.h>
+#endif
+
+#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_TRANSFORM)
+#	include <World/ModelTransform.h>
+#endif
+
+#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_COLLISION)
+#	include <World/ModelCollision.h>
+#endif
+
+#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_PHYSICS)
+#	include <World/ModelPhysics.h>
+#endif
+
+#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_ANIMATION)
+#   include <World/ModelAnimation.h>
+#endif
+
+#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
+#	include <World/ModelRender.h>
+#endif
+
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////

@@ -26,7 +26,8 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <World/Terrain.h>
+#include <World/Entity.h>
+#include <World/TerrainPhysics.h>
 
 ////////////////////////////////////////////////////////////
 // Method prototypes
@@ -45,31 +46,6 @@ void TerrainPhysicsDestroy(struct EntityType * Entity);
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
-
-////////////////////////////////////////////////////////////
-/// Initialize physics components
-////////////////////////////////////////////////////////////
-bool TerrainFactoryInitializePhysics()
-{
-	// Initialize physics components
-	if (!EntityFactoryCreateComponents(TerrainFactoryGet(),
-		COMPONENT_DATA_PHYSICS, COMPONENT_DATA_LENGTH_DEFAULT))
-	{
-		// Error: Invalid physics allocation
-		return false;
-	}
-
-	return true;
-}
-
-////////////////////////////////////////////////////////////
-/// Destroy physics component pool of terrain factory
-////////////////////////////////////////////////////////////
-void TerrainFactoryDestroyPhysics()
-{
-	// Destroy physics components
-	EntityFactoryDestroyComponents(TerrainFactoryGet(), COMPONENT_DATA_PHYSICS);
-}
 
 ////////////////////////////////////////////////////////////
 /// Return the terrain physics implementation
@@ -96,7 +72,7 @@ struct EntityType * TerrainPhysicsCreate(struct EntityType * Entity)
 		struct ComponentType * Physics = EntityComponentPhysics(Entity);
 		struct ComponentPhysicsType * PhysicsType = ComponentTypePhysics(Physics);
 
-		// Set defaut physics values
+		// Set default physics values
 		PhysicsType->Mass(Entity, TERRAIN_PHYSICS_MASS_DEFAULT);
 
 		return Entity;
@@ -121,4 +97,12 @@ void TerrainPhysicsDestroy(struct EntityType * Entity)
 
 
 	}
+}
+
+////////////////////////////////////////////////////////////
+/// Return the terrain physics data size
+////////////////////////////////////////////////////////////
+uinteger TerrainComponentPhysicsSize()
+{
+	return COMPONENT_DATA_LENGTH_DEFAULT;
 }

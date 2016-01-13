@@ -36,7 +36,9 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <World/Terrain.h>
+#include <World/Entity.h>
+#include <World/TerrainBase.h>
+#include <World/TerrainRender.h>
 #include <World/TerrainTexture.h>
 
 #include <Math/General.h>
@@ -220,9 +222,9 @@ float TerrainTextureBumpMapIntensity(float X, float Y, uint8 * BumpMap, uinteger
 /// Since
 ///
 ///	x^2 + y^2 + z'^2  approx=  x^2 + y^2 + z^2 - 2b
-///	
+///
 ///	if we add sqrt(b) to x and y (where b == Bump) we get:
-///	
+///
 ///	x'^2 + y'^2 + z'^2  approx=  x^2 + b + y^2 + b + z^2 - 2b
 ///
 /// which is equivalent to:

@@ -109,6 +109,23 @@ bool Vector3fIsNull(struct Vector3f * Vector)
 			Vector->y == Vector3fNull.y &&
 			Vector->z == Vector3fNull.z);
 	}
+
+	return false;
+}
+
+bool Vector3fIsEqual(struct Vector3f * Left, struct Vector3f * Right)
+{
+	if (Left && Right)
+	{
+		const float Epsilon = 0.00001f;
+		struct Vector3f Vector;
+
+		Vector3fSubtractEx(&Vector, Left, Right);
+
+		return (Vector3fLengthSquared(&Vector) < Epsilon);
+	}
+
+	return false;
 }
 
 void Vector3fSet(struct Vector3f * Vector, float x, float y, float z)

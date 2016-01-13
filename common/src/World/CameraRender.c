@@ -26,7 +26,8 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <World/Camera.h>
+#include <World/Entity.h>
+#include <World/CameraRender.h>
 #include <Graphics/Device.h>
 
 ////////////////////////////////////////////////////////////
@@ -63,30 +64,6 @@ void CameraRender(struct EntityType * Entity);
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
-/// Initialize camera render components
-////////////////////////////////////////////////////////////
-bool CameraFactoryInitializeRender()
-{
-	if (!EntityFactoryCreateComponents(CameraFactoryGet(),
-		COMPONENT_DATA_RENDER, sizeof(struct CameraComponentRenderData)))
-	{
-		// Error: Invalid render allocation
-		return false;
-	}
-
-	return true;
-}
-
-////////////////////////////////////////////////////////////
-/// Destroy render component pool of camera factory
-////////////////////////////////////////////////////////////
-void CameraFactoryDestroyRender()
-{
-	// Destroy render components
-	EntityFactoryDestroyComponents(CameraFactoryGet(), COMPONENT_DATA_RENDER);
-}
-
-////////////////////////////////////////////////////////////
 /// Return the camera render implementation attributes
 ////////////////////////////////////////////////////////////
 const struct ComponentRenderType * CameraComponentRenderAttr()
@@ -112,7 +89,7 @@ const struct ComponentImplType * CameraComponentRenderImpl()
 	static const struct ComponentImplType CameraComponentRenderTypeImpl = {
 		ExprInit(Base, TypeInit(Create, &CameraRenderCreate), TypeInit(Destroy, &CameraRenderDestroy)),
 		TypeInit(Type, COMPONENT_TYPE_RENDER),
-		UnionInit(Attributtes, Render, &CameraComponentRenderAttr)
+		UnionInit(Attributes, Render, &CameraComponentRenderAttr)
 	};
 
 	return &CameraComponentRenderTypeImpl;
@@ -230,4 +207,12 @@ void CameraRender(struct EntityType * Entity)
 		glEnd();
 		*/
 	}
+}
+
+////////////////////////////////////////////////////////////
+/// Return the camera render derived data size
+////////////////////////////////////////////////////////////
+uinteger CameraComponentRenderSize()
+{
+    return sizeof(struct CameraComponentRenderData);
 }

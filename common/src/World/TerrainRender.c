@@ -26,10 +26,15 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <World/Terrain.h>
+#include <World/Entity.h>
+#include <World/TerrainBase.h>
+#include <World/TerrainRender.h>
 #include <World/TerrainTexture.h>
+
 #include <World/Camera.h>
+
 #include <Math/General.h>
+
 #include <Graphics/Device.h>
 
 ////////////////////////////////////////////////////////////
@@ -184,30 +189,6 @@ void TerrainRenderClip(struct EntityType * Entity, struct FrustumType * Frustum)
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
-/// Initialize terrain render components
-////////////////////////////////////////////////////////////
-bool TerrainFactoryInitializeRender()
-{
-	if (!EntityFactoryCreateComponents(TerrainFactoryGet(),
-		COMPONENT_DATA_RENDER, sizeof(struct TerrainComponentRenderData)))
-	{
-		// Error: Invalid render allocation
-		return false;
-	}
-
-	return true;
-}
-
-////////////////////////////////////////////////////////////
-/// Destroy render component pool of terrain factory
-////////////////////////////////////////////////////////////
-void TerrainFactoryDestroyRender()
-{
-	// Destroy render components
-	EntityFactoryDestroyComponents(TerrainFactoryGet(), COMPONENT_DATA_RENDER);
-}
-
-////////////////////////////////////////////////////////////
 /// Return the terrain render implementation attributes
 ////////////////////////////////////////////////////////////
 const struct ComponentRenderType * TerrainComponentRenderAttr()
@@ -237,7 +218,7 @@ const struct ComponentImplType * TerrainComponentRenderImpl()
 	static const struct ComponentImplType TerrainComponentRenderTypeImpl = {
 		ExprInit(Base, TypeInit(Create, &TerrainRenderCreate), TypeInit(Destroy, &TerrainRenderDestroy)),
 		TypeInit(Type, COMPONENT_TYPE_RENDER),
-		UnionInit(Attributtes, Render, &TerrainComponentRenderAttr)
+		UnionInit(Attributes, Render, &TerrainComponentRenderAttr)
 	};
 
 	return &TerrainComponentRenderTypeImpl;
@@ -2378,4 +2359,12 @@ void TerrainRenderClip(struct EntityType * Entity, struct FrustumType * Frustum)
 			0, Size, 0, Size,
 			Frustum, FRUSTUM_OVERLAP);
 	}
+}
+
+////////////////////////////////////////////////////////////
+/// Return the terrain render derived data size
+////////////////////////////////////////////////////////////
+uinteger TerrainComponentRenderSize()
+{
+	return sizeof(struct TerrainComponentRenderData);
 }
