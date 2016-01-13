@@ -1,4 +1,3 @@
--- ---
 -- Globals
 -- ---
 
@@ -283,18 +282,18 @@ PRIMARY KEY (`id`)
 -- Foreign Keys
 -- ---
 
-ALTER TABLE `Character` ADD FOREIGN KEY (id) REFERENCES `Npc` (`id`);
-ALTER TABLE `Character` ADD FOREIGN KEY (id) REFERENCES `CharacterFlags` (`id`);
-ALTER TABLE `Character` ADD FOREIGN KEY (id) REFERENCES `CharacterInventory` (`id`);
-ALTER TABLE `CharacterAparence` ADD FOREIGN KEY (id) REFERENCES `Character` (`id`);
-ALTER TABLE `Player` ADD FOREIGN KEY (id) REFERENCES `Character` (`id`);
-ALTER TABLE `Player` ADD FOREIGN KEY (account_id) REFERENCES `Account` (`id`);
-ALTER TABLE `PlayerBasicInfo` ADD FOREIGN KEY (id) REFERENCES `Player` (`id`);
-ALTER TABLE `InventoryItem` ADD FOREIGN KEY (owner) REFERENCES `CharacterInventory` (`id`);
-ALTER TABLE `InventoryItem` ADD FOREIGN KEY (type) REFERENCES `Item` (`id`);
-ALTER TABLE `Item` ADD FOREIGN KEY (id) REFERENCES `Weapon` (`id`);
-ALTER TABLE `Item` ADD FOREIGN KEY (id) REFERENCES `Helmet` (`id`);
-ALTER TABLE `Weapon` ADD FOREIGN KEY (type) REFERENCES `WeaponType` (`id`);
+-- ALTER TABLE `Character` ADD FOREIGN KEY (id) REFERENCES `Npc` (`id`);
+-- ALTER TABLE `Character` ADD FOREIGN KEY (id) REFERENCES `CharacterFlags` (`id`);
+-- ALTER TABLE `Character` ADD FOREIGN KEY (id) REFERENCES `CharacterInventory` (`id`);
+-- ALTER TABLE `CharacterAparence` ADD FOREIGN KEY (id) REFERENCES `Character` (`id`);
+-- ALTER TABLE `Player` ADD FOREIGN KEY (id) REFERENCES `Character` (`id`);
+-- ALTER TABLE `Player` ADD FOREIGN KEY (account_id) REFERENCES `Account` (`id`);
+-- ALTER TABLE `PlayerBasicInfo` ADD FOREIGN KEY (id) REFERENCES `Player` (`id`);
+-- ALTER TABLE `InventoryItem` ADD FOREIGN KEY (owner) REFERENCES `CharacterInventory` (`id`);
+-- ALTER TABLE `InventoryItem` ADD FOREIGN KEY (type) REFERENCES `Item` (`id`);
+-- ALTER TABLE `Item` ADD FOREIGN KEY (id) REFERENCES `Weapon` (`id`);
+-- ALTER TABLE `Item` ADD FOREIGN KEY (id) REFERENCES `Helmet` (`id`);
+-- ALTER TABLE `Weapon` ADD FOREIGN KEY (type) REFERENCES `WeaponType` (`id`);
 
 
 -- ---
@@ -344,7 +343,6 @@ ALTER TABLE `Weapon` ADD FOREIGN KEY (type) REFERENCES `WeaponType` (`id`);
 -- ('');
 
 
----------------------------------------------------------------------------
 -- insert data
 
 -- INSERT INTO `WeaponType` (`id`,`name`) VALUES (1,'Westering'), (2,'Melee'), (3,'Missile Bow'), (4,'Long Weapon'), (5,'Projectile Weapon');
