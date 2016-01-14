@@ -61,7 +61,8 @@
 // Definitions
 ////////////////////////////////////////////////////////////
 #define GUI_EVENTS_SIZE                 0xFF
-#define GUI_PARSER_WINDOWS_PATH         "data/gui/editor.ui"
+#define GUI_PARSER_WINDOWS_CLIENT_PATH	"data/gui/windows.ui"
+#define GUI_PARSER_WINDOWS_EDITOR_PATH	"data/gui/editor.ui"
 #define GUI_PARSER_TEMPLATES_PATH       "data/gui/template%d.ui"
 
 #define GUI_PARSER_WIDGET_START			"<"
@@ -116,7 +117,7 @@ struct WindowParserMapType
 ////////////////////////////////////////////////////////////
 /// Initialize the template and window functions
 ////////////////////////////////////////////////////////////
-bool GuiParserInitialize(uint32 DefaultTemplate);
+bool GuiParserInitialize(uinteger DefaultTemplate, char * Path);
 
 ////////////////////////////////////////////////////////////
 /// Destroy all data
@@ -126,21 +127,21 @@ bool GuiParserDestroy();
 ////////////////////////////////////////////////////////////
 /// Load a template or change it if there are one
 ////////////////////////////////////////////////////////////
-bool GuiParserLoadTemplate(uint32 Index);
+bool GuiParserLoadTemplate(uinteger Index);
 
 ////////////////////////////////////////////////////////////
 /// Register a mapping for script templating
 ////////////////////////////////////////////////////////////
-void GuiParserRegisterMap(uint32 Index, WindowParserMapFunc MapFunction);
+void GuiParserRegisterMap(uinteger Index, WindowParserMapFunc MapFunction);
 
 ////////////////////////////////////////////////////////////
 /// Load a template or change it if there are one
 ////////////////////////////////////////////////////////////
-bool GuiParserLoadTemplate(uint32 Index);
+bool GuiParserLoadTemplate(uinteger Index);
 
 ////////////////////////////////////////////////////////////
 /// Load all windows
 ////////////////////////////////////////////////////////////
-bool GuiParserLoadWindows();
+bool GuiParserLoadWindows(char * Path);
 
 #endif // GUI_WINDOW_PARSER_H

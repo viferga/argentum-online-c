@@ -70,10 +70,10 @@ static struct WindowParserMapTagType
 ////////////////////////////////////////////////////////////
 struct GuiWindow * ParserWindow	= NULL;							///< Parser window
 struct GuiWidget * ParserWidget	= NULL;							///< Widget parsed
-uint32 ParserStatus				= GUI_PARSER_STATUS_WAITING;	///< Parser status indicator
-uint32 ProcessingStatus			= GUI_PARSER_PROCESSING_ERROR;	///< Processing status indicator
-uint32 WidgetType				= GUI_WIDGET_ERROR;				///< Type of the widget parsed
-uint32 ParameterType			= GUI_PARAMETER_ERROR;			///< Type of the parameter parsed
+uinteger ParserStatus			= GUI_PARSER_STATUS_WAITING;	///< Parser status indicator
+uinteger ProcessingStatus		= GUI_PARSER_PROCESSING_ERROR;	///< Processing status indicator
+uinteger WidgetType				= GUI_WIDGET_ERROR;				///< Type of the widget parsed
+uinteger ParameterType			= GUI_PARAMETER_ERROR;			///< Type of the parameter parsed
 
 struct WindowParserMapType WindowParserMap[GUI_PARSER_MAP_COUNT];
 
@@ -81,9 +81,9 @@ struct WindowParserMapType WindowParserMap[GUI_PARSER_MAP_COUNT];
 // Internal functions
 ////////////////////////////////////////////////////////////
 
-static bool Lower(char * String, uint32 Len)
+static bool Lower(char * String, uinteger Len)
 {
-	uint32 i;
+	uinteger i;
 
 	for (i = 0; i < Len; i++)
 	{
@@ -96,9 +96,9 @@ static bool Lower(char * String, uint32 Len)
 	return true;
 }
 
-static bool IsAlpha(char * String, uint32 Len)
+static bool IsAlpha(char * String, uinteger Len)
 {
-	uint32 i;
+	uinteger i;
 
 	for (i = 0; i < Len; i++)
 	{
@@ -141,7 +141,7 @@ static bool CheckIntegrity(struct Lexer * Input)
 	return true;
 }
 
-static uint32 GuiParserWidgetType(char * Type)
+static uinteger GuiParserWidgetType(char * Type)
 {
     if		(strcmp(Type, "form")		== 0)	return GUI_WIDGET_FORM;
     else if (strcmp(Type, "button")		== 0)	return GUI_WIDGET_BUTTON;
@@ -157,7 +157,7 @@ static uint32 GuiParserWidgetType(char * Type)
 	return GUI_WIDGET_ERROR;
 }
 
-static uint32 GuiParserParamType(char * Param)
+static uinteger GuiParserParamType(char * Param)
 {
     if		(strcmp(Param, "name") == 0)		return GUI_PARAMETER_NAME;
     else if (strcmp(Param, "text") == 0)		return GUI_PARAMETER_TEXT;
@@ -313,7 +313,7 @@ static bool GuiParserEvent(char * Value)
 	return true;
 }
 
-static bool GuiParserValue(char * Value, uint32 Length)
+static bool GuiParserValue(char * Value, uinteger Length)
 {
 	switch (ParameterType)
 	{
@@ -346,7 +346,7 @@ static bool GuiParserValue(char * Value, uint32 Length)
 							char Key[0xFF];
 
 							// Read key associated to this map (prefix)
-							uint32 KeyLength = snreadfield(Key, 0xFF, Value, Length, '_', 1);
+							uinteger KeyLength = snreadfield(Key, 0xFF, Value, Length, '_', 1);
 
 							// Obtain the map value
 							strcpy(ParserWidget->Text, WindowParserMap[i].MapFunc(Key));
@@ -498,7 +498,7 @@ static bool GuiParserRead(struct Lexer * Input)
 						case ';' :
 						{
 							// Comment found, skip to the next line
-							uint32 Result = LexerNextLine(Input);
+							uinteger Result = LexerNextLine(Input);
 
 							ParserStatus = GUI_PARSER_STATUS_WAITING;
 
@@ -692,7 +692,7 @@ static bool GuiParserRead(struct Lexer * Input)
 							if (CheckIntegrity(Input))
                             {
                                 char * Data = LexerItemGet(Input)->data;
-                                uint32 Length = blength(LexerItemGet(Input));
+								uinteger Length = blength(LexerItemGet(Input));
 
                                 // Add the value to the widget object
                                 if (!GuiParserValue(Data, Length))
@@ -815,10 +815,10 @@ static bool GuiParserRead(struct Lexer * Input)
 ////////////////////////////////////////////////////////////
 /// Initialize the template and window functions
 ////////////////////////////////////////////////////////////
-bool GuiParserInitialize(uint32 DefaultTemplate)
+bool GuiParserInitialize(uinteger DefaultTemplate, char * Path)
 {
 	if (GuiParserLoadTemplate(DefaultTemplate))
-		return GuiParserLoadWindows();
+		return GuiParserLoadWindows(Path);
 
 	return false;
 }
@@ -835,7 +835,7 @@ bool GuiParserDestroy()
 ////////////////////////////////////////////////////////////
 /// Register a mapping for script templating
 ////////////////////////////////////////////////////////////
-void GuiParserRegisterMap(uint32 Index, WindowParserMapFunc MapFunction)
+void GuiParserRegisterMap(uinteger Index, WindowParserMapFunc MapFunction)
 {
 	WindowParserMap[Index].Tag = WindowParserMapTags[Index].Name;
 	WindowParserMap[Index].MapFunc = MapFunction;
@@ -844,7 +844,7 @@ void GuiParserRegisterMap(uint32 Index, WindowParserMapFunc MapFunction)
 ////////////////////////////////////////////////////////////
 /// Load a template or change it if there are one
 ////////////////////////////////////////////////////////////
-bool GuiParserLoadTemplate(uint32 Index)
+bool GuiParserLoadTemplate(uinteger Index)
 {
 
 	return true;
@@ -853,16 +853,16 @@ bool GuiParserLoadTemplate(uint32 Index)
 ////////////////////////////////////////////////////////////
 /// Load all windows
 ////////////////////////////////////////////////////////////
-bool GuiParserLoadWindows()
+bool GuiParserLoadWindows(char * Path)
 {
 	bool Result = false;
 	FILE * WindowFile;
 	struct Lexer * Input;
 
 	// Open the file
-	if (!fopen(&WindowFile, GUI_PARSER_WINDOWS_PATH, "r"))
+	if (!fopen(&WindowFile, Path, "r"))
 	{
-		MessageError("GuiParserLoadWindows", "An internal user interface error : '%s' not found or corrupted.", GUI_PARSER_WINDOWS_PATH);
+		MessageError("GuiParserLoadWindows", "An internal user interface error : '%s' not found or corrupted.", Path);
 		return false;
 	}
 

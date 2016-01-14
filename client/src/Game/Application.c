@@ -197,7 +197,7 @@ bool GameInitialize()
 		MainMenuRegister();
 
 		// Initialize the gui
-		GuiInitialize(ConfigGet()->GuiTemplate);
+		GuiInitialize(ConfigGet()->GuiTemplate, GUI_PARSER_WINDOWS_CLIENT_PATH);
 
 		// Initialize the login
 		LoginInitialize();

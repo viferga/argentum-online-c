@@ -46,10 +46,10 @@ bool					GuiKeyboardBlock = false;	///< Check if user is introducing input
 ////////////////////////////////////////////////////////////
 /// Initialize the windows
 ////////////////////////////////////////////////////////////
-void GuiInitialize(uint32 Template)
+void GuiInitialize(uinteger Template, char * Path)
 {
 	GuiEventHandlerInitialize();
-	GuiParserInitialize(Template);
+	GuiParserInitialize(Template, Path);
 }
 
 ////////////////////////////////////////////////////////////
