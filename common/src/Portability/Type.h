@@ -278,7 +278,6 @@ cassert(sizeof(float64) == 8);
 #		define TypeInit(Member, Value)				.Member = Value
 #	endif
 #	ifndef ExprInit
-
 #		define ExprInit(Member, ...)				.Member = { __VA_ARGS__ }
 #	endif
 #	ifndef UnionInit

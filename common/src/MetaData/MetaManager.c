@@ -344,7 +344,7 @@ MetadataValueCountType MetadataManagerValueCount(MetadataValueType Value)
 	METADATA_TYPE_DECL(MetadataValueModifierSetDecl)
 
 #undef MetadataValueModifierSetDecl
-	
+
 ////////////////////////////////////////////////////////////
 /// Set value impl by index as a defined type
 ////////////////////////////////////////////////////////////
@@ -376,7 +376,7 @@ void MetadataManagerValueDestroy(MetadataValueType Value)
 	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
 
 	MetadataScopeType Scope = MetadataManagerScopeCurrentImpl(MetadataManagerImpl);
-	
+
 	// Get by index and type from the scope
 	MetadataScopeKey Keyword = MetadataScopeKeywordGetName(Scope, Value, METADATA_STORAGE_RESOURCE_VALUE);
 
@@ -729,7 +729,7 @@ bool MetadataManagerScopeCreate(MetadataScopeName ScopeName, MetadataStorageName
 	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
 
 	MetadataStorageType Storage = MetadataManagerStorageGetImpl(MetadataManagerImpl, StorageName);
-	
+
 	if (Storage)
 	{
 		MetadataScopeType Scope = MetadataManagerScopeGetImpl(MetadataManagerImpl, ScopeName);
@@ -810,7 +810,7 @@ bool MetadataManagerStorageAttachScope(MetadataStorageName StorageName, Metadata
 	MetadataManagerImplType MetadataManagerImpl = MetadataManagerGlobalInstanceImpl();
 
 	MetadataStorageType Storage = MetadataManagerStorageGetImpl(MetadataManagerImpl, StorageName);
-	
+
 	MetadataScopeType Scope = MetadataManagerScopeGetImpl(MetadataManagerImpl, ScopeName);
 
 	if (Storage && Scope)
@@ -867,7 +867,7 @@ MetadataManagerType MetadataManagerGlobalInstance()
 
 		// Value block
 		TypeInit(ValueCreateType, &MetadataManagerValueCreate),
-		
+
 		TypeInit(ValueBindType, &MetadataManagerValueBind),
 
 		TypeInit(ValueSignatureType, &MetadataManagerValueSignature),
@@ -877,15 +877,15 @@ MetadataManagerType MetadataManagerGlobalInstance()
 		TypeInit(ValueGet, &MetadataManagerValueGet),
 
 		TypeInit(ValueValid, &MetadataManagerValueValid),
-		
+
 		TypeInit(ValueAbstract, &MetadataManagerValueAbstract),
 
 		TypeInit(ValueAbstractBuiltin, &MetadataManagerValueAbstractBuiltin),
 
-		TypeInit(ValueeAbstractArray, &MetadataManagerValueAbstractArray),
-		
+		TypeInit(ValueAbstractArray, &MetadataManagerValueAbstractArray),
+
 		TypeInit(ValueInstanced, &MetadataManagerValueInstanced),
-		
+
 		TypeInit(ValueBuiltin, &MetadataManagerValueBuiltin),
 
 		TypeInit(ValueArray, &MetadataManagerValueArray),
@@ -893,7 +893,7 @@ MetadataManagerType MetadataManagerGlobalInstance()
 		TypeInit(ValueTypeOf, &MetadataManagerValueTypeOf),
 
 		TypeInit(ValueTypeSize, &MetadataManagerValueTypeSize),
-		
+
 		TypeInit(ValueCount, &MetadataManagerValueCount),
 
 		#define MetadataDataModifierGetDeclImpl(Type, Name, Id) \
@@ -911,7 +911,7 @@ MetadataManagerType MetadataManagerGlobalInstance()
 			METADATA_TYPE_DECL(MetadataDataModifierGetAtDeclImpl)
 
 		#undef MetadataDataModifierGetAtDeclImpl
-		
+
 		#define MetadataDataModifierSetDeclImpl(Type, Name, Id) \
 			TypeInit(ValueSet ## Name, &MetadataManagerValueSet ## Name),
 
@@ -919,7 +919,7 @@ MetadataManagerType MetadataManagerGlobalInstance()
 			METADATA_TYPE_DECL(MetadataDataModifierSetDeclImpl)
 
 		#undef MetadataDataModifierSetDeclImpl
-		
+
 		#define MetadataDataModifierSetAtDeclImpl(Type, Name, Id) \
 			TypeInit(ValueSetAt ## Name, &MetadataManagerValueSetAt ## Name),
 
@@ -927,7 +927,7 @@ MetadataManagerType MetadataManagerGlobalInstance()
 			METADATA_TYPE_DECL(MetadataDataModifierSetAtDeclImpl)
 
 		#undef MetadataDataModifierSetAtDeclImpl
-		
+
 		TypeInit(ValueDestroy, &MetadataManagerValueDestroy),
 
 		// Reference block
@@ -979,16 +979,16 @@ MetadataManagerType MetadataManagerGlobalInstance()
 		TypeInit(ScopeCreate, &MetadataManagerScopeCreate),
 
 		TypeInit(ScopeBegin, &MetadataManagerScopeBegin),
-		
+
 		TypeInit(ScopeEnd, &MetadataManagerScopeEnd),
-		
+
 		TypeInit(ScopeDestroy, &MetadataManagerScopeDestroy),
 
 		// Storage block
 		TypeInit(StorageCreate, &MetadataManagerStorageCreate),
-		
+
 		TypeInit(StorageAttachScope, &MetadataManagerStorageAttachScope),
-		
+
 		TypeInit(StorageDestroy, &MetadataManagerStorageDestroy),
 
 		// General block

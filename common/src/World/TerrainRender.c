@@ -2134,7 +2134,10 @@ uinteger TerrainRenderQuadtreeInitializeRecursive(struct TerrainComponentBaseDat
 	{
 		uinteger Width = (Right >= Left) ? Right - Left : 0;
 		uinteger X, Y;
-		uint8 Z[2] = ExprInit(ArrayInit(0, UINT8_MAX_RANGE), ArrayInit(1, UINT8_MIN_RANGE)); // 0 = Min, 1 = Max
+		uint8 Z[2] =
+		{
+            ArrayInit(0, UINT8_MAX_RANGE), ArrayInit(1, UINT8_MIN_RANGE)
+		}; // 0 = Min, 1 = Max
 
 		X = (Left + Right) >> 1;
 		Y = (Top + Bottom) >> 1;

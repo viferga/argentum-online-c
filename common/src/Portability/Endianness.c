@@ -449,7 +449,7 @@ static struct EndianCallbackTableType * EndianConversionTable(EndianType From, E
 {
 	uinteger FromIndex = EndiannessTypeIndex(From);
 	uinteger ToIndex = EndiannessTypeIndex(To);
-	
+
 	if (FromIndex != ENDIAN_INDEX_INVALID && ToIndex != ENDIAN_INDEX_INVALID)
 	{
 		static struct EndianCallbackTableType Table[ENDIAN_INDEX_SIZE][ENDIAN_INDEX_SIZE] = {
@@ -468,12 +468,12 @@ static struct EndianCallbackTableType * EndianConversionTable(EndianType From, E
 				),
 
 				// To little endian
-				ArrayInit(ENDIAN_INDEX_LITTLE,
+				ArrayExprInit(ENDIAN_INDEX_LITTLE,
 					ENDIAN_LITTLE_LITTLE_WORD_TABLE
 				),
 
 				// To big word endian
-				ArrayInit(ENDIAN_INDEX_BIG_WORD,
+				ArrayExprInit(ENDIAN_INDEX_BIG_WORD,
 					ENDIAN_SWAP_TABLE
 				)
 			),
@@ -492,12 +492,12 @@ static struct EndianCallbackTableType * EndianConversionTable(EndianType From, E
 				),
 
 				// To little endian
-				ArrayInit(ENDIAN_INDEX_LITTLE,
+				ArrayExprInit(ENDIAN_INDEX_LITTLE,
 					ENDIAN_SWAP_TABLE
 				),
 
 				// To big word endian
-				ArrayInit(ENDIAN_INDEX_BIG_WORD,
+				ArrayExprInit(ENDIAN_INDEX_BIG_WORD,
 					ENDIAN_UNIMPLEMENTED_TABLE
 				)
 			),
@@ -516,12 +516,12 @@ static struct EndianCallbackTableType * EndianConversionTable(EndianType From, E
 				),
 
 				// To little endian
-				ArrayInit(ENDIAN_INDEX_LITTLE,
+				ArrayExprInit(ENDIAN_INDEX_LITTLE,
 					ENDIAN_NO_OP_TABLE
 				),
 
 				// To big word endian
-				ArrayInit(ENDIAN_INDEX_BIG_WORD,
+				ArrayExprInit(ENDIAN_INDEX_BIG_WORD,
 					ENDIAN_UNIMPLEMENTED_TABLE
 				)
 			),
@@ -540,12 +540,12 @@ static struct EndianCallbackTableType * EndianConversionTable(EndianType From, E
 				),
 
 				// To little endian
-				ArrayInit(ENDIAN_INDEX_LITTLE,
+				ArrayExprInit(ENDIAN_INDEX_LITTLE,
 					ENDIAN_UNIMPLEMENTED_TABLE
 				),
 
 				// To big word endian
-				ArrayInit(ENDIAN_INDEX_BIG_WORD,
+				ArrayExprInit(ENDIAN_INDEX_BIG_WORD,
 					ENDIAN_NO_OP_TABLE
 				)
 			)
