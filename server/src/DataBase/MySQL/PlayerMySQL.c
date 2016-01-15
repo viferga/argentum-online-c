@@ -80,7 +80,7 @@ bool DBPlayerStoreList(Vector DBPlayerList)
 ////////////////////////////////////////////////////////////
 /// Load the player from database
 ////////////////////////////////////////////////////////////
-bool DBPlayerLoadById(struct DBCharacterData * Character, uint32 Index)
+bool DBPlayerLoadById(struct DBCharacterData * Character, uinteger Index)
 {
 	// todo
 
@@ -102,7 +102,6 @@ bool DBPlayerLoadByRow(void * Row, struct DBCharacterData * Character)
 
 		QueryGetField(Row, DB_PLAYER_FIELD_CLASS, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Class);
 		QueryGetField(Row, DB_PLAYER_FIELD_GENDER, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Gender);
-		QueryGetField(Row, DB_PLAYER_FIELD_CLASS, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Class);
 		QueryGetField(Row, DB_PLAYER_FIELD_RACE, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Race);
 
 		QueryGetField(Row, DB_PLAYER_FIELD_HOME, QUERY_FIELD_TYPE_UINT32, &Character->Attributes.Player.Home);

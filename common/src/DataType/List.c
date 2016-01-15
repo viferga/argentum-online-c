@@ -340,9 +340,24 @@ void ListEraseIt(List ListData, ListIterator Iterator)
 {
     ListNode Node = ListItNodeInfo(Iterator);
 	
-	Node->Prev->Next = Node->Next;
-	Node->Next->Prev = Node->Prev;
-	
+	if (Node->Prev)
+	{
+		Node->Prev->Next = Node->Next;
+	}
+	else
+	{
+		Node->Next->Prev = NULL;
+	}
+
+	if (Node->Next)
+	{
+		Node->Next->Prev = Node->Prev;
+	}
+	else
+	{
+		Node->Prev->Next = NULL;
+	}
+
 	ListNodeFree(ListData, Node);
 	
 	--ListData->Size;

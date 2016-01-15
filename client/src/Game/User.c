@@ -61,8 +61,7 @@ void UserReset()
 	UserGetData()->Account.Logged = false;
 	UserGetData()->Account.Count = 0;
 
-
-	UserGetData()->Character.Movement = MoveInvalid;
+	UserGetData()->Character.Movement = MoveNot;
 }
 
 

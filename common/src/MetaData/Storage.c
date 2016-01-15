@@ -271,7 +271,8 @@ MetadataStorageDataPtr MetadataStorageFindGap(MetadataStorageType Storage, Metad
 		// Try to find a gap
 		if (Pool->GapSize >= Size)
 		{
-			ListIterator Iterator;
+			ListIterator Iterator, EraseIt;
+			MetadataStorageDataPtr DataPtr = METADATA_STORAGE_INVALID_DATA_PTR;
 
 			// Iterate through gap list
 			ListForEach(Pool->GapList, Iterator)
@@ -281,7 +282,7 @@ MetadataStorageDataPtr MetadataStorageFindGap(MetadataStorageType Storage, Metad
 				// Check if data fits on the gap
 				if (Gap->Size >= Size)
 				{
-					MetadataStorageDataPtr DataPtr = Gap->Ptr;
+					DataPtr = Gap->Ptr;
 
 					// Consume block space of the gap
 					Gap->Size -= Size;
@@ -290,15 +291,23 @@ MetadataStorageDataPtr MetadataStorageFindGap(MetadataStorageType Storage, Metad
 					// If gap becomes empty, remove it
 					if (Gap->Size == 0)
 					{
-						ListEraseIt(Pool->GapList, Iterator);
+						EraseIt = Iterator;
 					}
 
 					// Update global gap size counter
 					Pool->GapSize -= Size;
 
-					return DataPtr;
+					break;
 				}
 			}
+
+			// Erase gap if empty
+			if (EraseIt)
+			{
+				ListEraseIt(Pool->GapList, EraseIt);
+			}
+
+			return DataPtr;
 		}
 	}
 

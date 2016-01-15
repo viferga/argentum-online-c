@@ -988,6 +988,8 @@ bool PacketHandleWorldLoad(struct UserData * User)
 {
 	// Send world create packet
 	PacketSendWorldCreate(User);
+
+	return true;
 }
 
 ////////////////////////////////////////////////////////////
@@ -1216,6 +1218,9 @@ void PacketSendPacketWorldLoad(struct UserData * User)
 ////////////////////////////////////////////////////////////
 void PacketSendWorldCreate(struct UserData * User)
 {
+	// todo:
+
+	/*
 	// Send create entity list
 	struct PacketWorldCreate * WorldCreate = &User->Connection.Outgoing.Packet.WorldCreate;
 
@@ -1253,6 +1258,7 @@ void PacketSendWorldCreate(struct UserData * User)
 
 	// Clear entity list
 	ListDestroy(EntityList);
+	*/
 }
 
 ////////////////////////////////////////////////////////////
@@ -1260,6 +1266,9 @@ void PacketSendWorldCreate(struct UserData * User)
 ////////////////////////////////////////////////////////////
 void PacketSendWorldUpdate(struct UserData * User)
 {
+	// todo:
+
+	/*
 	// Send update entity list
 	struct PacketWorldUpdate * WorldUpdate = &User->Connection.Outgoing.Packet.WorldUpdate;
 
@@ -1298,6 +1307,7 @@ void PacketSendWorldUpdate(struct UserData * User)
 			WorldUpdate->EntityCount = 0;
 		}
 	}
+	*/
 }
 
 ////////////////////////////////////////////////////////////
@@ -1313,6 +1323,9 @@ void PacketSendWorldModify(struct UserData * User)
 ////////////////////////////////////////////////////////////
 void PacketSendWorldDestroy(struct UserData * User)
 {
+	// todo:
+
+	/*
 	// Send destroy entity list
 	struct PacketWorldDestroy * WorldDestroy = &User->Connection.Outgoing.Packet.WorldDestroy;
 
@@ -1345,6 +1358,7 @@ void PacketSendWorldDestroy(struct UserData * User)
 			WorldDestroy->EntityCount = 0;
 		}
 	}
+	*/
 }
 
 ////////////////////////////////////////////////////////////

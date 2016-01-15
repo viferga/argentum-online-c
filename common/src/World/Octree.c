@@ -450,7 +450,7 @@ void OctreeRemoveEntity(struct OctreeType * Octree, struct EntityIdPairType * En
 	{
 		if (Octree->EntityIdRefList)
 		{
-			ListIterator Iterator;
+			ListIterator Iterator, EraseIt = NULL;
 
 			ListForEach(Octree->EntityIdRefList, Iterator)
 			{
@@ -460,19 +460,25 @@ void OctreeRemoveEntity(struct OctreeType * Octree, struct EntityIdPairType * En
 
 				if (IteratorEntityRef && IteratorEntityRef->Index == Entity->Index && IteratorEntityRef->Factory->Type == IteratorEntityPairRef->Type)
 				{
-					ListEraseIt(Octree->EntityIdRefList, Iterator);
+					EraseIt = Iterator;
 
-					if (Octree->Type != OCTREE_NODE_TYPE_ROOT)
+					break;
+				}
+			}
+
+			if (EraseIt)
+			{
+				// Remove entity from list
+				ListEraseIt(Octree->EntityIdRefList, EraseIt);
+
+				if (Octree->Type != OCTREE_NODE_TYPE_ROOT)
+				{
+					uinteger EntitySize = OctreeCountEntity(Octree->Parent, 0);
+
+					if (EntitySize < OCTREE_MIN_ENTITY_SIZE)
 					{
-						uinteger EntitySize = OctreeCountEntity(Octree->Parent, 0);
-
-						if (EntitySize < OCTREE_MIN_ENTITY_SIZE)
-						{
-							OctreeDestroyChildren(Octree->Parent);
-						}
+						OctreeDestroyChildren(Octree->Parent);
 					}
-
-					return;
 				}
 			}
 		}

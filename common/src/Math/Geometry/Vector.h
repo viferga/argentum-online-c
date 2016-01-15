@@ -92,15 +92,6 @@ VectorDefine(3, uint8, ub);
 VectorDefine(4, uint8, ub);
 
 ////////////////////////////////////////////////////////////
-// Constants
-////////////////////////////////////////////////////////////
-static struct Vector3f Vector3fIdentity = { 1.0f, 1.0f, 1.0f };
-static struct Vector3f Vector3fAxisX = { 1.0f, 0.0f, 0.0f };
-static struct Vector3f Vector3fAxisY = { 0.0f, 1.0f, 0.0f };
-static struct Vector3f Vector3fAxisZ = { 0.0f, 0.0f, 1.0f };
-static struct Vector3f Vector3fNull = { 0.0f, 0.0f, 0.0f };
-
-////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
@@ -115,6 +106,14 @@ void Vector2iSetNull(struct Vector2i * Vector); // todo: see here, duplicated co
 struct Vector2f * Vector2fSetImpl(struct Vector2f * Vector, float x, float y);
 
 void Vector2fSetNull(struct Vector2f * Vector);
+
+void Vector3fIndentity(struct Vector3f * Vector);
+
+void Vector3fAxisX(struct Vector3f * Vector);
+
+void Vector3fAxisY(struct Vector3f * Vector);
+
+void Vector3fAxisZ(struct Vector3f * Vector);
 
 void Vector3fCopy(struct Vector3f * Dest, struct Vector3f * Src);
 

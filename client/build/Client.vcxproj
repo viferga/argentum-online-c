@@ -207,6 +207,7 @@
     <ClCompile Include="..\..\common\src\Graphics\LightPrimitives.c" />
     <ClCompile Include="..\..\common\src\Graphics\LightingBase.c" />
     <ClCompile Include="..\..\common\src\Graphics\Mesh.c" />
+    <ClCompile Include="..\..\common\src\Graphics\MeshManager.c" />
     <ClCompile Include="..\..\common\src\Graphics\Picking.c" />
     <ClCompile Include="..\..\common\src\Graphics\ShaderProgram.c" />
     <ClCompile Include="..\..\common\src\Graphics\Skinning.c" />
@@ -420,6 +421,7 @@
     <ClInclude Include="..\..\common\src\Graphics\LightPrimitives.h" />
     <ClInclude Include="..\..\common\src\Graphics\LightingBase.h" />
     <ClInclude Include="..\..\common\src\Graphics\Mesh.h" />
+    <ClInclude Include="..\..\common\src\Graphics\MeshManager.h" />
     <ClInclude Include="..\..\common\src\Graphics\Picking.h" />
     <ClInclude Include="..\..\common\src\Graphics\ShaderProgram.h" />
     <ClInclude Include="..\..\common\src\Graphics\Skinning.h" />

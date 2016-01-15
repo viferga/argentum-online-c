@@ -161,7 +161,7 @@ void * QueryGetRow(void * Result)
 	// Show the error
 	MessageError("QueryGet", "Error: Invalid Row");
 
-	return false;
+	return NULL;
 }
 
 /////////////////////////////////////////////////////////////

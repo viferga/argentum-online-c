@@ -88,7 +88,9 @@ void BoundingBoxSetNull(struct BoundingBox * Box)
 {
 	if (Box)
 	{
-		BoundingBoxSet(Box, &Vector3fNull, &Vector3fNull);
+		Vector3fSetNull(&Box->Bounds[BOUNDING_BOX_MIN]);
+		Vector3fSetNull(&Box->Bounds[BOUNDING_BOX_MAX]);
+		Vector3fSetNull(&Box->Center);
 	}
 }
 

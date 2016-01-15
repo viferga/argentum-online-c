@@ -27,6 +27,11 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <World/Scene.h>
+#include <World/Camera.h>
+#include <World/Terrain.h>
+#include <World/Model.h>
+
+#include <Window/Window.h>
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -44,4 +49,40 @@ void SceneRender(struct SceneType * Scene, struct FrustumType * Frustum)
 	#if COMPILE_TYPE == DEBUG_MODE
 	//	OctreeRenderDebug(Scene->Octree, Frustum);
 	#endif
+}
+
+////////////////////////////////////////////////////////////
+/// Create a terrain for the scene render
+////////////////////////////////////////////////////////////
+void SceneTerrainCreateRender(struct SceneType * Scene, EntityIdType EntityId)
+{
+	if (Scene && EntityId != ENTITY_INDEX_INVALID)
+	{
+		// Default render properties
+		#if (SCENE_DEFAULT_QUALITY == SCENE_QUALITY_LOW)
+		uinteger TextureSize = 512;
+		uinteger TextureTile = 1;
+		#elif (SCENE_DEFAULT_QUALITY == SCENE_QUALITY_MEDIUM)
+		uinteger TextureSize = 1024;
+		uinteger TextureTile = 1;
+		#elif (SCENE_DEFAULT_QUALITY == SCENE_QUALITY_HIGH)
+		uinteger TextureSize = 2048;
+		uinteger TextureTile = 1;
+		#endif
+		uinteger BaseTextureTile = 64;
+		uinteger PatchVertexCacheSize = 4 * 1024;
+		uinteger PatchIndexCacheSize = 1024;
+
+		struct EntityType * Entity = EntityGet(ENTITY_TYPE_TERRAIN, EntityId);
+
+		// Obtain render component data reference
+		struct ComponentType * Render = EntityComponentRender(Entity);
+		struct TerrainComponentRenderType * RenderType = ComponentTypeRenderDerived(Render, struct TerrainComponentRenderType);
+
+		// Initialize terrain render camera target
+		RenderType->SetCameraTarget(Entity, Scene->CameraId);
+
+		// Initialize terrain
+		RenderType->Initialize(Entity, WindowHeight, TextureSize, TextureTile, BaseTextureTile, PatchVertexCacheSize, PatchIndexCacheSize);
+	}
 }

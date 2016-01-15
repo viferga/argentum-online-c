@@ -40,6 +40,7 @@
 ////////////////////////////////////////////////////////////
 static ALCdevice*  AudioDevice	= NULL;
 static ALCcontext* AudioContext = NULL;
+static bool AudioInitialized = false;
 
 ////////////////////////////////////////////////////////////
 /// Check the last OpenAL error
@@ -114,16 +115,22 @@ void AudioInitializeDevice()
         if (AudioContext)
         {
             // Set the context as the current one (we'll only need one)
-            alcMakeContextCurrent(AudioContext);
+			alcMakeContextCurrent(AudioContext);
+
+			AudioInitialized = true;
         }
         else
         {
-            MessageError("AudioInitializeDevice", "Failed to create the audio context.");
+			MessageError("AudioInitializeDevice", "Failed to create the audio context.");
+
+			AudioInitialized = false;
         }
     }
     else
-    {
-        MessageError("AudioInitializeDevice", "Failed to open the audio device");
+	{
+		MessageError("AudioInitializeDevice", "Failed to open the audio device");
+
+		AudioInitialized = false;
     }
 
 	// Print OpenAL features
@@ -138,12 +145,19 @@ void AudioDestroyDevice()
 {
     // Destroy the context
     alcMakeContextCurrent(NULL);
-    if (AudioContext)
-        alcDestroyContext(AudioContext);
+
+	if (AudioContext)
+	{
+		alcDestroyContext(AudioContext);
+	}
 
     // Destroy the device
-    if (AudioDevice)
-        alcCloseDevice(AudioDevice);
+	if (AudioDevice)
+	{
+		alcCloseDevice(AudioDevice);
+	}
+
+	AudioInitialized = false;
 }
 
 ////////////////////////////////////////////////////////////
@@ -151,10 +165,19 @@ void AudioDestroyDevice()
 ////////////////////////////////////////////////////////////
 bool AudioIsExtensionSupported(char * Extension)
 {
-    if ((strlen(Extension) > 2) && ((Extension[0] == 'A') && (Extension[1] == 'L') && (Extension[2] == 'C')))
-        return alcIsExtensionPresent(AudioDevice, Extension) != AL_FALSE;
-    else
-        return alIsExtensionPresent(Extension) != AL_FALSE;
+	if (AudioInitialized)
+	{
+		if ((strlen(Extension) > 2) && ((Extension[0] == 'A') && (Extension[1] == 'L') && (Extension[2] == 'C')))
+		{
+			return alcIsExtensionPresent(AudioDevice, Extension) != AL_FALSE;
+		}
+		else
+		{
+			return alIsExtensionPresent(Extension) != AL_FALSE;
+		}
+	}
+
+	return false;
 }
 
 ////////////////////////////////////////////////////////////
@@ -162,17 +185,30 @@ bool AudioIsExtensionSupported(char * Extension)
 ////////////////////////////////////////////////////////////
 int AudioGetFormatFromChannelsCount(uint32 ChannelsCount)
 {
-	// Find the good format according to the number of channels
-    switch (ChannelsCount)
-    {
-        case 1  : return AL_FORMAT_MONO16;
-        case 2  : return AL_FORMAT_STEREO16;
-        case 4  : return alGetEnumValue("AL_FORMAT_QUAD16");
-        case 6  : return alGetEnumValue("AL_FORMAT_51CHN16");
-        case 7  : return alGetEnumValue("AL_FORMAT_61CHN16");
-        case 8  : return alGetEnumValue("AL_FORMAT_71CHN16");
-        default : return 0;
-    }
+	if (AudioInitialized)
+	{
+		// Find the good format according to the number of channels
+		switch (ChannelsCount)
+		{
+			case 1  : return AL_FORMAT_MONO16;
+			case 2  : return AL_FORMAT_STEREO16;
+			case 4  : return alGetEnumValue("AL_FORMAT_QUAD16");
+			case 6  : return alGetEnumValue("AL_FORMAT_51CHN16");
+			case 7  : return alGetEnumValue("AL_FORMAT_61CHN16");
+			case 8  : return alGetEnumValue("AL_FORMAT_71CHN16");
+			default : return 0;
+		}
+	}
+
+	return 0;
+}
+
+////////////////////////////////////////////////////////////
+/// Check if audio device is available
+////////////////////////////////////////////////////////////
+bool AudioIsAvailable()
+{
+	return AudioInitialized;
 }
 
 ////////////////////////////////////////////////////////////
@@ -180,13 +216,16 @@ int AudioGetFormatFromChannelsCount(uint32 ChannelsCount)
 ////////////////////////////////////////////////////////////
 void OpenALPrintFeatures()
 {
-	ALCint ALCMajor = 0;
-	ALCint ALCMinor = 0;
+	if (AudioInitialized)
+	{
+		ALCint ALCMajor = 0;
+		ALCint ALCMinor = 0;
 
-	// Get version
-	alcGetIntegerv(AudioDevice, ALC_MAJOR_VERSION, sizeof(ALCint), &ALCMajor);
-	alcGetIntegerv(AudioDevice, ALC_MINOR_VERSION, sizeof(ALCint), &ALCMinor);
+		// Get version
+		alcGetIntegerv(AudioDevice, ALC_MAJOR_VERSION, sizeof(ALCint), &ALCMajor);
+		alcGetIntegerv(AudioDevice, ALC_MINOR_VERSION, sizeof(ALCint), &ALCMinor);
 
-    printf("Audio Device:   %s\nOpenAL Version: %d.%d.0\n",
-		   (char*)alcGetString(AudioDevice, ALC_ALL_DEVICES_SPECIFIER), ALCMajor, ALCMinor);
+		printf("Audio Device:   %s\nOpenAL Version: %d.%d.0\n",
+			(char*)alcGetString(AudioDevice, ALC_ALL_DEVICES_SPECIFIER), ALCMajor, ALCMinor);
+	}
 }

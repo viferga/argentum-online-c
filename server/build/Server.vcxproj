@@ -106,7 +106,7 @@
     </ClCompile>
     <Link>
       <AdditionalOptions>/NODEFAULTLIB:msvcrt.lib %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalDependencies>wsock32.lib;pdh.lib;libmysql.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>wsock32.lib;pdh.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Console</SubSystem>
       <TargetMachine>MachineX86</TargetMachine>
@@ -128,7 +128,7 @@
       <CompileAs>CompileAsC</CompileAs>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>wsock32.lib;pdh.lib;libmysql.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>wsock32.lib;pdh.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Console</SubSystem>
       <OptimizeReferences>true</OptimizeReferences>
@@ -153,7 +153,7 @@
     </ClCompile>
     <Link>
       <AdditionalOptions>/NODEFAULTLIB:msvcrt.lib %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalDependencies>wsock32.lib;pdh.lib;libmysql.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>wsock32.lib;pdh.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Console</SubSystem>
       <TargetMachine>MachineX86</TargetMachine>
@@ -175,7 +175,7 @@
       <CompileAs>CompileAsC</CompileAs>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>wsock32.lib;pdh.lib;libmysql.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>wsock32.lib;pdh.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Console</SubSystem>
       <OptimizeReferences>true</OptimizeReferences>
@@ -189,8 +189,10 @@
     <ClCompile Include="..\..\common\src\DataBase\MySQL\QueryMySQL.c" />
     <ClCompile Include="..\..\common\src\DataType\BinaryTree.c" />
     <ClCompile Include="..\..\common\src\DataType\Bitset.c" />
+    <ClCompile Include="..\..\common\src\DataType\Hash.c" />
     <ClCompile Include="..\..\common\src\DataType\HashMap.c" />
     <ClCompile Include="..\..\common\src\DataType\List.c" />
+    <ClCompile Include="..\..\common\src\DataType\Operator.c" />
     <ClCompile Include="..\..\common\src\DataType\QueueFixed.c" />
     <ClCompile Include="..\..\common\src\DataType\Set.c" />
     <ClCompile Include="..\..\common\src\DataType\String\bstrlib.c" />
@@ -199,6 +201,7 @@
     <ClCompile Include="..\..\common\src\DataType\String\Parser.c" />
     <ClCompile Include="..\..\common\src\DataType\String\String.c" />
     <ClCompile Include="..\..\common\src\DataType\VectorType.c" />
+    <ClCompile Include="..\..\common\src\Game\Movement.c" />
     <ClCompile Include="..\..\common\src\Memory\Allocator.c" />
     <ClCompile Include="..\..\common\src\Memory\Pool.c" />
     <ClCompile Include="..\..\common\src\MetaData\Bind.c" />
@@ -224,6 +227,8 @@
     <ClCompile Include="..\..\common\src\Plugin\Provider.c" />
     <ClCompile Include="..\..\common\src\Portability\Casting.c" />
     <ClCompile Include="..\..\common\src\Portability\Endianness.c" />
+    <ClCompile Include="..\..\common\src\System\Library.c" />
+    <ClCompile Include="..\..\common\src\System\Win32\LibraryImpl.c" />
     <ClCompile Include="..\..\common\src\World\Camera.c" />
     <ClCompile Include="..\..\common\src\World\CameraBase.c" />
     <ClCompile Include="..\..\common\src\World\CameraCollision.c" />
@@ -324,6 +329,7 @@
     <ClInclude Include="..\..\common\src\DataBase\Query.h" />
     <ClInclude Include="..\..\common\src\DataType\BinaryTree.h" />
     <ClInclude Include="..\..\common\src\DataType\Bitset.h" />
+    <ClInclude Include="..\..\common\src\DataType\Hash.h" />
     <ClInclude Include="..\..\common\src\DataType\HashMap.h" />
     <ClInclude Include="..\..\common\src\DataType\List.h" />
     <ClInclude Include="..\..\common\src\DataType\Operator.h" />
@@ -335,6 +341,7 @@
     <ClInclude Include="..\..\common\src\DataType\String\Parser.h" />
     <ClInclude Include="..\..\common\src\DataType\String\String.h" />
     <ClInclude Include="..\..\common\src\DataType\Vector.h" />
+    <ClInclude Include="..\..\common\src\Game\Movement.h" />
     <ClInclude Include="..\..\common\src\Memory\Alignment.h" />
     <ClInclude Include="..\..\common\src\Memory\Allocator.h" />
     <ClInclude Include="..\..\common\src\Memory\General.h" />
@@ -399,6 +406,8 @@
     <ClInclude Include="..\..\common\src\Preprocessor\Serial.h" />
     <ClInclude Include="..\..\common\src\Preprocessor\Stringify.h" />
     <ClInclude Include="..\..\common\src\Preprocessor\Tuple.h" />
+    <ClInclude Include="..\..\common\src\System\Library.h" />
+    <ClInclude Include="..\..\common\src\System\Win32\LibraryImpl.h" />
     <ClInclude Include="..\..\common\src\World\Camera.h" />
     <ClInclude Include="..\..\common\src\World\CameraBase.h" />
     <ClInclude Include="..\..\common\src\World\CameraCollision.h" />

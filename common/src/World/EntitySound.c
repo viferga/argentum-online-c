@@ -79,6 +79,7 @@ struct EntityType * EntitySoundCreate(struct EntityType * Entity)
 	if (Entity)
 	{
 		struct ComponentType * Sound = EntityComponentSound(Entity);
+		struct ComponentSoundData * SoundData = ComponentDataSound(Sound);
 		struct ComponentSoundType * SoundType = ComponentTypeSound(Sound);
 
 		// Initialize sound stream
@@ -88,7 +89,7 @@ struct EntityType * EntitySoundCreate(struct EntityType * Entity)
 		SoundType->Loop(Entity, false);
 
 		// Set origin
-		SoundType->Origin(Entity, &Vector3fNull);
+		Vector3fSetNull(&SoundData->Origin);
 
 		return Entity;
 	}

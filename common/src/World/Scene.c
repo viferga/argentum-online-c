@@ -27,19 +27,19 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <World/Scene.h>
+
 #include <World/Camera.h>
+
 #include <World/Terrain.h>
+
 #include <World/Model.h>
+#include <World/ModelLoader.h>
 
 #include <Window/Window.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define SCENE_QUALITY_HIGH                  0x00
-#define SCENE_QUALITY_MEDIUM                0x01
-#define SCENE_QUALITY_LOW                   0x02
-#define SCENE_DEFAULT_QUALITY               SCENE_QUALITY_LOW
 
 // todo: check why entity system breaks when using more than 256 entities
 //		 the problem appears making the entity number 256 as null
@@ -262,21 +262,6 @@ void SceneTerrainCreate(struct SceneType * Scene)
 			#endif
 			uinteger PatchSize = 16;
 
-			// Default render properties
-			#if (SCENE_DEFAULT_QUALITY == SCENE_QUALITY_LOW)
-			uinteger TextureSize = 512;
-			uinteger TextureTile = 1;
-			#elif (SCENE_DEFAULT_QUALITY == SCENE_QUALITY_MEDIUM)
-			uinteger TextureSize = 1024;
-			uinteger TextureTile = 1;
-			#elif (SCENE_DEFAULT_QUALITY == SCENE_QUALITY_HIGH)
-			uinteger TextureSize = 2048;
-			uinteger TextureTile = 1;
-			#endif
-			uinteger BaseTextureTile = 64;
-			uinteger PatchVertexCacheSize = 4 * 1024;
-			uinteger PatchIndexCacheSize = 1024;
-
 			struct EntityType * Entity = EntityGet(ENTITY_TYPE_TERRAIN, EntityId);
 
 			// Obtain base component data reference
@@ -287,10 +272,6 @@ void SceneTerrainCreate(struct SceneType * Scene)
 			struct ComponentType * Transform = EntityComponentTransform(Entity);
 			struct ComponentTransformType * TransformType = ComponentTypeTransform(Transform);
 
-			// Obtain render component data reference
-			struct ComponentType * Render = EntityComponentRender(Entity);
-			struct TerrainComponentRenderType * RenderType = ComponentTypeRenderDerived(Render, struct TerrainComponentRenderType);
-
 			// Initialize terrain transform
 			TransformType->Scale(Entity, SceneScale());
 
@@ -299,11 +280,10 @@ void SceneTerrainCreate(struct SceneType * Scene)
 			// Initialize terrain base
 			BaseType->Initialize(Entity, Index, HeightMapSize, HeightMapTile, PatchSize, SceneScale());
 
-			// Initialize terrain render camera target
-			RenderType->SetCameraTarget(Entity, Scene->CameraId);
-
-			// Initialize terrain
-			RenderType->Initialize(Entity, WindowHeight, TextureSize, TextureTile, BaseTextureTile, PatchVertexCacheSize, PatchIndexCacheSize);
+			// Initialize terrain render
+			#if WORLD_BUILD_TYPE_IS(WORLD_BUILD_TYPE_RENDER)
+				SceneTerrainCreateRender(Scene, EntityId);
+			#endif
 
 			// Set secene terrain id
 			Scene->TerrainId = EntityId;
@@ -481,15 +461,19 @@ void SceneModelUpdate(struct SceneType * Scene, EntityIdType EntityId, struct Ve
 		struct ComponentType * Physics = EntityComponentPhysics(Entity);
 		struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(Physics);
 		struct ComponentPhysicsType * PhysicsType = ComponentTypePhysics(Physics);
-
+		
 		// Calculate the terrain height
 		float TerrainHeight = SceneTerrainGetHeight(Scene, EntityId);
 
 		// Apply velocity to the component
 		PhysicsType->Velocity(Entity, Velocity);
 
-		// Remove from the octree
-		//SceneRemoveEntity(Scene, Entity);
+		// Update position
+		if (!Vector3fIsNull(Velocity) && ElapsedTime > 0.0f)
+		{
+			// Remove from the octree
+			//SceneRemoveEntity(Scene, Entity);
+		}
 
 		// Update phyisics velocity with elapsed time
 		PhysicsType->Generate(Entity, ElapsedTime);
@@ -512,8 +496,12 @@ void SceneModelUpdate(struct SceneType * Scene, EntityIdType EntityId, struct Ve
 		// Update transform position with elapsed time
 		TransformType->Update(Entity, ElapsedTime);
 
-		// Insert in the octree with the new position
-		//SceneInsertEntity(Scene, Entity);
+		// Update position
+		if (!Vector3fIsNull(Velocity) && ElapsedTime > 0.0f)
+		{
+			// Insert in the octree with the new position
+			//SceneInsertEntity(Scene, Entity);
+		}
 	}
 }
 

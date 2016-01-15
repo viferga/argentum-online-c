@@ -128,7 +128,7 @@ struct EntityType * TerrainBaseCreate(struct EntityType * Entity)
 		BaseData->PatchSize = 0;
 		BaseData->PatchTile = 0;
 
-		Vector3fCopy(&BaseData->Scale, &Vector3fIdentity);
+		Vector3fIndentity(&BaseData->Scale);
 
 		return Entity;
 	}
@@ -221,7 +221,6 @@ bool TerrainBaseHeightMapLoad(struct TerrainComponentBaseData * BaseData, uinteg
 }
 
 
-
 ////////////////////////////////////////////////////////////
 /// Initialize base terrain properties
 ////////////////////////////////////////////////////////////
@@ -265,7 +264,7 @@ struct EntityType * TerrainBaseInitialize(struct EntityType * Entity, uinteger I
 			}
 			else
 			{
-				Vector3fCopy(&BaseData->Scale, &Vector3fIdentity);
+				Vector3fIndentity(&BaseData->Scale);
 			}
 		}
 

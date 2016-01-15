@@ -125,12 +125,11 @@ struct GuiWidget * GuiWidgetToggleVisibility(struct GuiWidget * Widget)
 {
     if (Widget)
     {
-        if(!Widget->Visible)
-            Widget->Visible = true;
-        else
-            Widget->Visible = false;
+		Widget->Visible = !Widget->Visible;
+
+		return Widget;
     }
-    else
+
     return NULL;
 }
 

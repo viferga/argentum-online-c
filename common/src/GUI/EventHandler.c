@@ -190,7 +190,7 @@ struct EventNode * GuiEventHandlerAdd(char * ID, void * Func)
 
             default :       // By default, no add the function
 				MemoryDeallocate(Node);
-                return;
+                return NULL;
         }
 
         // Copy the function ID
@@ -211,6 +211,8 @@ struct EventNode * GuiEventHandlerAdd(char * ID, void * Func)
 
 		return Node;
 	}
+
+	return NULL;
 }
 
 ////////////////////////////////////////////////////////////

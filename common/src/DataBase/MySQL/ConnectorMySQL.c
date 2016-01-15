@@ -40,14 +40,14 @@
 ////////////////////////////////////////////////////////////
 /// Report an error in connector
 ////////////////////////////////////////////////////////////
-bool ConnectorCriticalError(struct DataBase * DB)
+bool DBConnectorCriticalError(struct DataBase * DB)
 {
 	MessageError("Connector Error", "MySQL (%s) error %d: %s\n",
-				 ConnectorGetVersion(DB),
+				 DBConnectorGetVersion(DB),
 				 mysql_errno((MYSQL*)DB->Connection),
 				 mysql_error((MYSQL*)DB->Connection));
 
-	ConnectorDestroy(DB);
+	DBConnectorDestroy(DB);
 
 	return DATABASE_ERROR;
 }
@@ -55,7 +55,7 @@ bool ConnectorCriticalError(struct DataBase * DB)
 ////////////////////////////////////////////////////////////
 /// Create a connector
 ////////////////////////////////////////////////////////////
-struct DataBase * ConnectorCreate(char * Server, char * User, char * Password, char * Database, uint32 Port)
+struct DataBase * DBConnectorCreate(char * Server, char * User, char * Password, char * Database, uint32 Port)
 {
 	struct DataBase * DB = (struct DataBase*)MemoryAllocate(sizeof(struct DataBase));
 
@@ -76,7 +76,7 @@ struct DataBase * ConnectorCreate(char * Server, char * User, char * Password, c
 ////////////////////////////////////////////////////////////
 /// Connect from MySQL database
 ////////////////////////////////////////////////////////////
-bool ConnectorInitialize(struct DataBase * DB)
+bool DBConnectorInitialize(struct DataBase * DB)
 {
 	if (DB)
 	{
@@ -97,7 +97,7 @@ bool ConnectorInitialize(struct DataBase * DB)
 			}
 		}
 
-		return ConnectorCriticalError(DB);
+		return DBConnectorCriticalError(DB);
 	}
 
 	return DATABASE_ERROR;
@@ -106,14 +106,14 @@ bool ConnectorInitialize(struct DataBase * DB)
 ////////////////////////////////////////////////////////////
 /// Reconnect from MySQL database
 ////////////////////////////////////////////////////////////
-bool ConnectorReset(struct DataBase * DB)
+bool DBConnectorReset(struct DataBase * DB)
 {
 	if (DB)
 	{
 		// If not connected, just initialize connector
 		if (!DB->Connection)
 		{
-			return ConnectorInitialize(DB);
+			return DBConnectorInitialize(DB);
 		}
 
 		// Close connection
@@ -130,7 +130,7 @@ bool ConnectorReset(struct DataBase * DB)
 			}
 		}
 
-		return ConnectorCriticalError(DB);
+		return DBConnectorCriticalError(DB);
 	}
 
 	return DATABASE_ERROR;
@@ -139,7 +139,7 @@ bool ConnectorReset(struct DataBase * DB)
 ////////////////////////////////////////////////////////////
 /// Disconnect from MySQL database
 ////////////////////////////////////////////////////////////
-bool ConnectorDestroy(struct DataBase * DB)
+bool DBConnectorDestroy(struct DataBase * DB)
 {
 	if (DB)
 	{
@@ -161,7 +161,7 @@ bool ConnectorDestroy(struct DataBase * DB)
 ////////////////////////////////////////////////////////////
 /// Get the MySQL version
 ////////////////////////////////////////////////////////////
-const char * ConnectorGetVersion(struct DataBase * DB)
+const char * DBConnectorGetVersion(struct DataBase * DB)
 {
 	if (DB)
 	{
