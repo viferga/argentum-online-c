@@ -43,7 +43,7 @@
 
 // todo: check why entity system breaks when using more than 256 entities
 //		 the problem appears making the entity number 256 as null
-#define SCENE_DEFAULT_ENTITIES_SIZE			0x0 // 0x02FF
+#define SCENE_DEFAULT_ENTITIES_SIZE			0x10 // 0x02FF
 
 #if (SCENE_DEFAULT_QUALITY == SCENE_QUALITY_LOW)
 #   define SCENE_DEFAULT_SIZE				512.0f
@@ -472,7 +472,7 @@ void SceneModelUpdate(struct SceneType * Scene, EntityIdType EntityId, struct Ve
 		if (!Vector3fIsNull(Velocity) && ElapsedTime > 0.0f)
 		{
 			// Remove from the octree
-			//SceneRemoveEntity(Scene, Entity);
+			SceneRemoveEntity(Scene, Entity);
 		}
 
 		// Update phyisics velocity with elapsed time
@@ -500,7 +500,7 @@ void SceneModelUpdate(struct SceneType * Scene, EntityIdType EntityId, struct Ve
 		if (!Vector3fIsNull(Velocity) && ElapsedTime > 0.0f)
 		{
 			// Insert in the octree with the new position
-			//SceneInsertEntity(Scene, Entity);
+			SceneInsertEntity(Scene, Entity);
 		}
 	}
 }

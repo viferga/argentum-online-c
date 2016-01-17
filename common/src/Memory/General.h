@@ -50,13 +50,13 @@
 #	include <string.h>	// memcpy, memmove
 
 #	ifndef MemoryAllocate
-#		define MemoryAllocate malloc
+#		define MemoryAllocate(Size) malloc(Size)
 #	endif
 #	ifndef MemoryReallocate
-#		define MemoryReallocate realloc
+#		define MemoryReallocate(Ptr, Size) realloc(Ptr, Size)
 #	endif
 #	ifndef MemoryDeallocate
-#		define MemoryDeallocate(Ptr) { if (Ptr) { free((void*)Ptr); (Ptr) = NULL; } }
+#		define MemoryDeallocate(Ptr) do { if (Ptr) { free((void*)Ptr); (Ptr) = NULL; } } while (0)
 #	endif
 #	ifndef MemoryCopy
 #		define MemoryCopy(Dest, Src, Size) memcpy(Dest, Src, Size)

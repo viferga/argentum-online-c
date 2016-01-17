@@ -421,8 +421,23 @@ void OctreeAddEntity(struct OctreeType * Octree, struct EntityIdPairType * Entit
 	}
 	else
 	{
-		// Add entity
-		ListPushBack(Octree->EntityIdRefList, (void *)EntityIdPair);
+		if (Octree->EntityIdRefList)
+		{
+			ListIterator Iterator;
+
+			ListForEach(Octree->EntityIdRefList, Iterator)
+			{
+				struct EntityIdPairType * EntityPairRef = ListItDataPtr(Iterator, struct EntityIdPairType);
+
+				if (EntityPairRef && EntityPairRef->Type == EntityIdPair->Type && EntityPairRef->Id == EntityIdPair->Id)
+				{
+					return;
+				}
+			}
+
+			// Add entity
+			ListPushBack(Octree->EntityIdRefList, (void *)EntityIdPair);
+		}
 	}
 }
 
@@ -456,9 +471,7 @@ void OctreeRemoveEntity(struct OctreeType * Octree, struct EntityIdPairType * En
 			{
 				struct EntityIdPairType * IteratorEntityPairRef = ListItDataPtr(Iterator, struct EntityIdPairType);
 
-				struct EntityType * IteratorEntityRef = EntityGet(IteratorEntityPairRef->Type, IteratorEntityPairRef->Id);
-
-				if (IteratorEntityRef && IteratorEntityRef->Index == Entity->Index && IteratorEntityRef->Factory->Type == IteratorEntityPairRef->Type)
+				if (IteratorEntityPairRef && IteratorEntityPairRef->Type == EntityIdPair->Type && IteratorEntityPairRef->Id == EntityIdPair->Id)
 				{
 					EraseIt = Iterator;
 
