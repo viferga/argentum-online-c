@@ -54,7 +54,11 @@
 		<Unit filename="../../common/src/DataBase/MySQL/QueryMySQL.c">
 			<Option compilerVar="CC" />
 		</Unit>
+		<Unit filename="../../common/src/DataBase/MySQL/⁠⁠⁠StoredProcedureMySQL.c">
+			<Option compilerVar="CC" />
+		</Unit>
 		<Unit filename="../../common/src/DataBase/Query.h" />
+		<Unit filename="../../common/src/DataBase/StoredProcedure.h" />
 		<Unit filename="../../common/src/DataType/BinaryTree.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -655,6 +659,7 @@
 		<Extensions>
 			<code_completion />
 			<debugger />
+			<envvars />
 		</Extensions>
 	</Project>
 </CodeBlocks_project_file>
