@@ -23,8 +23,8 @@
 //  <http://www.affero.org/oagpl.html>.
 /////////////////////////////////////////////////////////////////////////////
 
-#ifndef DATABASE_STOREDPROCEDURE_H
-#define DATABASE_STOREDPROCEDURE_H
+#ifndef DATABASE_STORED_PROCEDURE_H
+#define DATABASE_STORED_PROCEDURE_H
 
 ////////////////////////////////////////////////////////////
 // Headers
@@ -32,25 +32,74 @@
 #include <DataBase/Connector.h>
 
 ////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define STORED_PROCEDURE_ARGUMENT_SIZE	0x10
+
+////////////////////////////////////////////////////////////
 // Enumerations
 ////////////////////////////////////////////////////////////
-enum StoredProcedureDataType
+enum StoredProcedureTypeId
 {
-    STORED_PROCEDURE_LONG = 0x00
+	STORED_PROCEDURE_TINY		= 0x00,
+	STORED_PROCEDURE_SHORT		= 0x01,
+	STORED_PROCEDURE_LONG		= 0x02,
+	STORED_PROCEDURE_LONG_LONG	= 0x03,
+	STORED_PROCEDURE_FLOAT		= 0x04,
+	STORED_PROCEDURE_DOUBLE		= 0x05,
+	STORED_PROCEDURE_DATE		= 0x06,
+	STORED_PROCEDURE_TIME		= 0x07,
+	STORED_PROCEDURE_STRING		= 0x08,
+	STORED_PROCEDURE_BLOB		= 0x09,
+	STORED_PROCEDURE_NULL		= 0x0A,
+
+	STORED_PROCEDURE_COUNT
 };
+
+////////////////////////////////////////////////////////////
+// Type definitions
+////////////////////////////////////////////////////////////
+typedef void * StoredProcedureArgumentDataType;
 
 ////////////////////////////////////////////////////////////
 // Forward declarations
 ////////////////////////////////////////////////////////////
-struct StoredProcedureArgumentType;
+struct StoredProcedureImplType;
+
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
+struct StoredProcedureArgumentType
+{
+	enum StoredProcedureTypeId		Type;	//< Type id
+	StoredProcedureArgumentDataType	Data;	//< Data type
+};
+
+/*
+struct StoredProcedureType
+{
+	struct StoredProcedureArgumentType	Args[STORED_PROCEDURE_ARGUMENT_SIZE];
+	struct StoredProcedureImplType *	Impl;
+};
+*/
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
 /////////////////////////////////////////////////////////////
+/// Create a procedure call to the database
+/////////////////////////////////////////////////////////////
+bool StoredProcedureCreate(char * Prototype, char * Body);
+
+/////////////////////////////////////////////////////////////
+/// Destroy a procedure call to the database
+/////////////////////////////////////////////////////////////
+bool StoredProcedureDestroy(char * Name);
+
+/////////////////////////////////////////////////////////////
 /// Makes a query to the database
 /////////////////////////////////////////////////////////////
-void * StoredProcedureCall(char * Name, struct StoredProcedureArgumentType * Params, unsigned int ParamsCount);
+void * StoredProcedureCall(char * Name, struct StoredProcedureArgumentType * Params, uinteger Count);
 
-#endif // DATABASE_STOREDPROCEDURE_H
+#endif // DATABASE_STORED_PROCEDURE_H

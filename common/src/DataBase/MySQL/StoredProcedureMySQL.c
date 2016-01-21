@@ -27,25 +27,165 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <DataBase/StoredProcedure.h>
+#include <DataBase/Query.h>
 #include <DataBase/MySQL/General.h>
 #include <DataBase/Default.h>
 
-#include <stdlib.h> // atoi, strtoul
-#include <string.h> // strcpy
+#include <System/IOHelper.h> // todo: remove this
+
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define STORED_PROCEDURE_PROTOTYPE_SIZE		0xFF
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
+/*
 struct StoredProcedureArgumentType
 {
-    enum enum_field_types BufferType;   //< Type
-    void * Data;                        //< Data
+	enum StoredProcedureTypeId		Type;	//< Type id
+	StoredProcedureArgumentDataType	Data;	//< Data type
 };
+*/
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
 
 /////////////////////////////////////////////////////////////
-/// Makes a query to the database
+/// Returns the implementation MySQL procedure type id
 /////////////////////////////////////////////////////////////
-void * StoredProcedureCall(char * Name, struct StoredProcedureArgumentType * Params, unsigned int ParamsCount)
+enum enum_field_types StoredProcedureMySQLBufferType(enum StoredProcedureTypeId TypeId)
+{
+	static enum enum_field_types FieldTypesMapping[STORED_PROCEDURE_COUNT] =
+	{
+		ArrayInit(STORED_PROCEDURE_TINY, MYSQL_TYPE_TINY),
+		ArrayInit(STORED_PROCEDURE_SHORT, MYSQL_TYPE_SHORT),
+		ArrayInit(STORED_PROCEDURE_LONG, MYSQL_TYPE_LONG),
+		ArrayInit(STORED_PROCEDURE_LONG_LONG, MYSQL_TYPE_LONGLONG),
+		ArrayInit(STORED_PROCEDURE_FLOAT, MYSQL_TYPE_FLOAT),
+		ArrayInit(STORED_PROCEDURE_DOUBLE, MYSQL_TYPE_DOUBLE),
+		ArrayInit(STORED_PROCEDURE_DATE, MYSQL_TYPE_DATE),
+		ArrayInit(STORED_PROCEDURE_TIME, MYSQL_TYPE_TIME),
+		ArrayInit(STORED_PROCEDURE_STRING, MYSQL_TYPE_STRING),
+		ArrayInit(STORED_PROCEDURE_BLOB, MYSQL_TYPE_BLOB),
+		ArrayInit(STORED_PROCEDURE_NULL, MYSQL_TYPE_NULL)
+	};
+
+	return FieldTypesMapping[TypeId];
+}
+
+/////////////////////////////////////////////////////////////
+/// Generates the implementation MySQL procedure call args
+/////////////////////////////////////////////////////////////
+void StoredProcedureMySQLGeneratePrototypeArgs(uinteger ArgCount, char * PrototypeArgs, uinteger PrototypeSize)
+{
+	if (PrototypeArgs && PrototypeSize > 0)
+	{
+		if (ArgCount > 0)
+		{
+			uinteger Arg, Iterator;
+
+			for (Arg = 0, Iterator = 0; Arg < ArgCount && Iterator < PrototypeSize; ++ArgCount, Iterator += 3)
+			{
+				PrototypeArgs[Iterator] = '?';
+				PrototypeArgs[Iterator + 1] = ',';
+				PrototypeArgs[Iterator + 2] = ' ';
+			}
+
+			PrototypeArgs[Iterator - 2] = '\0';
+		}
+		else
+		{
+			PrototypeArgs[0] = '\0';
+		}
+	}
+}
+
+/////////////////////////////////////////////////////////////
+/// Generates the implementation MySQL procedure call proto
+/////////////////////////////////////////////////////////////
+void StoredProcedureMySQLGeneratePrototypeCall(char * Name, uinteger ArgCount, char * Prototype, uinteger PrototypeSize, uinteger * PrototypeLength)
+{
+	if (Name && Prototype && PrototypeLength)
+	{
+		char PrototypeArguments[STORED_PROCEDURE_PROTOTYPE_SIZE];
+
+		// Generate prototype arguments
+		StoredProcedureMySQLGeneratePrototypeArgs(ArgCount, PrototypeArguments, PrototypeSize);
+
+		// Format the prototype
+		sprintf(Prototype, "CALL %s(%s)", Name, PrototypeArguments);
+
+		// Retreive the prototype length
+		*PrototypeLength = strlen(Prototype);
+	}
+}
+
+/////////////////////////////////////////////////////////////
+/// Create a procedure call to the database
+/////////////////////////////////////////////////////////////
+bool StoredProcedureCreate(char * Prototype, char * Body)
+{
+	// Create procedure call by its prototype and body
+	void * Result = Query(
+		"CREATE PROCEDURE %s "
+		"BEGIN"
+		" "
+		"%s"
+		" "
+		"END",
+		Prototype, Body);
+
+	if (Result)
+	{
+		// Release the query
+		QueryRelease(Result);
+
+		return true;
+	}
+
+	return false;
+}
+
+/////////////////////////////////////////////////////////////
+/// Destroy a procedure call to the database
+/////////////////////////////////////////////////////////////
+bool StoredProcedureDestroy(char * Name)
+{
+	// Drop procedure call by name
+	void * Result = Query("DROP PROCEDURE IF EXISTS %s", Name);
+
+	if (Result)
+	{
+		// Release the query
+		QueryRelease(Result);
+
+		return true;
+	}
+
+	return false;
+}
+
+/////////////////////////////////////////////////////////////
+/// Makes a procedure call to the database
+/////////////////////////////////////////////////////////////
+void * StoredProcedureCall(char * Name, struct StoredProcedureArgumentType * Params, uinteger Count)
+{
+	struct DataBase * DB = DataBaseGetDefault();
+
+	if (DB && DB->Connection)
+	{
+
+
+		return NULL;
+	}
+
+	return NULL;
+}
+
+/*
 {
     struct DataBase * DB = DataBaseGetDefault();
 
@@ -54,12 +194,12 @@ void * StoredProcedureCall(char * Name, struct StoredProcedureArgumentType * Par
 	{
         MYSQL_STMT * stmt;
 
-        MYSQL_BIND * Param = malloc(sizeof(MYSQL_BIND) * ParamsCount);
+		MYSQL_BIND * Param = malloc(sizeof(MYSQL_BIND)* Count);
 
         unsigned int i;
         for (i=0; i < ParamsCount; ++i)
         {
-            //Param[i].buffer_type = storedArgTypeToMySQL(Param[i].type);
+			Param[i].buffer_type = StoredProcedureMySQLBufferType(Params[i].BufferType);
             Param[i].buffer = Params[i].Data;
             Param[i].length = 0;
             Param[i].is_null = 0;
@@ -296,3 +436,4 @@ void * StoredProcedureCall(char * Name, struct StoredProcedureArgumentType * Par
 
 	return NULL;
 }
+*/

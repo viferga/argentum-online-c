@@ -187,6 +187,7 @@
     <ClCompile Include="..\..\common\src\DataBase\Default.c" />
     <ClCompile Include="..\..\common\src\DataBase\MySQL\ConnectorMySQL.c" />
     <ClCompile Include="..\..\common\src\DataBase\MySQL\QueryMySQL.c" />
+    <ClCompile Include="..\..\common\src\DataBase\MySQL\StoredProcedureMySQL.c" />
     <ClCompile Include="..\..\common\src\DataType\BinaryTree.c" />
     <ClCompile Include="..\..\common\src\DataType\Bitset.c" />
     <ClCompile Include="..\..\common\src\DataType\Hash.c" />
@@ -327,6 +328,7 @@
     <ClInclude Include="..\..\common\src\DataBase\Default.h" />
     <ClInclude Include="..\..\common\src\DataBase\MySQL\General.h" />
     <ClInclude Include="..\..\common\src\DataBase\Query.h" />
+    <ClInclude Include="..\..\common\src\DataBase\StoredProcedure.h" />
     <ClInclude Include="..\..\common\src\DataType\BinaryTree.h" />
     <ClInclude Include="..\..\common\src\DataType\Bitset.h" />
     <ClInclude Include="..\..\common\src\DataType\Hash.h" />
