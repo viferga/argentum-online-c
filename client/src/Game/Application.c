@@ -308,7 +308,7 @@ void GameEvents()
 
 						// Apply movement
 						CharacterMoveApply(UserGetData()->Character.Movement, &Velocity, &Orientation, &Rotation);
-						
+
 						// Update scene player entity
 						SceneModelUpdate(Scene, UserGetData()->Entity, &Velocity, &Orientation, &Rotation, ElapsedTime);
 
@@ -369,13 +369,13 @@ void GameRun()
 		switch (StatusController)
 		{
 			case GAME_INTRO :
-			{					
+			{
 				// Show intro
 				IntroShow();
 
 				// Set game status
 				GameSetStatus(GAME_LOGIN);
-			
+
 				break;
 			}
 
