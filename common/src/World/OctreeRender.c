@@ -130,7 +130,7 @@ void OctreeRenderDebugRecursive(struct OctreeType * Octree, struct FrustumType *
 	uinteger Result = FrustumCheckBoundingBox(Frustum, Octree->Box, FRUSTUM_OVERLAP);
 	uinteger i;
 
-	if (FrustumInside(Result) || FrustumOverlap(Result))
+	//if (FrustumInside(Result) || FrustumOverlap(Result))
 	{
 		if (OctreeHasChildren(Octree))
 		{
@@ -197,7 +197,7 @@ void OctreeRender(struct OctreeType * Octree, struct FrustumType * Frustum)
 		{
 			uinteger Result = FrustumCheckBoundingBox(Frustum, Octree->Box, FRUSTUM_OVERLAP);
 
-			if (FrustumInside(Result) || FrustumOverlap(Result))
+			//if (FrustumInside(Result) || FrustumOverlap(Result))
 			{
 				uinteger i;
 

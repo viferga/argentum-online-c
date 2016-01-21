@@ -42,8 +42,8 @@
 ////////////////////////////////////////////////////////////
 
 // todo: check why entity system breaks when using more than 256 entities
-//		 the problem appears making the entity number 256 as null
-#define SCENE_DEFAULT_ENTITIES_SIZE			0x10 // 0x02FF
+//		 the problem appears making the entity number 255 as null
+#define SCENE_DEFAULT_ENTITIES_SIZE			0xFE // 0x02FF // 0x11 // 0x1F
 
 #if (SCENE_DEFAULT_QUALITY == SCENE_QUALITY_LOW)
 #   define SCENE_DEFAULT_SIZE				512.0f
@@ -518,7 +518,16 @@ bool SceneCreateDefault(struct SceneType * Scene)
 		// Create camera entity
 		SceneCameraCreate(Scene);
 
-		// Copy entities to the scene
+		// Create the terrain
+		SceneTerrainCreate(Scene);
+
+		// Create the player
+		SceneModelCreate(Scene);
+
+		// Create a second player
+		SceneModelCreate(Scene);
+
+		// Generate entities to the scene
 		for (i = 0; i < SCENE_DEFAULT_ENTITIES_SIZE; ++i)
 		{
 			EntityIdType EntityId = SceneEntityCreate(Scene, ENTITY_TYPE_POINT, true);
@@ -535,13 +544,16 @@ bool SceneCreateDefault(struct SceneType * Scene)
                 #define FloatRandom(Range, Half)	((((float)rand() / (float)(RAND_MAX)) * Range) - Half)
 
                 struct Vector3f Position =
-                {
+				{
                     FloatRandom(SCENE_DEFAULT_SIZE, SCENE_DEFAULT_SIZE_HALF),
                     FloatRandom(SCENE_DEFAULT_SIZE, SCENE_DEFAULT_SIZE_HALF),
                     FloatRandom(SCENE_DEFAULT_SIZE, SCENE_DEFAULT_SIZE_HALF)
                 };
 
                 #undef FloatRandom
+
+				// Scale position
+				//Vector3fMultiplyVectorEx(&Position, &Position, SceneScale());
 
                 // Set position
                 TransformType->Move(Entity, &Position);
@@ -550,15 +562,6 @@ bool SceneCreateDefault(struct SceneType * Scene)
                 TransformType->Scale(Entity, SceneScale());
 			}
 		}
-
-		// Create the player
-		SceneModelCreate(Scene);
-
-		// Create a second player
-		SceneModelCreate(Scene);
-
-		// Create the terrain
-		SceneTerrainCreate(Scene);
 
 		return true;
 	}

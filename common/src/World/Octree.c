@@ -301,8 +301,10 @@ uinteger OctreeCountEntity(struct OctreeType * Octree, uinteger Count)
 
 			for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
 			{
-				return Count + OctreeCountEntity(Octree->Child[i], Count);
+				Count += OctreeCountEntity(Octree->Child[i], Count);
 			}
+
+			return Count;
 		}
 		else
 		{
@@ -327,13 +329,14 @@ void OctreeCreateChildren(struct OctreeType * Octree)
 {
 	if (!OctreeHasChildren(Octree))
 	{
-		struct BoundingBox ChildBox;
-		struct Vector3f ChildCenter;
-		float HalfRadius = (float)BoundingBoxAxisDistance(Octree->Box, 0) * 0.5f;
+		float HalfRadius = (float)BoundingBoxAxisDistance(Octree->Box, 0) * 0.25f;
 		uinteger i;
 
 		for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
 		{
+			struct BoundingBox ChildBox;
+			struct Vector3f ChildCenter;
+
 			Vector3fSet(&ChildCenter,
 						(i & OCTREE_X_BIT) ? Octree->Box->Center.x - HalfRadius : Octree->Box->Center.x + HalfRadius,
 						(i & OCTREE_Y_BIT) ? Octree->Box->Center.y - HalfRadius : Octree->Box->Center.y + HalfRadius,
