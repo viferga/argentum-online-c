@@ -30,7 +30,7 @@
 #include <DataBase/MySQL/General.h>
 #include <Memory/General.h>
 
-#include <string.h> // strcpy
+#include <System/IOHelper.h> // todo: remove this
 
 ////////////////////////////////////////////////////////////
 // Definitions

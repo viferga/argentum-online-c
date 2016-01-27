@@ -52,7 +52,7 @@ bool QuaternionIsEqual(struct Quaternion * Left, struct Quaternion * Right)
 	if (Left && Right)
 	{
 		float Distance = QuaternionDotProduct(Left, Right);
-		const float Epsilon = 0.0001f;
+		const float Epsilon = 0.000000001f;
 
 		return (fabsf(Distance - 1.0f) < Epsilon);
 	}

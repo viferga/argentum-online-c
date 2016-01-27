@@ -553,10 +553,16 @@ bool SceneCreateDefault(struct SceneType * Scene)
                 #undef FloatRandom
 
 				// Scale position
-				//Vector3fMultiplyVectorEx(&Position, &Position, SceneScale());
+				Vector3fMultiplyVectorEx(&Position, &Position, SceneScale());
+
+				// Remove from the octree
+				SceneRemoveEntity(Scene, Entity);
 
                 // Set position
-                TransformType->Move(Entity, &Position);
+				TransformType->Move(Entity, &Position);
+
+				// Remove from the octree
+				SceneInsertEntity(Scene, Entity);
 
                 // Scale
                 TransformType->Scale(Entity, SceneScale());

@@ -30,8 +30,43 @@
 #include <DataBase/MySQL/General.h>
 #include <DataBase/Default.h>
 
-#include <stdlib.h> // atoi, strtoul
-#include <string.h> // strcpy
+#include <System/IOHelper.h> // todo: remove this
+
+////////////////////////////////////////////////////////////
+/// Report an error in query
+////////////////////////////////////////////////////////////
+void QueryError(struct DataBase * DB, char * Tag, bool Reconnect)
+{
+	if (DB)
+	{
+		if (Reconnect)
+		{
+			// Show error
+			MessageError("Query",
+				"Error in %s: The program couldn't make a query. %s [ID: %d]. Trying to reconnect",
+				Tag,
+				mysql_error((MYSQL*)DB->Connection),
+				mysql_error((MYSQL*)DB->Connection));
+
+			// Reconnect
+			DataBaseReconnect();
+		}
+		else
+		{
+			// Show error
+			MessageError("Query",
+				"Error in %s: The program couldn't make a query. %s [ID: %d]",
+				Tag,
+				mysql_error((MYSQL*)DB->Connection),
+				mysql_error((MYSQL*)DB->Connection));
+		}
+	}
+	else
+	{
+		// Show error
+		MessageError("Query", "Invalid DataBase handler");
+	}
+}
 
 /////////////////////////////////////////////////////////////
 /// Makes a query to the database
@@ -65,12 +100,7 @@ void * Query(char * Query, ...)
 		if (mysql_ping((MYSQL*)DB->Connection))
 		{
 			// Show error
-			MessageError("Query",
-						 "Error: The program couldn't make a query. %s. Trying to reconnect",
-						 mysql_error((MYSQL*)DB->Connection));
-
-			// Reconnect
-			DataBaseReconnect();
+			QueryError(DB, "Query", true);
 
 			return NULL;
 		}
@@ -88,7 +118,7 @@ void * Query(char * Query, ...)
 	}
 
 	// Show error
-	MessageError("Query", "Error: %s", mysql_error((MYSQL*)DB->Connection));
+	QueryError(DB, "Query", false);
 
 	// Close it
 	mysql_close((MYSQL*)DB->Connection);
@@ -159,7 +189,7 @@ void * QueryGetRow(void * Result)
 	}
 
 	// Show the error
-	MessageError("QueryGet", "Error: Invalid Row");
+	QueryError(DB, "QueryGetRow", false);
 
 	return NULL;
 }

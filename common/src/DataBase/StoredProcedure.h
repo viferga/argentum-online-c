@@ -30,58 +30,39 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <DataBase/Connector.h>
-
-////////////////////////////////////////////////////////////
-// Definitions
-////////////////////////////////////////////////////////////
-#define STORED_PROCEDURE_ARGUMENT_SIZE	0x10
-
-////////////////////////////////////////////////////////////
-// Enumerations
-////////////////////////////////////////////////////////////
-enum StoredProcedureTypeId
-{
-	STORED_PROCEDURE_TINY		= 0x00,
-	STORED_PROCEDURE_SHORT		= 0x01,
-	STORED_PROCEDURE_LONG		= 0x02,
-	STORED_PROCEDURE_LONG_LONG	= 0x03,
-	STORED_PROCEDURE_FLOAT		= 0x04,
-	STORED_PROCEDURE_DOUBLE		= 0x05,
-	STORED_PROCEDURE_DATE		= 0x06,
-	STORED_PROCEDURE_TIME		= 0x07,
-	STORED_PROCEDURE_STRING		= 0x08,
-	STORED_PROCEDURE_BLOB		= 0x09,
-	STORED_PROCEDURE_NULL		= 0x0A,
-
-	STORED_PROCEDURE_COUNT
-};
-
-////////////////////////////////////////////////////////////
-// Type definitions
-////////////////////////////////////////////////////////////
-typedef void * StoredProcedureArgumentDataType;
+//#include <DataBase/StoredProcedureArgument.h>
 
 ////////////////////////////////////////////////////////////
 // Forward declarations
 ////////////////////////////////////////////////////////////
 struct StoredProcedureImplType;
+struct StoredProcedureType;
+
+////////////////////////////////////////////////////////////
+// Type definitions
+////////////////////////////////////////////////////////////
+typedef void (*StoredProcedureFetchCallback)(struct StoredProcedureType *);
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct StoredProcedureArgumentType
-{
-	enum StoredProcedureTypeId		Type;	//< Type id
-	StoredProcedureArgumentDataType	Data;	//< Data type
-};
 
-/*
+		// TODO: Only one bind per argument?
+			// TODO: if both need multiple statement for multiple results sets/argument binding
+		//	REFACTORIZE ALL-> MAKE COMMON StoredProcedureResultType && * Args
+
+
+// TODO: convert void * of argument into union of data
+//		add sizeof table for each type inside data
+
 struct StoredProcedureType
 {
-	struct StoredProcedureArgumentType	Args[STORED_PROCEDURE_ARGUMENT_SIZE];
-	struct StoredProcedureImplType *	Impl;
+	char *									Name;
+	struct StoredProcedureArgumentBuilder	Prototype;
+	struct StoredProcedureArgumentBuilder *	Result;
+	StoredProcedureFetchCallback			Fetch;
+	struct StoredProcedureImplType *		Impl;
 };
-*/
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -98,8 +79,23 @@ bool StoredProcedureCreate(char * Prototype, char * Body);
 bool StoredProcedureDestroy(char * Name);
 
 /////////////////////////////////////////////////////////////
-/// Makes a query to the database
+/// Initialize and prepare a stored procedure call
 /////////////////////////////////////////////////////////////
-void * StoredProcedureCall(char * Name, struct StoredProcedureArgumentType * Params, uinteger Count);
+bool StoredProcedureInitialize(struct StoredProcedureType * StoredProcedure, char * Name, uinteger ArgumentCount, StoredProcedureFetchCallback Fetch);
+
+/////////////////////////////////////////////////////////////
+/// Binds parameters to a procedure call
+/////////////////////////////////////////////////////////////
+bool StoredProcedureBind(struct StoredProcedureType * StoredProcedure);
+
+/////////////////////////////////////////////////////////////
+/// Executes a stored procedure call to the database
+/////////////////////////////////////////////////////////////
+bool StoredProcedureCall(struct StoredProcedureType * StoredProcedure);
+
+/////////////////////////////////////////////////////////////
+/// Release a stored procedure call
+/////////////////////////////////////////////////////////////
+void StoredProcedureRelease(struct StoredProcedureType * StoredProcedure);
 
 #endif // DATABASE_STORED_PROCEDURE_H

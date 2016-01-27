@@ -31,6 +31,8 @@
 #include <DataBase/MySQL/General.h>
 #include <DataBase/Default.h>
 
+#include <Memory/General.h>
+
 #include <System/IOHelper.h> // todo: remove this
 
 ////////////////////////////////////////////////////////////
@@ -41,13 +43,11 @@
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-/*
-struct StoredProcedureArgumentType
+struct StoredProcedureImplType
 {
-	enum StoredProcedureTypeId		Type;	//< Type id
-	StoredProcedureArgumentDataType	Data;	//< Data type
+	MYSQL_STMT * Statement;
+	MYSQL_BIND * Parameters;
 };
-*/
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -73,7 +73,12 @@ enum enum_field_types StoredProcedureMySQLBufferType(enum StoredProcedureTypeId 
 		ArrayInit(STORED_PROCEDURE_NULL, MYSQL_TYPE_NULL)
 	};
 
-	return FieldTypesMapping[TypeId];
+	if (TypeId < STORED_PROCEDURE_COUNT)
+	{
+		return FieldTypesMapping[TypeId];
+	}
+
+	return MYSQL_TYPE_NULL;
 }
 
 /////////////////////////////////////////////////////////////
@@ -94,11 +99,11 @@ void StoredProcedureMySQLGeneratePrototypeArgs(uinteger ArgCount, char * Prototy
 				PrototypeArgs[Iterator + 2] = ' ';
 			}
 
-			PrototypeArgs[Iterator - 2] = '\0';
+			PrototypeArgs[Iterator - 2] = NULLCHAR;
 		}
 		else
 		{
-			PrototypeArgs[0] = '\0';
+			PrototypeArgs[0] = NULLCHAR;
 		}
 	}
 }
@@ -120,6 +125,30 @@ void StoredProcedureMySQLGeneratePrototypeCall(char * Name, uinteger ArgCount, c
 
 		// Retreive the prototype length
 		*PrototypeLength = strlen(Prototype);
+	}
+}
+
+/////////////////////////////////////////////////////////////
+/// Initialize the implementation MySQL procedure call args
+/////////////////////////////////////////////////////////////
+void StoredProcedureInitializeMySQLArgs(MYSQL_BIND * Parameters, uinteger ParameterSize)
+{
+	if (Parameters)
+	{
+		MemorySet(Parameters, 0, sizeof(MYSQL_BIND)* ParameterSize);
+	}
+}
+
+/////////////////////////////////////////////////////////////
+/// Prints implementation MySQL procedure call error if any
+/////////////////////////////////////////////////////////////
+void StoredProcedureMySQLError(MYSQL_STMT * Statement, char * Tag)
+{
+	if (Statement && Tag)
+	{
+		MessageError("StoredProcedure",
+			"Error produced in %s - Description: %s [ID: %d]",
+			Tag, mysql_stmt_error(Statement), mysql_stmt_errno(Statement));
 	}
 }
 
@@ -169,20 +198,274 @@ bool StoredProcedureDestroy(char * Name)
 }
 
 /////////////////////////////////////////////////////////////
-/// Makes a procedure call to the database
+/// Prepares a procedure call to the database
 /////////////////////////////////////////////////////////////
-void * StoredProcedureCall(char * Name, struct StoredProcedureArgumentType * Params, uinteger Count)
+bool StoredProcedurePrepare(struct StoredProcedureType * StoredProcedure)
+{
+	if (StoredProcedure && StoredProcedure->Impl && StoredProcedure->Impl->Statement)
+	{
+		char Prototype[STORED_PROCEDURE_PROTOTYPE_SIZE];
+		uinteger PrototypeLength = 0;
+
+		// Generate prototype name
+		StoredProcedureMySQLGeneratePrototypeCall(
+			StoredProcedure->Name,
+			StoredProcedure->Prototype.Count,
+			Prototype,
+			STORED_PROCEDURE_PROTOTYPE_SIZE,
+			&PrototypeLength);
+
+		// Prepare the MySQL stored procedure call
+		if (PrototypeLength > 0)
+		{
+			if (mysql_stmt_prepare(StoredProcedure->Impl->Statement, Prototype, PrototypeLength))
+			{
+				// Show error
+				StoredProcedureMySQLError(StoredProcedure->Impl->Statement, "StoredProcedurePrepare");
+
+				return false;
+			}
+
+			return true;
+		}
+	}
+
+	return false;
+}
+
+/////////////////////////////////////////////////////////////
+/// Initialize and prepare a stored procedure call
+/////////////////////////////////////////////////////////////
+bool StoredProcedureInitialize(struct StoredProcedureType * StoredProcedure, char * Name, uinteger ArgumentCount, StoredProcedureFetchCallback Fetch)
 {
 	struct DataBase * DB = DataBaseGetDefault();
 
 	if (DB && DB->Connection)
 	{
+		MYSQL_STMT * Statement = mysql_stmt_init((MYSQL *)DB->Connection);
 
+		// Initialize stored procedure properties
+		StoredProcedure->Name = Name;
+		StoredProcedure->Fetch = Fetch;
 
-		return NULL;
+		// Initialize argument list
+		StoredProcedure->Prototype.Count = ArgumentCount;
+		StoredProcedure->Prototype.Arguments = NULL;
+
+		if (ArgumentCount > 0)
+		{
+			StoredProcedure->Prototype.Arguments = (struct StoredProcedureArgumentType *)MemoryAllocate(sizeof(struct StoredProcedureImplType) * StoredProcedure->Prototype.Count);
+
+			if (StoredProcedure->Prototype.Arguments)
+			{
+				// Initialize arguments
+				StoredProcedureArgumentInitialize(StoredProcedure->Prototype.Arguments, StoredProcedure->Prototype.Count);
+			}
+		}
+
+		if (Statement)
+		{
+			// Create stored procedure implementation
+			StoredProcedure->Impl = (struct StoredProcedureImplType *)MemoryAllocate(sizeof(struct StoredProcedureImplType));
+
+			if (StoredProcedure->Impl)
+			{
+				// Initialize implementation
+				StoredProcedure->Impl->Statement = Statement;
+
+				// Initialize implementation arguments
+				StoredProcedure->Impl->Parameters = NULL;
+
+				if (StoredProcedure->Prototype.Count > 0)
+				{
+					StoredProcedure->Impl->Parameters = (MYSQL_BIND *)MemoryAllocate(sizeof(MYSQL_BIND) * StoredProcedure->Prototype.Count);
+
+					if (StoredProcedure->Impl->Parameters)
+					{
+						// Initialize arguments
+						StoredProcedureInitializeMySQLArgs(StoredProcedure->Impl->Parameters, StoredProcedure->Prototype.Count);
+					}
+				}
+
+				return true;
+			}
+			else
+			{
+				// Clear stored procedure
+				mysql_stmt_close(Statement);
+			}
+		}
 	}
 
-	return NULL;
+	return false;
+}
+
+/////////////////////////////////////////////////////////////
+/// Binds parameters to a procedure call
+/////////////////////////////////////////////////////////////
+bool StoredProcedureBind(struct StoredProcedureType * StoredProcedure)
+{
+	if (StoredProcedure && StoredProcedure->Impl && StoredProcedure->Impl->Statement)
+	{
+		uinteger i;
+
+		// Convert parameters to MySQL implementation
+		for (i = 0; i < StoredProcedure->Prototype.Count; ++i)
+		{
+			if (StoredProcedure->Prototype.Arguments[i].Type < STORED_PROCEDURE_COUNT && StoredProcedure->Prototype.Arguments[i].Data != NULL)
+			{
+				enum StoredProcedureTypeId Type = StoredProcedure->Prototype.Arguments[i].Type;
+
+				StoredProcedure->Impl->Parameters[i].buffer_type = StoredProcedureMySQLBufferType(Type);
+				StoredProcedure->Impl->Parameters[i].buffer = StoredProcedure->Prototype.Arguments[i].Data;
+				StoredProcedure->Impl->Parameters[i].buffer_length = (Type == STORED_PROCEDURE_STRING) ? STORED_PROCEDURE_ARGUMENT_STRING_SIZE : UINTEGER_SUFFIX(0);
+			}
+		}
+
+		// Bind MySQL implementation parameters
+		if (mysql_stmt_bind_param(StoredProcedure->Impl->Statement, StoredProcedure->Impl->Parameters))
+		{
+			// Show error if any
+			StoredProcedureMySQLError(StoredProcedure->Impl->Statement, "StoredProcedureBind");
+
+			return false;
+		}
+
+		return true;
+	}
+
+	return false;
+}
+
+/////////////////////////////////////////////////////////////
+/// Retrieves the result set of a stored procedure call
+/////////////////////////////////////////////////////////////
+void StoredProcedureRetrieve(struct StoredProcedureType * StoredProcedure)
+{
+	if (StoredProcedure && StoredProcedure->Impl && StoredProcedure->Impl->Statement)
+	{
+		do
+		{
+			// Retreive the number of fields in the set
+			uinteger FieldSize = mysql_stmt_field_count(StoredProcedure->Impl->Statement);
+
+			if (FieldSize > 0)
+			{
+				MYSQL_RES * ResultMetaData = mysql_stmt_result_metadata(StoredProcedure->Impl->Statement);
+
+				if (ResultMetaData != NULL)
+				{
+					// Retreive 
+					MYSQL_FIELD * Fields = mysql_fetch_fields(ResultMetaData);
+
+					if (Fields)
+					{
+
+					}
+
+					/*
+					   fields = mysql_fetch_fields(rs_metadata);
+
+						rs_bind = (MYSQL_BIND *) malloc(sizeof (MYSQL_BIND) * num_fields);
+						if (!rs_bind)
+						{
+						  printf("Cannot allocate output buffers\n");
+						  exit(1);
+						}
+						memset(rs_bind, 0, sizeof (MYSQL_BIND) * num_fields);
+
+						// set up and bind result set output buffers
+					for (i = 0; i < num_fields; ++i)
+					{
+						rs_bind[i].buffer_type = fields[i].type;
+						rs_bind[i].is_null = &is_null[i];
+
+						switch (fields[i].type)
+						{
+						case MYSQL_TYPE_LONG:
+							rs_bind[i].buffer = (char *)&(int_data[i]);
+							rs_bind[i].buffer_length = sizeof (int_data);
+							break;
+
+						default:
+							fprintf(stderr, "ERROR: unexpected type: %d.\n", fields[i].type);
+							exit(1);
+						}
+					}
+
+					status = mysql_stmt_bind_result(stmt, rs_bind);
+					test_stmt_error(stmt, status);
+
+					*/
+				}
+			}
+
+		} while (mysql_stmt_next_result(StoredProcedure->Impl->Statement) > 0);
+	}
+}
+
+/////////////////////////////////////////////////////////////
+/// Executes a stored procedure call to the database
+/////////////////////////////////////////////////////////////
+bool StoredProcedureCall(struct StoredProcedureType * StoredProcedure)
+{
+	if (StoredProcedure)
+	{
+		// Bind stored procedure parameters
+		if (StoredProcedureBind(StoredProcedure))
+		{
+			// Execute stored procedure call
+			if (mysql_stmt_execute(StoredProcedure->Impl->Statement))
+			{
+				// Show error if any
+				StoredProcedureMySQLError(StoredProcedure->Impl->Statement, "StoredProcedureCall");
+
+				return false;
+			}
+
+			return true;
+		}
+	}
+
+	return false;
+}
+
+/////////////////////////////////////////////////////////////
+/// Release a stored procedure call
+/////////////////////////////////////////////////////////////
+void StoredProcedureRelease(struct StoredProcedureType * StoredProcedure)
+{
+	if (StoredProcedure)
+	{
+		// Destroy implementation stored procedure
+		if (StoredProcedure->Impl)
+		{
+			if (StoredProcedure->Impl->Statement)
+			{
+				// Clear stored procedure
+				mysql_stmt_close(StoredProcedure->Impl->Statement);
+			}
+
+			// Clear implementation argument list
+			if (StoredProcedure->Impl->Parameters)
+			{
+				MemoryDeallocate(StoredProcedure->Impl->Parameters);
+			}
+
+			// Clear implementation
+			MemoryDeallocate(StoredProcedure->Impl);
+		}
+
+		// Clear argument list
+		if (StoredProcedure->Prototype.Arguments)
+		{
+			MemoryDeallocate(StoredProcedure->Prototype.Arguments);
+		}
+
+		// Reset stored procedure properties
+		StoredProcedure->Prototype.Count = UINTEGER_SUFFIX(0);
+		StoredProcedure->Name = NULL;
+	}
 }
 
 /*
