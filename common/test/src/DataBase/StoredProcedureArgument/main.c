@@ -163,6 +163,216 @@ void StoredProcedureArgumentValueTest()
 }
 
 ////////////////////////////////////////////////////////////
+/// Test stored procedure argument by value with builder
+////////////////////////////////////////////////////////////
+void StoredProcedureArgumentValueBuilderTest()
+{
+	struct StoredProcedureArgumentListType Arguments;
+
+	const char String[ARG_TEST_STRING_LENGTH] = "0123456789ABCDF";
+	char LocalString[ARG_TEST_STRING_LENGTH] = "0123456789ABCDF";
+
+	int8 MyTiny = '@';
+	float32 MyFloat = 360.0f;
+	int32 MyLong = 34235983;
+	char * MyStringPtr = strdup(String);
+	uinteger MyStringLength = UINTEGER_SUFFIX(0);
+	char * MyLocalStringPtr = NULL;
+
+	// Create stored procedure argument list
+	StoredProcedureArgumentCreate(&Arguments, STORED_PROCEDURE_BY_VALUE, 5);
+
+	// Copy variables
+	StoredProcedureArgumentSetBuildValue(&Arguments,
+		(STORED_PROCEDURE_TINY, MyTiny),
+		(STORED_PROCEDURE_FLOAT, 360.0f), // Testing: literals also work
+		(STORED_PROCEDURE_LONG, MyLong),
+		(STORED_PROCEDURE_STRING, MyStringPtr, ARG_TEST_STRING_LENGTH),
+		(STORED_PROCEDURE_STRING, LocalString, ARG_TEST_STRING_LENGTH));
+
+	// At this point arguments are binded by reference to local variables
+	// Modifying any parameter will modify the local variables
+	// References can be retreived and data which them point to modified
+
+	// Debug block (print current data before modification)
+	{
+		// Print local values
+		printf("Local values:\n\tTiny { %c },\n\tFloat { %f },\n\tLong { %d },\n\tAllocated String { %s },\n\tLocal String { %s }\n\n",
+			MyTiny, MyFloat, MyLong, MyStringPtr, LocalString);
+	}
+
+	// Now data is copied (by value) into the stored procedure
+	// It can be retreived by value too, and local modifications will not modify the internal data
+
+	// Get values
+	{
+		// Retreive parameter 0
+		MyTiny = StoredProcedureArgumentGetValue(&Arguments, 0, STORED_PROCEDURE_TINY)->Tiny;
+
+		// Retreive parameter 1
+		MyFloat = StoredProcedureArgumentGetValue(&Arguments, 1, STORED_PROCEDURE_FLOAT)->Float;
+
+		// Retreive parameter 2
+		MyLong = StoredProcedureArgumentGetValue(&Arguments, 2, STORED_PROCEDURE_LONG)->Long;
+
+		// Retreive parameter 3
+		MyStringPtr = StoredProcedureArgumentGetValue(&Arguments, 3, STORED_PROCEDURE_STRING)->String.Ptr;
+		MyStringLength = StoredProcedureArgumentGetValue(&Arguments, 3, STORED_PROCEDURE_STRING)->String.Length;
+
+		// Retreive parameter 4
+		MyLocalStringPtr = StoredProcedureArgumentGetValue(&Arguments, 4, STORED_PROCEDURE_STRING)->String.Ptr;
+	}
+
+	// Now internal values are copied to local variables
+	// We can modify them and this will not affect the internal data (except from String and Blob which copy the reference, like Java)
+
+	// Modify local values
+	{
+		MyTiny = '#';
+		MyFloat = 180.0f;
+		MyLong = 1000000;
+		MyStringPtr[0] = '@';
+		MyLocalStringPtr[0] = '?';
+	}
+
+	// Debug block
+	{
+		// Print local values
+		printf("Local values:\n\tTiny { %c },\n\tFloat { %f },\n\tLong { %d },\n\tAllocated String { %s, %d },\n\tLocal String { %s }\n\n",
+			MyTiny, MyFloat, MyLong, MyStringPtr, MyStringLength, MyLocalStringPtr);
+
+		// Print argument values (all will be different, except from string/blob which copies the pointer)
+		printf("Argument list values:\n\tTiny { %c },\n\tFloat { %f },\n\tLong { %d },\n\tAllocated String { %s, %d },\n\tLocal String { %s }\n\n",
+			StoredProcedureArgumentGetValue(&Arguments, 0, STORED_PROCEDURE_TINY)->Tiny,
+			StoredProcedureArgumentGetValue(&Arguments, 1, STORED_PROCEDURE_FLOAT)->Float,
+			StoredProcedureArgumentGetValue(&Arguments, 2, STORED_PROCEDURE_LONG)->Long,
+			StoredProcedureArgumentGetValue(&Arguments, 3, STORED_PROCEDURE_STRING)->String.Ptr,
+			StoredProcedureArgumentGetValue(&Arguments, 3, STORED_PROCEDURE_STRING)->String.Length,
+			StoredProcedureArgumentGetValue(&Arguments, 4, STORED_PROCEDURE_STRING)->String.Ptr);
+
+		// Print pointers of strings (reference copy! like in Java)
+		printf("String (allocated) pointers (local vs arg list):\n\t{ %p == %p }\n\n",
+			MyStringPtr,
+			StoredProcedureArgumentGetValue(&Arguments, 3, STORED_PROCEDURE_STRING)->String.Ptr);
+
+		// Print pointers of strings (reference copy! like in Java)
+		printf("String (local) pointers (local vs arg list):\n\t{ %p == %p }\n\n",
+			MyLocalStringPtr,
+			StoredProcedureArgumentGetValue(&Arguments, 4, STORED_PROCEDURE_STRING)->String.Ptr);
+	}
+
+	// Destruction block
+	{
+		// Destroy argument list
+		StoredProcedureArgumentDestroy(&Arguments);
+
+		// Destroy string (it must be delted manually as it has been allocated manually)
+		MemoryDeallocate(MyStringPtr);
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Test stored procedure argument by value with builder ex
+////////////////////////////////////////////////////////////
+void StoredProcedureArgumentValueBuilderExTest()
+{
+	struct StoredProcedureArgumentListType Arguments;
+
+	const char String[ARG_TEST_STRING_LENGTH] = "0123456789ABCDF";
+	char LocalString[ARG_TEST_STRING_LENGTH] = "0123456789ABCDF";
+
+	int8 MyTiny = '@';
+	float32 MyFloat = 360.0f;
+	int32 MyLong = 34235983;
+	char * MyStringPtr = strdup(String);
+	uinteger MyStringLength = UINTEGER_SUFFIX(0);
+	char * MyLocalStringPtr = NULL;
+	uinteger MyLocalStringLength = UINTEGER_SUFFIX(0);
+
+	// Create stored procedure argument list
+	StoredProcedureArgumentCreate(&Arguments, STORED_PROCEDURE_BY_VALUE, 5);
+
+	// Copy variables
+	StoredProcedureArgumentSetBuildValue(&Arguments,
+		(STORED_PROCEDURE_TINY, MyTiny),
+		(STORED_PROCEDURE_FLOAT, 360.0f), // Testing: literals also work
+		(STORED_PROCEDURE_LONG, MyLong),
+		(STORED_PROCEDURE_STRING, MyStringPtr, ARG_TEST_STRING_LENGTH),
+		(STORED_PROCEDURE_STRING, LocalString, ARG_TEST_STRING_LENGTH));
+
+	// At this point arguments are binded by reference to local variables
+	// Modifying any parameter will modify the local variables
+	// References can be retreived and data which them point to modified
+
+	// Debug block (print current data before modification)
+	{
+		// Print local values
+		printf("Local values:\n\tTiny { %c },\n\tFloat { %f },\n\tLong { %d },\n\tAllocated String { %s },\n\tLocal String { %s }\n\n",
+			MyTiny, MyFloat, MyLong, MyStringPtr, LocalString);
+	}
+
+	// Now data is copied (by value) into the stored procedure
+	// It can be retreived by value too, and local modifications will not modify the internal data
+
+	// Get values
+	{
+		StoredProcedureArgumentGetBuildValue(&Arguments,
+			(STORED_PROCEDURE_TINY, MyTiny),
+			(STORED_PROCEDURE_FLOAT, MyFloat),
+			(STORED_PROCEDURE_LONG, MyLong),
+			(STORED_PROCEDURE_STRING, MyStringPtr, MyStringLength),
+			(STORED_PROCEDURE_STRING, MyLocalStringPtr, MyLocalStringLength));
+	}
+
+	// Now internal values are copied to local variables
+	// We can modify them and this will not affect the internal data (except from String and Blob which copy the reference, like Java)
+
+	// Modify local values
+	{
+		MyTiny = '#';
+		MyFloat = 180.0f;
+		MyLong = 1000000;
+		MyStringPtr[0] = '@';
+		MyLocalStringPtr[0] = '?';
+	}
+
+	// Debug block
+	{
+		// Print local values
+		printf("Local values:\n\tTiny { %c },\n\tFloat { %f },\n\tLong { %d },\n\tAllocated String { %s, %d },\n\tLocal String { %s }\n\n",
+			MyTiny, MyFloat, MyLong, MyStringPtr, MyStringLength, MyLocalStringPtr);
+
+		// Print argument values (all will be different, except from string/blob which copies the pointer)
+		printf("Argument list values:\n\tTiny { %c },\n\tFloat { %f },\n\tLong { %d },\n\tAllocated String { %s, %d },\n\tLocal String { %s }\n\n",
+			StoredProcedureArgumentGetValue(&Arguments, 0, STORED_PROCEDURE_TINY)->Tiny,
+			StoredProcedureArgumentGetValue(&Arguments, 1, STORED_PROCEDURE_FLOAT)->Float,
+			StoredProcedureArgumentGetValue(&Arguments, 2, STORED_PROCEDURE_LONG)->Long,
+			StoredProcedureArgumentGetValue(&Arguments, 3, STORED_PROCEDURE_STRING)->String.Ptr,
+			StoredProcedureArgumentGetValue(&Arguments, 3, STORED_PROCEDURE_STRING)->String.Length,
+			StoredProcedureArgumentGetValue(&Arguments, 4, STORED_PROCEDURE_STRING)->String.Ptr);
+
+		// Print pointers of strings (reference copy! like in Java)
+		printf("String (allocated) pointers (local vs arg list):\n\t{ %p == %p }\n\n",
+			MyStringPtr,
+			StoredProcedureArgumentGetValue(&Arguments, 3, STORED_PROCEDURE_STRING)->String.Ptr);
+
+		// Print pointers of strings (reference copy! like in Java)
+		printf("String (local) pointers (local vs arg list):\n\t{ %p == %p }\n\n",
+			MyLocalStringPtr,
+			StoredProcedureArgumentGetValue(&Arguments, 4, STORED_PROCEDURE_STRING)->String.Ptr);
+	}
+
+	// Destruction block
+	{
+		// Destroy argument list
+		StoredProcedureArgumentDestroy(&Arguments);
+
+		// Destroy string (it must be delted manually as it has been allocated manually)
+		MemoryDeallocate(MyStringPtr);
+	}
+}
+
+////////////////////////////////////////////////////////////
 /// Test stored procedure argument by reference
 ////////////////////////////////////////////////////////////
 void StoredProcedureArgumentReferenceTest()
@@ -271,6 +481,180 @@ void StoredProcedureArgumentReferenceTest()
 }
 
 ////////////////////////////////////////////////////////////
+/// Test stored procedure argument by reference with builder
+////////////////////////////////////////////////////////////
+void StoredProcedureArgumentReferenceBuilderTest()
+{
+	struct StoredProcedureArgumentListType Arguments;
+
+	// Const string cannot be referenced directly, instead of we duplicate it as in the value example
+	const char String[ARG_TEST_STRING_LENGTH] = "0123456789ABCDF";
+	char LocalString[ARG_TEST_STRING_LENGTH] = "0123456789ABCDF";
+
+	int8 MyTiny = '@';
+	float32 MyFloat = 360.0f;
+	int32 MyLong = 34235983;
+	char * MyString = strdup(String);
+
+	// Create stored procedure argument list
+	StoredProcedureArgumentCreate(&Arguments, STORED_PROCEDURE_BY_REFERENCE, 5);
+
+	// Reference variables
+	StoredProcedureArgumentSetBuildRef(&Arguments,
+		(STORED_PROCEDURE_TINY, &MyTiny),
+		(STORED_PROCEDURE_FLOAT, &MyFloat),
+		(STORED_PROCEDURE_LONG, &MyLong),
+		(STORED_PROCEDURE_STRING, MyString),
+		(STORED_PROCEDURE_STRING, LocalString));
+
+	// At this point arguments are binded by reference to local variables
+	// Modifying any parameter will modify the local variables
+	// References can be retreived and data which them point to modified
+
+	// Debug block (print current data before modification)
+	{
+		// Print local values
+		printf("Local values:\n\tTiny { %c },\n\tFloat { %f },\n\tLong { %d },\n\tAllocated String { %s },\n\tLocal String { %s }\n\n",
+			MyTiny, MyFloat, MyLong, MyString, LocalString);
+	}
+
+	// Get references
+	{
+		int8 * MyTinyPtr;
+		float32 * MyFloatPtr;
+		int32 * MyLongPtr;
+		char * MyStringPtr = NULL;
+		char * MyLocalStringPtr = NULL;
+
+		// Retreive parameter 0
+		MyTinyPtr = (int8 *)StoredProcedureArgumentGetRef(&Arguments, 0, STORED_PROCEDURE_TINY);
+
+		*MyTinyPtr = '#';
+
+		// Retreive parameter 1
+		MyFloatPtr = StoredProcedureArgumentGetRef(&Arguments, 1, STORED_PROCEDURE_FLOAT);
+
+		*MyFloatPtr = 180.0f;
+
+		// Retreive parameter 2
+		MyLongPtr = StoredProcedureArgumentGetRef(&Arguments, 2, STORED_PROCEDURE_LONG);
+
+		*MyLongPtr = 1000000;
+
+		// Retreive parameter 3
+		MyStringPtr = StoredProcedureArgumentGetRef(&Arguments, 3, STORED_PROCEDURE_STRING);
+
+		MyStringPtr[0] = '@';
+
+		// Retreive parameter 4
+		MyLocalStringPtr = StoredProcedureArgumentGetRef(&Arguments, 4, STORED_PROCEDURE_STRING);
+
+		MyLocalStringPtr[0] = '?';
+	}
+
+	// At this point, data has been modified by reference,
+	// so contents of bound local values will be modified too
+
+	// Debug block (print current data after modification)
+	{
+		// Print local values
+		printf("Local values:\n\tTiny { %c },\n\tFloat { %f },\n\tLong { %d },\n\tAllocated String { %s },\n\tLocal String { %s }\n\n",
+			MyTiny, MyFloat, MyLong, MyString, LocalString);
+	}
+
+	// Destruction block
+	{
+		// Destroy argument list
+		StoredProcedureArgumentDestroy(&Arguments);
+
+		// Destroy string (it must be delted manually as it has been allocated manually)
+		MemoryDeallocate(MyString);
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Test stored procedure argument by reference with builder ex
+////////////////////////////////////////////////////////////
+void StoredProcedureArgumentReferenceBuilderExTest()
+{
+	struct StoredProcedureArgumentListType Arguments;
+
+	// Const string cannot be referenced directly, instead of we duplicate it as in the value example
+	const char String[ARG_TEST_STRING_LENGTH] = "0123456789ABCDF";
+	char LocalString[ARG_TEST_STRING_LENGTH] = "0123456789ABCDF";
+
+	int8 MyTiny = '@';
+	float32 MyFloat = 360.0f;
+	int32 MyLong = 34235983;
+	char * MyString = strdup(String);
+
+	// Create stored procedure argument list
+	StoredProcedureArgumentCreate(&Arguments, STORED_PROCEDURE_BY_REFERENCE, 5);
+
+	// Reference variables
+	StoredProcedureArgumentSetBuildRef(&Arguments,
+		(STORED_PROCEDURE_TINY, &MyTiny),
+		(STORED_PROCEDURE_FLOAT, &MyFloat),
+		(STORED_PROCEDURE_LONG, &MyLong),
+		(STORED_PROCEDURE_STRING, MyString),
+		(STORED_PROCEDURE_STRING, LocalString));
+
+	// At this point arguments are binded by reference to local variables
+	// Modifying any parameter will modify the local variables
+	// References can be retreived and data which them point to modified
+
+	// Debug block (print current data before modification)
+	{
+		// Print local values
+		printf("Local values:\n\tTiny { %c },\n\tFloat { %f },\n\tLong { %d },\n\tAllocated String { %s },\n\tLocal String { %s }\n\n",
+			MyTiny, MyFloat, MyLong, MyString, LocalString);
+	}
+
+	// Get references
+	{
+		int8 * MyTinyPtr;
+		float32 * MyFloatPtr;
+		int32 * MyLongPtr;
+		char * MyStringPtr = NULL;
+		char * MyLocalStringPtr = NULL;
+
+		StoredProcedureArgumentGetBuildRef(&Arguments,
+			(STORED_PROCEDURE_TINY, MyTinyPtr),
+			(STORED_PROCEDURE_FLOAT, MyFloatPtr),
+			(STORED_PROCEDURE_LONG, MyLongPtr),
+			(STORED_PROCEDURE_STRING, MyStringPtr),
+			(STORED_PROCEDURE_STRING, MyLocalStringPtr));
+
+		// Modify them
+		*MyTinyPtr = '#';
+		*MyFloatPtr = 180.0f;
+		*MyLongPtr = 1000000;
+		MyStringPtr[0] = '@';
+		MyLocalStringPtr[0] = '?';
+	}
+
+	// At this point, data has been modified by reference,
+	// so contents of bound local values will be modified too
+
+	// Debug block (print current data after modification)
+	{
+		// Print local values
+		printf("Local values:\n\tTiny { %c },\n\tFloat { %f },\n\tLong { %d },\n\tAllocated String { %s },\n\tLocal String { %s }\n\n",
+			MyTiny, MyFloat, MyLong, MyString, LocalString);
+	}
+
+	// Destruction block
+	{
+		// Destroy argument list
+		StoredProcedureArgumentDestroy(&Arguments);
+
+		// Destroy string (it must be delted manually as it has been allocated manually)
+		MemoryDeallocate(MyString);
+	}
+}
+
+
+////////////////////////////////////////////////////////////
 /// Main entry point
 ////////////////////////////////////////////////////////////
 int main(int argc, char * argv[])
@@ -282,10 +666,29 @@ int main(int argc, char * argv[])
 	// Test argument list by value
 	StoredProcedureArgumentValueTest();
 
+	printf("----------- Value Builder -----------\n");
+
+	// Test argument list by value
+	StoredProcedureArgumentValueBuilderTest();
+
+	printf("---------- Value Builder Ex ----------\n");
+
+	// Test argument list by value ex
+	StoredProcedureArgumentValueBuilderExTest();
+
 	printf("------------- Reference -------------\n");
 
 	// Test argument list by reference
 	StoredProcedureArgumentReferenceTest();
+
+	printf("--------- Reference Builder ---------\n");
+
+	// Test argument list by reference
+	StoredProcedureArgumentReferenceBuilderTest();
+
+	printf("-------- Reference Builder Ex --------\n");
+	// Test argument list by reference ex
+	StoredProcedureArgumentReferenceBuilderExTest();
 
 	return 0;
 }

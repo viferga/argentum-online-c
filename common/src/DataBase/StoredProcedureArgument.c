@@ -159,9 +159,9 @@ void StoredProcedureArgumentBuildCreate(struct StoredProcedureArgumentBuilder * 
 }
 
 /////////////////////////////////////////////////////////////
-/// Build callback for stored procedure argument list by ref
+/// Build set callback for stored procedure argument list by ref
 /////////////////////////////////////////////////////////////
-struct StoredProcedureArgumentBuilder * StoredProcedureArgumentBuildCallbackRef(struct StoredProcedureArgumentBuilder * Builder, enum StoredProcedureTypeId Type, StoredProcedureArgumentDataRefType Data)
+struct StoredProcedureArgumentBuilder * StoredProcedureArgumentSetBuildRefCallback(struct StoredProcedureArgumentBuilder * Builder, enum StoredProcedureTypeId Type, StoredProcedureArgumentDataRefType Data)
 {
 	if (Builder)
 	{
@@ -181,9 +181,9 @@ struct StoredProcedureArgumentBuilder * StoredProcedureArgumentBuildCallbackRef(
 }
 
 /////////////////////////////////////////////////////////////
-/// Build callback for stored procedure argument list by val
+/// Build set callback for stored procedure argument list by val
 /////////////////////////////////////////////////////////////
-struct StoredProcedureArgumentBuilder * StoredProcedureArgumentBuildCallbackValue(struct StoredProcedureArgumentBuilder * Builder, enum StoredProcedureTypeId Type, StoredProcedureArgumentDataValueType * Data)
+struct StoredProcedureArgumentBuilder * StoredProcedureArgumentSetBuildValueCallback(struct StoredProcedureArgumentBuilder * Builder, enum StoredProcedureTypeId Type, StoredProcedureArgumentDataValueType * Data)
 {
 	if (Builder)
 	{
@@ -191,6 +191,50 @@ struct StoredProcedureArgumentBuilder * StoredProcedureArgumentBuildCallbackValu
 		{
 			// Set current argument
 			StoredProcedureArgumentSetValue(Builder->Arguments, Builder->Count, Type, Data);
+
+			// Increment current argument
+			++Builder->Count;
+		}
+
+		return Builder;
+	}
+
+	return NULL;
+}
+
+/////////////////////////////////////////////////////////////
+/// Build get callback for stored procedure argument list by ref
+/////////////////////////////////////////////////////////////
+struct StoredProcedureArgumentBuilder * StoredProcedureArgumentGetBuildRefCallback(struct StoredProcedureArgumentBuilder * Builder, enum StoredProcedureTypeId Type, StoredProcedureArgumentDataRefType * Data)
+{
+	if (Builder)
+	{
+		if (Builder->Arguments && Builder->Count < Builder->Arguments->Size && Type < STORED_PROCEDURE_COUNT && Data)
+		{
+			// Get current argument
+			*Data = StoredProcedureArgumentGetRef(Builder->Arguments, Builder->Count, Type);
+
+			// Increment current argument
+			++Builder->Count;
+		}
+
+		return Builder;
+	}
+
+	return NULL;
+}
+
+/////////////////////////////////////////////////////////////
+/// Build get callback for stored procedure argument list by val
+/////////////////////////////////////////////////////////////
+struct StoredProcedureArgumentBuilder * StoredProcedureArgumentGetBuildValueCallback(struct StoredProcedureArgumentBuilder * Builder, enum StoredProcedureTypeId Type, StoredProcedureArgumentDataValueType ** Data)
+{
+	if (Builder)
+	{
+		if (Builder->Arguments && Builder->Count < Builder->Arguments->Size && Type < STORED_PROCEDURE_COUNT && Data)
+		{
+			// Set current argument
+			*Data = StoredProcedureArgumentGetValue(Builder->Arguments, Builder->Count, Type);
 
 			// Increment current argument
 			++Builder->Count;
