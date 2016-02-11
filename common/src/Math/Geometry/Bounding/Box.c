@@ -342,6 +342,7 @@ uinteger BoundingBoxCollisionSphere(struct BoundingBox * Box, struct BoundingSph
 		} while (0)
 
 	// Calculate the square distance from sphere to box
+
 	CalculateDistance(x);
 	CalculateDistance(y);
 	CalculateDistance(z);

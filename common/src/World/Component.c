@@ -34,25 +34,6 @@
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
-/// Map between component data type id and its type id
-////////////////////////////////////////////////////////////
-static const struct ComponentDataTypeInfo
-	ComponentDataInfoType[COMPONENT_DATA_SIZE] = {
-
-		{ COMPONENT_TYPE_BASE },					//< COMPONENT_DATA_BASE
-		{ COMPONENT_TYPE_TRANSFORM },				//< COMPONENT_DATA_TRANSFORM
-		{ COMPONENT_TYPE_COLLISION },				//< COMPONENT_DATA_COLLISION
-		{ COMPONENT_TYPE_COLLISION },				//< COMPONENT_DATA_COLLISION_BOX
-		{ COMPONENT_TYPE_COLLISION },				//< COMPONENT_DATA_COLLISION_SPHERE
-		{ COMPONENT_TYPE_COLLISION },				//< COMPONENT_DATA_COLLISION_FRUSTUM
-		{ COMPONENT_TYPE_ANIMATION },				//< COMPONENT_DATA_ANIMATION
-		{ COMPONENT_TYPE_PHYSICS },					//< COMPONENT_DATA_PHYSICS
-		{ COMPONENT_TYPE_RENDER },					//< COMPONENT_DATA_RENDER
-		{ COMPONENT_TYPE_OCCLUSION },				//< COMPONENT_DATA_OCCLUSION
-		{ COMPONENT_TYPE_SOUND }					//< COMPONENT_DATA_SOUND
-};
-
-////////////////////////////////////////////////////////////
 /// Array holding size of each component data
 ////////////////////////////////////////////////////////////
 static const uinteger ComponentDataSize[COMPONENT_DATA_SIZE] = {
@@ -67,23 +48,6 @@ static const uinteger ComponentDataSize[COMPONENT_DATA_SIZE] = {
 	sizeof(struct ComponentRenderData) - 1,
 	sizeof(struct ComponentOcclusionData) - 1,
 	sizeof(struct ComponentSoundData)
-};
-
-
-////////////////////////////////////////////////////////////
-/// Map between component type and its tag
-////////////////////////////////////////////////////////////
-static struct ComponentTagType
-	ComponentTags[COMPONENT_TYPE_SIZE] = {
-
-		{ "Base" },									//< COMPONENT_TYPE_BASE
-		{ "Transform" },							//< COMPONENT_TYPE_TRANSFORM
-		{ "Collision" },							//< COMPONENT_TYPE_COLLISION
-		{ "Animation" },							//< COMPONENT_TYPE_ANIMATION
-		{ "Physics" },								//< COMPONENT_TYPE_PHYSICS
-		{ "Render" },								//< COMPONENT_TYPE_RENDER
-		{ "Occlusion" },							//< COMPONENT_DATA_OCCLUSION
-		{ "Sound" }									//< COMPONENT_DATA_SOUND
 };
 
 ////////////////////////////////////////////////////////////
@@ -111,6 +75,57 @@ const ComponentTypesImpl ComponentTypesDefault = {
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Map between component data type id and its type id
+////////////////////////////////////////////////////////////
+uint32 ComponentDataInfoType(uinteger DataType)
+{
+	static const struct ComponentDataTypeInfo
+	{
+		uint32								Type;		//< Type associated to data component
+	}
+	ComponentDataInfoTypeMap[COMPONENT_DATA_SIZE] =
+	{
+			{ COMPONENT_TYPE_BASE },					//< COMPONENT_DATA_BASE
+			{ COMPONENT_TYPE_TRANSFORM },				//< COMPONENT_DATA_TRANSFORM
+			{ COMPONENT_TYPE_COLLISION },				//< COMPONENT_DATA_COLLISION
+			{ COMPONENT_TYPE_COLLISION },				//< COMPONENT_DATA_COLLISION_BOX
+			{ COMPONENT_TYPE_COLLISION },				//< COMPONENT_DATA_COLLISION_SPHERE
+			{ COMPONENT_TYPE_COLLISION },				//< COMPONENT_DATA_COLLISION_FRUSTUM
+			{ COMPONENT_TYPE_ANIMATION },				//< COMPONENT_DATA_ANIMATION
+			{ COMPONENT_TYPE_PHYSICS },					//< COMPONENT_DATA_PHYSICS
+			{ COMPONENT_TYPE_RENDER },					//< COMPONENT_DATA_RENDER
+			{ COMPONENT_TYPE_OCCLUSION },				//< COMPONENT_DATA_OCCLUSION
+			{ COMPONENT_TYPE_SOUND }					//< COMPONENT_DATA_SOUND
+	};
+
+	return ComponentDataInfoTypeMap[DataType].Type;
+}
+
+////////////////////////////////////////////////////////////
+///  Map between component type and its tag
+////////////////////////////////////////////////////////////
+const char * ComponentTag(uint32 TypeId)
+{
+	static struct ComponentTagType
+	{
+		const char							Name[0x60];	//< Tag descriptor
+	}
+	ComponentTagMap[COMPONENT_TYPE_SIZE] =
+	{
+			{ "Base" },									//< COMPONENT_TYPE_BASE
+			{ "Transform" },							//< COMPONENT_TYPE_TRANSFORM
+			{ "Collision" },							//< COMPONENT_TYPE_COLLISION
+			{ "Animation" },							//< COMPONENT_TYPE_ANIMATION
+			{ "Physics" },								//< COMPONENT_TYPE_PHYSICS
+			{ "Render" },								//< COMPONENT_TYPE_RENDER
+			{ "Occlusion" },							//< COMPONENT_DATA_OCCLUSION
+			{ "Sound" }									//< COMPONENT_DATA_SOUND
+	};
+
+	return ComponentTagMap[TypeId].Name;
+}
 
 ////////////////////////////////////////////////////////////
 /// Definition of interface base (null type implementation)
@@ -282,7 +297,7 @@ struct ComponentType * ComponentCreateType(	struct ComponentType * Component,
 	// Define the type, tag and attach to entity
 	if (Component)
 	{
-		uint32 TypeId = ComponentDataInfoType[Component->DataImpl.Type].Type;
+		uint32 TypeId = ComponentDataInfoType(Component->DataImpl.Type);
 
 		// Check if derived type implementation or not
 		if (TypeImpl != NULL)
@@ -300,7 +315,7 @@ struct ComponentType * ComponentCreateType(	struct ComponentType * Component,
 		if (Component->TypeImpl && Component->TypeImpl->Type == TypeId)
 		{
 			// Initialize tag data
-			Component->Tag = ComponentTags[TypeId].Name;
+			Component->Tag = ComponentTag(TypeId);
 
 			// Attach component to the entity
 			if (Entity)

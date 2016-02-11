@@ -26,10 +26,13 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <Graphics/Color.h>
 #include <World/ModelLoader.h>
 #include <World/ModelResource.h>
 #include <Math/Geometry/Vector.h>
 #include <Math/Geometry/Matrix.h>
+
+#include <System/IOHelper.h> // todo: remove this
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -71,7 +74,7 @@ static ModelLoadRegisterType ModelLoadRegister()
 ////////////////////////////////////////////////////////////
 /// Register on load callback
 ////////////////////////////////////////////////////////////
-ModelLoadBuildType ModelLoadRegisterCallback(ModelLoadCallbackFunc Callback)
+ModelLoadBuild ModelLoadRegisterCallback(ModelLoadCallbackFunc Callback)
 {
 	if (Callback)
 	{
@@ -323,19 +326,19 @@ void ModelLoadCopyResource(struct ModelResourceType * Resource, struct ModelReso
 			for (i = 0; i < ResourceImpl->Header->VertexSize; ++i)
 			{
 				uinteger ColorIndex = i * 4;
-				struct Vector4ub * Color;
+				struct Color4ub * Color;
 
 				// Push new color
 				VectorPushBackEmpty(Resource->Colors);
 
 				// Get color reference
-				Color = (struct Vector4ub *)VectorBack(Resource->Colors);
+				Color = (struct Color4ub *)VectorBack(Resource->Colors);
 
 				// Copy resource impl color
-				Color->x = ResourceImpl->Vertex.Colors[ColorIndex + 0];
-				Color->y = ResourceImpl->Vertex.Colors[ColorIndex + 1];
-				Color->z = ResourceImpl->Vertex.Colors[ColorIndex + 2];
-				Color->w = ResourceImpl->Vertex.Colors[ColorIndex + 3];
+				Color->r = ResourceImpl->Vertex.Colors[ColorIndex + 0];
+				Color->g = ResourceImpl->Vertex.Colors[ColorIndex + 1];
+				Color->b = ResourceImpl->Vertex.Colors[ColorIndex + 2];
+				Color->a = ResourceImpl->Vertex.Colors[ColorIndex + 3];
 			}
 		}
 
@@ -370,10 +373,15 @@ void ModelLoadCopyResource(struct ModelResourceType * Resource, struct ModelReso
 
 			for (i = 0; i < ResourceImpl->Header->JointSize; ++i)
 			{
-				struct Quaternion Rotation;
-				struct Vector3f Translate, Scale;
+				struct ModelJointType * Joint;
 				struct Matrix34f * BaseFrame;
 				struct Matrix34f * InverseBaseFrame;
+
+				// Push new joint
+				VectorPushBackEmpty(Resource->Joints);
+
+				// Get joint reference
+				Joint = (struct ModelJointType *)VectorBack(Resource->Joints);
 
 				// Push new base frame
 				VectorPushBackEmpty(Resource->BaseFrame);
@@ -387,38 +395,41 @@ void ModelLoadCopyResource(struct ModelResourceType * Resource, struct ModelReso
 				// Get inverted base frame matrix reference
 				InverseBaseFrame = (struct Matrix34f *)VectorBack(Resource->InverseBaseFrame);
 
+				// Get joint parent reference
+				Joint->Parent = ResourceImpl->Joints[i].Parent;
+
 				// Get joint rotation
-				QuaternionSet(&Rotation,
+				QuaternionSet(&Joint->Rotation,
 					ResourceImpl->Joints[i].Rotate[0],
 					ResourceImpl->Joints[i].Rotate[1],
 					ResourceImpl->Joints[i].Rotate[2],
 					ResourceImpl->Joints[i].Rotate[3]);
 
 				// Normalize rotation
-				QuaternionNormalize(&Rotation);
+				QuaternionNormalize(&Joint->Rotation);
 
 				// Get joint translation
-				Vector3fSet(&Translate,
+				Vector3fSet(&Joint->Position,
 					ResourceImpl->Joints[i].Translate[0],
 					ResourceImpl->Joints[i].Translate[1],
 					ResourceImpl->Joints[i].Translate[2]);
 
 				// Get joint scaling
-				Vector3fSet(&Scale,
+				Vector3fSet(&Joint->Scale,
 					ResourceImpl->Joints[i].Scale[0],
 					ResourceImpl->Joints[i].Scale[1],
 					ResourceImpl->Joints[i].Scale[2]);
 
 				// Set base frame
-				Matrix34fFromQuaternionRotation(BaseFrame, &Rotation, &Translate, &Scale);
+				Matrix34fFromQuaternionRotation(BaseFrame, &Joint->Rotation, &Joint->Position, &Joint->Scale);
 
 				// Calculate inverse base frame
 				Matrix34fInvert(InverseBaseFrame, BaseFrame);
 
-				if (ResourceImpl->Joints[i].Parent >= 0)
+				if (Joint->Parent >= 0)
 				{
-					struct Matrix34f * ParentBaseFrame = (struct Matrix34f *)VectorAt(Resource->BaseFrame, ResourceImpl->Joints[i].Parent);
-					struct Matrix34f * ParentInverseBaseFrame = (struct Matrix34f *)VectorAt(Resource->InverseBaseFrame, ResourceImpl->Joints[i].Parent);
+					struct Matrix34f * ParentBaseFrame = (struct Matrix34f *)VectorAt(Resource->BaseFrame, Joint->Parent);
+					struct Matrix34f * ParentInverseBaseFrame = (struct Matrix34f *)VectorAt(Resource->InverseBaseFrame, Joint->Parent);
 					struct Matrix34f Matrix;
 
 					// Multiply base frame by parent
@@ -459,8 +470,9 @@ struct ModelResourceType * ModelLoadCreateResource(struct ModelResourceImplType 
 			Resource->TextureCoords = VectorNew(sizeof(struct Vector2f));
 			Resource->BlendIndexes = VectorNew(sizeof(struct Vector4ub));
 			Resource->BlendWeights = VectorNew(sizeof(struct Vector4ub));
-			Resource->Colors = VectorNew(sizeof(struct Vector4ub));
+			Resource->Colors = VectorNew(sizeof(struct Color4ub));
 			Resource->Textures = VectorNew(sizeof(uint8 *));
+			Resource->Joints = VectorNew(sizeof(struct ModelJointType));
 			Resource->BaseFrame = VectorNew(sizeof(struct Matrix34f));
 			Resource->InverseBaseFrame = VectorNew(sizeof(struct Matrix34f));
 
@@ -501,6 +513,7 @@ void ModelLoadDestroyResource(struct ModelResourceType * Resource)
 		VectorDestroy(Resource->BlendIndexes);
 		VectorDestroy(Resource->BlendWeights);
 		VectorDestroy(Resource->Textures);
+		VectorDestroy(Resource->Joints);
 		VectorDestroy(Resource->BaseFrame);
 		VectorDestroy(Resource->InverseBaseFrame);
 
@@ -511,7 +524,7 @@ void ModelLoadDestroyResource(struct ModelResourceType * Resource)
 ////////////////////////////////////////////////////////////
 ///	Execute all callbacks of the register manager
 ////////////////////////////////////////////////////////////
-void ModelLoadRegisterExecute(char * Name, struct ModelResourceImplType * ModelResource, EntityIdType EntityId)
+void ModelLoadRegisterExecute(const char * Name, struct ModelResourceImplType * ModelResource, EntityIdType EntityId)
 {
 	if (ModelResource)
 	{
@@ -557,11 +570,15 @@ void ModelLoadRegisterExecute(char * Name, struct ModelResourceImplType * ModelR
 ////////////////////////////////////////////////////////////
 /// Load model from file
 ////////////////////////////////////////////////////////////
-bool ModelLoadFromFile(char * FileName, EntityIdType EntityId)
+bool ModelLoadFromFile(const char * Path, const char * Name, EntityIdType EntityId)
 {
-	if (FileName && EntityId != ENTITY_INDEX_INVALID)
+	if (Name && EntityId != ENTITY_INDEX_INVALID)
 	{
 		FILE * File;
+
+		char FileName[0xFF];
+
+		sprintf(FileName, "%s%s.iqm", Path, Name);
 
 		if (fopen(&File, FileName, "rb"))
 		{
@@ -595,7 +612,7 @@ bool ModelLoadFromFile(char * FileName, EntityIdType EntityId)
 				}
 
 				// Execute callbacks
-				ModelLoadRegisterExecute(FileName, &ModelResource, EntityId);
+				ModelLoadRegisterExecute(Name, &ModelResource, EntityId);
 
 				// Clear model resource
 				ModelResourceDestroy(&ModelResource);

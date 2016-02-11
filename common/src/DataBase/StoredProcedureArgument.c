@@ -54,7 +54,7 @@ void StoredProcedureArgumentCreate(struct StoredProcedureArgumentListType * Argu
 				for (i = 0; i < Arguments->Size; ++i)
 				{
 					Arguments->List[i].Type = STORED_PROCEDURE_INVALID;
-					
+
 					MemorySet(&Arguments->List[i].Data, 0, sizeof(union StoredProcedureArgumentDataType));
 				}
 			}
@@ -86,7 +86,7 @@ void StoredProcedureArgumentDestroy(struct StoredProcedureArgumentListType * Arg
 /////////////////////////////////////////////////////////////
 /// Set stored procedure argument list by reference
 /////////////////////////////////////////////////////////////
-void StoredProcedureArgumentSetRef(struct StoredProcedureArgumentListType * Arguments, uinteger Parameter, enum StoredProcedureTypeId Type, StoredProcedureArgumentDataRefType Data)
+void StoredProcedureArgumentSetRef(struct StoredProcedureArgumentListType * Arguments, uinteger Parameter, enum StoredProcedureArgumentTypeId Type, StoredProcedureArgumentDataRefType Data)
 {
 	if (Arguments && Arguments->List && Parameter < STORED_PROCEDURE_ARGUMENT_SIZE && Type < STORED_PROCEDURE_COUNT && Data)
 	{
@@ -99,7 +99,7 @@ void StoredProcedureArgumentSetRef(struct StoredProcedureArgumentListType * Argu
 /////////////////////////////////////////////////////////////
 /// Set stored procedure argument list by value
 /////////////////////////////////////////////////////////////
-void StoredProcedureArgumentSetValue(struct StoredProcedureArgumentListType * Arguments, uinteger Parameter, enum StoredProcedureTypeId Type, StoredProcedureArgumentDataValueType * Data)
+void StoredProcedureArgumentSetValue(struct StoredProcedureArgumentListType * Arguments, uinteger Parameter, enum StoredProcedureArgumentTypeId Type, StoredProcedureArgumentDataValueType * Data)
 {
 	if (Arguments && Arguments->List && Parameter < STORED_PROCEDURE_ARGUMENT_SIZE && Type < STORED_PROCEDURE_COUNT && Data)
 	{
@@ -112,7 +112,7 @@ void StoredProcedureArgumentSetValue(struct StoredProcedureArgumentListType * Ar
 /////////////////////////////////////////////////////////////
 /// Get stored procedure argument list by reference
 /////////////////////////////////////////////////////////////
-StoredProcedureArgumentDataRefType StoredProcedureArgumentGetRef(struct StoredProcedureArgumentListType * Arguments, uinteger Parameter, enum StoredProcedureTypeId Type)
+StoredProcedureArgumentDataRefType StoredProcedureArgumentGetRef(struct StoredProcedureArgumentListType * Arguments, uinteger Parameter, enum StoredProcedureArgumentTypeId Type)
 {
 	if (Arguments && Arguments->List && Parameter < STORED_PROCEDURE_ARGUMENT_SIZE)
 	{
@@ -130,7 +130,7 @@ StoredProcedureArgumentDataRefType StoredProcedureArgumentGetRef(struct StoredPr
 /////////////////////////////////////////////////////////////
 /// Get stored procedure argument list by value
 /////////////////////////////////////////////////////////////
-StoredProcedureArgumentDataValueType * StoredProcedureArgumentGetValue(struct StoredProcedureArgumentListType * Arguments, uinteger Parameter, enum StoredProcedureTypeId Type)
+StoredProcedureArgumentDataValueType * StoredProcedureArgumentGetValue(struct StoredProcedureArgumentListType * Arguments, uinteger Parameter, enum StoredProcedureArgumentTypeId Type)
 {
 	if (Arguments && Arguments->List && Parameter < STORED_PROCEDURE_ARGUMENT_SIZE && Type != STORED_PROCEDURE_NULL)
 	{
@@ -161,7 +161,7 @@ void StoredProcedureArgumentBuildCreate(struct StoredProcedureArgumentBuilder * 
 /////////////////////////////////////////////////////////////
 /// Build set callback for stored procedure argument list by ref
 /////////////////////////////////////////////////////////////
-struct StoredProcedureArgumentBuilder * StoredProcedureArgumentSetBuildRefCallback(struct StoredProcedureArgumentBuilder * Builder, enum StoredProcedureTypeId Type, StoredProcedureArgumentDataRefType Data)
+struct StoredProcedureArgumentBuilder * StoredProcedureArgumentSetBuildRefCallback(struct StoredProcedureArgumentBuilder * Builder, enum StoredProcedureArgumentTypeId Type, StoredProcedureArgumentDataRefType Data)
 {
 	if (Builder)
 	{
@@ -183,7 +183,7 @@ struct StoredProcedureArgumentBuilder * StoredProcedureArgumentSetBuildRefCallba
 /////////////////////////////////////////////////////////////
 /// Build set callback for stored procedure argument list by val
 /////////////////////////////////////////////////////////////
-struct StoredProcedureArgumentBuilder * StoredProcedureArgumentSetBuildValueCallback(struct StoredProcedureArgumentBuilder * Builder, enum StoredProcedureTypeId Type, StoredProcedureArgumentDataValueType * Data)
+struct StoredProcedureArgumentBuilder * StoredProcedureArgumentSetBuildValueCallback(struct StoredProcedureArgumentBuilder * Builder, enum StoredProcedureArgumentTypeId Type, StoredProcedureArgumentDataValueType * Data)
 {
 	if (Builder)
 	{
@@ -205,7 +205,7 @@ struct StoredProcedureArgumentBuilder * StoredProcedureArgumentSetBuildValueCall
 /////////////////////////////////////////////////////////////
 /// Build get callback for stored procedure argument list by ref
 /////////////////////////////////////////////////////////////
-struct StoredProcedureArgumentBuilder * StoredProcedureArgumentGetBuildRefCallback(struct StoredProcedureArgumentBuilder * Builder, enum StoredProcedureTypeId Type, StoredProcedureArgumentDataRefType * Data)
+struct StoredProcedureArgumentBuilder * StoredProcedureArgumentGetBuildRefCallback(struct StoredProcedureArgumentBuilder * Builder, enum StoredProcedureArgumentTypeId Type, StoredProcedureArgumentDataRefType * Data)
 {
 	if (Builder)
 	{
@@ -227,7 +227,7 @@ struct StoredProcedureArgumentBuilder * StoredProcedureArgumentGetBuildRefCallba
 /////////////////////////////////////////////////////////////
 /// Build get callback for stored procedure argument list by val
 /////////////////////////////////////////////////////////////
-struct StoredProcedureArgumentBuilder * StoredProcedureArgumentGetBuildValueCallback(struct StoredProcedureArgumentBuilder * Builder, enum StoredProcedureTypeId Type, StoredProcedureArgumentDataValueType ** Data)
+struct StoredProcedureArgumentBuilder * StoredProcedureArgumentGetBuildValueCallback(struct StoredProcedureArgumentBuilder * Builder, enum StoredProcedureArgumentTypeId Type, StoredProcedureArgumentDataValueType ** Data)
 {
 	if (Builder)
 	{

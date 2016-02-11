@@ -56,7 +56,7 @@ struct StoredProcedureImplType
 /////////////////////////////////////////////////////////////
 /// Returns the implementation MySQL procedure type id
 /////////////////////////////////////////////////////////////
-enum enum_field_types StoredProcedureMySQLBufferType(enum StoredProcedureTypeId TypeId)
+enum enum_field_types StoredProcedureMySQLBufferType(enum StoredProcedureArgumentTypeId TypeId)
 {
 	static enum enum_field_types FieldTypesMapping[STORED_PROCEDURE_COUNT] =
 	{
@@ -79,6 +79,54 @@ enum enum_field_types StoredProcedureMySQLBufferType(enum StoredProcedureTypeId 
 	}
 
 	return MYSQL_TYPE_NULL;
+}
+
+/////////////////////////////////////////////////////////////
+/// Returns the procedure type id from MySQL implementation
+/////////////////////////////////////////////////////////////
+enum StoredProcedureArgumentTypeId StoredProcedureMySQLDataType(enum enum_field_types TypeId)
+{
+	// MySQL has no portable type enumeration, so it's not possible to implement
+	// easily a lookup table, instead of that we leave the compiler to
+	// optimize the switch into a lookup table in the compilation stage
+
+	switch (TypeId)
+	{
+		case MYSQL_TYPE_TINY :
+			return STORED_PROCEDURE_TINY;
+
+		case MYSQL_TYPE_SHORT :
+			return STORED_PROCEDURE_SHORT;
+
+		case MYSQL_TYPE_LONG :
+			return STORED_PROCEDURE_LONG;
+
+		case MYSQL_TYPE_LONGLONG :
+			return STORED_PROCEDURE_LONG_LONG;
+
+		case MYSQL_TYPE_FLOAT :
+			return STORED_PROCEDURE_FLOAT;
+
+		case MYSQL_TYPE_DOUBLE :
+			return STORED_PROCEDURE_DOUBLE;
+
+		case MYSQL_TYPE_DATE :
+			return STORED_PROCEDURE_DATE;
+
+		case MYSQL_TYPE_TIME :
+			return STORED_PROCEDURE_TIME;
+
+		case MYSQL_TYPE_STRING :
+			return STORED_PROCEDURE_STRING;
+
+		case MYSQL_TYPE_BLOB :
+			return STORED_PROCEDURE_BLOB;
+
+		case MYSQL_TYPE_NULL :
+			return STORED_PROCEDURE_NULL;
+	}
+
+	return STORED_PROCEDURE_NULL;
 }
 
 /////////////////////////////////////////////////////////////
@@ -111,7 +159,7 @@ void StoredProcedureMySQLGeneratePrototypeArgs(uinteger ArgCount, char * Prototy
 /////////////////////////////////////////////////////////////
 /// Generates the implementation MySQL procedure call proto
 /////////////////////////////////////////////////////////////
-void StoredProcedureMySQLGeneratePrototypeCall(char * Name, uinteger ArgCount, char * Prototype, uinteger PrototypeSize, uinteger * PrototypeLength)
+void StoredProcedureMySQLGeneratePrototypeCall(const char const * Name, uinteger ArgCount, char * Prototype, uinteger PrototypeSize, uinteger * PrototypeLength)
 {
 	if (Name && Prototype && PrototypeLength)
 	{
@@ -135,14 +183,14 @@ void StoredProcedureInitializeMySQLArgs(MYSQL_BIND * Parameters, uinteger Parame
 {
 	if (Parameters)
 	{
-		MemorySet(Parameters, 0, sizeof(MYSQL_BIND)* ParameterSize);
+		MemorySet(Parameters, 0, sizeof(MYSQL_BIND) * ParameterSize);
 	}
 }
 
 /////////////////////////////////////////////////////////////
 /// Prints implementation MySQL procedure call error if any
 /////////////////////////////////////////////////////////////
-void StoredProcedureMySQLError(MYSQL_STMT * Statement, char * Tag)
+void StoredProcedureMySQLError(MYSQL_STMT * Statement, const char const * Tag)
 {
 	if (Statement && Tag)
 	{
@@ -155,7 +203,7 @@ void StoredProcedureMySQLError(MYSQL_STMT * Statement, char * Tag)
 /////////////////////////////////////////////////////////////
 /// Create a procedure call to the database
 /////////////////////////////////////////////////////////////
-bool StoredProcedureCreate(char * Prototype, char * Body)
+bool StoredProcedureCreate(const char const * Prototype, const char const * Body)
 {
 	// Create procedure call by its prototype and body
 	void * Result = Query(
@@ -181,7 +229,7 @@ bool StoredProcedureCreate(char * Prototype, char * Body)
 /////////////////////////////////////////////////////////////
 /// Destroy a procedure call to the database
 /////////////////////////////////////////////////////////////
-bool StoredProcedureDestroy(char * Name)
+bool StoredProcedureDestroy(const char const * Name)
 {
 	// Drop procedure call by name
 	void * Result = Query("DROP PROCEDURE IF EXISTS %s", Name);
@@ -210,7 +258,7 @@ bool StoredProcedurePrepare(struct StoredProcedureType * StoredProcedure)
 		// Generate prototype name
 		StoredProcedureMySQLGeneratePrototypeCall(
 			StoredProcedure->Name,
-			StoredProcedure->Prototype.Count,
+			StoredProcedure->Prototype.Size,
 			Prototype,
 			STORED_PROCEDURE_PROTOTYPE_SIZE,
 			&PrototypeLength);
@@ -236,7 +284,7 @@ bool StoredProcedurePrepare(struct StoredProcedureType * StoredProcedure)
 /////////////////////////////////////////////////////////////
 /// Initialize and prepare a stored procedure call
 /////////////////////////////////////////////////////////////
-bool StoredProcedureInitialize(struct StoredProcedureType * StoredProcedure, char * Name, uinteger ArgumentCount, StoredProcedureFetchCallback Fetch)
+bool StoredProcedureInitialize(struct StoredProcedureType * StoredProcedure, const char const * Name, uinteger ArgumentCount, StoredProcedureFetchCallback Fetch)
 {
 	struct DataBase * DB = DataBaseGetDefault();
 
@@ -249,19 +297,10 @@ bool StoredProcedureInitialize(struct StoredProcedureType * StoredProcedure, cha
 		StoredProcedure->Fetch = Fetch;
 
 		// Initialize argument list
-		StoredProcedure->Prototype.Count = ArgumentCount;
-		StoredProcedure->Prototype.Arguments = NULL;
+		StoredProcedureArgumentCreate(&StoredProcedure->Prototype, STORED_PROCEDURE_BY_REFERENCE, ArgumentCount);
 
-		if (ArgumentCount > 0)
-		{
-			StoredProcedure->Prototype.Arguments = (struct StoredProcedureArgumentType *)MemoryAllocate(sizeof(struct StoredProcedureImplType) * StoredProcedure->Prototype.Count);
-
-			if (StoredProcedure->Prototype.Arguments)
-			{
-				// Initialize arguments
-				StoredProcedureArgumentInitialize(StoredProcedure->Prototype.Arguments, StoredProcedure->Prototype.Count);
-			}
-		}
+		// Initialize result set
+		StoredProcedure->Result = VectorNewT(struct StoredProcedureArgumentListType);
 
 		if (Statement)
 		{
@@ -276,14 +315,14 @@ bool StoredProcedureInitialize(struct StoredProcedureType * StoredProcedure, cha
 				// Initialize implementation arguments
 				StoredProcedure->Impl->Parameters = NULL;
 
-				if (StoredProcedure->Prototype.Count > 0)
+				if (StoredProcedure->Prototype.Size > 0)
 				{
-					StoredProcedure->Impl->Parameters = (MYSQL_BIND *)MemoryAllocate(sizeof(MYSQL_BIND) * StoredProcedure->Prototype.Count);
+					StoredProcedure->Impl->Parameters = (MYSQL_BIND *)MemoryAllocate(sizeof(MYSQL_BIND) * StoredProcedure->Prototype.Size);
 
 					if (StoredProcedure->Impl->Parameters)
 					{
 						// Initialize arguments
-						StoredProcedureInitializeMySQLArgs(StoredProcedure->Impl->Parameters, StoredProcedure->Prototype.Count);
+						StoredProcedureInitializeMySQLArgs(StoredProcedure->Impl->Parameters, StoredProcedure->Prototype.Size);
 					}
 				}
 
@@ -307,28 +346,38 @@ bool StoredProcedureBind(struct StoredProcedureType * StoredProcedure)
 {
 	if (StoredProcedure && StoredProcedure->Impl && StoredProcedure->Impl->Statement)
 	{
-		uinteger i;
-
-		// Convert parameters to MySQL implementation
-		for (i = 0; i < StoredProcedure->Prototype.Count; ++i)
+		if (StoredProcedure->Prototype.List)
 		{
-			if (StoredProcedure->Prototype.Arguments[i].Type < STORED_PROCEDURE_COUNT && StoredProcedure->Prototype.Arguments[i].Data != NULL)
-			{
-				enum StoredProcedureTypeId Type = StoredProcedure->Prototype.Arguments[i].Type;
+			uinteger i;
 
-				StoredProcedure->Impl->Parameters[i].buffer_type = StoredProcedureMySQLBufferType(Type);
-				StoredProcedure->Impl->Parameters[i].buffer = StoredProcedure->Prototype.Arguments[i].Data;
-				StoredProcedure->Impl->Parameters[i].buffer_length = (Type == STORED_PROCEDURE_STRING) ? STORED_PROCEDURE_ARGUMENT_STRING_SIZE : UINTEGER_SUFFIX(0);
+			// Convert parameters to MySQL implementation
+			for (i = 0; i < StoredProcedure->Prototype.Size; ++i)
+			{
+				enum StoredProcedureArgumentTypeId Type = StoredProcedure->Prototype.List[i].Type;
+				StoredProcedureArgumentDataRefType Reference = StoredProcedure->Prototype.List[i].Data.Ref;
+
+				if (Type < STORED_PROCEDURE_COUNT && Reference != NULL)
+				{
+					StoredProcedure->Impl->Parameters[i].buffer_type = StoredProcedureMySQLBufferType(Type);
+					StoredProcedure->Impl->Parameters[i].buffer = (void *)Reference;
+
+					// TODO: make a function for retrieving sizes?
+					StoredProcedure->Impl->Parameters[i].buffer_length = (Type == STORED_PROCEDURE_STRING) ? STORED_PROCEDURE_ARGUMENT_STRING_SIZE : UINTEGER_SUFFIX(0);
+				}
+			}
+
+			// Bind MySQL implementation parameters
+			if (mysql_stmt_bind_param(StoredProcedure->Impl->Statement, StoredProcedure->Impl->Parameters))
+			{
+				// Show error if any
+				StoredProcedureMySQLError(StoredProcedure->Impl->Statement, "StoredProcedureBind");
+
+				return false;
 			}
 		}
-
-		// Bind MySQL implementation parameters
-		if (mysql_stmt_bind_param(StoredProcedure->Impl->Statement, StoredProcedure->Impl->Parameters))
+		else
 		{
-			// Show error if any
-			StoredProcedureMySQLError(StoredProcedure->Impl->Statement, "StoredProcedureBind");
-
-			return false;
+			// TODO: what happens if stored procedure has no arguments?
 		}
 
 		return true;
@@ -355,48 +404,73 @@ void StoredProcedureRetrieve(struct StoredProcedureType * StoredProcedure)
 
 				if (ResultMetaData != NULL)
 				{
-					// Retreive 
+					// Retreive
 					MYSQL_FIELD * Fields = mysql_fetch_fields(ResultMetaData);
 
 					if (Fields)
 					{
+						MYSQL_BIND * Result = (MYSQL_BIND *)MemoryAllocate(sizeof(MYSQL_BIND) * FieldSize);
 
+						if (Result)
+						{
+							struct StoredProcedureArgumentListType * Arguments;
+
+							// Initialize parameters
+							StoredProcedureInitializeMySQLArgs(Result, FieldSize);
+
+							// Create a new argument list
+							VectorPushBackEmpty(StoredProcedure->Result);
+
+							// Get argument list
+							Arguments = (struct StoredProcedureArgumentListType *)VectorBack(StoredProcedure->Result);
+
+							if (Arguments)
+							{
+								uinteger i;
+
+								// Initialize argument list
+								StoredProcedureArgumentCreate(Arguments, STORED_PROCEDURE_BY_VALUE, FieldSize);
+
+								// Set up and bind result set output buffers
+								for (i = 0; i < FieldSize; ++i)
+								{
+									// Set current parameter type in argument 
+									Arguments->List[i].Type = StoredProcedureMySQLDataType(Fields[i].type);
+
+									// Bind result field
+									Result[i].buffer_type = Fields[i].type;
+
+									// TODO: ... solve properly this
+									Result[i].buffer = StoredProcedureArgumentGetValue(Arguments, i, Arguments->List[i].Type);
+									Result[i].buffer_length = StoredProcedureArgumentSizeOf(Arguments->List[i].Type);
+								}
+							}
+
+							// Bind result set
+							if (mysql_stmt_bind_result(StoredProcedure->Impl->Statement, Result))
+							{
+								// Show error if any
+								StoredProcedureMySQLError(StoredProcedure->Impl->Statement, "StoredProcedureRetrieve");
+
+								// Clear result set
+								MemoryDeallocate(Result);
+
+								return;
+							}
+
+							// Fetch result
+
+
+							// ...
+
+
+							// Release result set parameters
+							MemoryDeallocate(Result);
+						}
 					}
 
-					/*
-					   fields = mysql_fetch_fields(rs_metadata);
-
-						rs_bind = (MYSQL_BIND *) malloc(sizeof (MYSQL_BIND) * num_fields);
-						if (!rs_bind)
-						{
-						  printf("Cannot allocate output buffers\n");
-						  exit(1);
-						}
-						memset(rs_bind, 0, sizeof (MYSQL_BIND) * num_fields);
-
-						// set up and bind result set output buffers
-					for (i = 0; i < num_fields; ++i)
-					{
-						rs_bind[i].buffer_type = fields[i].type;
-						rs_bind[i].is_null = &is_null[i];
-
-						switch (fields[i].type)
-						{
-						case MYSQL_TYPE_LONG:
-							rs_bind[i].buffer = (char *)&(int_data[i]);
-							rs_bind[i].buffer_length = sizeof (int_data);
-							break;
-
-						default:
-							fprintf(stderr, "ERROR: unexpected type: %d.\n", fields[i].type);
-							exit(1);
-						}
-					}
-
-					status = mysql_stmt_bind_result(stmt, rs_bind);
-					test_stmt_error(stmt, status);
-
-					*/
+					// Release metadata
+					mysql_free_result(ResultMetaData);
 				}
 			}
 
@@ -456,267 +530,31 @@ void StoredProcedureRelease(struct StoredProcedureType * StoredProcedure)
 			MemoryDeallocate(StoredProcedure->Impl);
 		}
 
-		// Clear argument list
-		if (StoredProcedure->Prototype.Arguments)
+		// Clear prototype argument list
+		StoredProcedureArgumentDestroy(&StoredProcedure->Prototype);
+
+		// Clear result set
+		if (StoredProcedure->Result)
 		{
-			MemoryDeallocate(StoredProcedure->Prototype.Arguments);
+			if (VectorSize(StoredProcedure->Result) > UINTEGER_SUFFIX(0))
+			{
+				uinteger i;
+
+				for (i = 0; i < VectorSize(StoredProcedure->Result); ++i)
+				{
+					struct StoredProcedureArgumentListType * Set = (struct StoredProcedureArgumentListType *)VectorAt(StoredProcedure->Result, i);
+
+					// Destroy argument list set
+					StoredProcedureArgumentDestroy(Set);
+				}
+			}
+
+			// Destroy vector
+			VectorDestroy(StoredProcedure->Result);
 		}
 
 		// Reset stored procedure properties
-		StoredProcedure->Prototype.Count = UINTEGER_SUFFIX(0);
+		StoredProcedure->Fetch = NULL;
 		StoredProcedure->Name = NULL;
 	}
 }
-
-/*
-{
-    struct DataBase * DB = DataBaseGetDefault();
-
-	// Check if the database is avaible
-	if (DB && DB->Connection)
-	{
-        MYSQL_STMT * stmt;
-
-		MYSQL_BIND * Param = malloc(sizeof(MYSQL_BIND)* Count);
-
-        unsigned int i;
-        for (i=0; i < ParamsCount; ++i)
-        {
-			Param[i].buffer_type = StoredProcedureMySQLBufferType(Params[i].BufferType);
-            Param[i].buffer = Params[i].Data;
-            Param[i].length = 0;
-            Param[i].is_null = 0;
-        }
-
-		// Check if the connection is active
-		if (mysql_ping((MYSQL*)DB->Connection))
-		{
-			// Show error
-			MessageError("Query",
-						 "Error: The program couldn't make a query. %s. Trying to reconnect",
-						 mysql_error((MYSQL*)DB->Connection));
-
-			// Reconnect
-			DataBaseReconnect();
-
-			return NULL;
-		}
-
-
-		// Initialize and prepare CALL statement with parameter placeholders
-		stmt = mysql_stmt_init((MYSQL*)DB->Connection);
-		if (!stmt)
-		{
-			MessageError("Query",
-						 "Error: The program couldn't initialize a prepared call. %s. Trying to reconnect",
-						 mysql_error((MYSQL*)DB->Connection));
-
-			return NULL;
-		}
-
-        char ParamToString[0xFF];
-		for (i=0 ; i < ParamsCount; i=+2)
-		{
-			ParamToString[i] = '?';
-			ParamToString[i + 1] = ',';
-		}
-
-		// Strip out the last comma
-		int len = strlen(ParamToString);
-		ParamToString[len - 1] = '\0';
-
-        char CallString[0xFF];
-
-        // Prepare the call string
-		sprintf(CallString, "CALL %s(%s)", Name, ParamToString);
-
-		// Get the length of the call string
-		int CallStringLength = strlen(CallString);
-
-        // Prepare the statement call
-        if (mysql_stmt_prepare(stmt, CallString, CallStringLength))
-		{
-			MessageError("Query",
-						 "Error: The program couldn't prepare a prepared call. %s.",
-						  mysql_stmt_error(stmt), mysql_stmt_errno(stmt));
-
-			return NULL;
-		}
-
-        // Bind params
-        if (mysql_stmt_bind_param(stmt, Param))
-		{
-			MessageError("Query",
-						 "Error: The program couldn't bind params of a prepared call. %s.",
-						  mysql_stmt_error(stmt), mysql_stmt_errno(stmt));
-
-			return NULL;
-		}
-
-        // Execute prepared statement procedure
-        if (mysql_stmt_execute(stmt))
-		{
-			MessageError("Query",
-						 "Error: The program failed to execute a prepared call. %s.",
-						  mysql_stmt_error(stmt), mysql_stmt_errno(stmt));
-
-			return NULL;
-		}
-
-
-        my_bool is_null[3];     //< Output value nullability
-        int int_data[3];        //< Output values
-        int status;             //< Retrieves the status of an action
-
-		// Return result sets here
-        do {
-            int i;
-            int num_fields;       // Number of columns in result
-            MYSQL_FIELD *fields;  // For result set metadata
-            MYSQL_BIND *rs_bind;  // For output buffers
-
-            // The column count is > 0 if there is a result set
-            // 0 if the result is only the final status packet
-            num_fields = mysql_stmt_field_count(stmt);
-
-            if (num_fields > 0)
-            {
-                // There is a result set to fetch
-                printf("Number of columns in result: %d\n", (int) num_fields);
-
-
-                // What kind of result set is this?
-                printf("Data: ");
-                if(SERVER_PS_OUT_PARAMS){
-                    printf("this result set contains OUT/INOUT parameters\n");
-                }
-                else
-                {
-                    printf("this result set is produced by the procedure\n");
-                }
-
-
-                MYSQL_RES *rs_metadata = mysql_stmt_result_metadata(stmt);
-
-                if (rs_metadata == NULL)
-                {
-                    MessageError("Query",
-                    "Error: The program failed to retrieve response metadata from a prepared call.",
-                    mysql_stmt_error(stmt), mysql_stmt_errno(stmt));
-
-                    return NULL;
-                }
-
-                fields = mysql_fetch_fields(rs_metadata);
-
-                rs_bind = (MYSQL_BIND *) malloc(sizeof (MYSQL_BIND) * num_fields);
-
-                if (!rs_bind)
-                {
-                    MessageError("Query",
-                    "Error: The program failed to allocate output buffers from a prepared call.");
-
-                    return NULL;
-                }
-
-                memset(rs_bind, 0, sizeof (MYSQL_BIND) * num_fields);
-
-                // Set up and bind result set output buffers
-                for (i = 0; i < num_fields; ++i)
-                {
-                    rs_bind[i].buffer_type = fields[i].type;
-                    rs_bind[i].is_null = &is_null[i];
-
-                    switch (fields[i].type)
-                    {
-                    case MYSQL_TYPE_LONG:
-                        rs_bind[i].buffer = (char *) &(int_data[i]);
-                        rs_bind[i].buffer_length = sizeof (int_data);
-                        break;
-
-                    default:
-                        MessageError("Query",
-                        "Error: The program failed to get the type from a prepared call. %d.",
-                        fields[i].type);
-
-                        return NULL;
-                    }
-                }
-
-
-                if (mysql_stmt_bind_result(stmt, rs_bind))
-                {
-                    MessageError("Query",
-                    "Error: The program failed to bind the result of a prepared call. %s.",
-                    mysql_stmt_error(stmt), mysql_stmt_errno(stmt));
-
-                    return NULL;
-                }
-
-                // Fetch and display result set rows
-                while (1)
-                {
-                    status = mysql_stmt_fetch(stmt);
-
-                    if (status == 1 || status == MYSQL_NO_DATA)
-                        break;
-
-                    for (i = 0; i < num_fields; ++i)
-                    {
-                        switch (rs_bind[i].buffer_type)
-                        {
-                        case MYSQL_TYPE_LONG:
-                            if (*rs_bind[i].is_null)
-                                printf(" val[%d] = NULL;", i);
-                            else
-                                printf(" val[%d] = %ld;",
-                                       i, (long) *((int *) rs_bind[i].buffer));
-                            break;
-
-                        default:
-                            printf("  unexpected type (%d)\n",
-                                   rs_bind[i].buffer_type);
-                        }
-                    }
-                    printf("\n");
-                }
-
-                // Free the medatada
-                mysql_free_result(rs_metadata);
-
-                // Free output buffers
-                free(rs_bind);
-            }
-            else
-            {
-                // No columns = final status packet
-                printf("End of procedure output\n");
-            }
-
-            // More results? -1 = no, >0 = error, 0 = yes (keep looking)
-            if (mysql_stmt_next_result(stmt) > 0)
-            {
-                MessageError("Query",
-                "Error: The program couldn't prepare a prepared call. %s.",
-                mysql_stmt_error(stmt), mysql_stmt_errno(stmt));
-
-                return NULL;
-            }
-
-        }
-        while (status == 0);
-
-
-        // Close stmt
-        mysql_stmt_close(stmt);
-	}
-
-	// Show error
-	MessageError("Query", "Error: %s", mysql_error((MYSQL*)DB->Connection));
-
-	// Close it
-	mysql_close((MYSQL*)DB->Connection);
-
-	return NULL;
-}
-*/

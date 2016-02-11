@@ -61,7 +61,7 @@ void ModelRender(struct EntityType * Entity);
 ////////////////////////////////////////////////////////////
 /// On model load render callback
 ////////////////////////////////////////////////////////////
-bool ModelRenderOnLoadCallback(ModelLoadCallbackType Callback)
+bool ModelRenderOnLoadCallback(ModelLoadCallback Callback)
 {
 	// Initialize render component from model resource
 	if (Callback->Resource)

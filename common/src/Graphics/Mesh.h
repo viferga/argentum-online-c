@@ -37,10 +37,11 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define MODEL_RENDER_GL2        0x00
-#define MODEL_RENDER_GL3        0x01
+#define MODEL_RENDER_GL1        0x00
+#define MODEL_RENDER_GL2        0x01
+#define MODEL_RENDER_GL3        0x02
 
-#define MODEL_RENDER_DEFAULT    MODEL_RENDER_GL2
+#define MODEL_RENDER_DEFAULT    MODEL_RENDER_GL1
 
 #if (MODEL_RENDER_DEFAULT == MODEL_RENDER_GL2)
 
@@ -61,6 +62,11 @@
     };
 
 #endif
+
+////////////////////////////////////////////////////////////
+// Forward declarations
+////////////////////////////////////////////////////////////
+struct MeshVertexType;
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -85,6 +91,10 @@ struct MeshType
     GLuint TextureInvalid;
     Vector TextureList;
     Vector EntryList;
+	struct MeshVertexType * VertexList;
+	uinteger VertexListSize;
+	uint32 * IndexList;
+	uinteger IndexListSize;
 };
 
 ////////////////////////////////////////////////////////////

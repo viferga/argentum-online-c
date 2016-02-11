@@ -306,7 +306,7 @@ void renderiqm()
                          one[4] = { 1, 1, 1, 1 },
                          ambientcol[4] = { 0.5f, 0.5f, 0.5f, 1 }, 
                          diffusecol[4] = { 0.5f, 0.5f, 0.5f, 1 },
-                         lightdir[4] = { cosf(radians(-60)), 0, sinf(radians(-60)), 0 };
+                         lightdir[4] = { cosf(radians(-60.0f)), 0, sinf(radians(-60.0f)), 0 };
 
     glPushMatrix();
     glTranslatef(translate.x*scale, translate.y*scale, translate.z*scale);
@@ -438,7 +438,7 @@ void keyboardfunc(uchar c, int x, int y)
     switch(c)   
     {
     case 27:
-        exit(EXIT_SUCCESS);
+		exit(EXIT_SUCCESS);
         break;
     }
 }
@@ -456,10 +456,10 @@ int main(int argc, char **argv)
         if(argv[i][0] == '-') switch(argv[i][1])
         {
         case 's':
-            if(i + 1 < argc) scale = clamp(atof(argv[++i]), 1e-8, 1e8);
+            if(i + 1 < argc) scale = (float)clamp(atof(argv[++i]), 1e-8, 1e8);
             break;
         case 'r':
-            if(i + 1 < argc) rotate = atof(argv[++i]);
+            if(i + 1 < argc) rotate = (float)atof(argv[++i]);
             break;
         case 't':
             if(i + 1 < argc) switch(sscanf(argv[++i], "%f , %f , %f", &translate.x, &translate.y, &translate.z))

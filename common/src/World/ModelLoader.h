@@ -48,13 +48,13 @@ struct ModelLoadBuildType;
 ////////////////////////////////////////////////////////////
 // Type definitions
 ////////////////////////////////////////////////////////////
-typedef struct ModelResourceType * ModelResourceType;				//< Opaque model resource handler type definition
+typedef struct ModelResourceType * ModelResource;					//< Opaque model resource handler type definition
 
-typedef struct ModelLoadCallbackType * ModelLoadCallbackType;		//< On load callback block type (promise)
+typedef struct ModelLoadCallbackType * ModelLoadCallback;			//< On load callback block type (promise)
 
-typedef bool (*ModelLoadCallbackFunc)(ModelLoadCallbackType);		//< On load callback function type (callback)
+typedef bool (*ModelLoadCallbackFunc)(ModelLoadCallback);			//< On load callback function type (callback)
 
-typedef struct ModelLoadBuildType * ModelLoadBuildType;				//< Builder pattern for register callbacks
+typedef struct ModelLoadBuildType * ModelLoadBuild;					//< Builder pattern for register callbacks
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -68,9 +68,17 @@ struct ModelMeshType
 	uinteger Material;
 };
 
+struct ModelJointType
+{
+	integer Parent;
+	struct Vector3f Position;
+	struct Quaternion Rotation;
+	struct Vector3f Scale;
+};
+
 struct ModelResourceType
 {
-	char * Name;											//< Resource name
+	const char * Name;										//< Resource name
 	bool Animated;											//< Check if the model is animated
 	Vector Meshes;											//< Mesh list <T = ModelMeshType>
 	Vector Triangles;										//< Triangle list <T = Vector3ui>
@@ -80,8 +88,9 @@ struct ModelResourceType
 	Vector TextureCoords;									//< Texture coordinates <T = Vector2f>
 	Vector BlendIndexes;									//< Blend indexes <T = Vector4ub>
 	Vector BlendWeights;									//< Blend weights <T = Vector4ub>
-	Vector Colors;											//< Colors <T = Vector4ub> -> todo: change to Color4ub
+	Vector Colors;											//< Colors <T = Color4ub>
 	Vector Textures;										//< Texture list <T = uint8 *>
+	Vector Joints;											//< Skeleton joints <T = ModelJointType>
 	Vector BaseFrame;										//< Base frame <T = Matrix34f>
 	Vector InverseBaseFrame;								//< Inverse base frame <T = Matrix34f>
 
@@ -99,7 +108,7 @@ struct ModelLoadCallbackType
 
 struct ModelLoadBuildType
 {
-	ModelLoadBuildType (*Build)(ModelLoadCallbackFunc);		//< Build callback
+	ModelLoadBuild (*Build)(ModelLoadCallbackFunc);			//< Build callback
 };
 
 ////////////////////////////////////////////////////////////
@@ -109,7 +118,7 @@ struct ModelLoadBuildType
 ////////////////////////////////////////////////////////////
 /// Register on load callback
 ////////////////////////////////////////////////////////////
-ModelLoadBuildType ModelLoadRegisterCallback(ModelLoadCallbackFunc Callback);
+ModelLoadBuild ModelLoadRegisterCallback(ModelLoadCallbackFunc Callback);
 
 ////////////////////////////////////////////////////////////
 /// Unregister on load callback
@@ -119,6 +128,6 @@ void ModelLoadUnregisterCallback(ModelLoadCallbackFunc Callback);
 ////////////////////////////////////////////////////////////
 /// Load model from file
 ////////////////////////////////////////////////////////////
-bool ModelLoadFromFile(char * FileName, EntityIdType EntityId);
+bool ModelLoadFromFile(const char * Path, const char * Name, EntityIdType EntityId);
 
 #endif // WORLD_MODEL_LOADER_H

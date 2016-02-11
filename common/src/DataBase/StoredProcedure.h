@@ -29,8 +29,9 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <DataType/Vector.h>
 #include <DataBase/Connector.h>
-//#include <DataBase/StoredProcedureArgument.h>
+#include <DataBase/StoredProcedureArgument.h>
 
 ////////////////////////////////////////////////////////////
 // Forward declarations
@@ -41,27 +42,18 @@ struct StoredProcedureType;
 ////////////////////////////////////////////////////////////
 // Type definitions
 ////////////////////////////////////////////////////////////
-typedef void (*StoredProcedureFetchCallback)(struct StoredProcedureType *);
+typedef void (*StoredProcedureFetchCallback)(struct StoredProcedureArgumentBuilder *, uinteger);
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-
-		// TODO: Only one bind per argument?
-			// TODO: if both need multiple statement for multiple results sets/argument binding
-		//	REFACTORIZE ALL-> MAKE COMMON StoredProcedureResultType && * Args
-
-
-// TODO: convert void * of argument into union of data
-//		add sizeof table for each type inside data
-
 struct StoredProcedureType
 {
-	char *									Name;
-	struct StoredProcedureArgumentBuilder	Prototype;
-	struct StoredProcedureArgumentBuilder *	Result;
-	StoredProcedureFetchCallback			Fetch;
-	struct StoredProcedureImplType *		Impl;
+	char const *								Name;			//< Stored procedure name
+	struct StoredProcedureArgumentListType		Prototype;		//< Function prototype arguments (passed by reference)
+	Vector										Result;			//< Function result set (passed by value)
+	StoredProcedureFetchCallback				Fetch;			//< Fetch callback (executed on success)
+	struct StoredProcedureImplType *			Impl;			//< Stored procedure technology implementation
 };
 
 ////////////////////////////////////////////////////////////
@@ -71,17 +63,17 @@ struct StoredProcedureType
 /////////////////////////////////////////////////////////////
 /// Create a procedure call to the database
 /////////////////////////////////////////////////////////////
-bool StoredProcedureCreate(char * Prototype, char * Body);
+bool StoredProcedureCreate(const char const * Prototype, const char const * Body);
 
 /////////////////////////////////////////////////////////////
 /// Destroy a procedure call to the database
 /////////////////////////////////////////////////////////////
-bool StoredProcedureDestroy(char * Name);
+bool StoredProcedureDestroy(const char const * Name);
 
 /////////////////////////////////////////////////////////////
 /// Initialize and prepare a stored procedure call
 /////////////////////////////////////////////////////////////
-bool StoredProcedureInitialize(struct StoredProcedureType * StoredProcedure, char * Name, uinteger ArgumentCount, StoredProcedureFetchCallback Fetch);
+bool StoredProcedureInitialize(struct StoredProcedureType * StoredProcedure, const char const * Name, uinteger ArgumentCount, StoredProcedureFetchCallback Fetch);
 
 /////////////////////////////////////////////////////////////
 /// Binds parameters to a procedure call

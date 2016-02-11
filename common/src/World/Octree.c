@@ -34,11 +34,8 @@
 // Definitions
 ////////////////////////////////////////////////////////////
 #define OCTREE_MIN_ENTITY_SIZE			0x03
-#define OCTREE_MAX_ENTITY_SIZE			0x20
-#define OCTREE_MAX_DEPTH				0x10
-
-// todo: too much depth breaks the octree,
-//	make it iterative using a vector to solve the problem
+#define OCTREE_MAX_ENTITY_SIZE			0x10
+#define OCTREE_MAX_DEPTH				0x0A
 
 #define OCTREE_TOP_LEFT_FRONT			0x00
 #define OCTREE_TOP_LEFT_BACK			0x01
@@ -124,14 +121,16 @@ struct OctreeType * OctreeReset(struct OctreeType * Octree)
 ////////////////////////////////////////////////////////////
 /// Initialize an octree specifieng it's properties
 ////////////////////////////////////////////////////////////
-struct OctreeType * OctreeInitialize(struct OctreeType * Octree, struct OctreeType * Parent,
+struct OctreeType * OctreeInitialize(struct OctreeType * Octree, uinteger Id, struct OctreeType * Parent,
 									 struct BoundingBox * Box, uinteger Depth, uinteger Type)
 {
 	if (Octree)
 	{
-		BoundingBoxCopy(Octree->Box, Box);
+		Octree->Id = Id;
 
 		Octree->Parent = Parent;
+
+		BoundingBoxCopy(Octree->Box, Box);
 
 		Octree->Depth = Depth;
 
@@ -183,6 +182,11 @@ void OctreeDestroy(struct OctreeType * Octree)
 
 		BoundingBoxDestroy(Octree->Box);
 
+		if (OctreeHasParent(Octree))
+		{
+			Octree->Parent->Child[Octree->Id] = NULL;
+		}
+
 		MemoryDeallocate(Octree);
 	}
 }
@@ -219,8 +223,8 @@ void OctreeUpdate(struct OctreeType * Octree, float ElapsedTime)
 				struct ComponentType * Collision = EntityComponentCollision(EntityRef);
 				struct ComponentCollisionType * CollisionType = ComponentTypeCollision(Collision);
 
-				// todo: what happens here?
-				// CollisionType->Update(EntityRef, ElapsedTime);
+				// Update entities
+				//CollisionType->Update(EntityRef, ElapsedTime);
 			}
 		}
 	}
@@ -232,9 +236,20 @@ void OctreeUpdate(struct OctreeType * Octree, float ElapsedTime)
 bool OctreeHasChildren(struct OctreeType * Octree)
 {
 	return (bool)(Octree &&
-				 (Octree->Type != OCTREE_NODE_TYPE_NULL) &&
-				 (Octree->Type == OCTREE_NODE_TYPE_NODE ||
-				 (Octree->Type == OCTREE_NODE_TYPE_ROOT && Octree->Child[0] != NULL)));
+		(Octree->Type != OCTREE_NODE_TYPE_NULL) &&
+		(Octree->Type == OCTREE_NODE_TYPE_NODE ||
+		(Octree->Type == OCTREE_NODE_TYPE_ROOT && Octree->Child[0] != NULL)));
+}
+
+////////////////////////////////////////////////////////////
+/// Check if octree node has a parent node
+////////////////////////////////////////////////////////////
+bool OctreeHasParent(struct OctreeType * Octree)
+{
+	return (bool)(Octree && 
+		((Octree->Type != OCTREE_NODE_TYPE_NULL) &&
+		(Octree->Type != OCTREE_NODE_TYPE_ROOT)) &&
+		Octree->Parent);
 }
 
 ////////////////////////////////////////////////////////////
@@ -374,7 +389,7 @@ void OctreeCreateChildren(struct OctreeType * Octree)
 
 				BoundingBoxSetRadius(&ChildBox, &ChildCenter, HalfRadius);
 
-				Octree->Child[i] = OctreeInitialize(OctreeCreate(), Octree,
+				Octree->Child[i] = OctreeInitialize(OctreeCreate(), i, Octree,
 													&ChildBox, (Octree->Depth + 1),
 													OCTREE_NODE_TYPE_LEAF);
 			}
@@ -501,6 +516,7 @@ void OctreeRemoveEntity(struct OctreeType * Octree, struct EntityIdPairType * En
 					if (EntityCollisionComponentCollide(Entity, (struct ComponentCollisionData *)Octree->Child[i]->Box, COMPONENT_DATA_COLLISION_BOX))
 					{
 						OctreeRemoveEntity(Octree->Child[i], EntityIdPair);
+
 						break;
 					}
 				}
@@ -531,11 +547,13 @@ void OctreeRemoveEntity(struct OctreeType * Octree, struct EntityIdPairType * En
 
 					if (Octree->Type != OCTREE_NODE_TYPE_ROOT)
 					{
-						uinteger EntitySize = OctreeCountEntity(Octree->Parent, 0);
+						uinteger EntitySize = OctreeCountEntity(Octree, 0);
 
 						if (EntitySize < OCTREE_MIN_ENTITY_SIZE)
 						{
-							OctreeDestroyChildren(Octree->Parent);
+							OctreeDestroyChildren(Octree);
+
+							OctreeDestroy(Octree);
 
 							/*
 							if (OctreeCountEntity(Octree, 0) < OCTREE_MIN_ENTITY_SIZE)

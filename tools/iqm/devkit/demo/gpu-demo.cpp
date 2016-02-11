@@ -511,7 +511,7 @@ void renderiqm()
                          one[4] = { 1, 1, 1, 1 },
                          ambientcol[4] = { 0.5f, 0.5f, 0.5f, 1 }, 
                          diffusecol[4] = { 0.5f, 0.5f, 0.5f, 1 },
-                         lightdir[4] = { cosf(radians(-60)), 0, sinf(radians(-60)), 0 };
+                         lightdir[4] = { cosf(radians(-60.0f)), 0, sinf(radians(-60.0f)), 0 };
 
     glPushMatrix();
     glRotatef(rotate, 0, 0, -1);
@@ -705,10 +705,10 @@ int main(int argc, char **argv)
         if(argv[i][0] == '-') switch(argv[i][1])
         {
         case 's':
-            if(i + 1 < argc) scale = clamp(atof(argv[++i]), 1e-8, 1e8);
+            if(i + 1 < argc) scale = (float)clamp(atof(argv[++i]), 1e-8, 1e8);
             break;
         case 'r':
-            if(i + 1 < argc) rotate = atof(argv[++i]);
+			if (i + 1 < argc) rotate = (float)atof(argv[++i]);
             break;
         }
         else if(!loadiqm(argv[i])) return EXIT_FAILURE;

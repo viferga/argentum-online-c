@@ -213,11 +213,11 @@ bool GameInitialize()
 	}
 
 	// Set status to intro
-	GameSetStatus(GAME_INTRO);
+	//GameSetStatus(GAME_INTRO);
 
 	//GameSetStatus(GAME_LOGIN);
 
-	//GameSetStatus(GAME_RUN);
+	GameSetStatus(GAME_RUN);
 	{
 		// Initialize scene
 		if (!SceneManagerCreate(0))
@@ -311,6 +311,9 @@ void GameEvents()
 
 						// Update scene player entity
 						SceneModelUpdate(Scene, UserGetData()->Entity, &Velocity, &Orientation, &Rotation, ElapsedTime);
+
+						// Update scene point entities
+						ScenePointsUpdate(Scene, &Velocity, &Orientation, &Rotation, ElapsedTime);
 
 						// Update scene campera entity
 						SceneCameraUpdate(Scene, UserGetData()->Entity, ElapsedTime);

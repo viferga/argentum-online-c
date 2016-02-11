@@ -119,7 +119,7 @@ float SceneTerrainGetHeight(struct SceneType * Scene, EntityIdType EntityId);
 ////////////////////////////////////////////////////////////
 /// Create a model for the scene
 ////////////////////////////////////////////////////////////
-void SceneModelCreate(struct SceneType * Scene);
+void SceneModelCreate(struct SceneType * Scene, const char * Name);
 
 ////////////////////////////////////////////////////////////
 /// Get the model by id in the scene
@@ -140,6 +140,12 @@ void SceneModelSetHeight(struct SceneType * Scene, EntityIdType EntityId, float 
 /// Update a model for the scene
 ////////////////////////////////////////////////////////////
 void SceneModelUpdate(struct SceneType * Scene, EntityIdType EntityId, struct Vector3f * Velocity,
+	struct Vector3f * Orientation, struct Vector3f * Rotation, float ElapsedTime);
+	
+////////////////////////////////////////////////////////////
+/// Update all points for the scene
+////////////////////////////////////////////////////////////
+void ScenePointsUpdate(struct SceneType * Scene, struct Vector3f * Velocity,
 	struct Vector3f * Orientation, struct Vector3f * Rotation, float ElapsedTime);
 
 ////////////////////////////////////////////////////////////

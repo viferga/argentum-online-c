@@ -144,7 +144,7 @@ void SceneCameraCreate(struct SceneType * Scene)
 		if (EntityId != ENTITY_INDEX_INVALID)
 		{
 			struct Vector3f Target = { 0.0f, 0.0f, 0.0f }; // todo: change by target position
-			struct Vector3f Eye = { 0.0f, 2000.0f, 2000.0f }; // todo: change target Z by the height when target is updated
+			struct Vector3f Eye = { 0.0f, 1000.0f, 500.0f }; // todo: change target Z by the height when target is updated
 			struct Vector3f Up = { 0.0f, 0.0f, 1.0f };
 
 			struct EntityType * Entity = EntityGet(ENTITY_TYPE_CAMERA, EntityId);
@@ -320,12 +320,15 @@ float SceneTerrainGetHeight(struct SceneType * Scene, EntityIdType EntityId)
 		// Get terrain entity
 		struct EntityType * Terrain = SceneTerrainGet(Scene);
 
-		// Obtain base component data reference
-		struct ComponentType * TerrainBase = EntityComponentBase(Terrain);
-		struct TerrainComponentBaseType * TerrainBaseType = ComponentTypeDerived(TerrainBase, struct TerrainComponentBaseType);
+		if (Terrain)
+		{
+			// Obtain base component data reference
+			struct ComponentType * TerrainBase = EntityComponentBase(Terrain);
+			struct TerrainComponentBaseType * TerrainBaseType = ComponentTypeDerived(TerrainBase, struct TerrainComponentBaseType);
 
-		// Get the height
-		return TerrainBaseType->GetHeightAt(Terrain, TargetTransformData->Position.x, TargetTransformData->Position.y);
+			// Get the height
+			return TerrainBaseType->GetHeightAt(Terrain, TargetTransformData->Position.x, TargetTransformData->Position.y);
+		}
 	}
 
 	return 0.0f;
@@ -334,7 +337,7 @@ float SceneTerrainGetHeight(struct SceneType * Scene, EntityIdType EntityId)
 ////////////////////////////////////////////////////////////
 /// Create a model for the scene
 ////////////////////////////////////////////////////////////
-void SceneModelCreate(struct SceneType * Scene)
+void SceneModelCreate(struct SceneType * Scene, const char * Name)
 {
 	if (Scene)
 	{
@@ -344,8 +347,7 @@ void SceneModelCreate(struct SceneType * Scene)
 		// Initialize terrain entity
 		if (EntityId != ENTITY_INDEX_INVALID)
 		{
-			// TODO: Test
-			if (ModelLoadFromFile("data/models/test/Test.iqm", EntityId))
+			if (ModelLoadFromFile("data/models/test/", Name, EntityId))
 			{
 				// Get entity
 				struct EntityType * Entity = EntityGet(ENTITY_TYPE_MODEL, EntityId);
@@ -454,14 +456,20 @@ void SceneModelUpdate(struct SceneType * Scene, EntityIdType EntityId, struct Ve
 		// Get entity
 		struct EntityType * Entity = EntityGet(ENTITY_TYPE_MODEL, EntityId);
 
+		// Get transform component data reference
 		struct ComponentType * Transform = EntityComponentTransform(Entity);
 		struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
 		struct ComponentTransformType * TransformType = ComponentTypeTransform(Transform);
 
+		// Get physics component data reference
 		struct ComponentType * Physics = EntityComponentPhysics(Entity);
 		struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(Physics);
 		struct ComponentPhysicsType * PhysicsType = ComponentTypePhysics(Physics);
-		
+
+		// Get collision component data reference
+		struct ComponentType * Collision = EntityComponentCollisionSphere(Entity);
+		struct ComponentCollisionSphereType * CollisionType = ComponentTypeCollisionSphere(Collision);
+
 		// Calculate the terrain height
 		float TerrainHeight = SceneTerrainGetHeight(Scene, EntityId);
 
@@ -499,12 +507,86 @@ void SceneModelUpdate(struct SceneType * Scene, EntityIdType EntityId, struct Ve
 		// Update position
 		if (!Vector3fIsNull(Velocity) && ElapsedTime > 0.0f)
 		{
+			// Update collision position
+			CollisionType->SetCenter(Entity, &TransformData->Position);
+
 			// Insert in the octree with the new position
 			SceneInsertEntity(Scene, Entity);
 		}
 	}
 }
 
+////////////////////////////////////////////////////////////
+/// Update all points for the scene
+////////////////////////////////////////////////////////////
+void ScenePointsUpdate(struct SceneType * Scene, struct Vector3f * Velocity,
+	struct Vector3f * Orientation, struct Vector3f * Rotation, float ElapsedTime)
+{
+	if (Scene)
+	{
+		SetIterator Iterator = NULL;
+
+		// All points follow the target
+		EntityFactorySetForEach(ENTITY_TYPE_POINT, Iterator)
+		{
+			struct EntityType * Entity = (struct EntityType *)SetIteratorValue(Iterator);
+
+			if (Entity && Entity->Index != ENTITY_INDEX_INVALID)
+			{		// Get transform component data reference
+				struct ComponentType * Transform = EntityComponentTransform(Entity);
+				struct ComponentTransformData * TransformData = ComponentDataTransform(Transform);
+				struct ComponentTransformType * TransformType = ComponentTypeTransform(Transform);
+
+				// Get physics component data reference
+				struct ComponentType * Physics = EntityComponentPhysics(Entity);
+				struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(Physics);
+				struct ComponentPhysicsType * PhysicsType = ComponentTypePhysics(Physics);
+
+				// Get collision component data reference
+				struct ComponentType * Collision = EntityComponentCollisionSphere(Entity);
+				struct ComponentCollisionSphereType * CollisionType = ComponentTypeCollisionSphere(Collision);
+
+				// Apply velocity to the component
+				PhysicsType->Velocity(Entity, Velocity);
+
+				// Update position
+				if (!Vector3fIsNull(Velocity) && ElapsedTime > 0.0f)
+				{
+					// Remove from the octree
+					SceneRemoveEntity(Scene, Entity);
+				}
+
+				// Update phyisics velocity with elapsed time
+				PhysicsType->Generate(Entity, ElapsedTime);
+
+				// Update orientation
+				if (!Vector3fIsNull(Orientation))
+				{
+					TransformType->Orient(Entity, Orientation);
+				}
+
+				// Update rotation
+				if (!Vector3fIsNull(Rotation))
+				{
+					TransformType->Rotate(Entity, Rotation);
+				}
+
+				// Update transform position with elapsed time
+				TransformType->Update(Entity, ElapsedTime);
+
+				// Update position
+				if (!Vector3fIsNull(Velocity) && ElapsedTime > 0.0f)
+				{
+					// Update collision position
+					CollisionType->SetCenter(Entity, &TransformData->Position);
+
+					// Insert in the octree with the new position
+					SceneInsertEntity(Scene, Entity);
+				}
+			}
+		}
+	}
+}
 
 ////////////////////////////////////////////////////////////
 /// Create a scene by default
@@ -513,7 +595,7 @@ bool SceneCreateDefault(struct SceneType * Scene)
 {
 	if (Scene)
 	{
-		uinteger i;
+		// uinteger i;
 
 		// Create camera entity
 		SceneCameraCreate(Scene);
@@ -522,10 +604,12 @@ bool SceneCreateDefault(struct SceneType * Scene)
 		SceneTerrainCreate(Scene);
 
 		// Create the player
-		SceneModelCreate(Scene);
+		//SceneModelCreate(Scene, "skeleton");
+		SceneModelCreate(Scene, "Test");
 
+		/*
 		// Create a second player
-		SceneModelCreate(Scene);
+		SceneModelCreate(Scene, "skeleton");
 
 		// Generate entities to the scene
 		for (i = 0; i < SCENE_DEFAULT_ENTITIES_SIZE; ++i)
@@ -540,6 +624,10 @@ bool SceneCreateDefault(struct SceneType * Scene)
                 struct ComponentType * Transform = EntityComponentTransform(Entity);
                 struct ComponentTransformType * TransformType = ComponentTypeTransform(Transform);
 
+				// Create collision component data reference
+				struct ComponentType * Collision = EntityComponentCollisionSphere(Entity);
+				struct ComponentCollisionSphereType * CollisionType = ComponentTypeCollisionSphere(Collision);
+
                 // Randomize position
                 #define FloatRandom(Range, Half)	((((float)rand() / (float)(RAND_MAX)) * Range) - Half)
 
@@ -553,13 +641,16 @@ bool SceneCreateDefault(struct SceneType * Scene)
                 #undef FloatRandom
 
 				// Scale position
-				Vector3fMultiplyVectorEx(&Position, &Position, SceneScale());
+				//Vector3fMultiplyVectorEx(&Position, &Position, SceneScale());
 
 				// Remove from the octree
 				SceneRemoveEntity(Scene, Entity);
 
                 // Set position
 				TransformType->Move(Entity, &Position);
+
+				// Set collision component
+				CollisionType->SetCenter(Entity, &Position);
 
 				// Remove from the octree
 				SceneInsertEntity(Scene, Entity);
@@ -568,7 +659,7 @@ bool SceneCreateDefault(struct SceneType * Scene)
                 TransformType->Scale(Entity, SceneScale());
 			}
 		}
-
+		*/
 		return true;
 	}
 
@@ -599,7 +690,7 @@ bool SceneLoad(struct SceneType * Scene, uinteger Index)
 		BoundingBoxSet(&OctreeBounds, &OctreeMinBound, &OctreeMaxBound);
 
         // Initialize octree
-		if (OctreeInitialize(Scene->Octree, NULL, &OctreeBounds, 0, OCTREE_NODE_TYPE_ROOT))
+		if (OctreeInitialize(Scene->Octree, 0, NULL, &OctreeBounds, 0, OCTREE_NODE_TYPE_ROOT))
 		{
 			// Initialize entity manager
 			Scene->EntityManager = EntityManagerCreate();

@@ -100,6 +100,9 @@
 		PREPROCESSOR_FOR_EACH_TUPLE_PREPEND(EntityFactoryComponentDestroyDefineImpl, Factory, __VA_ARGS__) \
 	} while (0)
 
+#define EntityFactorySetForEach(Type, Iterator) \
+		SetForEach(EntityFactoryList(Type)->EntityPool, Iterator)
+
 ////////////////////////////////////////////////////////////
 // Forward declarations
 ////////////////////////////////////////////////////////////

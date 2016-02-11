@@ -45,7 +45,7 @@ struct ModelResourceType;
 ////////////////////////////////////////////////////////////
 // Type definitions
 ////////////////////////////////////////////////////////////
-typedef struct ModelResourceType * ModelResourceType;		//< Opaque model resource handler type definition
+typedef struct ModelResourceType * ModelResource;			//< Opaque model resource handler type definition
 
 ////////////////////////////////////////////////////////////
 // Member data

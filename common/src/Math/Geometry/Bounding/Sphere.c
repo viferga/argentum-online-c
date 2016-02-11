@@ -169,20 +169,16 @@ bool BoundingSphereCollision(struct BoundingSphere * Sphere, struct BoundingSphe
 ////////////////////////////////////////////////////////////
 uint32 BoundingSphereCollisionBox(struct BoundingSphere * Sphere, struct BoundingBox * Box)
 {
+	static uint32 CollisionMap[3] =
+	{
+		ArrayInit(BOUNDING_BOX_OUTSIDE, BOUNDING_SHPERE_OUTSIDE),
+		ArrayInit(BOUNDING_BOX_INSIDE, BOUNDING_SHPERE_INSIDE),
+		ArrayInit(BOUNDING_BOX_OVERLAP, BOUNDING_SHPERE_OVERLAP),
+	};
+
 	uint32 Result = BoundingBoxCollisionSphere(Box, Sphere);
 
-	if (Result == BOUNDING_BOX_INSIDE)
-	{
-		return BOUNDING_SPHERE_INSIDE;
-	}
-	else if (Result == BOUNDING_BOX_OVERLAP)
-	{
-		return BOUNDING_SPHERE_OVERLAP;
-	}
-	else
-	{
-		return BOUNDING_SPHERE_OUTSIDE;
-	}
+	return CollisionMap[Result];
 }
 
 ////////////////////////////////////////////////////////////

@@ -6,6 +6,10 @@
 #endif
 #define NULL 0
 
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
+
 typedef unsigned char uchar;
 typedef unsigned short ushort;
 typedef unsigned int uint;
@@ -39,8 +43,8 @@ static inline T min(T a, T b)
     return a < b ? a : b;
 }
 
-template<class T> static inline T radians(T x) { return (x*M_PI)/180; }
-template<class T> static inline T degrees(T x) { return (x*180)/M_PI; }
+template<class T> static inline T radians(T x) { return (T)(x*M_PI)/180; }
+template<class T> static inline T degrees(T x) { return (T)(x*180)/M_PI; }
 
 template<class T>
 static inline T clamp(T val, T minval, T maxval)

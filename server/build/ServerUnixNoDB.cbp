@@ -55,6 +55,10 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/DataBase/Query.h" />
+		<Unit filename="../../common/src/DataBase/StoredProcedureArgument.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/DataBase/StoredProcedureArgument.h" />
 		<Unit filename="../../common/src/DataType/BinaryTree.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -655,6 +659,7 @@
 		<Extensions>
 			<code_completion />
 			<debugger />
+			<envvars />
 		</Extensions>
 	</Project>
 </CodeBlocks_project_file>
