@@ -171,9 +171,9 @@ uint32 BoundingSphereCollisionBox(struct BoundingSphere * Sphere, struct Boundin
 {
 	static uint32 CollisionMap[3] =
 	{
-		ArrayInit(BOUNDING_BOX_OUTSIDE, BOUNDING_SHPERE_OUTSIDE),
-		ArrayInit(BOUNDING_BOX_INSIDE, BOUNDING_SHPERE_INSIDE),
-		ArrayInit(BOUNDING_BOX_OVERLAP, BOUNDING_SHPERE_OVERLAP),
+		ArrayInit(BOUNDING_BOX_OUTSIDE, BOUNDING_SPHERE_OUTSIDE),
+		ArrayInit(BOUNDING_BOX_INSIDE, BOUNDING_SPHERE_INSIDE),
+		ArrayInit(BOUNDING_BOX_OVERLAP, BOUNDING_SPHERE_OVERLAP),
 	};
 
 	uint32 Result = BoundingBoxCollisionSphere(Box, Sphere);

@@ -379,9 +379,9 @@ void MeshRender(struct MeshType * Mesh)
 		glDisable(GL_FOG);
 		glEnable(GL_DEPTH_TEST);
 		glDepthFunc(GL_LESS);
-		glDisable(GL_CULL_FACE);
-		//glEnable(GL_CULL_FACE);
-		//glCullFace(GL_FRONT);
+		//glDisable(GL_CULL_FACE);
+		glEnable(GL_CULL_FACE);
+		glCullFace(GL_FRONT);
 
 		glLightModelfv(GL_LIGHT_MODEL_AMBIENT, Zero);
 		glMaterialfv(GL_FRONT, GL_SPECULAR, Zero);
@@ -456,7 +456,7 @@ void MeshRender(struct MeshType * Mesh)
 			
 	        #if (MODEL_RENDER_DEFAULT == MODEL_RENDER_GL1)
 
-			glDrawElements(GL_TRIANGLES, 3 * Entry->IndexSize, GL_UNSIGNED_INT, &Mesh->IndexList[Entry->IndexOffset]);
+			glDrawElements(GL_TRIANGLES, Entry->IndexSize * 3, GL_UNSIGNED_INT, &Mesh->IndexList[Entry->IndexOffset * 3]);
 
 	        #elif (MODEL_RENDER_DEFAULT == MODEL_RENDER_GL2)
 

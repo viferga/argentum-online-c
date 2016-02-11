@@ -605,7 +605,7 @@ bool SceneCreateDefault(struct SceneType * Scene)
 
 		// Create the player
 		//SceneModelCreate(Scene, "skeleton");
-		SceneModelCreate(Scene, "Test");
+		SceneModelCreate(Scene, "test");
 
 		/*
 		// Create a second player
