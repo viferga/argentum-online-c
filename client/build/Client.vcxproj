@@ -210,6 +210,7 @@
     <ClCompile Include="..\..\common\src\Graphics\MeshManager.c" />
     <ClCompile Include="..\..\common\src\Graphics\Picking.c" />
     <ClCompile Include="..\..\common\src\Graphics\ShaderProgram.c" />
+    <ClCompile Include="..\..\common\src\Graphics\Skin.c" />
     <ClCompile Include="..\..\common\src\Graphics\Skinning.c" />
     <ClCompile Include="..\..\common\src\GUI\Shape.c" />
     <ClCompile Include="..\..\common\src\GUI\Table.c" />
@@ -424,6 +425,7 @@
     <ClInclude Include="..\..\common\src\Graphics\MeshManager.h" />
     <ClInclude Include="..\..\common\src\Graphics\Picking.h" />
     <ClInclude Include="..\..\common\src\Graphics\ShaderProgram.h" />
+    <ClInclude Include="..\..\common\src\Graphics\Skin.h" />
     <ClInclude Include="..\..\common\src\Graphics\Skinning.h" />
     <ClInclude Include="..\..\common\src\GUI\Shape.h" />
     <ClInclude Include="..\..\common\src\GUI\Table.h" />

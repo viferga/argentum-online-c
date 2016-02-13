@@ -384,13 +384,13 @@ void ModelLoadCopyResource(struct ModelResourceType * Resource, struct ModelReso
 				Joint = (struct ModelJointType *)VectorBack(Resource->Joints);
 
 				// Push new base frame
+
+				// Push new inverted base frame
+				VectorPushBackEmpty(Resource->InverseBaseFrame);
 				VectorPushBackEmpty(Resource->BaseFrame);
 
 				// Get base frame matrix reference
 				BaseFrame = (struct Matrix34f *)VectorBack(Resource->BaseFrame);
-
-				// Push new inverted base frame
-				VectorPushBackEmpty(Resource->InverseBaseFrame);
 
 				// Get inverted base frame matrix reference
 				InverseBaseFrame = (struct Matrix34f *)VectorBack(Resource->InverseBaseFrame);
@@ -444,7 +444,83 @@ void ModelLoadCopyResource(struct ModelResourceType * Resource, struct ModelReso
 					// Overwrite inverse base frame
 					Matrix34fCopy(InverseBaseFrame, &Matrix);
 				}
+			}
+		}
 
+		// Calculate frame list (skeleton)
+		if (ResourceImpl->Frames)
+		{
+			uinteger FrameIndex = 0;
+
+			uinteger i, j, k;
+
+			// Reserve space for frame list
+			Resource->FrameSize = ResourceImpl->Header->FrameSize;
+			Resource->PoseSize = ResourceImpl->Header->PoseSize;
+
+			VectorResize(Resource->Frames, Resource->FrameSize * Resource->PoseSize);
+
+			for (i = 0; i < Resource->FrameSize; ++i)
+			{
+				for (j = 0; j < Resource->PoseSize; ++j)
+				{
+					struct ModelResourcePoseType * Pose = &ResourceImpl->Poses[j];
+					struct Matrix34f * Frame = (struct Matrix34f *)VectorAt(Resource->Frames, i * Resource->PoseSize + j);
+
+					struct Vector3f Position, Scale;
+					struct Quaternion Rotation;
+
+					float PoseChannel[MODEL_RESOURCE_POSE_CHANNEL_SIZE];
+
+					struct Matrix34f PoseMatrix;
+
+					// Calculate channels
+					for (k = 0; k < MODEL_RESOURCE_POSE_CHANNEL_SIZE; ++k)
+					{
+						PoseChannel[k] = Pose->ChannelOffset[k];
+
+						if (Pose->Mask & (0x01 << k))
+						{
+							PoseChannel[k] += ResourceImpl->Frames[FrameIndex++] * Pose->ChannelScale[k];
+						}
+					}
+
+					// Set position vector
+					Vector3fSet(&Position, PoseChannel[0], PoseChannel[1], PoseChannel[2]);
+
+					// Set rotation quaternion
+					QuaternionSet(&Rotation, PoseChannel[3], PoseChannel[4], PoseChannel[5], PoseChannel[6]);
+
+					// Normalize rotation
+					QuaternionNormalize(&Rotation);
+
+					// Set scale vector
+					Vector3fSet(&Scale, PoseChannel[7], PoseChannel[8], PoseChannel[9]);
+
+					// Concatenate each pose with inverse base pose (avoid doing this at animation time)
+					// Joint parent needs to be pre-concatenated with its parent's base pose
+					Matrix34fFromQuaternionRotation(&PoseMatrix, &Rotation, &Position, &Scale);
+
+					if (Pose->Parent >= 0)
+					{
+						struct Matrix34f Matrix;
+
+						struct Matrix34f * BaseFrame = (struct Matrix34f *)VectorAt(Resource->BaseFrame, Pose->Parent);
+
+						struct Matrix34f * InverseBaseFrame = (struct Matrix34f *)VectorAt(Resource->InverseBaseFrame, j);
+
+						Matrix34fMultiply(&Matrix, BaseFrame, &PoseMatrix);
+
+						Matrix34fMultiply(Frame, &Matrix, InverseBaseFrame);
+					}
+					else
+					{
+						struct Matrix34f * InverseBaseFrame = (struct Matrix34f *)VectorAt(Resource->InverseBaseFrame, j);
+
+						Matrix34fMultiply(Frame, &PoseMatrix, InverseBaseFrame);
+					}
+
+				}
 			}
 		}
 	}
@@ -475,8 +551,9 @@ struct ModelResourceType * ModelLoadCreateResource(struct ModelResourceImplType 
 			Resource->Joints = VectorNew(sizeof(struct ModelJointType));
 			Resource->BaseFrame = VectorNew(sizeof(struct Matrix34f));
 			Resource->InverseBaseFrame = VectorNew(sizeof(struct Matrix34f));
-
-			// ...
+			Resource->Frames = VectorNew(sizeof(struct Matrix34f));
+			Resource->FrameSize = 0;
+			Resource->PoseSize = 0;
 
 			// Copy resource impl data to resource handle
 			ModelLoadCopyResource(Resource, ModelResourceImpl);
@@ -516,8 +593,7 @@ void ModelLoadDestroyResource(struct ModelResourceType * Resource)
 		VectorDestroy(Resource->Joints);
 		VectorDestroy(Resource->BaseFrame);
 		VectorDestroy(Resource->InverseBaseFrame);
-
-		// ...
+		VectorDestroy(Resource->Frames);
 	}
 }
 

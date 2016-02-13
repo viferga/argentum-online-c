@@ -36,6 +36,8 @@
 // Definitions
 ////////////////////////////////////////////////////////////
 #define MODEL_RESOURCE_HEADER_ID_SIZE			0x10		//< 16 Bytes
+#define MODEL_RESOURCE_OLD_POSE_CHANNEL_SIZE	0x09
+#define MODEL_RESOURCE_POSE_CHANNEL_SIZE		0x0A
 
 ////////////////////////////////////////////////////////////
 // Forward declarations
@@ -104,16 +106,16 @@ struct ModelResourcePoseOldType
 {
 	int32 Parent;
 	uint32 Mask;
-	float32 ChannelOffset[9];
-	float32 ChannelScale[9];
+	float32 ChannelOffset[MODEL_RESOURCE_OLD_POSE_CHANNEL_SIZE];
+	float32 ChannelScale[MODEL_RESOURCE_OLD_POSE_CHANNEL_SIZE];
 };
 
 struct ModelResourcePoseType
 {
 	int32 Parent;
 	uint32 Mask;
-	float32 ChannelOffset[10];
-	float32 ChannelScale[10];
+	float32 ChannelOffset[MODEL_RESOURCE_POSE_CHANNEL_SIZE];
+	float32 ChannelScale[MODEL_RESOURCE_POSE_CHANNEL_SIZE];
 };
 
 struct ModelResourceAnimationType

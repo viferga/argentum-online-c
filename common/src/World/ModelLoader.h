@@ -93,9 +93,9 @@ struct ModelResourceType
 	Vector Joints;											//< Skeleton joints <T = ModelJointType>
 	Vector BaseFrame;										//< Base frame <T = Matrix34f>
 	Vector InverseBaseFrame;								//< Inverse base frame <T = Matrix34f>
-
-	// ...
-
+	Vector Frames;											//< Frame list <T = Matrix34f>
+	uinteger FrameSize;										//< Size of frame list
+	uinteger PoseSize;										//< Size of poses for each frame
 };
 
 struct ModelLoadCallbackType
@@ -103,7 +103,6 @@ struct ModelLoadCallbackType
 	struct ModelResourceType * Resource;					//< Resource handle
 	ModelLoadCallbackFunc Func;								//< Callback pointer to itself
 	EntityIdType EntityId;									//< Id of the entity
-	// ...
 };
 
 struct ModelLoadBuildType

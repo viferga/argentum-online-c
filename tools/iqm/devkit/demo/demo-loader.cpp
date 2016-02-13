@@ -29,14 +29,14 @@ extern GLuint loadtexture(const char *name, int clamp);
 float *inposition = NULL, *innormal = NULL, *intangent = NULL, *intexcoord = NULL;
 uchar *inblendindex = NULL, *inblendweight = NULL, *incolor = NULL;
 float *outposition = NULL, *outnormal = NULL, *outtangent = NULL, *outbitangent = NULL;
-int nummeshes = 0, numtris = 0, numverts = 0, numjoints = 0, numframes = 0, numanims = 0;
+int nummeshes = 0, numtris = 0, numverts = 0, numjoints = 0, numframes = 0, numposes = 0; // , numanims = 0;
 iqmtriangle *tris = NULL;//, *adjacency = NULL;
 iqmmesh *meshes = NULL;
 GLuint *textures = NULL;
 iqmjoint *joints = NULL;
-iqmpose *poses = NULL;
-iqmanim *anims = NULL;
-iqmbounds *bounds = NULL;
+//iqmpose *poses = NULL;
+//iqmanim *anims = NULL;
+//iqmbounds *bounds = NULL;
 Matrix3x4 *baseframe = NULL, *inversebaseframe = NULL, *outframe = NULL, *frames = NULL;
 
 struct TestMeshVertexType
@@ -228,26 +228,45 @@ bool loadiqmanims(ModelResource Resource)
 	if (frames)
     {
         delete[] frames;
-        anims = NULL;
+        //anims = NULL;
         frames = 0;
         numframes = 0;
-        numanims = 0;
+        //numanims = 0;
     }
 
+	// numanims = hdr.num_anims;
+	numframes = Resource->FrameSize; // hdr.num_frames;
+	numposes = Resource->PoseSize;
+
+    //const char *str = hdr.ofs_text ? (char *)&buf[hdr.ofs_text] : "";
+    //anims = (iqmanim *)&buf[hdr.ofs_anims];
+    //poses = (iqmpose *)&buf[hdr.ofs_poses];
+	frames = new Matrix3x4[numframes * numposes];
+
+	for (int i = 0; i < (int)numframes * numposes; i++)
+	{
+		struct Matrix34f * Frame = (struct Matrix34f *)VectorAt(Resource->Frames, (uinteger)i);
+
+		frames[i].a.x = Frame->m[0][0];
+		frames[i].a.y = Frame->m[0][1];
+		frames[i].a.z = Frame->m[0][2];
+		frames[i].a.w = Frame->m[0][3];
+
+		frames[i].b.x = Frame->m[1][0];
+		frames[i].b.y = Frame->m[1][1];
+		frames[i].b.z = Frame->m[1][2];
+		frames[i].b.w = Frame->m[1][3];
+
+		frames[i].c.x = Frame->m[2][0];
+		frames[i].c.y = Frame->m[2][1];
+		frames[i].c.z = Frame->m[2][2];
+		frames[i].c.w = Frame->m[2][3];
+	}
+
 	/*
-	numanims = hdr.num_anims;
-    numframes = hdr.num_frames;
-
-    const char *str = hdr.ofs_text ? (char *)&buf[hdr.ofs_text] : "";
-    anims = (iqmanim *)&buf[hdr.ofs_anims];
-    poses = (iqmpose *)&buf[hdr.ofs_poses];
-    frames = new Matrix3x4[hdr.num_frames * hdr.num_poses];
-    ushort *framedata = (ushort *)&buf[hdr.ofs_frames];
-    if(hdr.ofs_bounds) bounds = (iqmbounds *)&buf[hdr.ofs_bounds];
-
-    for(int i = 0; i < (int)hdr.num_frames; i++)
+    for(int i = 0; i < (int)numframes; i++)
     {
-        for(int j = 0; j < (int)hdr.num_poses; j++)
+        for(int j = 0; j < (int)numposes; j++)
         {
             iqmpose &p = poses[j];
             Quat rotate;
@@ -272,14 +291,16 @@ bool loadiqmanims(ModelResource Resource)
             if(p.parent >= 0) frames[i*hdr.num_poses + j] = baseframe[p.parent] * m * inversebaseframe[j];
             else frames[i*hdr.num_poses + j] = m * inversebaseframe[j];
         }
-    }
+    }*/
  
+	/*
     for(int i = 0; i < (int)hdr.num_anims; i++)
     {
         iqmanim &a = anims[i];
         printf("%s: loaded anim: %s\n", filename, &str[a.name]);
     }
-    */
+	*/
+
     return true;
 }
 
@@ -561,8 +582,8 @@ void displayfunc()
     setupcamera();
 
     animateiqm(animate);
-    //renderiqm();
-	renderiqm_vert_list();
+    renderiqm();
+	//renderiqm_vert_list();
 
     glutSwapBuffers();
 }

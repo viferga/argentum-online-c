@@ -148,7 +148,7 @@ void OctreeRender(struct OctreeType * Octree, struct FrustumType * Frustum)
 				}
 			}
 
-			OctreeRenderBoxDebug(Octree);
+			//OctreeRenderBoxDebug(Octree);
 		}
 		else
 		{

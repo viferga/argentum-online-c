@@ -604,12 +604,11 @@ bool SceneCreateDefault(struct SceneType * Scene)
 		SceneTerrainCreate(Scene);
 
 		// Create the player
-		//SceneModelCreate(Scene, "skeleton");
 		SceneModelCreate(Scene, "test");
 
 		/*
 		// Create a second player
-		SceneModelCreate(Scene, "skeleton");
+		SceneModelCreate(Scene, "test");
 
 		// Generate entities to the scene
 		for (i = 0; i < SCENE_DEFAULT_ENTITIES_SIZE; ++i)

@@ -45,20 +45,6 @@ enum MeshLocationId
 };
 
 ////////////////////////////////////////////////////////////
-// Member data
-////////////////////////////////////////////////////////////
-struct MeshVertexType
-{
-	GLfloat Position[3];
-	GLfloat Normal[3];
-	GLfloat TexCoord[2];
-	GLubyte Color[4];
-	GLfloat Tangent[4];
-	GLubyte BlendIndex[4];
-	GLubyte BlendWeight[4];
-};
-
-////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
@@ -94,13 +80,13 @@ struct MeshType * MeshCreate(struct ModelResourceType * Resource)
 		#endif
 
 		// Calculate vertex list size
-		Mesh->VertexListSize = sizeof(struct MeshVertexType) * VectorSize(Resource->Positions);
+		Mesh->VertexListSize = VectorSize(Resource->Positions);
 
 		// Allocate vertex list
-		Mesh->VertexList = (struct MeshVertexType *)MemoryAllocate(Mesh->VertexListSize);
+		Mesh->VertexList = (struct MeshVertexType *)MemoryAllocate(sizeof(struct MeshVertexType) * Mesh->VertexListSize);
 
 		// Reset memory block
-		MemorySet(Mesh->VertexList, 0, Mesh->VertexListSize);
+		MemorySet(Mesh->VertexList, 0, sizeof(struct MeshVertexType) * Mesh->VertexListSize);
 
 		// Set up positions
 		for (i = 0; i < VectorSize(Resource->Positions); ++i)
@@ -300,6 +286,36 @@ void MeshInitialize(struct MeshType * Mesh)
 }
 
 ////////////////////////////////////////////////////////////
+/// Clear a basic static mesh
+////////////////////////////////////////////////////////////
+void MeshClear(struct MeshType * Mesh)
+{
+
+}
+
+////////////////////////////////////////////////////////////
+/// Copy a instance of basic static mesh vertex list
+////////////////////////////////////////////////////////////
+struct MeshVertexType * MeshCopyVertexList(struct MeshType * Mesh)
+{
+	if (Mesh && Mesh->VertexList)
+	{
+		// Allocate vertex list
+		struct MeshVertexType * VertexList = (struct MeshVertexType *)MemoryAllocate(sizeof(struct MeshVertexType) * Mesh->VertexListSize);
+
+		if (VertexList)
+		{
+			// Copy vertex list data
+			MemoryCopy(VertexList, Mesh->VertexList, sizeof(struct MeshVertexType) * Mesh->VertexListSize);
+
+			return VertexList;
+		}
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
 /// Destroy a basic static mesh
 ////////////////////////////////////////////////////////////
 void MeshDestroy(struct MeshType * Mesh)
@@ -355,6 +371,9 @@ void MeshDestroy(struct MeshType * Mesh)
 		MemoryDeallocate(Mesh->IndexList);
 
 		Mesh->IndexListSize = 0;
+
+		// Destroy mesh (todo: destroy it in the factory)
+		MemoryDeallocate(Mesh);
     }
 }
 
@@ -401,7 +420,7 @@ void MeshRender(struct MeshType * Mesh)
 		glVertexPointer(3, GL_FLOAT, sizeof(struct MeshVertexType), &Mesh->VertexList[0].Position[0]);
 		glNormalPointer(GL_FLOAT, sizeof(struct MeshVertexType), &Mesh->VertexList[0].Normal[0]);
 		glTexCoordPointer(2, GL_FLOAT, sizeof(struct MeshVertexType), &Mesh->VertexList[0].TexCoord[0]);
-		//glColorPointer(4, GL_UNSIGNED_BYTE, sizeof(struct MeshVertexType), &Mesh->VertexList[Entry->VertexOffset].Color[0]);
+		//glColorPointer(4, GL_UNSIGNED_BYTE, sizeof(struct MeshVertexType), &Mesh->VertexList[0].Color[0]);
 
         #elif (MODEL_RENDER_DEFAULT == MODEL_RENDER_GL2)
 

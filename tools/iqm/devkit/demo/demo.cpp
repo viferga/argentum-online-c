@@ -172,7 +172,8 @@ bool loadiqmanims(const char *filename, const iqmheader &hdr, uchar *buf)
             //   parentPose * (parentInverseBasePose * parentBasePose) * childPose * childInverseBasePose =>
             //   parentPose * childPose * childInverseBasePose
             Matrix3x4 m(rotate.normalize(), translate, scale);
-            if(p.parent >= 0) frames[i*hdr.num_poses + j] = baseframe[p.parent] * m * inversebaseframe[j];
+            if(p.parent >= 0)
+				frames[i*hdr.num_poses + j] = baseframe[p.parent] * m * inversebaseframe[j];
             else frames[i*hdr.num_poses + j] = m * inversebaseframe[j];
         }
     }

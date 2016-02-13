@@ -30,6 +30,8 @@
 #include <World/ModelRender.h>
 
 #include <Graphics/Device.h>
+#include <Graphics/Mesh.h>
+#include <Graphics/Skin.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -76,16 +78,20 @@ bool ModelRenderOnLoadCallback(ModelLoadCallback Callback)
 		// Create mesh from resource
 		if (Callback->Resource->Animated)
 		{
-			// TODO: Create animated mesh
-			RenderData->Mesh = MeshCreate(Callback->Resource);
+			// Create animated mesh
+			RenderData->Handle = SkinCreate(Callback->Resource);
+
+			RenderData->Type = MODEL_RENDER_SKINNED_MESH;
 		}
 		else
 		{
 			// Create static mesh
-			RenderData->Mesh = MeshCreate(Callback->Resource);
+			RenderData->Handle = MeshCreate(Callback->Resource);
+
+			RenderData->Type = MODEL_RENDER_STATIC_MESH;
 		}
 
-		return (RenderData->Mesh != NULL);
+		return (RenderData->Handle != NULL);
 	}
 
 	return false;
@@ -151,7 +157,7 @@ struct EntityType * ModelRenderCreate(struct EntityType * Entity)
 		struct ComponentType * Render = EntityComponentRender(Entity);
 		struct ModelComponentRenderData * RenderData = ComponentDataDerived(Render, struct ModelComponentRenderData);
 
-		// ...
+		// ..
 
 		return Entity;
 	}
@@ -170,7 +176,19 @@ void ModelRenderDestroy(struct EntityType * Entity)
 		struct ComponentType * Render = EntityComponentRender(Entity);
 		struct ModelComponentRenderData * RenderData = ComponentDataDerived(Render, struct ModelComponentRenderData);
 
-		// ..
+		// Destroy mesh handle
+		if (RenderData->Type == MODEL_RENDER_SKINNED_MESH)
+		{
+			// Destroy animated mesh
+			SkinDestroy(RenderData->Handle);
+		}
+		else if (RenderData->Type = MODEL_RENDER_STATIC_MESH)
+		{
+			// Destroy static mesh
+			MeshDestroy(RenderData->Handle);
+		}
+
+		RenderData->Handle = NULL;
 	}
 }
 
@@ -197,12 +215,29 @@ void ModelRender(struct EntityType * Entity)
 		struct ComponentType * Collision = EntityComponentCollisionSphere(Entity);
 		struct ComponentCollisionSphereData * CollisionData = ComponentDataCollisionSphere(Collision);
 
+		// Render mesh handle
+		if (RenderData->Type == MODEL_RENDER_SKINNED_MESH)
+		{
+			// todo: remove this dirty trick
+			static float ElapsedTime = 0.0f;
 
-		// TODO
-		// ...
+			SkinAnimate(RenderData->Handle, ElapsedTime);
 
-		// Render mesh
-		MeshRender(RenderData->Mesh);
+			// Render animated mesh
+			SkinRender(RenderData->Handle);
+
+			ElapsedTime += 0.25f;
+
+			if (ElapsedTime >= 120.0f)
+			{
+				ElapsedTime = 0.0f;
+			}
+		}
+		else if (RenderData->Type = MODEL_RENDER_STATIC_MESH)
+		{
+			// Render mesh
+			MeshRender(RenderData->Handle);
+		}
 	}
 }
 
