@@ -1,348 +1,354 @@
--- Globals
--- ---
+-- MySQL dump 10.16  Distrib 10.1.11-MariaDB, for Linux (x86_64)
+--
+-- Host: localhost    Database: aocdb
+-- ------------------------------------------------------
+-- Server version	5.6.28-log
 
--- SET SQL_MODE="NO_AUTO_VALUE_ON_ZERO";
--- SET FOREIGN_KEY_CHECKS=0;
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
--- ---
--- Table 'Character'
--- 
--- ---
-
-DROP TABLE IF EXISTS `Character`;
-
-CREATE TABLE `Character` (
-`id` INT NOT NULL AUTO_INCREMENT,
-`algin` INT NOT NULL DEFAULT 0,
-PRIMARY KEY (`id`)
-);
-
--- ---
--- Table 'CharacterAparence'
--- 
--- ---
-
-DROP TABLE IF EXISTS `CharacterAparence`;
-
-CREATE TABLE `CharacterAparence` (
-`id` INT NOT NULL,
-`head` INT NULL DEFAULT NULL,
-`body` INT NULL DEFAULT NULL,
-PRIMARY KEY (`id`)
-);
-
--- ---
--- Table 'City'
--- 
--- ---
-
-DROP TABLE IF EXISTS `City`;
-
-CREATE TABLE `City` (
-`id` INT NOT NULL AUTO_INCREMENT,
-`name` CHAR(32) NOT NULL,
-`desc` CHAR(255) NOT NULL,
-PRIMARY KEY (`id`)
-);
-
--- ---
--- Table 'Class'
--- 
--- ---
-
-DROP TABLE IF EXISTS `Class`;
-
-CREATE TABLE `Class` (
-`id` INT NOT NULL AUTO_INCREMENT,
-`name` CHAR(32) NOT NULL,
-`desc` CHAR(255) NOT NULL,
-PRIMARY KEY (`id`)
-);
-
-DROP TABLE IF EXISTS `Attribute`;
-
-CREATE TABLE `Attribute` (
-`id` INT NOT NULL AUTO_INCREMENT,
-`strength` INT NOT NULL,
-`agility` INT NOT NULL,
-`inteligence` INT NOT NULL,
-`charisma` INT NOT NULL,
-`constitution` INT NOT NULL,
-PRIMARY KEY (`id`)
-);
-
--- ---
--- Table 'Race'
--- 
--- ---
-
-DROP TABLE IF EXISTS `Race`;
-
-CREATE TABLE `Race` (
-`id` INT NOT NULL AUTO_INCREMENT,
-`name` CHAR(32) NOT NULL,
-`desc` CHAR(255) NOT NULL,
-`attribute_modifiers` INT NOT NULL, -- fk: Attribute 1:1
-PRIMARY KEY (`id`)
-);
-
-
--- ---
--- Table 'Player'
--- 
--- ---
-
-DROP TABLE IF EXISTS `Player`;
-
-CREATE TABLE `Player` (
-`id` INT NOT NULL,
-`account_id` INT NOT NULL,
-`online` TINYINT(1) NOT NULL DEFAULT 0,
-`name` CHAR(32) NOT NULL,
-`desc` CHAR(255) NULL DEFAULT NULL,
-`attributes` INT NOT NULL, -- fk: Attribute 1:1
-
-
-PRIMARY KEY (`id`)
-);
-
--- ---
--- Table 'Account'
--- 
--- ---
+--
+-- Table structure for table `Account`
+--
 
 DROP TABLE IF EXISTS `Account`;
-
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `Account` (
-`id` INT NOT NULL AUTO_INCREMENT,
-`name` CHAR(64) NOT NULL,
-`password` CHAR(64) NOT NULL,
-`email` CHAR(255) NOT NULL,
-`players` INT NOT NULL, -- constrait: [max 6 players]
-`ip` CHAR(255) NOT NULL DEFAULT 0,
-`ban` TINYINT(1) NOT NULL DEFAULT 0,
-`online` TINYINT(1) NOT NULL DEFAULT 0,
-`active` TINYINT(1) NOT NULL,
-`code_active` CHAR(128) NOT NULL,
-PRIMARY KEY (`id`)
-);
+  `AccountId` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `Username` varchar(20) NOT NULL,
+  `Password` binary(120) NOT NULL,
+  `RegistrationEmail` varchar(255) NOT NULL,
+  `CurrentEmail` varchar(255) NOT NULL,
+  `Ip` varbinary(16) NOT NULL,
+  `CreationTime` int(10) unsigned NOT NULL,
+  `ClientOnline` tinyint(1) unsigned NOT NULL,
+  PRIMARY KEY (`AccountId`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
--- ---
--- Table 'Npc'
--- 
--- ---
+--
+-- Dumping data for table `Account`
+--
+
+LOCK TABLES `Account` WRITE;
+/*!40000 ALTER TABLE `Account` DISABLE KEYS */;
+/*!40000 ALTER TABLE `Account` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `BuffPrototype`
+--
+
+DROP TABLE IF EXISTS `BuffPrototype`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `BuffPrototype` (
+  `BuffPrototypeId` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  PRIMARY KEY (`BuffPrototypeId`),
+  CONSTRAINT `BuffPrototype_ibfk_1` FOREIGN KEY (`BuffPrototypeId`) REFERENCES `SpellBuff` (`BuffId`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `BuffPrototype`
+--
+
+LOCK TABLES `BuffPrototype` WRITE;
+/*!40000 ALTER TABLE `BuffPrototype` DISABLE KEYS */;
+/*!40000 ALTER TABLE `BuffPrototype` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `Character`
+--
+
+DROP TABLE IF EXISTS `Character`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `Character` (
+  `CharacterId` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `AlginId` tinyint(3) unsigned NOT NULL,
+  PRIMARY KEY (`CharacterId`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `Character`
+--
+
+LOCK TABLES `Character` WRITE;
+/*!40000 ALTER TABLE `Character` DISABLE KEYS */;
+/*!40000 ALTER TABLE `Character` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `NewsBrief`
+--
+
+DROP TABLE IF EXISTS `NewsBrief`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `NewsBrief` (
+  `NewsId` smallint(5) unsigned NOT NULL AUTO_INCREMENT,
+  `Title` varchar(125) NOT NULL,
+  `Description` varchar(255) NOT NULL,
+  `CreationTime` int(10) unsigned NOT NULL,
+  `Language` char(2) NOT NULL,
+  `Active` tinyint(1) unsigned NOT NULL,
+  PRIMARY KEY (`NewsId`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `NewsBrief`
+--
+
+LOCK TABLES `NewsBrief` WRITE;
+/*!40000 ALTER TABLE `NewsBrief` DISABLE KEYS */;
+/*!40000 ALTER TABLE `NewsBrief` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `NewsFull`
+--
+
+DROP TABLE IF EXISTS `NewsFull`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `NewsFull` (
+  `NewsId` smallint(5) unsigned NOT NULL AUTO_INCREMENT,
+  `Body` mediumtext NOT NULL,
+  PRIMARY KEY (`NewsId`),
+  CONSTRAINT `NewsFull_ibfk_1` FOREIGN KEY (`NewsId`) REFERENCES `NewsBrief` (`NewsId`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `NewsFull`
+--
+
+LOCK TABLES `NewsFull` WRITE;
+/*!40000 ALTER TABLE `NewsFull` DISABLE KEYS */;
+/*!40000 ALTER TABLE `NewsFull` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `Npc`
+--
 
 DROP TABLE IF EXISTS `Npc`;
-
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `Npc` (
-`id` INT NOT NULL,
-PRIMARY KEY (`id`)
-);
+  `NpcId` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  PRIMARY KEY (`NpcId`),
+  CONSTRAINT `Npc_ibfk_1` FOREIGN KEY (`NpcId`) REFERENCES `Character` (`CharacterId`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
--- ---
--- Table 'PlayerBasicInfo'
--- 
--- ---
+--
+-- Dumping data for table `Npc`
+--
 
-DROP TABLE IF EXISTS `PlayerBasicInfo`;
+LOCK TABLES `Npc` WRITE;
+/*!40000 ALTER TABLE `Npc` DISABLE KEYS */;
+/*!40000 ALTER TABLE `Npc` ENABLE KEYS */;
+UNLOCK TABLES;
 
-CREATE TABLE `PlayerBasicInfo` (
-`id` INT NOT NULL,
-`class` INT NOT NULL, -- fk: class
-`race` INT NOT NULL, -- fk: race
-`genere` TINYINT(1) NOT NULL DEFAULT 0, -- fk: genere
-`city` INT NOT NULL, -- fk: city
-PRIMARY KEY (`id`)
-);
+--
+-- Table structure for table `ObjectInstance`
+--
 
--- ---
--- Table 'CharacterFlags'
--- 
--- ---
+DROP TABLE IF EXISTS `ObjectInstance`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `ObjectInstance` (
+  `ObjectInstanceId` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `ObjectPrototypeId` int(10) unsigned NOT NULL,
+  `Amount` int(10) unsigned NOT NULL,
+  PRIMARY KEY (`ObjectInstanceId`),
+  KEY `ObjectPrototypeId` (`ObjectPrototypeId`),
+  CONSTRAINT `ObjectInstance_ibfk_1` FOREIGN KEY (`ObjectPrototypeId`) REFERENCES `ObjectPrototype` (`ObjectPrototypeId`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
-DROP TABLE IF EXISTS `CharacterFlags`;
+--
+-- Dumping data for table `ObjectInstance`
+--
 
-CREATE TABLE `CharacterFlags` (
-`id` INT NOT NULL,
-`dead` TINYINT(1) NOT NULL DEFAULT 0,
-`poisoned` TINYINT(1) NOT NULL DEFAULT 0,
-`hidden` TINYINT(1) NOT NULL DEFAULT 0,
-`trading` TINYINT(1) NOT NULL DEFAULT 0,
-PRIMARY KEY (`id`)
-);
+LOCK TABLES `ObjectInstance` WRITE;
+/*!40000 ALTER TABLE `ObjectInstance` DISABLE KEYS */;
+/*!40000 ALTER TABLE `ObjectInstance` ENABLE KEYS */;
+UNLOCK TABLES;
 
--- ---
--- Table 'CharacterInventory'
--- 
--- ---
+--
+-- Table structure for table `ObjectPrototype`
+--
 
-DROP TABLE IF EXISTS `CharacterInventory`;
+DROP TABLE IF EXISTS `ObjectPrototype`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `ObjectPrototype` (
+  `ObjectPrototypeId` int(10) unsigned NOT NULL,
+  `Type` smallint(5) unsigned NOT NULL,
+  PRIMARY KEY (`ObjectPrototypeId`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
-CREATE TABLE `CharacterInventory` (
-`id` INT NOT NULL,
-`helmet` INT NULL DEFAULT NULL,
-`weapon` INT NULL DEFAULT NULL,
-`shield` INT NULL DEFAULT NULL,
-`footwear` INT NULL DEFAULT NULL,
-PRIMARY KEY (`id`)
-);
+--
+-- Dumping data for table `ObjectPrototype`
+--
 
--- ---
--- Table 'InventoryItem'
--- 
--- ---
+LOCK TABLES `ObjectPrototype` WRITE;
+/*!40000 ALTER TABLE `ObjectPrototype` DISABLE KEYS */;
+/*!40000 ALTER TABLE `ObjectPrototype` ENABLE KEYS */;
+UNLOCK TABLES;
 
-DROP TABLE IF EXISTS `InventoryItem`;
+--
+-- Table structure for table `Player`
+--
 
-CREATE TABLE `InventoryItem` (
-`id` INT NOT NULL,
-`amount` INT NOT NULL DEFAULT 1,
-`equipped` TINYINT(1) NOT NULL DEFAULT 0,
-`owner` TINYINT NULL DEFAULT NULL,
-`type` INT NOT NULL,
-PRIMARY KEY (`id`)
-);
+DROP TABLE IF EXISTS `Player`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `Player` (
+  `PlayerId` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `AccountId` int(10) unsigned NOT NULL,
+  `Name` varchar(12) NOT NULL,
+  PRIMARY KEY (`PlayerId`),
+  KEY `AccountId` (`AccountId`),
+  CONSTRAINT `Player_ibfk_1` FOREIGN KEY (`AccountId`) REFERENCES `Account` (`AccountId`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `Player_ibfk_2` FOREIGN KEY (`PlayerId`) REFERENCES `Character` (`CharacterId`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
--- ---
--- Table 'Item'
--- 
--- ---
+--
+-- Dumping data for table `Player`
+--
 
-DROP TABLE IF EXISTS `Item`;
+LOCK TABLES `Player` WRITE;
+/*!40000 ALTER TABLE `Player` DISABLE KEYS */;
+/*!40000 ALTER TABLE `Player` ENABLE KEYS */;
+UNLOCK TABLES;
 
-CREATE TABLE `Item` (
-`id` INT NOT NULL AUTO_INCREMENT,
-`material` INT NOT NULL,
-`weight` FLOAT NOT NULL DEFAULT 1.0,
-PRIMARY KEY (`id`)
-);
+--
+-- Table structure for table `Spell`
+--
 
--- ---
--- Table 'Helmet'
--- 
--- ---
+DROP TABLE IF EXISTS `Spell`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `Spell` (
+  `SpellId` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `Name` varchar(20) NOT NULL,
+  `SpellWord` varchar(128) NOT NULL,
+  `Description` varchar(128) NOT NULL,
+  `Category` int(10) unsigned NOT NULL,
+  `Type` int(10) unsigned NOT NULL,
+  PRIMARY KEY (`SpellId`),
+  KEY `Type` (`Type`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
-DROP TABLE IF EXISTS `Helmet`;
+--
+-- Dumping data for table `Spell`
+--
 
-CREATE TABLE `Helmet` (
-`id` INT NOT NULL,
-PRIMARY KEY (`id`)
-);
+LOCK TABLES `Spell` WRITE;
+/*!40000 ALTER TABLE `Spell` DISABLE KEYS */;
+/*!40000 ALTER TABLE `Spell` ENABLE KEYS */;
+UNLOCK TABLES;
 
--- ---
--- Table 'WeaponType'
--- 
--- ---
+--
+-- Table structure for table `SpellBuff`
+--
 
-DROP TABLE IF EXISTS `WeaponType`;
+DROP TABLE IF EXISTS `SpellBuff`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `SpellBuff` (
+  `BuffId` int(10) unsigned NOT NULL,
+  `SpellId` int(10) unsigned NOT NULL,
+  PRIMARY KEY (`BuffId`),
+  KEY `SpellId` (`SpellId`),
+  CONSTRAINT `SpellBuff_ibfk_1` FOREIGN KEY (`SpellId`) REFERENCES `Spell` (`SpellId`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
-CREATE TABLE `WeaponType` (
-`id` INT NOT NULL AUTO_INCREMENT,
-`name` CHAR(32) NOT NULL,
-PRIMARY KEY (`id`)
-);
+--
+-- Dumping data for table `SpellBuff`
+--
 
--- ---
--- Table 'Weapon'
--- 
--- ---
+LOCK TABLES `SpellBuff` WRITE;
+/*!40000 ALTER TABLE `SpellBuff` DISABLE KEYS */;
+/*!40000 ALTER TABLE `SpellBuff` ENABLE KEYS */;
+UNLOCK TABLES;
 
-DROP TABLE IF EXISTS `Weapon`;
+--
+-- Table structure for table `SpellType`
+--
 
-CREATE TABLE `Weapon` (
-`id` INT NOT NULL,
-`type` double DEFAULT NULL,
-`name` CHAR(64) NOT NULL,
-`min_hit` FLOAT NOT NULL,
-`max_hit` FLOAT NOT NULL,
-`hands` TINYINT(1) NOT NULL DEFAULT 1,
-`burn` TINYINT(1) NOT NULL DEFAULT 0,
-`disarm` TINYINT(1) NOT NULL DEFAULT 0,
-`magic_defense` FLOAT NOT NULL DEFAULT 0.0,
-`immobilize` TINYINT(1) NOT NULL DEFAULT 0,
-`velocity` FLOAT NOT NULL DEFAULT 0,
-`aoe` FLOAT NOT NULL DEFAULT 1.0,
-`stab` TINYINT(1) NOT NULL DEFAULT 0,
-PRIMARY KEY (`id`)
-);
+DROP TABLE IF EXISTS `SpellType`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `SpellType` (
+  `SpellId` int(10) unsigned NOT NULL,
+  `Type` int(10) unsigned NOT NULL,
+  PRIMARY KEY (`SpellId`),
+  KEY `Type` (`Type`),
+  CONSTRAINT `SpellType_ibfk_1` FOREIGN KEY (`SpellId`) REFERENCES `Spell` (`SpellId`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
--- ---
--- Table 'Shield'
--- 
--- ---
+--
+-- Dumping data for table `SpellType`
+--
 
-DROP TABLE IF EXISTS `Shield`;
+LOCK TABLES `SpellType` WRITE;
+/*!40000 ALTER TABLE `SpellType` DISABLE KEYS */;
+/*!40000 ALTER TABLE `SpellType` ENABLE KEYS */;
+UNLOCK TABLES;
 
-CREATE TABLE `Shield` (
-`id` INT NOT NULL,
-PRIMARY KEY (`id`)
-);
+--
+-- Table structure for table `SpellTypePrototype`
+--
 
--- ---
--- Foreign Keys
--- ---
+DROP TABLE IF EXISTS `SpellTypePrototype`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `SpellTypePrototype` (
+  `SpellTypeId` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `Name` varchar(128) NOT NULL,
+  PRIMARY KEY (`SpellTypeId`),
+  CONSTRAINT `SpellTypePrototype_ibfk_1` FOREIGN KEY (`SpellTypeId`) REFERENCES `SpellType` (`Type`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+/*!40101 SET character_set_client = @saved_cs_client */;
 
--- ALTER TABLE `Character` ADD FOREIGN KEY (id) REFERENCES `Npc` (`id`);
--- ALTER TABLE `Character` ADD FOREIGN KEY (id) REFERENCES `CharacterFlags` (`id`);
--- ALTER TABLE `Character` ADD FOREIGN KEY (id) REFERENCES `CharacterInventory` (`id`);
--- ALTER TABLE `CharacterAparence` ADD FOREIGN KEY (id) REFERENCES `Character` (`id`);
--- ALTER TABLE `Player` ADD FOREIGN KEY (id) REFERENCES `Character` (`id`);
--- ALTER TABLE `Player` ADD FOREIGN KEY (account_id) REFERENCES `Account` (`id`);
--- ALTER TABLE `PlayerBasicInfo` ADD FOREIGN KEY (id) REFERENCES `Player` (`id`);
--- ALTER TABLE `InventoryItem` ADD FOREIGN KEY (owner) REFERENCES `CharacterInventory` (`id`);
--- ALTER TABLE `InventoryItem` ADD FOREIGN KEY (type) REFERENCES `Item` (`id`);
--- ALTER TABLE `Item` ADD FOREIGN KEY (id) REFERENCES `Weapon` (`id`);
--- ALTER TABLE `Item` ADD FOREIGN KEY (id) REFERENCES `Helmet` (`id`);
--- ALTER TABLE `Weapon` ADD FOREIGN KEY (type) REFERENCES `WeaponType` (`id`);
+--
+-- Dumping data for table `SpellTypePrototype`
+--
 
+LOCK TABLES `SpellTypePrototype` WRITE;
+/*!40000 ALTER TABLE `SpellTypePrototype` DISABLE KEYS */;
+/*!40000 ALTER TABLE `SpellTypePrototype` ENABLE KEYS */;
+UNLOCK TABLES;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
--- ---
--- Table Properties
--- ---
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- ALTER TABLE `Character` ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
--- ALTER TABLE `CharacterAparence` ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
--- ALTER TABLE `Player` ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
--- ALTER TABLE `Account` ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
--- ALTER TABLE `Npc` ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
--- ALTER TABLE `PlayerBasicInfo` ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
--- ALTER TABLE `CharacterFlags` ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
--- ALTER TABLE `CharacterInventory` ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
--- ALTER TABLE `InventoryItem` ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
--- ALTER TABLE `Item` ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
--- ALTER TABLE `Helmet` ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
--- ALTER TABLE `Weapon` ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_bin;
-
--- ---
--- Test Data
--- ---
-
--- INSERT INTO `Character` (`id`,`algin`) VALUES
--- ('','');
--- INSERT INTO `CharacterAparence` (`id`,`head`,`body`) VALUES
--- ('','','');
--- INSERT INTO `Player` (`id`,`account_id`,`online`,`name`,`desc`) VALUES
--- ('','','','','');
--- INSERT INTO `Account` (`id`,`name`,`password`,`email`,`ban`,`log`,`active`,`code_active`,`online`) VALUES
--- ('','','','','','','','','');
--- INSERT INTO `Npc` (`id`) VALUES
--- ('');
--- INSERT INTO `PlayerBasicInfo` (`id`,`class`,`race`,`genere`,`city`) VALUES
--- ('','','','','');
--- INSERT INTO `CharacterFlags` (`id`,`dead`,`poisoned`,`hidden`,`trading`) VALUES
--- ('','','','','');
--- INSERT INTO `CharacterInventory` (`id`,`helmet`,`weapon`,`shield`,`footwear`) VALUES
--- ('','','','','');
--- INSERT INTO `InventoryItem` (`id`,`amount`,`equipped`,`owner`,`type`) VALUES
--- ('','','','','');
--- INSERT INTO `Item` (`id`) VALUES
--- ('');
--- INSERT INTO `Helmet` (`id`) VALUES
--- ('');
--- INSERT INTO `Weapon` (`id`) VALUES
--- ('');
-
-
--- insert data
-
--- INSERT INTO `WeaponType` (`id`,`name`) VALUES (1,'Westering'), (2,'Melee'), (3,'Missile Bow'), (4,'Long Weapon'), (5,'Projectile Weapon');
+-- Dump completed on 2016-02-16 19:18:43
