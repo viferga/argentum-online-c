@@ -595,8 +595,8 @@ bool SceneCreateDefault(struct SceneType * Scene)
 {
 	if (Scene)
 	{
-		// uinteger i;
-
+		//uinteger i;
+		
 		// Create camera entity
 		SceneCameraCreate(Scene);
 
@@ -606,10 +606,10 @@ bool SceneCreateDefault(struct SceneType * Scene)
 		// Create the player
 		SceneModelCreate(Scene, "test");
 
-		/*
 		// Create a second player
 		SceneModelCreate(Scene, "test");
 
+		/*
 		// Generate entities to the scene
 		for (i = 0; i < SCENE_DEFAULT_ENTITIES_SIZE; ++i)
 		{
@@ -659,6 +659,7 @@ bool SceneCreateDefault(struct SceneType * Scene)
 			}
 		}
 		*/
+		
 		return true;
 	}
 

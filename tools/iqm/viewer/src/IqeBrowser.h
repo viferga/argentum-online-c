@@ -299,11 +299,16 @@ int  IqeB_DispModelGetInfo( vec3 ObjSize, vec3 ObjCenter, float *pGridStep = 0, 
 
 #define IQE_FILE_MAGIC "# Inter-Quake Export" // Header of IQE file
 
-#define IQE_EXPORT_OPTION_COPY_TEX  0x0001    // Also copy image files (textures)
-#define IQE_EXPORT_OPTION_TANGENT   0x0002    // Generate texture tangent data
-#define IQE_EXPORT_OPTION_ADJACENCY 0x0004    // Generate triangle adjacency data
+#define IQE_EXPORT_OPTION_COPY_TEX      0x0001    // Also copy image files (textures)
+#define IQE_EXPORT_OPTION_TANGENT       0x0002    // Generate texture tangent data
+#define IQE_EXPORT_OPTION_ADJACENCY     0x0004    // Generate triangle adjacency data
+#define IQE_EXPORT_OPTION_MODEL         0x0008    // Export meshes, joints and base frame
+#define IQE_EXPORT_OPTION_POSES         0x0010    // Export poses
 
-#define IQE_EXPORT_OPTION_DEFAULT  (IQE_EXPORT_OPTION_COPY_TEX | IQE_EXPORT_OPTION_TANGENT)   // Defautl export settings
+#define IQE_EXPORT_OPTION_DEFAULT  (IQE_EXPORT_OPTION_COPY_TEX | \
+                                    IQE_EXPORT_OPTION_TANGENT | \
+                                    IQE_EXPORT_OPTION_MODEL | \
+                                    IQE_EXPORT_OPTION_POSES)   // Defautl export settings
 
 //
 // IqeB_Export_File_IQM_IQE.cpp

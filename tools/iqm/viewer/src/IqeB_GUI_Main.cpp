@@ -502,11 +502,15 @@ static Fl_Button *pGUI_But_SaveFile;        // save file button
 static Fl_Check_Button *pGUI_CBox_SaveFile_CopyTex;               // Also copy image files (textures)
 static Fl_Check_Button *pGUI_CBox_SaveFile_Tangent;               // Generate texture tangent data
 static Fl_Check_Button *pGUI_CBox_SaveFile_Adjacency;             // Generate triangle adjacency data
+static Fl_Check_Button *pGUI_CBox_SaveFile_Model;                 // Export meshes including joints and base frame
+static Fl_Check_Button *pGUI_CBox_SaveFile_Poses;                 // Export animations including all poses
 static Fl_Choice *pGUI_SaveFile_Type;                             // What type of file to save
 
 static int IqeB_SaveFile_CopyTex   = (IQE_EXPORT_OPTION_DEFAULT & IQE_EXPORT_OPTION_COPY_TEX) != 0;  // Also copy image files (textures)
 static int IqeB_SaveFile_Tangent   = (IQE_EXPORT_OPTION_DEFAULT & IQE_EXPORT_OPTION_TANGENT) != 0;    // Generate texture tangent data
 static int IqeB_SaveFile_Adjacency = (IQE_EXPORT_OPTION_DEFAULT & IQE_EXPORT_OPTION_ADJACENCY) != 0; // Generate triangle adjacency data
+static int IqeB_SaveFile_Model     = (IQE_EXPORT_OPTION_DEFAULT & IQE_EXPORT_OPTION_MODEL) != 0; // Export meshes including joints and base frame
+static int IqeB_SaveFile_Poses     = (IQE_EXPORT_OPTION_DEFAULT & IQE_EXPORT_OPTION_POSES) != 0; // Export animations including all poses
 static int IqeB_SaveFile_Type      =  IQE_EXPORT_FILE_TYPE_IQM; // Save file type, 0 = is IQM, 1 = is IQM
 
 // OpenGL window display state variables
@@ -1062,6 +1066,8 @@ static void ButtonSaveFileCallback(Fl_Widget *w, void *data)
   if(   IqeB_SaveFile_CopyTex) ExportOptionFlags |= IQE_EXPORT_OPTION_COPY_TEX;
   if(   IqeB_SaveFile_Tangent) ExportOptionFlags |= IQE_EXPORT_OPTION_TANGENT;
   if( IqeB_SaveFile_Adjacency) ExportOptionFlags |= IQE_EXPORT_OPTION_ADJACENCY;
+  if(     IqeB_SaveFile_Model) ExportOptionFlags |= IQE_EXPORT_OPTION_MODEL;
+  if(     IqeB_SaveFile_Poses) ExportOptionFlags |= IQE_EXPORT_OPTION_POSES;
 
   switch( chooser.filter_value()) {
 
@@ -1235,7 +1241,13 @@ static void MainExitCallback( Fl_Widget *,void *)
   }
 #endif
 
-  exit(0);
+    // Destroy gracefully all windows
+    while (Fl::first_window())
+    {
+        delete Fl::first_window();
+    }
+
+   exit(0);
 }
 
 /************************************************************************************
@@ -1797,6 +1809,8 @@ void IqeB_PreferencesGetFromFile()
   { PREF_T_INT, "SaveFileCBoxCopyTex",    "1", &IqeB_SaveFile_CopyTex},
   { PREF_T_INT, "SaveFileCBoxTangent",    "1", &IqeB_SaveFile_Tangent},
   { PREF_T_INT, "SaveFileCBoxAdjacency",  "0", &IqeB_SaveFile_Adjacency},
+  { PREF_T_INT, "SaveFileCBoxModel",      "1", &IqeB_SaveFile_Model},
+  { PREF_T_INT, "SaveFileCBoxPoses",      "1", &IqeB_SaveFile_Poses},
   { PREF_T_INT, "SaveFileTypeToSave",     "0", &IqeB_SaveFile_Type},          // Default: IQE_EXPORT_FILE_TYPE_IQM
 
   // Display style settings
@@ -2140,7 +2154,7 @@ static void  IqeB_MainWindow_GUI_Setup( Fl_Window *pWin)
 
   yy = 16;
 
-  pBoxTemp = new Fl_Box( x, y, xx, yy * 3 + 6, "Save to file");
+  pBoxTemp = new Fl_Box( x, y, xx, yy * 5 + 6, "Save to file");
   pBoxTemp->box( FL_DOWN_FRAME);
   pBoxTemp->align(FL_ALIGN_TOP_LEFT);     // align for label
 
@@ -2148,26 +2162,40 @@ static void  IqeB_MainWindow_GUI_Setup( Fl_Window *pWin)
 
   xx2 = (xx - 12) / 3;
   x1 = x + 4;
-  x2 = x1 + xx2 + 4;
-  x3 = x + xx - xx2 - 4;
+  x2 = x1 + xx2 - 6;
+  x3 = x + xx - xx2 - 12;
 
+  // Texture export
   pGUI_CBox_SaveFile_CopyTex = new Fl_Check_Button( x1, y, xx2, yy, "Texture");
-  pGUI_CBox_SaveFile_CopyTex->tooltip("The texture/image files are copied and\n"
-                                      "the material reference is adapted.");
+  pGUI_CBox_SaveFile_CopyTex->tooltip("The texture/image files are copied and\nthe material reference is adapted.");
   pGUI_CBox_SaveFile_CopyTex->value( IqeB_SaveFile_CopyTex);
   pGUI_CBox_SaveFile_CopyTex->callback( IqeB_GUI_CBox_SetValue_Callback, &IqeB_SaveFile_CopyTex);
 
+  // Tangent export
   pGUI_CBox_SaveFile_Tangent = new Fl_Check_Button( x2, y, xx2, yy, "Tangent");
-  pGUI_CBox_SaveFile_Tangent->tooltip("Generate texture tangent data.\n"
-                                      "Increases the file size.");
+  pGUI_CBox_SaveFile_Tangent->tooltip("Generate texture tangent data.\nIncreases the file size.");
   pGUI_CBox_SaveFile_Tangent->value( IqeB_SaveFile_Tangent);
   pGUI_CBox_SaveFile_Tangent->callback( IqeB_GUI_CBox_SetValue_Callback, &IqeB_SaveFile_Tangent);
 
-  pGUI_CBox_SaveFile_Adjacency = new Fl_Check_Button( x3, y, xx2, yy, "Adjac.");
-  pGUI_CBox_SaveFile_Adjacency->tooltip("Generate triangle adjacency data.\n"
-                                        "Increases the file size.");
+  // Adjacency export
+  pGUI_CBox_SaveFile_Adjacency = new Fl_Check_Button( x3, y, xx2, yy, "Adjacency");
+  pGUI_CBox_SaveFile_Adjacency->tooltip("Generate triangle adjacency data.\nIncreases the file size.");
   pGUI_CBox_SaveFile_Adjacency->value( IqeB_SaveFile_Adjacency);
   pGUI_CBox_SaveFile_Adjacency->callback( IqeB_GUI_CBox_SetValue_Callback, &IqeB_SaveFile_Adjacency);
+
+  y += 20;
+
+  // Model export
+  pGUI_CBox_SaveFile_Model = new Fl_Check_Button( x1, y, xx2, yy, "Model");
+  pGUI_CBox_SaveFile_Model->tooltip("Store all meshes with joints and base frame.");
+  pGUI_CBox_SaveFile_Model->value( IqeB_SaveFile_Model);
+  pGUI_CBox_SaveFile_Model->callback( IqeB_GUI_CBox_SetValue_Callback, &IqeB_SaveFile_Model);
+
+  // Poses export
+  pGUI_CBox_SaveFile_Poses = new Fl_Check_Button( x2, y, xx2, yy, "Poses");
+  pGUI_CBox_SaveFile_Poses->tooltip("Store animations with all poses.");
+  pGUI_CBox_SaveFile_Poses->value( IqeB_SaveFile_Poses);
+  pGUI_CBox_SaveFile_Poses->callback( IqeB_GUI_CBox_SetValue_Callback, &IqeB_SaveFile_Poses);
 
   y += yy;
 
@@ -2229,7 +2257,7 @@ static void  IqeB_MainWindow_GUI_Setup( Fl_Window *pWin)
 
 int main(int argc, char **argv)
 {
-  int  TextLen, RetVal;
+  int  TextLen;
   char *pStartupFile;
 
 #ifdef WIN32
@@ -2358,11 +2386,7 @@ int main(int argc, char **argv)
 
   IqeB_DispPrepareNewModel( NULL, NULL);  // Prepare some variables
 
-  RetVal = Fl::run();
-
-  IqeB_GUI_MainEndWorks();      // Do work on shutting down the program.
-
-  return( RetVal);
+  return Fl::run();
 }
 
 /************************************************************************************
