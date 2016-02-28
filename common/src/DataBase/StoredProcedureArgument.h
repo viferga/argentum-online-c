@@ -337,26 +337,28 @@ typedef union StoredProcedureArgumentDataValueType StoredProcedureArgumentDataVa
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
+struct StoredProcedureArgumentDataStringType
+{
+	char * Ptr;
+	uinteger Length;
+};
+
+struct StoredProcedureArgumentDataBlobType
+{
+	int8 * Ptr;
+	uinteger Size;
+};
+
 union StoredProcedureArgumentDataValueType
 {
-	int8	Tiny;
-	int16	Short;
-	int32	Long;
-	int64	LongLong;
-	float32	Float;
-	float64	Double;
-
-	struct
-	{
-		char * Ptr;
-		uinteger Length;
-	} String;
-
-	struct
-	{
-		int8 *	Ptr;
-		uinteger Size;
-	} Blob;
+	int8 Tiny;
+	int16 Short;
+	int32 Long;
+	int64 LongLong;
+	float32 Float;
+	float64 Double;
+	struct StoredProcedureArgumentDataStringType String;
+	struct StoredProcedureArgumentDataBlobType Blob;
 };
 
 union StoredProcedureArgumentDataType
@@ -387,6 +389,11 @@ struct StoredProcedureArgumentBuilder
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
+
+/////////////////////////////////////////////////////////////
+/// Return size of an argument type
+/////////////////////////////////////////////////////////////
+uinteger StoredProcedureArgumentSizeOf(enum StoredProcedureArgumentTypeId ArgumentType);
 
 /////////////////////////////////////////////////////////////
 /// Create stored procedure argument list

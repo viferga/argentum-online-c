@@ -53,10 +53,10 @@ enum MetadataStorageResourceInfo
 ////////////////////////////////////////////////////////////
 // Type definitions
 ////////////////////////////////////////////////////////////
-typedef uint32									MetadataStorageResourceType;
+typedef uinteger								MetadataStorageResourceType;
 typedef struct MetadataStorageType *			MetadataStorageType;
 typedef SetHashType								MetadataStorageIndexType;
-typedef uint32									MetadataStorageDataSize;
+typedef uinteger								MetadataStorageDataSize;
 typedef char *									MetadataStorageName;
 
 ////////////////////////////////////////////////////////////

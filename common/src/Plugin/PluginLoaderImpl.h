@@ -58,7 +58,7 @@ struct PluginLoaderImplType
 	void (*Destroy)(struct PluginLoaderImplType *);
 	bool (*Load)(struct PluginLoaderImplType *, PluginId, PluginLoaderImplResourceType *);
 	bool (*LoadPath)(struct PluginLoaderImplType *, const char *, List);
-	bool (*Register)(struct PluginLoaderImplType *, PluginLoaderImplResourceType, PluginType *);
+	bool (*Register)(struct PluginLoaderImplType *, PluginLoaderImplResourceType, struct PluginType *);
 	bool (*Unload)(struct PluginLoaderImplType *, PluginLoaderImplResourceType);
 	void (*Clear)(struct PluginLoaderImplType *);
 

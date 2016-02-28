@@ -119,7 +119,7 @@ float SceneTerrainGetHeight(struct SceneType * Scene, EntityIdType EntityId);
 ////////////////////////////////////////////////////////////
 /// Create a model for the scene
 ////////////////////////////////////////////////////////////
-void SceneModelCreate(struct SceneType * Scene, const char * Name);
+void SceneModelCreate(struct SceneType * Scene, const char * Name, struct Vector3f * Position);
 
 ////////////////////////////////////////////////////////////
 /// Get the model by id in the scene

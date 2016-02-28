@@ -26,8 +26,8 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <DataBase/Connector.h>
 #include <DataBase/MySQL/General.h>
+#include <DataBase/Connector.h>
 #include <Memory/General.h>
 
 #include <System/IOHelper.h> // todo: remove this

@@ -144,7 +144,7 @@ void SceneCameraCreate(struct SceneType * Scene)
 		if (EntityId != ENTITY_INDEX_INVALID)
 		{
 			struct Vector3f Target = { 0.0f, 0.0f, 0.0f }; // todo: change by target position
-			struct Vector3f Eye = { 0.0f, 1000.0f, 500.0f }; // todo: change target Z by the height when target is updated
+			struct Vector3f Eye = { 0.0f, 1500.0f, 1500.0f }; // todo: change target Z by the height when target is updated
 			struct Vector3f Up = { 0.0f, 0.0f, 1.0f };
 
 			struct EntityType * Entity = EntityGet(ENTITY_TYPE_CAMERA, EntityId);
@@ -337,7 +337,7 @@ float SceneTerrainGetHeight(struct SceneType * Scene, EntityIdType EntityId)
 ////////////////////////////////////////////////////////////
 /// Create a model for the scene
 ////////////////////////////////////////////////////////////
-void SceneModelCreate(struct SceneType * Scene, const char * Name)
+void SceneModelCreate(struct SceneType * Scene, const char * Name, struct Vector3f * Position)
 {
 	if (Scene)
 	{
@@ -360,13 +360,13 @@ void SceneModelCreate(struct SceneType * Scene, const char * Name)
 				struct ComponentType * Collision = EntityComponentCollisionSphere(Entity);
 				struct ComponentCollisionSphereType * CollisionType = ComponentTypeCollisionSphere(Collision);
 
-				struct Vector3f Position = { 0.0f, 0.0f, 0.0f };
+				// struct Vector3f Position = { 0.0f, 0.0f, 0.0f };
 				struct Vector3f Scale = { 50.0f, 50.0f, 50.0f };
 				struct Vector3f Rotation = { 0.0f, 0.0f, -90.0f };
 				struct Vector3f Orient = { 0.0f, 0.0f, 0.0f };
 
 				// Set initial position
-				TransformType->Move(Entity, &Position);
+				TransformType->Move(Entity, Position);
 
 				// Set scale
 				TransformType->Scale(Entity, &Scale);
@@ -381,7 +381,7 @@ void SceneModelCreate(struct SceneType * Scene, const char * Name)
 				TransformType->Update(Entity, 1.0f);
 
 				// Initialize model collision component
-				CollisionType->SetBounds(Entity, &Position, 15.0f);
+				CollisionType->SetBounds(Entity, Position, 15.0f);
 			}
 		}
 	}
@@ -524,12 +524,12 @@ void ScenePointsUpdate(struct SceneType * Scene, struct Vector3f * Velocity,
 {
 	if (Scene)
 	{
-		SetIterator Iterator = NULL;
+		struct SetIteratorType Iterator;
 
 		// All points follow the target
-		EntityFactorySetForEach(ENTITY_TYPE_POINT, Iterator)
+		EntityFactorySetForEach(ENTITY_TYPE_POINT, &Iterator)
 		{
-			struct EntityType * Entity = (struct EntityType *)SetIteratorValue(Iterator);
+			struct EntityType * Entity = (struct EntityType *)SetIteratorValue(&Iterator);
 
 			if (Entity && Entity->Index != ENTITY_INDEX_INVALID)
 			{		// Get transform component data reference
@@ -594,8 +594,8 @@ void ScenePointsUpdate(struct SceneType * Scene, struct Vector3f * Velocity,
 bool SceneCreateDefault(struct SceneType * Scene)
 {
 	if (Scene)
-	{
-		//uinteger i;
+	{	
+		uinteger i;
 		
 		// Create camera entity
 		SceneCameraCreate(Scene);
@@ -603,11 +603,15 @@ bool SceneCreateDefault(struct SceneType * Scene)
 		// Create the terrain
 		SceneTerrainCreate(Scene);
 
-		// Create the player
-		SceneModelCreate(Scene, "test");
+		for (i = 0; i < 1; ++i)
+		{
+			struct Vector3f Position;
 
-		// Create a second player
-		SceneModelCreate(Scene, "test");
+			// Create a player
+			Vector3fSet(&Position, -200.0f * (float)(i), -200.0f, 0.0f);
+
+			SceneModelCreate(Scene, "test", &Position);
+		}
 
 		/*
 		// Generate entities to the scene

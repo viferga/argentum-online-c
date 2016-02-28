@@ -51,7 +51,22 @@ void ModelRenderSystemDestroy(struct EntitySystemType * EntitySystem);
 void ModelRenderSystemInsert(struct EntitySystemType * EntitySystem, EntityIdType EntityId);
 
 ////////////////////////////////////////////////////////////
-/// Commit model list into render system
+/// Remove model from render system
+////////////////////////////////////////////////////////////
+void ModelRenderSystemRemove(struct EntitySystemType * EntitySystem, EntityIdType EntityId);
+
+////////////////////////////////////////////////////////////
+/// Render model in the render system
+////////////////////////////////////////////////////////////
+void ModelRenderSystemRender(struct EntitySystemType * EntitySystem, EntityIdType EntityId);
+
+////////////////////////////////////////////////////////////
+/// Render all models in the render system
+////////////////////////////////////////////////////////////
+void ModelRenderSystemRenderAll(struct EntitySystemType * EntitySystem);
+
+////////////////////////////////////////////////////////////
+/// Commit all model list into render system
 ////////////////////////////////////////////////////////////
 void ModelRenderSystemCommit(struct EntitySystemType * EntitySystem);
 

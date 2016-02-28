@@ -27,11 +27,21 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <System/Unix/LibraryImpl.h>
+#include <Memory/General.h>
+#include <dlfcn.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-const char LibraryExtensionImplUnix[0x04] = ".so";
+
+
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
+struct LibraryImplHandleType
+{
+	void * Handle;
+};
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -42,6 +52,8 @@ const char LibraryExtensionImplUnix[0x04] = ".so";
 ////////////////////////////////////////////////////////////
 const char * LibraryExtensionImpl()
 {
+    static const char LibraryExtensionImplUnix[0x04] = ".so";
+
 	return LibraryExtensionImplUnix;
 }
 ////////////////////////////////////////////////////////////
@@ -49,28 +61,84 @@ const char * LibraryExtensionImpl()
 ////////////////////////////////////////////////////////////
 /// Loads a library returning the handle to it in Unix platform
 ////////////////////////////////////////////////////////////
-bool LibraryLoadImpl(LibraryImplType * Impl, LibraryNameType Name, LibraryFlagsType Flags)
+LibraryImplType LibraryLoadImpl(LibraryNameType Name, LibraryFlagsType Flags)
 {
-	// TODO: Allow custom flags
-	Impl->Handle = dlopen(Name, RTLD_LAZY | RTLD_GLOBAL);
+    struct LibraryImplHandleType * Impl = (struct LibraryImplHandleType *)MemoryAllocate(sizeof(struct LibraryImplHandleType));
 
-	return (bool)(Impl->Handle != NULL);
+    if (Impl)
+    {
+        integer Mode = 0;
+
+        // Bind flags
+        if (Flags & LIBRARY_FLAGS_BIND_LAZY)
+        {
+            Mode |= RTLD_LAZY;
+        }
+
+        if (Flags & LIBRARY_FLAGS_BIND_LOCAL)
+        {
+            Mode |= RTLD_LOCAL;
+        }
+
+        if (Flags & LIBRARY_FLAGS_BIND_GLOBAL)
+        {
+            Mode |= RTLD_GLOBAL;
+        }
+
+        // Create and open handle
+        Impl->Handle = dlopen(Name, Mode);
+
+        // Return implementation on success
+        if (Impl->Handle)
+        {
+            return (LibraryImplType)Impl;
+        }
+
+        // Destroy implementation on error
+        MemoryDeallocate(Impl);
+    }
+
+	return NULL;
 }
 
 ////////////////////////////////////////////////////////////
 /// Unloads a library by its handle in Unix platform
 ////////////////////////////////////////////////////////////
-bool LibraryUnloadImpl(LibraryImplType * Impl)
+bool LibraryUnloadImpl(LibraryImplType Impl)
 {
-	return (bool)(dlclose(Impl->Handle) != 0);
+    bool Result = false;
+
+    if (Impl)
+    {
+        struct LibraryImplHandleType * ImplHandle = Impl;
+
+        // Close handle
+        if (dlclose(ImplHandle->Handle))
+        {
+            Result = true;
+        }
+
+        // Destroy implementation
+        MemoryDeallocate(ImplHandle);
+    }
+
+	return Result;
 }
 
 ////////////////////////////////////////////////////////////
 /// Get a symbol from library in Unix platform
 ////////////////////////////////////////////////////////////
-bool LibrarySymbolImpl(LibraryImplType * Impl, LibrarySymbolNameType Name, LibrarySymbolType * Address)
+bool LibrarySymbolImpl(LibraryImplType Impl, LibrarySymbolNameType Name, LibrarySymbolType * Address)
 {
-	*Address = dlsym(Impl->Handle, Name);
+    if (Impl)
+    {
+        struct LibraryImplHandleType * ImplHandle = Impl;
 
-	return (*Address != NULL);
+        // Retreive address from symbol and handle
+        *Address = dlsym(ImplHandle->Handle, Name);
+
+        return (*Address != NULL);
+    }
+
+    return false;
 }

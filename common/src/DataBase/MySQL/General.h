@@ -71,7 +71,11 @@
 #   define HAVE_UINT64
 #endif
 
-#include <my_global.h>		///< MySQL includes
+#ifndef HAVE_INT_8_16_32
+#   define HAVE_INT_8_16_32
+#endif
+
+//#include <my_global.h>		///< MySQL includes
 #include <mysql.h>
 
 #endif // DATABASE_MYSQL_GENERAL_H

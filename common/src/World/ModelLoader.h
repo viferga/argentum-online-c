@@ -48,7 +48,7 @@ struct ModelLoadBuildType;
 ////////////////////////////////////////////////////////////
 // Type definitions
 ////////////////////////////////////////////////////////////
-typedef struct ModelResourceType * ModelResource;					//< Opaque model resource handler type definition
+//typedef struct ModelResourceType * ModelResource;					//< Opaque model resource handler type definition
 
 typedef struct ModelLoadCallbackType * ModelLoadCallback;			//< On load callback block type (promise)
 

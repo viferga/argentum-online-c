@@ -35,6 +35,7 @@
 struct ModelRenderSystemType
 {
 	struct MeshManagerType MeshManager;
+	//struct SkinManagerType SkinManager;
 };
 
 ////////////////////////////////////////////////////////////
@@ -48,7 +49,7 @@ bool ModelRenderSystemInitialize(struct EntitySystemType * EntitySystem)
 {
 	if (EntitySystem)
 	{
-		struct ModelRenderSystemType * ModelRenderSystem;
+		struct ModelRenderSystemType * ModelRenderSystem = NULL;
 
 		// Initialize entity system
 		EntityBaseSystemInitialize(EntitySystem, ENTITY_TYPE_MODEL);
@@ -137,12 +138,36 @@ void ModelRenderSystemInsert(struct EntitySystemType * EntitySystem, EntityIdTyp
 }
 
 ////////////////////////////////////////////////////////////
-/// Commit model list into render system
+/// Remove model from render system
+////////////////////////////////////////////////////////////
+void ModelRenderSystemRemove(struct EntitySystemType * EntitySystem, EntityIdType EntityId)
+{
+
+}
+
+////////////////////////////////////////////////////////////
+/// Render model in the render system
+////////////////////////////////////////////////////////////
+void ModelRenderSystemRender(struct EntitySystemType * EntitySystem, EntityIdType EntityId)
+{
+
+}
+
+////////////////////////////////////////////////////////////
+/// Render all models in the render system
+////////////////////////////////////////////////////////////
+void ModelRenderSystemRenderAll(struct EntitySystemType * EntitySystem)
+{
+
+}
+
+////////////////////////////////////////////////////////////
+/// Commit all model list into render system
 ////////////////////////////////////////////////////////////
 void ModelRenderSystemCommit(struct EntitySystemType * EntitySystem)
 {
-	if (EntitySystem)
+	if (EntitySystem && EntitySystem->Impl)
 	{
-
+		struct ModelRenderSystemType * ModelRenderSystem = EntitySystem->Impl;
 	}
 }

@@ -69,7 +69,7 @@ struct PluginLoaderImplType * PluginLoaderImplLibraryGet()
 ////////////////////////////////////////////////////////////
 bool PluginLoaderImplLibraryInitialize(struct PluginLoaderImplType * PluginLoaderImpl)
 {
-	
+
 	// ..
 
 	return true;
@@ -95,7 +95,7 @@ bool PluginLoaderImplLibraryLoad(struct PluginLoaderImplType * PluginLoaderImpl,
 	sprintf(LibraryId, "%s%s", Id, LibraryExtension());
 
 	// Load the library
-	*Impl = (PluginLoaderImplResourceType)LibraryLoad(LibraryId, LIBRARY_FLAGS_BIND_LAZY | LIBRARY_FLAGS_BIND_LOCAL);
+	*Impl = (PluginLoaderImplResourceType)LibraryLoad(LibraryId, LIBRARY_FLAGS_BIND_LAZY | LIBRARY_FLAGS_BIND_GLOBAL);
 
 	return (*Impl != NULL);
 }
@@ -112,11 +112,11 @@ bool PluginLoaderImplLibraryLoadPath(struct PluginLoaderImplType * PluginLoaderI
 ////////////////////////////////////////////////////////////
 /// Register library from plugin loader to plugin handle
 ////////////////////////////////////////////////////////////
-bool PluginLoaderImplLibraryRegister(struct PluginLoaderImplType * PluginLoaderImpl, PluginLoaderImplResourceType Impl, PluginType * Plugin)
+bool PluginLoaderImplLibraryRegister(struct PluginLoaderImplType * PluginLoaderImpl, PluginLoaderImplResourceType Impl, struct PluginType * Plugin)
 {
 	LibrarySymbolType Address;
 
-	if (LibrarySymbol((LibraryType *)Impl, (LibrarySymbolNameType)Plugin->Connector.Name(), &Address))
+	if (LibrarySymbol((struct LibraryType *)Impl, (LibrarySymbolNameType)Plugin->Connector.Name(), &Address))
 	{
 		// Bind connector
 		if (Plugin->Connector.Bind(Plugin, (ConnectorAddress)Address))
@@ -134,7 +134,7 @@ bool PluginLoaderImplLibraryRegister(struct PluginLoaderImplType * PluginLoaderI
 bool PluginLoaderImplLibraryUnload(struct PluginLoaderImplType * PluginLoaderImpl, PluginLoaderImplResourceType Impl)
 {
 	// Unload the library
-	LibraryUnload((LibraryType *)Impl);
+	LibraryUnload((struct LibraryType *)Impl);
 
 	return true;
 }

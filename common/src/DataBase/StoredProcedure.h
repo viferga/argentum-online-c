@@ -63,17 +63,17 @@ struct StoredProcedureType
 /////////////////////////////////////////////////////////////
 /// Create a procedure call to the database
 /////////////////////////////////////////////////////////////
-bool StoredProcedureCreate(const char const * Prototype, const char const * Body);
+bool StoredProcedureCreate(const char * Prototype, const char * Body);
 
 /////////////////////////////////////////////////////////////
 /// Destroy a procedure call to the database
 /////////////////////////////////////////////////////////////
-bool StoredProcedureDestroy(const char const * Name);
+bool StoredProcedureDestroy(const char * Name);
 
 /////////////////////////////////////////////////////////////
 /// Initialize and prepare a stored procedure call
 /////////////////////////////////////////////////////////////
-bool StoredProcedureInitialize(struct StoredProcedureType * StoredProcedure, const char const * Name, uinteger ArgumentCount, StoredProcedureFetchCallback Fetch);
+bool StoredProcedureInitialize(struct StoredProcedureType * StoredProcedure, const char * Name, uinteger ArgumentCount, StoredProcedureFetchCallback Fetch);
 
 /////////////////////////////////////////////////////////////
 /// Binds parameters to a procedure call

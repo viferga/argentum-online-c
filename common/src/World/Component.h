@@ -80,7 +80,7 @@ struct EntityType;
 ////////////////////////////////////////////////////////////
 // Type definitions
 ////////////////////////////////////////////////////////////
-typedef uint32					ComponentIdType;	//< Component id type for indexing
+typedef uinteger					ComponentIdType;	//< Component id type for indexing
 
 typedef struct ComponentTypesImplElement
 {
@@ -158,9 +158,9 @@ union ComponentAttributesType
 ////////////////////////////////////////////////////////////
 struct ComponentImplData
 {
-	uinteger							Type;		//< Component type id
-	uinteger							Size;		//< Component data size
-	union ComponentAttributesData *		Attributes;	//< Implementation components
+	uinteger							Type;			//< Component type id
+	uinteger							Size;			//< Component data size
+	union ComponentAttributesData *		Attributes;		//< Implementation components
 };
 
 ////////////////////////////////////////////////////////////
@@ -168,9 +168,9 @@ struct ComponentImplData
 ////////////////////////////////////////////////////////////
 struct ComponentImplType
 {
-	struct ComponentBaseType			Base;		//< Base component type
-	uinteger							Type;		//< Component type id
-	union ComponentAttributesType		Attributes;	//< Implementation components
+	struct ComponentBaseType			Base;			//< Base component type
+	uinteger							Type;			//< Component type id
+	union ComponentAttributesType		Attributes;		//< Implementation components
 };
 
 ////////////////////////////////////////////////////////////
@@ -192,9 +192,10 @@ struct ComponentType
 ////////////////////////////////////////////////////////////
 struct ComponentPoolType
 {
-	Vector				Components;								//< Vector holding contigously all components
-	Vector				Table;									//< Table mapping static ids to dynamic ids (elements of component vector)
-	List				FreeIds;								//< List holding free static ids of the index table
+	uinteger			DataType;						//< Current component data type
+	Vector				Components;						//< Vector holding contigously all components
+	Vector				Table;							//< Table mapping static ids to dynamic ids (elements of component vector)
+	List				FreeIds;						//< List holding free static ids of the index table
 };
 
 ////////////////////////////////////////////////////////////
@@ -357,12 +358,12 @@ struct ComponentPoolType
 ////////////////////////////////////////////////////////////
 /// Map between component data type id and its type id
 ////////////////////////////////////////////////////////////
-uint32 ComponentDataInfoType(uinteger DataType);
+uinteger ComponentDataInfoType(uinteger DataType);
 
 ////////////////////////////////////////////////////////////
 ///  Map between component type and its tag
 ////////////////////////////////////////////////////////////
-const char * ComponentTag(uint32 TypeId);
+const char * ComponentTag(uinteger TypeId);
 
 ////////////////////////////////////////////////////////////
 /// Definition of interface base (null type implementation)

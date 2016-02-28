@@ -52,8 +52,8 @@
 ////////////////////////////////////////////////////////////
 struct QueueFixedBase
 {
-	uint32	Current;
-	uint32	Count;
+	uinteger	Current;
+	uinteger	Count;
 	uint8	Buffer[1];
 };
 
@@ -63,8 +63,8 @@ struct QueueFixedBase
 #define QueueFixedDefine(Type, Size) \
 	struct QueueFixed##Type##Size \
 	{ \
-		uint32	Current; \
-		uint32	Count; \
+		uinteger	Current; \
+		uinteger	Count; \
 		Type	Buffer[Size]; \
 	}
 
@@ -98,20 +98,20 @@ struct QueueFixedBase
 
 void QueueFixedClearType(struct QueueFixedBase * Queue);
 
-void * QueueFixedGetHeadType(struct QueueFixedBase * Queue, uint32 TypeSize);
+void * QueueFixedGetHeadType(struct QueueFixedBase * Queue, uinteger TypeSize);
 
-void * QueueFixedGetTailType(struct QueueFixedBase * Queue, uint32 Size, uint32 TypeSize);
+void * QueueFixedGetTailType(struct QueueFixedBase * Queue, uinteger Size, uinteger TypeSize);
 
 bool QueueFixedEmptyType(struct QueueFixedBase * Queue);
 
-bool QueueFixedFullType(struct QueueFixedBase * Queue, uint32 Size);
+bool QueueFixedFullType(struct QueueFixedBase * Queue, uinteger Size);
 
-void QueueFixedPushType(struct QueueFixedBase * Queue, void * Element, uint32 Size, uint32 TypeSize);
+void QueueFixedPushType(struct QueueFixedBase * Queue, void * Element, uinteger Size, uinteger TypeSize);
 
-void QueueFixedPopType(struct QueueFixedBase * Queue, uint32 Size);
+void QueueFixedPopType(struct QueueFixedBase * Queue, uinteger Size);
 
-void * QueueFixedIteratorNextType(struct QueueFixedBase * Queue, void * Iterator, uint32 Size, uint32 TypeSize);
+void * QueueFixedIteratorNextType(struct QueueFixedBase * Queue, void * Iterator, uinteger Size, uinteger TypeSize);
 
-void * QueueFixedIteratorPrevType(struct QueueFixedBase * Queue, void * Iterator, uint32 Size, uint32 TypeSize);
+void * QueueFixedIteratorPrevType(struct QueueFixedBase * Queue, void * Iterator, uinteger Size, uinteger TypeSize);
 
 #endif // DATATYPE_QUEUE_FIXED_H

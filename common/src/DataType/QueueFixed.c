@@ -38,14 +38,14 @@ void QueueFixedClearType(struct QueueFixedBase * Queue)
 	Queue->Current = Queue->Count = 0;
 }
 
-void * QueueFixedGetHeadType(struct QueueFixedBase * Queue, uint32 TypeSize)
+void * QueueFixedGetHeadType(struct QueueFixedBase * Queue, uinteger TypeSize)
 {
-	return (void*)((uint32)(&Queue->Buffer[0]) + (Queue->Current * TypeSize));
+	return (void*)((uinteger)(&Queue->Buffer[0]) + (Queue->Current * TypeSize));
 }
 
-void * QueueFixedGetTailType(struct QueueFixedBase * Queue, uint32 Size, uint32 TypeSize)
+void * QueueFixedGetTailType(struct QueueFixedBase * Queue, uinteger Size, uinteger TypeSize)
 {
-	return (void*)((uint32)(&Queue->Buffer[0]) + (((Queue->Current + Queue->Count) % Size) * TypeSize));
+	return (void*)((uinteger)(&Queue->Buffer[0]) + (((Queue->Current + Queue->Count) % Size) * TypeSize));
 }
 
 bool QueueFixedEmptyType(struct QueueFixedBase * Queue)
@@ -53,12 +53,12 @@ bool QueueFixedEmptyType(struct QueueFixedBase * Queue)
 	return (Queue->Count == 0);
 }
 
-bool QueueFixedFullType(struct QueueFixedBase * Queue, uint32 Size)
+bool QueueFixedFullType(struct QueueFixedBase * Queue, uinteger Size)
 {
 	return (Queue->Count == Size);
 }
 
-void QueueFixedPushType(struct QueueFixedBase * Queue, void * Element, uint32 Size, uint32 TypeSize)
+void QueueFixedPushType(struct QueueFixedBase * Queue, void * Element, uinteger Size, uinteger TypeSize)
 {
 	if (Queue->Count < Size)
 	{
@@ -72,21 +72,23 @@ void QueueFixedPushType(struct QueueFixedBase * Queue, void * Element, uint32 Si
 	}
 }
 
-void QueueFixedPopType(struct QueueFixedBase * Queue, uint32 Size)
+void QueueFixedPopType(struct QueueFixedBase * Queue, uinteger Size)
 {
 	if (Queue->Count > 0)
 	{
 		--Queue->Count;
 
-		Queue->Current = (++Queue->Current) % Size;
+		++Queue->Current;
+
+		Queue->Current %= Size;
 	}
 }
 
-void * QueueFixedIteratorNextType(struct QueueFixedBase * Queue, void * Iterator, uint32 Size, uint32 TypeSize)
+void * QueueFixedIteratorNextType(struct QueueFixedBase * Queue, void * Iterator, uinteger Size, uinteger TypeSize)
 {
-	void * IteratorNext = (void*)((uint32)(Iterator)+TypeSize);
+	void * IteratorNext = (void*)((uinteger)(Iterator)+TypeSize);
 
-	if ((uint32)(IteratorNext) < (uint32)(&Queue->Buffer[0]) + (Size * TypeSize))
+	if ((uinteger)(IteratorNext) < (uinteger)(&Queue->Buffer[0]) + (Size * TypeSize))
 	{
 		return IteratorNext;
 	}
@@ -96,13 +98,13 @@ void * QueueFixedIteratorNextType(struct QueueFixedBase * Queue, void * Iterator
 	}
 }
 
-void * QueueFixedIteratorPrevType(struct QueueFixedBase * Queue, void * Iterator, uint32 Size, uint32 TypeSize)
+void * QueueFixedIteratorPrevType(struct QueueFixedBase * Queue, void * Iterator, uinteger Size, uinteger TypeSize)
 {
-	void * IteratorPrev = (void*)((uint32)(Iterator)-TypeSize);
+	void * IteratorPrev = (void*)((uinteger)(Iterator)-TypeSize);
 
-	if ((uint32)(IteratorPrev) < (uint32)(&Queue->Buffer[0]))
+	if ((uinteger)(IteratorPrev) < (uinteger)(&Queue->Buffer[0]))
 	{
-		return (void*)((uint32)(&Queue->Buffer[0]) + (Size * TypeSize));
+		return (void*)((uinteger)(&Queue->Buffer[0]) + (Size * TypeSize));
 	}
 	else
 	{

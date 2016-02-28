@@ -72,7 +72,7 @@ typedef struct MetadataParameterListType
 ////////////////////////////////////////////////////////////
 /// Set a parameter signature type
 ////////////////////////////////////////////////////////////
-MetadataParameterSignatureType * MetadataParameterSignature(MetadataParameterSignatureType * ParameterSignature, MetadataParameterTypeInfo InfoType, MetadataStorageResourceType ResourceType, MetadataStorageIndexType Signature)
+MetadataParameterSignature * MetadataParameterSignatureInitialize(MetadataParameterSignature * ParameterSignature, MetadataParameterTypeInfo InfoType, MetadataStorageResourceType ResourceType, MetadataStorageIndexType Signature)
 {
 	if (ParameterSignature)
 	{
@@ -126,7 +126,7 @@ MetadataParameterListType MetadataParameterListCreate(MetadataScopeType Scope, M
 
 		return ParameterList;
 	}
-	
+
 	return METADATA_STORAGE_INDEX_INVALID;
 }
 
@@ -312,7 +312,7 @@ bool MetadataParameterListUndefine(MetadataScopeType Scope, MetadataParameterLis
 ////////////////////////////////////////////////////////////
 /// Creates a signature
 ////////////////////////////////////////////////////////////
-MetadataParameterListType MetadataParameterListBuildSignature(MetadataScopeType Scope, MetadataParameterListCountType Count, MetadataParameterSignatureType * ParameterSignatureList)
+MetadataParameterListType MetadataParameterListBuildSignature(MetadataScopeType Scope, MetadataParameterListCountType Count, MetadataParameterSignature * ParameterSignatureList)
 {
 	if (ParameterSignatureList && (Count > 0 && Count < METADATA_PARAMETER_LIST_LENGTH))
 	{
@@ -460,7 +460,7 @@ MetadataParameterListType MetadataParameterListGenerate(MetadataScopeType Scope,
 
 	if (Info)
 
-	// MetadataParameterSignatureType * ParameterSignature = va_arg(SignatureList, MetadataParameterSignatureType *);
+	// MetadataParameterSignature * ParameterSignature = va_arg(SignatureList, MetadataParameterSignature *);
 
 	// ...
 

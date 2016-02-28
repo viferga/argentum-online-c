@@ -32,8 +32,8 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define METADATA_STORAGE_POOL_SIZE_DEFAULT		0x07FFUL
-#define METADATA_STORAGE_INVALID_DATA_PTR		0xFFFFFFFFUL
+#define METADATA_STORAGE_POOL_SIZE_DEFAULT		UINTEGER_SUFFIX(0x07FF)
+#define METADATA_STORAGE_INVALID_DATA_PTR		UINTEGER_MAX_RANGE
 #define METADATA_STORAGE_POOL_DEFRAG_RATIO		0.25f
 #define METADATA_STORAGE_POOL_CAPACITY_RATIO	0.75f
 #define METADATA_STORAGE_POOL_REALLOC_FACTOR	2
@@ -43,7 +43,7 @@
 ////////////////////////////////////////////////////////////
 typedef uint8						MetadataStorageDataType;
 typedef MetadataStorageDataType *	MetadataStorageData;
-typedef uint32						MetadataStorageDataPtr;
+typedef uinteger					MetadataStorageDataPtr;
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -180,13 +180,13 @@ bool MetadataStorageDefragment(MetadataStorageType Storage, MetadataStorageResou
 	{
 		MetadataStoragePool * Pool = &Storage->Pool[ResourceType];
 
-		SetIterator Iterator = NULL;
+		struct SetIteratorType Iterator;
 
 		MetadataStorageDataPtr CurrentPtr = 0;
 
-		SetForEach(Pool->ResourceList, Iterator)
+		SetForEach(Pool->ResourceList, &Iterator)
 		{
-			MetadataStorageIndexRegionPair * Pair = (MetadataStorageIndexRegionPair *)SetIteratorValue(Iterator);
+			MetadataStorageIndexRegionPair * Pair = (MetadataStorageIndexRegionPair *)SetIteratorValue(&Iterator);
 
 			if (Pair)
 			{
@@ -520,7 +520,7 @@ MetadataStorageIndexType MetadataStorageAllocateResource(MetadataStorageType Sto
 {
 	if (Storage)
 	{
-		MetadataStoragePool * Pool = &Storage->Pool[ResourceType];
+		// MetadataStoragePool * Pool = &Storage->Pool[ResourceType];
 
 		MetadataStorageDataPtr DataPtr = MetadataStorageFindMemory(Storage, ResourceType, Size);
 

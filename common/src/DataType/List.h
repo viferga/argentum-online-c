@@ -89,6 +89,15 @@ bool ListItDone(ListIterator li);
 #define ListNewT(Type) \
     ListNew(sizeof(Type))
 
+#define ListFrontT(ListData, Type) \
+	(*((Type *)ListFront(ListData)))
+
+#define ListBackT(ListData, Type) \
+	(*((Type *)ListBack(ListData)))
+
+#define ListAtT(ListData, Position, Type) \
+	(*((Type *)ListAt(ListData, Position)))
+
 #define ListPushFrontV(l, Variable) \
     ListPushFront(l, &Variable)
 

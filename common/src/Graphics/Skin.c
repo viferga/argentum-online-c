@@ -225,6 +225,8 @@ void SkinRender(struct SkinType * Skin)
 {
 	if (Skin)
 	{
+		// todo: review this
+
 		// Set current mesh vertex list
 		Skin->Mesh->VertexList = Skin->OutputVertexList;
 

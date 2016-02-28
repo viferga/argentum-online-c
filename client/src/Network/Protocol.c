@@ -29,9 +29,9 @@
 //  Licensed under the Apache License, Version 2.0 (the "License");
 //  you may not use this file except in compliance with the License.
 //  You may obtain a copy of the License at
-//  
+//
 //      http://www.apache.org/licenses/LICENSE-2.0
-//  
+//
 //  Unless required by applicable law or agreed to in writing, software
 //  distributed under the License is distributed on an "AS IS" BASIS,
 //  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -101,7 +101,7 @@ void ProtocolDestroy()
 ////////////////////////////////////////////////////////////
 /// Get the client connection status
 ////////////////////////////////////////////////////////////
-uint32 ProtocolGetStatus()
+uinteger ProtocolGetStatus()
 {
 	return NetworkConnection.State;
 }
@@ -178,7 +178,7 @@ void ProtocolListen()
 		uint8 Buffer[NETWORK_CONNECTION_SOCKET_MAX_SIZE];
 
 		// Socket incoming data size
-		uint32 SizeRecived = 0;
+		uinteger SizeRecived = 0;
 
 		// Check the result of the socket
 		enum SocketStatus Result;
@@ -225,7 +225,7 @@ void ProtocolListen()
 ////////////////////////////////////////////////////////////
 /// Get properly the size of an outgoing packet
 ////////////////////////////////////////////////////////////
-uint32 ProtocolPacketGetSize()
+uinteger ProtocolPacketGetSize()
 {
 	// todo
 
@@ -328,7 +328,7 @@ uint32 ProtocolPacketGetSize()
 ////////////////////////////////////////////////////////////
 bool ProtocolPacketCheckSize()
 {
-	uint32 Size = NetworkConnection.Incoming.Header.DataSize;
+	uinteger Size = NetworkConnection.Incoming.Header.DataSize;
 
 	switch (NetworkConnection.Incoming.Header.Type)
 	{
@@ -362,7 +362,7 @@ bool ProtocolPacketCheckSize()
 
 				case NETWORK_CODE_LOG_IN_PLAYER :
 				{
-					uint32 MotdLength = strlen((char*)&NetworkConnection.Incoming.Packet.LoginPlayerAck.Motd[0]);
+					uinteger MotdLength = strlen((char*)&NetworkConnection.Incoming.Packet.LoginPlayerAck.Motd[0]);
 
 					return (Size == (sizeof(struct PacketLoginPlayerAck) - 1 + MotdLength));
 				}
@@ -408,7 +408,7 @@ bool ProtocolPacketCheckSize()
 			{
 				case NETWORK_CODE_TALK_PUBLIC :
 				{
-					uint32 Length = strlen((char*)&NetworkConnection.Incoming.Packet.TalkDefault.Text[0]);
+					uinteger Length = strlen((char*)&NetworkConnection.Incoming.Packet.TalkDefault.Text[0]);
 
 					return (Size == (Length + 1));
 				}
@@ -451,9 +451,9 @@ bool ProtocolPacketCheckSize()
 ////////////////////////////////////////////////////////////
 /// Protocol parser
 ////////////////////////////////////////////////////////////
-bool ProtocolParser(uint8 * Buffer, uint32 BufferSize)
+bool ProtocolParser(uint8 * Buffer, uinteger BufferSize)
 {
-	uint32 i;
+	uinteger i;
 
 	for (i = 0; i < BufferSize; i++)
 	{
@@ -754,7 +754,7 @@ bool PacketHandleLoginRequestAck()
 ////////////////////////////////////////////////////////////
 bool PacketHandleLoginAccountAck()
 {
-	uint32 i;
+	uinteger i;
 
 	// Copy data into user
 	UserGetData()->Account.Count = NetworkConnection.Incoming.Packet.LoginAccountAck.Count;
@@ -853,7 +853,7 @@ bool PacketHandleTalkPublicAck()
 ////////////////////////////////////////////////////////////
 void ProtocolSendData(uint8 Type, uint8 Code)
 {
-	uint32 Size;
+	uinteger Size;
 
 	if (!SocketIsValid(&NetworkConnection.Socket)) return;
 
@@ -949,7 +949,7 @@ void PacketSendLogoutPlayer()
 ////////////////////////////////////////////////////////////
 ///  Protocol packet chat public sender
 ////////////////////////////////////////////////////////////
-void PacketSendChatPublic(char * Text, uint32 Length)
+void PacketSendChatPublic(char * Text, uinteger Length)
 {
 	if (Length < NETWORK_PACKET_DATA_LENGTH)
 	{

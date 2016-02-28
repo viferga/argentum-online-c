@@ -157,9 +157,9 @@ typedef struct MetadataManagerType
 	void (*ReferenceDestroy)(MetadataReferenceType);
 
 	// Parameter block
-	MetadataParameterSignatureType * (*ParameterSignature)(MetadataParameterSignatureType *,MetadataParameterTypeInfo, MetadataStorageResourceType, MetadataStorageIndexType);
+	MetadataParameterSignature * (*ParameterSignature)(MetadataParameterSignature *, MetadataParameterTypeInfo, MetadataStorageResourceType, MetadataStorageIndexType);
 
-	MetadataParameterListType (*ParameterListSignature)(MetadataParameterListCountType, MetadataParameterSignatureType *);
+	MetadataParameterListType (*ParameterListSignature)(MetadataParameterListCountType, MetadataParameterSignature *);
 
 	MetadataStorageIndexType (*ParameterRetrieve)(MetadataParameterListType, MetadataParameterType);
 

@@ -88,7 +88,7 @@ enum SocketStatus SocketAccept(struct SocketData * SocketListener, struct Socket
 /// \return Status code
 ///
 ////////////////////////////////////////////////////////////
-enum SocketStatus SocketSend(struct SocketData * Socket, uint8 * Data, uint32 Size);
+enum SocketStatus SocketSend(struct SocketData * Socket, uint8 * Data, uinteger Size);
 
 ////////////////////////////////////////////////////////////
 /// Receive an array of bytes from the host (must be connected first).
@@ -101,7 +101,7 @@ enum SocketStatus SocketSend(struct SocketData * Socket, uint8 * Data, uint32 Si
 /// \return Status code
 ///
 ////////////////////////////////////////////////////////////
-enum SocketStatus SocketReceive(struct SocketData * Socket, uint8 * Data, uint32 MaxSize, uint32 * SizeReceived);
+enum SocketStatus SocketReceive(struct SocketData * Socket, uint8 * Data, uinteger MaxSize, uinteger * SizeReceived);
 
 ////////////////////////////////////////////////////////////
 /// Close the socket

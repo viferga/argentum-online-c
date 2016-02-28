@@ -259,6 +259,7 @@
     <ClCompile Include="..\..\common\src\World\ModelBase.c" />
     <ClCompile Include="..\..\common\src\World\ModelFactory.c" />
     <ClCompile Include="..\..\common\src\World\ModelLoader.c" />
+    <ClCompile Include="..\..\common\src\World\ModelManager.c" />
     <ClCompile Include="..\..\common\src\World\ModelPhysics.c" />
     <ClCompile Include="..\..\common\src\World\ModelRenderSystem.c" />
     <ClCompile Include="..\..\common\src\World\ModelResource.c" />
@@ -375,7 +376,6 @@
     <ClCompile Include="..\..\common\src\World\LightRender.c" />
     <ClCompile Include="..\..\common\src\World\Model.c" />
     <ClCompile Include="..\..\common\src\World\ModelCollision.c" />
-    <ClCompile Include="..\..\common\src\World\ModelManager.c" />
     <ClCompile Include="..\..\common\src\World\ModelRender.c" />
     <ClCompile Include="..\..\common\src\World\Octree.c" />
     <ClCompile Include="..\..\common\src\World\OctreeRender.c" />
@@ -407,6 +407,7 @@
   <ItemGroup>
     <ClInclude Include="..\..\common\src\DataType\BinaryTree.h" />
     <ClInclude Include="..\..\common\src\DataType\BitSet.h" />
+    <ClInclude Include="..\..\common\src\DataType\General.h" />
     <ClInclude Include="..\..\common\src\DataType\Hash.h" />
     <ClInclude Include="..\..\common\src\DataType\HashMap.h" />
     <ClInclude Include="..\..\common\src\DataType\List.h" />

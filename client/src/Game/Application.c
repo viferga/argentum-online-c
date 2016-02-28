@@ -63,8 +63,7 @@
 #include <Graphics/VideoRender.h>
 #include <Graphics/Index.h>
 
-#include <Audio/OpenALHelper.h> 	///< Audio includes
-#include <Audio/SoundManager.h>
+#include <Audio/SoundManager.h>     ///< Audio includes
 
 #include <Game/Configuration.h>		///< Game includes
 #include <Game/Language.h>

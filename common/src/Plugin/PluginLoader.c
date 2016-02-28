@@ -89,7 +89,7 @@ void PluginLoaderDestroy();
 ////////////////////////////////////////////////////////////
 /// Load a plugin from plugin loader
 ////////////////////////////////////////////////////////////
-bool PluginLoaderLoad(PluginId Id, PluginType * Plugin);
+bool PluginLoaderLoad(PluginId Id, struct PluginType * Plugin);
 
 ////////////////////////////////////////////////////////////
 /// Load a whole path of plugins from plugin loader
@@ -171,10 +171,7 @@ bool PluginLoaderInitialize()
 		struct PluginLoaderImplType * Loader = PluginLoaderList[Type]();
 
 		// Create resource map
-		Loader->ResourceList = HashMapCreate();
-
-		// Initialize as mapping of string hash
-		HashMapInitializeEx(Loader->ResourceList, HashGetCallback(HASH_CALLBACK_STR_ADLER32), CompareGetCallback(COMPARE_FUNC_CSTRING));
+		Loader->ResourceList = HashMapCreate(HashGetCallbackStringDefault(), CompareGetCallback(COMPARE_FUNC_CSTRING));
 
 		if (Loader->ResourceList)
 		{
@@ -261,7 +258,7 @@ struct PluginLoaderResourceType * PluginLoaderResourceGet(PluginId Id)
 		if (Loader->Initialized)
 		{
 			// Get from resource list
-			Resource = HashMapGet(Loader->ResourceList, Id);
+			Resource = HashMapGet(Loader->ResourceList, (HashKeyData)Id);
 
 			// If already loaded
 			if (Resource)
@@ -283,7 +280,7 @@ struct PluginLoaderResourceType * PluginLoaderResourceGet(PluginId Id)
 ////////////////////////////////////////////////////////////
 /// Register resource library into the plugin
 ////////////////////////////////////////////////////////////
-bool PluginLoaderRegister(struct PluginLoaderResourceType * Resource, PluginType * Plugin)
+bool PluginLoaderRegister(struct PluginLoaderResourceType * Resource, struct PluginType * Plugin)
 {
 	struct PluginLoaderImplType * Loader = PluginLoaderList[Resource->Type]();
 
@@ -300,7 +297,7 @@ bool PluginLoaderRegister(struct PluginLoaderResourceType * Resource, PluginType
 ////////////////////////////////////////////////////////////
 /// Load a plugin from plugin loader
 ////////////////////////////////////////////////////////////
-bool PluginLoaderLoad(PluginId Id, PluginType * Plugin)
+bool PluginLoaderLoad(PluginId Id, struct PluginType * Plugin)
 {
 	PluginLoaderResourceIndex Index;
 	PluginLoaderTypeInfo Type;
@@ -331,7 +328,7 @@ bool PluginLoaderLoad(PluginId Id, PluginType * Plugin)
 		Index = (PluginLoaderResourceIndex)ListFront(PluginLoaderResourceTable.FreeResourceList);
 
 		ListPopFront(PluginLoaderResourceTable.FreeResourceList);
-		
+
 		if (Index < PLUGIN_LOADER_POOL_SIZE)
 		{
 			// Get from the pool
@@ -344,7 +341,7 @@ bool PluginLoaderLoad(PluginId Id, PluginType * Plugin)
 		Index = PluginLoaderResourceTable.Count;
 
 		++PluginLoaderResourceTable.Count;
-		
+
 		Resource = &PluginLoaderResourceTable.Pool[Index];
 	}
 
@@ -370,7 +367,7 @@ bool PluginLoaderLoad(PluginId Id, PluginType * Plugin)
 			Resource->Type = Type;
 
 			// Insert to the map and register library into the plugin
-			if (HashMapInsert(Loader->ResourceList, Resource->Id, Resource))
+			if (HashMapInsert(Loader->ResourceList, (HashKeyData)Resource->Id, (void *)Resource))
 			{
 				// Register plugin
 				if (PluginLoaderRegister(Resource, Plugin))
@@ -380,7 +377,7 @@ bool PluginLoaderLoad(PluginId Id, PluginType * Plugin)
 				else
 				{
 					// Remove from resource list
-					HashMapRemove(Loader->ResourceList, Resource->Id);
+					HashMapRemove(Loader->ResourceList, (HashKeyData)Resource->Id);
 
 					// Invalid insertion, delete implementation
 					Loader->Unload(Loader, Resource->Impl);
@@ -388,7 +385,7 @@ bool PluginLoaderLoad(PluginId Id, PluginType * Plugin)
 					// Release resource
 					PluginLoaderResourceRelease(Resource);
 				}
-				
+
 			}
 			else
 			{
@@ -436,7 +433,7 @@ void PluginLoaderUnload(PluginId Id)
 {
 	// Get resoure if it is already loaded
 	struct PluginLoaderResourceType * Resource = PluginLoaderResourceGet(Id);
-	
+
 	if (Resource)
 	{
 		struct PluginLoaderImplType * Loader = PluginLoaderList[Resource->Type]();
@@ -445,7 +442,7 @@ void PluginLoaderUnload(PluginId Id)
 		if (Loader->Unload(Loader, Resource->Impl))
 		{
 			// Remove from resource list
-			if (HashMapRemove(Loader->ResourceList, Resource->Id))
+			if (HashMapRemove(Loader->ResourceList, (HashKeyData)Resource->Id))
 			{
 				// Get the index from resource pointer
 				PluginLoaderResourceIndex Index = ((uinteger)(Resource) - (uinteger)&PluginLoaderResourceTable.Pool[0]) / sizeof(struct PluginLoaderResourceType);

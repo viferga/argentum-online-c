@@ -40,7 +40,7 @@
 ////////////////////////////////////////////////////////////
 typedef MetadataStorageIndexType		MetadataValueType;
 typedef char *							MetadataValueNameType;
-typedef uint32							MetadataValueCountType;
+typedef uinteger						MetadataValueCountType;
 typedef struct MetadataValueType *		MetadataValueTypeImpl;
 
 ////////////////////////////////////////////////////////////

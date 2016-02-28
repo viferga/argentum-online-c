@@ -40,7 +40,7 @@ typedef struct MetadataFunctionType
 	MetadataReferenceCountType	RefCount;	///< References to function
 	MetadataFunctionPtr			FuncPtr;	///< Function stub pointer
 
-} * MetadataFunctionTypeImpl;
+};
 
 
 ////////////////////////////////////////////////////////////

@@ -206,6 +206,10 @@ cassert(sizeof(float64) == 8);
 #	error No floating point type for this platform
 #endif
 
+#define FLOAT_SUFFIX(Value) Value ## f
+
+#define DOUBLE_SUFFIX(Value) Value
+
 ////////////////////////////////////////////////////////////
 // Generic boolean macros
 ////////////////////////////////////////////////////////////

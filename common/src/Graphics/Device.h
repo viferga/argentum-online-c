@@ -629,19 +629,9 @@ typedef void (GLAPIENTRY * PFNGLVERTEXATTRIBPOINTERPROC) (GLuint index, GLint si
 		typedef GLboolean (* GLUNMAPBUFFERARBPROC) (GLenum target);
 		typedef void (* GLVERTEXATTRIBPOINTERPROC) (GLuint index, GLint size, GLenum type, GLboolean normalized,
 															 GLsizei stride, const GLvoid * pointer);
-
 		// VAOs
 		typedef void (* GLGENVERTEXARRAYPROC) (GLsizei n, GLuint * arrays);
 		typedef void (* GLBINDVERTEXARRAYPROC) (GLuint array);
-
-		// EXT_compiled_vertex_array
-		typedef void (* GLLOCKARRAYSEXTPROC) (GLint first, GLsizei count);
-		typedef void (* GLUNLOCKARRAYSEXTPROC) ();
-
-		// ARB_multitexture
-		typedef void (* GLMULTITEXCOORD2FARBPROC) (GLenum target, GLfloat s, GLfloat t);
-		typedef void (* GLACTIVETEXTUREARBPROC) (GLenum target);
-		typedef void (* GLCLIENTACTIVETEXTUREARBPROC) (GLenum target);
 
 		// TODO
 

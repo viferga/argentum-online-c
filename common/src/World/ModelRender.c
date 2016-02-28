@@ -221,14 +221,14 @@ void ModelRender(struct EntityType * Entity)
 			// todo: remove this dirty trick
 			static float ElapsedTime = 0.0f;
 
-			SkinAnimate(RenderData->Handle, ElapsedTime);
-
 			// Render animated mesh
 			SkinRender(RenderData->Handle);
 
+			SkinAnimate(RenderData->Handle, ElapsedTime);
+
 			ElapsedTime += 0.25f;
 
-			if (ElapsedTime >= 120.0f)
+			if (ElapsedTime > 75.0f)
 			{
 				ElapsedTime = 0.0f;
 			}

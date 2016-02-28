@@ -79,11 +79,11 @@ const ComponentTypesImpl ComponentTypesDefault = {
 ////////////////////////////////////////////////////////////
 /// Map between component data type id and its type id
 ////////////////////////////////////////////////////////////
-uint32 ComponentDataInfoType(uinteger DataType)
+uinteger ComponentDataInfoType(uinteger DataType)
 {
 	static const struct ComponentDataTypeInfo
 	{
-		uint32								Type;		//< Type associated to data component
+		uinteger							Type;		//< Type associated to data component
 	}
 	ComponentDataInfoTypeMap[COMPONENT_DATA_SIZE] =
 	{
@@ -106,7 +106,7 @@ uint32 ComponentDataInfoType(uinteger DataType)
 ////////////////////////////////////////////////////////////
 ///  Map between component type and its tag
 ////////////////////////////////////////////////////////////
-const char * ComponentTag(uint32 TypeId)
+const char * ComponentTag(uinteger TypeId)
 {
 	static struct ComponentTagType
 	{
@@ -297,7 +297,7 @@ struct ComponentType * ComponentCreateType(	struct ComponentType * Component,
 	// Define the type, tag and attach to entity
 	if (Component)
 	{
-		uint32 TypeId = ComponentDataInfoType(Component->DataImpl.Type);
+		uinteger TypeId = ComponentDataInfoType(Component->DataImpl.Type);
 
 		// Check if derived type implementation or not
 		if (TypeImpl != NULL)

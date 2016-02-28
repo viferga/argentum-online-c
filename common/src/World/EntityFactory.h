@@ -157,7 +157,7 @@ void EntityFactoryDestroy(struct EntityFactoryType * EntityFactory);
 ////////////////////////////////////////////////////////////
 /// Create a component vector into a factory
 ////////////////////////////////////////////////////////////
-bool EntityFactoryCreateComponents(struct EntityFactoryType * EntityFactory, uint32 DataType, uinteger DerivedSize);
+bool EntityFactoryCreateComponents(struct EntityFactoryType * EntityFactory, uinteger DataType, uinteger DerivedSize);
 
 ////////////////////////////////////////////////////////////
 /// Link entity component map to each factory components
@@ -167,12 +167,12 @@ void EntityFactoryBindComponents(struct EntityFactoryType * EntityFactory, struc
 ////////////////////////////////////////////////////////////
 /// Get component from entity factory
 ////////////////////////////////////////////////////////////
-struct ComponentType * EntityFactoryGetComponent(struct EntityFactoryType * EntityFactory, uint32 DataType, ComponentIdType ComponentId);
+struct ComponentType * EntityFactoryGetComponent(struct EntityFactoryType * EntityFactory, uinteger DataType, ComponentIdType ComponentId);
 
 ////////////////////////////////////////////////////////////
 /// Destroy component vector from a factory
 ////////////////////////////////////////////////////////////
-void EntityFactoryDestroyComponents(struct EntityFactoryType * EntityFactory, uint32 DataType);
+void EntityFactoryDestroyComponents(struct EntityFactoryType * EntityFactory, uinteger DataType);
 
 ////////////////////////////////////////////////////////////
 /// Create an entity in a factory

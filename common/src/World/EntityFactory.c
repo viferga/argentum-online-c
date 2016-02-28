@@ -90,7 +90,7 @@ void EntityFactoryInitialize(struct EntityFactoryType * EntityFactory)
 			// Create map of component pools
 			if (EntityFactory->ComponentMap == NULL)
 			{
-				EntityFactory->ComponentMap = HashMapCreate();
+				EntityFactory->ComponentMap = HashMapCreate(HashGetCallbackUnsignedIntegerDefault(), CompareGetCallback(COMPARE_FUNC_UINTEGER));
 			}
 
 			// Initialize factory
@@ -109,12 +109,12 @@ void EntityFactoryClear(struct EntityFactoryType * EntityFactory)
 {
 	if (EntityFactory && EntityFactory->EntityPool)
 	{
-		SetIterator Iterator = NULL;
+		struct SetIteratorType Iterator;
 
 		// Destroy all entities of the factory
-		SetForEach(EntityFactory->EntityPool, Iterator)
+		SetForEach(EntityFactory->EntityPool, &Iterator)
 		{
-			struct EntityType * Entity = (struct EntityType *)SetIteratorValue(Iterator);
+			struct EntityType * Entity = (struct EntityType *)SetIteratorValue(&Iterator);
 
 			if (Entity)
 			{
@@ -163,12 +163,12 @@ void EntityFactoryDestroy(struct EntityFactoryType * EntityFactory)
 ////////////////////////////////////////////////////////////
 /// Create a component vector into a factory
 ////////////////////////////////////////////////////////////
-bool EntityFactoryCreateComponents(struct EntityFactoryType * EntityFactory, uint32 DataType, uinteger DerivedSize)
+bool EntityFactoryCreateComponents(struct EntityFactoryType * EntityFactory, uinteger DataType, uinteger DerivedSize)
 {
 	if (EntityFactory && EntityFactory->ComponentMap)
 	{
 		// Check if vector component already exists
-		struct ComponentPoolType * ComponentPool = (struct ComponentPoolType *)HashMapGet(EntityFactory->ComponentMap, (void *)DataType);
+		struct ComponentPoolType * ComponentPool = (struct ComponentPoolType *)HashMapGet(EntityFactory->ComponentMap, (HashKeyData)&DataType);
 
 		// Create if not exists
 		if (ComponentPool == NULL)
@@ -190,8 +190,11 @@ bool EntityFactoryCreateComponents(struct EntityFactoryType * EntityFactory, uin
 				// If valid allocation
 				if (ComponentPool->Components && ComponentPool->Table && ComponentPool->FreeIds)
 				{
+					// Set current pool type
+					ComponentPool->DataType = DataType;
+
 					// Insert into the map if successful
-					HashMapInsert(EntityFactory->ComponentMap, (void *)DataType, (void *)ComponentPool);
+					HashMapInsert(EntityFactory->ComponentMap, (HashKeyData)&ComponentPool->DataType, (void *)ComponentPool);
 
 					return true;
 				}
@@ -239,12 +242,12 @@ void EntityFactoryBindComponents(struct EntityFactoryType * EntityFactory, struc
 ////////////////////////////////////////////////////////////
 /// Get component from entity factory
 ////////////////////////////////////////////////////////////
-struct ComponentType * EntityFactoryGetComponent(struct EntityFactoryType * EntityFactory, uint32 DataType, ComponentIdType ComponentId)
+struct ComponentType * EntityFactoryGetComponent(struct EntityFactoryType * EntityFactory, uinteger DataType, ComponentIdType ComponentId)
 {
 	if (EntityFactory && ComponentId != COMPONENT_ID_INVALID)
 	{
 		// Get pool of desired data type
-		struct ComponentPoolType * ComponentPool = (struct ComponentPoolType *)HashMapGet(EntityFactory->ComponentMap, (void *)DataType);
+		struct ComponentPoolType * ComponentPool = (struct ComponentPoolType *)HashMapGet(EntityFactory->ComponentMap, (HashKeyData)&DataType);
 
 		if (ComponentPool)
 		{
@@ -262,12 +265,12 @@ struct ComponentType * EntityFactoryGetComponent(struct EntityFactoryType * Enti
 ////////////////////////////////////////////////////////////
 /// Destroy component vector from a factory
 ////////////////////////////////////////////////////////////
-void EntityFactoryDestroyComponents(struct EntityFactoryType * EntityFactory, uint32 DataType)
+void EntityFactoryDestroyComponents(struct EntityFactoryType * EntityFactory, uinteger DataType)
 {
 	if (EntityFactory && EntityFactory->ComponentMap)
 	{
 		// Get component pool
-		struct ComponentPoolType * ComponentPool = (struct ComponentPoolType *)HashMapGet(EntityFactory->ComponentMap, (void *)DataType);
+		struct ComponentPoolType * ComponentPool = (struct ComponentPoolType *)HashMapGet(EntityFactory->ComponentMap, (HashKeyData)&DataType);
 
 		if (ComponentPool)
 		{
@@ -364,16 +367,16 @@ bool EntityFactoryDestroyEntity(struct EntityType * Entity)
 	{
 		EntityIdType EntityId = Entity->Index;
 
-		struct HashMapIterator ComponentsIterator;
+		HashMapIterator ComponentsIterator;
 
 		// Remove components of the entity from factory
 		if (HashMapIteratorBegin(&ComponentsIterator, Entity->Components))
 		{
 			do
 			{
-				uint32 DataType = (uint32)HashMapIteratorKey(&ComponentsIterator);
+				uinteger DataType = HashMapIteratorKeyT(&ComponentsIterator, uinteger);
 
-				ComponentIdType ComponentId = (ComponentIdType)HashMapIteratorData(&ComponentsIterator);
+				ComponentIdType ComponentId = HashMapIteratorDataT(&ComponentsIterator, ComponentIdType);
 
 				// Remove component
 				if (!EntityDestroyComponent(Entity, DataType, ComponentId))

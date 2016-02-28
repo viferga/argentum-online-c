@@ -400,7 +400,7 @@ int8 * TerrainTextureNormalMapGenerate(uint8 * HeightMap, uinteger Size, struct 
 
 ////////////////////////////////////////////////////////////
 ///	For each point in the heightmap we cast a ray in the
-///	light Directionection. Any points intersected in x-y which
+///	light direction. Any points intersected in x-y which
 ///	are below the ray in z are deemed to be in shadow.
 ////////////////////////////////////////////////////////////
 uint8 * TerrainTextureShadowsGenerate(uint8 * HeightMap, uinteger Size, struct Vector3f * Scale, struct Vector3f * Direction)

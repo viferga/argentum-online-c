@@ -26,8 +26,8 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <DataBase/Query.h>
 #include <DataBase/MySQL/General.h>
+#include <DataBase/Query.h>
 #include <DataBase/Default.h>
 
 #include <System/IOHelper.h> // todo: remove this

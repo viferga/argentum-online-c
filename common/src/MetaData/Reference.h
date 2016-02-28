@@ -50,8 +50,8 @@ enum MetadataReferenceTypeInfo
 
 typedef MetadataStorageIndexType		MetadataReferenceType;
 typedef char *							MetadataReferenceNameType;
-typedef uint32							MetadataReferenceTypeInfo;
-typedef uint32							MetadataReferenceCountType;
+typedef uinteger						MetadataReferenceTypeInfo;
+typedef uinteger						MetadataReferenceCountType;
 typedef struct MetadataReferenceType *	MetadataReferenceTypeImpl;
 
 ////////////////////////////////////////////////////////////

@@ -34,6 +34,34 @@
 ////////////////////////////////////////////////////////////
 
 /////////////////////////////////////////////////////////////
+/// Return size of an argument type
+/////////////////////////////////////////////////////////////
+uinteger StoredProcedureArgumentSizeOf(enum StoredProcedureArgumentTypeId ArgumentTypeId)
+{
+	static uinteger ArgumentSizeOfMapping[STORED_PROCEDURE_COUNT] =
+	{
+		ArrayInit(STORED_PROCEDURE_TINY, sizeof(int8)),
+		ArrayInit(STORED_PROCEDURE_SHORT, sizeof(int16)),
+		ArrayInit(STORED_PROCEDURE_LONG, sizeof(int32)),
+		ArrayInit(STORED_PROCEDURE_LONG_LONG, sizeof(int64)),
+		ArrayInit(STORED_PROCEDURE_FLOAT, sizeof(float32)),
+		ArrayInit(STORED_PROCEDURE_DOUBLE, sizeof(float64)),
+		ArrayInit(STORED_PROCEDURE_DATE, sizeof(struct StoredProcedureArgumentDataStringType)),
+		ArrayInit(STORED_PROCEDURE_TIME, sizeof(struct StoredProcedureArgumentDataStringType)),
+		ArrayInit(STORED_PROCEDURE_STRING, sizeof(struct StoredProcedureArgumentDataStringType)),
+		ArrayInit(STORED_PROCEDURE_BLOB, sizeof(struct StoredProcedureArgumentDataBlobType)),
+		ArrayInit(STORED_PROCEDURE_NULL, UINTEGER_SUFFIX(0))
+	};
+
+	if (ArgumentTypeId < STORED_PROCEDURE_COUNT)
+	{
+		return ArgumentSizeOfMapping[ArgumentTypeId];
+	}
+
+	return UINTEGER_SUFFIX(0);
+}
+
+/////////////////////////////////////////////////////////////
 /// Create stored procedure argument list
 /////////////////////////////////////////////////////////////
 void StoredProcedureArgumentCreate(struct StoredProcedureArgumentListType * Arguments, enum StoredProcedureArgumentPassing Passing, uinteger Size)

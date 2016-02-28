@@ -40,7 +40,7 @@
 			<Add option="-lpthread" />
 			<Add option="-lm" />
 			<Add option="-ldl" />
-			<Add option="-Wl,-Bsymbolic-functions -rdynamic" />
+			<Add option="-Wl -rdynamic" />
 		</Linker>
 		<Unit filename="../../common/src/DataBase/Connector.h" />
 		<Unit filename="../../common/src/DataBase/Default.c">

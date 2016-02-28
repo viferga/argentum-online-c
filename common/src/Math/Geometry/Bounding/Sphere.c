@@ -167,16 +167,16 @@ bool BoundingSphereCollision(struct BoundingSphere * Sphere, struct BoundingSphe
 ////////////////////////////////////////////////////////////
 /// Check if a bounding sphere is colliding with a box
 ////////////////////////////////////////////////////////////
-uint32 BoundingSphereCollisionBox(struct BoundingSphere * Sphere, struct BoundingBox * Box)
+uinteger BoundingSphereCollisionBox(struct BoundingSphere * Sphere, struct BoundingBox * Box)
 {
-	static uint32 CollisionMap[3] =
+	static uinteger CollisionMap[3] =
 	{
 		ArrayInit(BOUNDING_BOX_OUTSIDE, BOUNDING_SPHERE_OUTSIDE),
 		ArrayInit(BOUNDING_BOX_INSIDE, BOUNDING_SPHERE_INSIDE),
 		ArrayInit(BOUNDING_BOX_OVERLAP, BOUNDING_SPHERE_OVERLAP),
 	};
 
-	uint32 Result = BoundingBoxCollisionSphere(Box, Sphere);
+	uinteger Result = BoundingBoxCollisionSphere(Box, Sphere);
 
 	return CollisionMap[Result];
 }
@@ -202,7 +202,7 @@ bool BoundingSphereCollisionPoint(struct BoundingSphere * Sphere, struct Vector3
 ////////////////////////////////////////////////////////////
 /// Check if a bounding sphere is colliding with a polygon
 ////////////////////////////////////////////////////////////
-bool BoundingSphereCollisionPolygon(struct BoundingSphere * Sphere, struct PlaneType * PlaneEquation, struct Vector3f * Vertices, uint32 Count)
+bool BoundingSphereCollisionPolygon(struct BoundingSphere * Sphere, struct PlaneType * PlaneEquation, struct Vector3f * Vertices, uinteger Count)
 {
 	// ..
 

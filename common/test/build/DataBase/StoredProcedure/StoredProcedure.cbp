@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_project_file>
+	<FileVersion major="1" minor="6" />
+	<Project>
+		<Option title="StoredProcedure" />
+		<Option pch_mode="2" />
+		<Option compiler="gcc" />
+		<Build>
+			<Target title="debug_x86">
+				<Option output="../../../bin/DataBase/StoredProcedure/debug/StoredProcedure" prefix_auto="1" extension_auto="1" />
+				<Option object_output="../../../bin/DataBase/StoredProcedure/obj/debug" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-g" />
+				</Compiler>
+				<Linker>
+					<Add option="-L/usr/lib/mysql -lmysqlclient" />
+				</Linker>
+			</Target>
+			<Target title="release_x86">
+				<Option output="../../../bin/DataBase/StoredProcedure/release/StoredProcedure" prefix_auto="1" extension_auto="1" />
+				<Option object_output="../../../bin/DataBase/StoredProcedure/obj/release/" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-O2" />
+				</Compiler>
+				<Linker>
+					<Add option="-s" />
+					<Add option="-L/usr/lib/mysql -lmysqlclient" />
+				</Linker>
+			</Target>
+			<Target title="release_x64">
+				<Option output="../../../bin/DataBase/StoredProcedure/release/StoredProcedure" prefix_auto="1" extension_auto="1" />
+				<Option object_output="../../../bin/DataBase/StoredProcedure/obj/release/" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-O2" />
+				</Compiler>
+				<Linker>
+					<Add option="-s" />
+					<Add option="-L/usr/lib64/mysql -lmysqlclient" />
+				</Linker>
+			</Target>
+			<Target title="debug_x64">
+				<Option output="../../../bin/DataBase/StoredProcedure/debug/StoredProcedure" prefix_auto="1" extension_auto="1" />
+				<Option object_output="../../../bin/DataBase/StoredProcedure/obj/debug" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-g" />
+				</Compiler>
+				<Linker>
+					<Add option="-L/usr/lib64/mysql -lmysqlclient" />
+				</Linker>
+			</Target>
+		</Build>
+		<Compiler>
+			<Add option="-Wall" />
+			<Add directory="../../../../src" />
+		</Compiler>
+		<Unit filename="../../../../src/DataBase/Connector.h" />
+		<Unit filename="../../../../src/DataBase/Default.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/DataBase/Default.h" />
+		<Unit filename="../../../../src/DataBase/MySQL/ConnectorMySQL.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/DataBase/MySQL/General.h" />
+		<Unit filename="../../../../src/DataBase/MySQL/QueryMySQL.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/DataBase/MySQL/StoredProcedureMySQL.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/DataBase/Query.h" />
+		<Unit filename="../../../../src/DataBase/StoredProcedure.h" />
+		<Unit filename="../../../../src/DataBase/StoredProcedureArgument.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/DataBase/StoredProcedureArgument.h" />
+		<Unit filename="../../../src/DataBase/StoredProcedure/main.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Extensions>
+			<envvars />
+			<code_completion />
+			<lib_finder disable_auto="1" />
+			<debugger />
+		</Extensions>
+	</Project>
+</CodeBlocks_project_file>

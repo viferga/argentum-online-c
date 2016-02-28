@@ -56,7 +56,7 @@ struct ComponentPhysicsData
 	struct Vector3f				Acceleration;
 	struct Vector3f				Force;
 	float						Mass;
-	// uint8					Impl[1]; // Still not allowed
+	uint8						Impl[1];
 };
 
 ////////////////////////////////////////////////////////////

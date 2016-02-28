@@ -26,9 +26,9 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <DataBase/MySQL/General.h>
 #include <DataBase/StoredProcedure.h>
 #include <DataBase/Query.h>
-#include <DataBase/MySQL/General.h>
 #include <DataBase/Default.h>
 
 #include <Memory/General.h>
@@ -38,7 +38,7 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define STORED_PROCEDURE_PROTOTYPE_SIZE		0xFF
+#define STORED_PROCEDURE_PROTOTYPE_SIZE		UINTEGER_SUFFIX(0xFF)
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -124,6 +124,9 @@ enum StoredProcedureArgumentTypeId StoredProcedureMySQLDataType(enum enum_field_
 
 		case MYSQL_TYPE_NULL :
 			return STORED_PROCEDURE_NULL;
+
+        default :
+			return STORED_PROCEDURE_NULL;
 	}
 
 	return STORED_PROCEDURE_NULL;
@@ -159,7 +162,7 @@ void StoredProcedureMySQLGeneratePrototypeArgs(uinteger ArgCount, char * Prototy
 /////////////////////////////////////////////////////////////
 /// Generates the implementation MySQL procedure call proto
 /////////////////////////////////////////////////////////////
-void StoredProcedureMySQLGeneratePrototypeCall(const char const * Name, uinteger ArgCount, char * Prototype, uinteger PrototypeSize, uinteger * PrototypeLength)
+void StoredProcedureMySQLGeneratePrototypeCall(const char * Name, uinteger ArgCount, char * Prototype, uinteger PrototypeSize, uinteger * PrototypeLength)
 {
 	if (Name && Prototype && PrototypeLength)
 	{
@@ -190,7 +193,7 @@ void StoredProcedureInitializeMySQLArgs(MYSQL_BIND * Parameters, uinteger Parame
 /////////////////////////////////////////////////////////////
 /// Prints implementation MySQL procedure call error if any
 /////////////////////////////////////////////////////////////
-void StoredProcedureMySQLError(MYSQL_STMT * Statement, const char const * Tag)
+void StoredProcedureMySQLError(MYSQL_STMT * Statement, const char * Tag)
 {
 	if (Statement && Tag)
 	{
@@ -203,7 +206,7 @@ void StoredProcedureMySQLError(MYSQL_STMT * Statement, const char const * Tag)
 /////////////////////////////////////////////////////////////
 /// Create a procedure call to the database
 /////////////////////////////////////////////////////////////
-bool StoredProcedureCreate(const char const * Prototype, const char const * Body)
+bool StoredProcedureCreate(const char * Prototype, const char * Body)
 {
 	// Create procedure call by its prototype and body
 	void * Result = Query(
@@ -229,7 +232,7 @@ bool StoredProcedureCreate(const char const * Prototype, const char const * Body
 /////////////////////////////////////////////////////////////
 /// Destroy a procedure call to the database
 /////////////////////////////////////////////////////////////
-bool StoredProcedureDestroy(const char const * Name)
+bool StoredProcedureDestroy(const char * Name)
 {
 	// Drop procedure call by name
 	void * Result = Query("DROP PROCEDURE IF EXISTS %s", Name);
@@ -284,7 +287,7 @@ bool StoredProcedurePrepare(struct StoredProcedureType * StoredProcedure)
 /////////////////////////////////////////////////////////////
 /// Initialize and prepare a stored procedure call
 /////////////////////////////////////////////////////////////
-bool StoredProcedureInitialize(struct StoredProcedureType * StoredProcedure, const char const * Name, uinteger ArgumentCount, StoredProcedureFetchCallback Fetch)
+bool StoredProcedureInitialize(struct StoredProcedureType * StoredProcedure, const char * Name, uinteger ArgumentCount, StoredProcedureFetchCallback Fetch)
 {
 	struct DataBase * DB = DataBaseGetDefault();
 
@@ -434,13 +437,11 @@ void StoredProcedureRetrieve(struct StoredProcedureType * StoredProcedure)
 								// Set up and bind result set output buffers
 								for (i = 0; i < FieldSize; ++i)
 								{
-									// Set current parameter type in argument 
+									// Set current parameter type in argument
 									Arguments->List[i].Type = StoredProcedureMySQLDataType(Fields[i].type);
 
 									// Bind result field
 									Result[i].buffer_type = Fields[i].type;
-
-									// TODO: ... solve properly this
 									Result[i].buffer = StoredProcedureArgumentGetValue(Arguments, i, Arguments->List[i].Type);
 									Result[i].buffer_length = StoredProcedureArgumentSizeOf(Arguments->List[i].Type);
 								}
@@ -459,10 +460,17 @@ void StoredProcedureRetrieve(struct StoredProcedureType * StoredProcedure)
 							}
 
 							// Fetch result
+							while (mysql_stmt_fetch(StoredProcedure->Impl->Statement) == 0)
+							{
+								uinteger i;
 
+								for (i = 0; i < FieldSize; ++i)
+								{
+									StoredProcedureArgumentDataValueType * Value = StoredProcedureArgumentGetValue(Arguments, i, Arguments->List[i].Type);
 
-							// ...
-
+									// ...
+								}
+							}
 
 							// Release result set parameters
 							MemoryDeallocate(Result);
@@ -474,7 +482,7 @@ void StoredProcedureRetrieve(struct StoredProcedureType * StoredProcedure)
 				}
 			}
 
-		} while (mysql_stmt_next_result(StoredProcedure->Impl->Statement) > 0);
+		} while (0); //(mysql_stmt_next_result(StoredProcedure->Impl->Statement) > 0);
 	}
 }
 

@@ -32,6 +32,7 @@
 #include <DataType/Vector.h>
 #include <Math/Geometry/Matrix.h>
 #include <Graphics/Device.h>
+#include <Graphics/MeshManager.h>
 #include <World/ModelLoader.h>
 
 ////////////////////////////////////////////////////////////
@@ -79,6 +80,8 @@ struct MeshVertexType
 
 struct MeshType
 {
+	MeshIdType Index;
+
     #if (MODEL_RENDER_DEFAULT == MODEL_RENDER_GL2)
 
         GLuint EBO;

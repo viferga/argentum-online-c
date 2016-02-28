@@ -67,7 +67,7 @@ static const ReferenceCountDecrementFunc ReferenceCountDecrement[METADATA_REFERE
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-typedef struct MetadataReferenceType
+struct MetadataReferenceType
 {
 	MetadataStorageIndexType		Index;		///< Index referencing to itself
 	MetadataReferenceCountType		RefCount;	///< References to this reference
@@ -82,7 +82,7 @@ typedef struct MetadataReferenceType
 		MetadataFunctionType		Function;
 	} Pointer;									///< Pointer to data implementation
 
-} * MetadataReferenceTypeImpl;
+};
 
 ////////////////////////////////////////////////////////////
 // Methods

@@ -49,7 +49,7 @@ const char * ConnectorName()
 ////////////////////////////////////////////////////////////
 /// Bind address from plugin handle to the object
 ////////////////////////////////////////////////////////////
-bool ConnectorBind(PluginType * Plugin, ConnectorAddress Address)
+bool ConnectorBind(struct PluginType * Plugin, ConnectorAddress Address)
 {
 	struct PluginConnectorType * Connector = &Plugin->Connector;
 	ConnectorRegisterHandler Register;
@@ -106,10 +106,7 @@ PluginConnectorType * ConnectorInitialize(PluginConnectorType * Connector)
 		Connector->Info = NULL;
 
 		// Create hash map of address of plugin
-		Connector->HookMap = HashMapCreate();
-
-		// Initialize as mapping of string hash
-		HashMapInitializeEx(Connector->HookMap, HashGetCallback(HASH_CALLBACK_STR_ADLER32), CompareGetCallback(COMPARE_FUNC_CSTRING));
+		Connector->HookMap = HashMapCreate(HashGetCallbackStringDefault(), CompareGetCallback(COMPARE_FUNC_CSTRING));
 	}
 
 	return NULL;

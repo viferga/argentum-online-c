@@ -243,7 +243,7 @@ enum SocketStatus SocketAccept(struct SocketData * SocketListener, struct Socket
 ////////////////////////////////////////////////////////////
 /// Send an array of bytes to the host (must be connected first)
 ////////////////////////////////////////////////////////////
-enum SocketStatus SocketSend(struct SocketData * Socket, uint8 * Data, uint32 Size)
+enum SocketStatus SocketSend(struct SocketData * Socket, uint8 * Data, uinteger Size)
 {
     // First check that socket is valid
     if (!SocketIsValid(Socket))
@@ -252,7 +252,7 @@ enum SocketStatus SocketSend(struct SocketData * Socket, uint8 * Data, uint32 Si
     // Check parameters
     if (Data && Size)
     {
-        uint32 Sent = 0, Length = 0;
+        uinteger Sent = 0, Length = 0;
 
 		// Loop until every byte has been sent
         for (Length = 0; Length < Size; Length += Sent)
@@ -280,7 +280,7 @@ enum SocketStatus SocketSend(struct SocketData * Socket, uint8 * Data, uint32 Si
 /// Receive an array of bytes from the host (must be connected first).
 /// This function will block if the socket is blocking
 ////////////////////////////////////////////////////////////
-enum SocketStatus SocketReceive(struct SocketData * Socket, uint8 * Data, uint32 MaxSize, uint32 * SizeReceived)
+enum SocketStatus SocketReceive(struct SocketData * Socket, uint8 * Data, uinteger MaxSize, uinteger * SizeReceived)
 {
     // First clear the size received
     *SizeReceived = 0;
@@ -293,12 +293,12 @@ enum SocketStatus SocketReceive(struct SocketData * Socket, uint8 * Data, uint32
     if (Data && MaxSize)
     {
         // Receive a chunk of bytes
-        int32 Received = recv(Socket->Type, (char*)(Data), (int32)(MaxSize), 0);
+        integer Received = recv(Socket->Type, (char*)(Data), (integer)(MaxSize), 0);
 
         // Check the number of bytes received
         if (Received > 0)
         {
-            *SizeReceived = (uint32)Received;
+            *SizeReceived = (uinteger)Received;
             return Done;
         }
         else if (Received == 0)

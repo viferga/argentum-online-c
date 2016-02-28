@@ -29,8 +29,6 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Memory/General.h>
-
 #include <DataType/Operator.h>
 #include <DataType/Hash.h>
 
@@ -38,44 +36,42 @@
 // Definitions
 ////////////////////////////////////////////////////////////
 #define HASH_MAP_HASH_INVALID		HASH_INVALID
-#define HASH_MAP_MAX_LOAD_FACTOR	0.75
-#define HASH_MAP_MID_LOAD_FACTOR	0.40
-#define HASH_MAP_MIN_LOAD_FACTOR	0.0
-#define HASH_MAP_MIN_BUCKETS_SIZE	16
+
+////////////////////////////////////////////////////////////
+// Forward declarations
+////////////////////////////////////////////////////////////
+struct HashMapNodeType;
+struct HashMapType;
+struct HashMapIteratorType;
+
+////////////////////////////////////////////////////////////
+// Type definitions
+////////////////////////////////////////////////////////////
+typedef struct HashMapType * HashMap;
+typedef struct HashMapNodeType * HashMapNode;
+typedef struct HashMapIteratorType HashMapIterator;
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-struct HashMapPairType
+struct HashMapIteratorType
 {
-    void *						Key;
-	void *						Data;
+	HashMap		Map;
+	uinteger	Bucket;
+	HashMapNode	Node;
 };
 
-struct HashMapNodeType
-{
-	struct HashMapPairType		Pair;
-    uint32						Hash;
-    struct HashMapNodeType *	Next;
-};
+////////////////////////////////////////////////////////////
+// Macros
+////////////////////////////////////////////////////////////
+#define HashMapGetT(Map, Key, Type) \
+	(*((Type *)(HashMapGet(Map, Key))))
 
-struct HashMapType
-{
-    uinteger					Size;
-    uinteger					BucketsSize;
-    struct HashMapNodeType **	Buckets;
-    HashCallback				HashFunc;
-    CompareCallback				CompareFunc;
-};
+#define HashMapIteratorKeyT(Iterator, Type) \
+	(*((Type *)(HashMapIteratorKey(Iterator))))
 
-typedef struct HashMapType *	HashMap;
-
-typedef struct HashMapIterator
-{
-	struct HashMapType *		HashMap;
-	uinteger					Bucket;
-	struct HashMapNodeType *	Node;
-} HashMapIterator;
+#define HashMapIteratorDataT(Iterator, Type) \
+	(*((Type *)(HashMapIteratorData(Iterator))))
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -84,71 +80,66 @@ typedef struct HashMapIterator
 ////////////////////////////////////////////////////////////
 /// Create a hash map
 ////////////////////////////////////////////////////////////
-struct HashMapType * HashMapCreate();
-
-////////////////////////////////////////////////////////////
-/// Create a hash map with custom hash function
-////////////////////////////////////////////////////////////
-bool HashMapInitialize(struct HashMapType * HashMap, HashCallback HashFunc);
+HashMap HashMapCreate(HashCallback HashFunc, CompareCallback CompareFunc);
 
 ////////////////////////////////////////////////////////////
 /// Create a hash map with custom hash and compare functions
 ////////////////////////////////////////////////////////////
-bool HashMapInitializeEx(struct HashMapType * HashMap, HashCallback HashFunc, CompareCallback CompareFunc);
+bool HashMapInitialize(HashMap Map, HashCallback HashFunc, CompareCallback CompareFunc);
 
 ////////////////////////////////////////////////////////////
 /// Destroy a hash map
 ////////////////////////////////////////////////////////////
-void HashMapDestroy(struct HashMapType * HashMap);
+void HashMapDestroy(HashMap Map);
 
 ////////////////////////////////////////////////////////////
 /// Insert data by key into a hash map
 ////////////////////////////////////////////////////////////
-bool HashMapInsert(struct HashMapType * HashMap, void * Key, void * Data);
+bool HashMapInsert(HashMap Map, HashKeyData Key, void * Data);
 
 ////////////////////////////////////////////////////////////
 /// Remove data by key from a hash map
 ////////////////////////////////////////////////////////////
-bool HashMapRemove(struct HashMapType * HashMap, void * Key);
+bool HashMapRemove(HashMap Map, HashKeyData Key);
 
 ////////////////////////////////////////////////////////////
 /// Get data by key from a hash map
 ////////////////////////////////////////////////////////////
-void * HashMapGet(struct HashMapType * HashMap, void * Key);
+void * HashMapGet(HashMap Map, HashKeyData Key);
 
 ////////////////////////////////////////////////////////////
 /// Clear a hash map
 ////////////////////////////////////////////////////////////
-void HashMapClear(struct HashMapType * HashMap);
+void HashMapClear(HashMap Map);
 
 ////////////////////////////////////////////////////////////
 /// Resize a hash map
 ////////////////////////////////////////////////////////////
-void HashMapResize(struct HashMapType * HashMap);
+void HashMapResize(HashMap Map);
 
 ////////////////////////////////////////////////////////////
 /// Initialize iteration to first bucket of a hash map
 ////////////////////////////////////////////////////////////
-bool HashMapIteratorBegin(struct HashMapIterator * Iterator, struct HashMapType * HashMap);
+bool HashMapIteratorBegin(HashMapIterator * Iterator, HashMap Map);
 
 ////////////////////////////////////////////////////////////
 /// Skip to the next iterator of a hash map
 ////////////////////////////////////////////////////////////
-bool HashMapIteratorNext(struct HashMapIterator * Iterator);
+bool HashMapIteratorNext(HashMapIterator * Iterator);
 
 ////////////////////////////////////////////////////////////
 /// Check where iterator of a hash map is at the end
 ////////////////////////////////////////////////////////////
-bool HashMapIteratorEnd(struct HashMapIterator * Iterator);
+bool HashMapIteratorEnd(HashMapIterator * Iterator);
 
 ////////////////////////////////////////////////////////////
 /// Retreive data of an iterator
 ////////////////////////////////////////////////////////////
-void * HashMapIteratorData(struct HashMapIterator * Iterator);
+void * HashMapIteratorData(HashMapIterator * Iterator);
 
 ////////////////////////////////////////////////////////////
 /// Retreive key of an iterator
 ////////////////////////////////////////////////////////////
-void * HashMapIteratorKey(struct HashMapIterator * Iterator);
+HashKeyData HashMapIteratorKey(HashMapIterator * Iterator);
 
 #endif // DATATYPE_HASH_MAP_H

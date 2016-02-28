@@ -34,10 +34,14 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define LIBRARY_FLAGS_BIND_LAZY		0x01 << 0x00
-#define LIBRARY_FLAGS_BIND_LOCAL	0x01 << 0x01
+#define LIBRARY_FLAGS_BIND_LAZY		(UINTEGER_SUFFIX(0x01) << UINTEGER_SUFFIX(0x00))
+#define LIBRARY_FLAGS_BIND_LOCAL	(UINTEGER_SUFFIX(0x01) << UINTEGER_SUFFIX(0x01))
+#define LIBRARY_FLAGS_BIND_GLOBAL	(UINTEGER_SUFFIX(0x01) << UINTEGER_SUFFIX(0x02))
 
-typedef struct LibraryType			LibraryType;
+////////////////////////////////////////////////////////////
+// Type definitions
+////////////////////////////////////////////////////////////
+typedef void *                      LibraryImplType;
 typedef const char *				LibraryNameType;
 typedef uinteger					LibraryFlagsType;
 typedef const char *				LibrarySymbolNameType;
@@ -55,21 +59,21 @@ const char * LibraryExtension();
 ////////////////////////////////////////////////////////////
 /// Loads a library returning the handle to it
 ////////////////////////////////////////////////////////////
-LibraryType * LibraryLoad(LibraryNameType Name, LibraryFlagsType Flags);
+struct LibraryType * LibraryLoad(LibraryNameType Name, LibraryFlagsType Flags);
 
 ////////////////////////////////////////////////////////////
 /// Unloads a library by its handle
 ////////////////////////////////////////////////////////////
-void LibraryUnload(LibraryType * Library);
+void LibraryUnload(struct LibraryType * Library);
 
 ////////////////////////////////////////////////////////////
 /// Get the library name
 ////////////////////////////////////////////////////////////
-LibraryNameType LibraryName(LibraryType * Library);
+LibraryNameType LibraryName(struct LibraryType * Library);
 
 ////////////////////////////////////////////////////////////
 /// Get a symbol from library
 ////////////////////////////////////////////////////////////
-bool LibrarySymbol(LibraryType * Library, LibrarySymbolNameType Name, LibrarySymbolType * Address);
+bool LibrarySymbol(struct LibraryType * Library, LibrarySymbolNameType Name, LibrarySymbolType * Address);
 
 #endif // SYSTEM_LIBRARY_H

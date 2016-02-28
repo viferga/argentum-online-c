@@ -26,12 +26,13 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <Portability/Platform.h>
 #include <System/Library.h>
 #include <Memory/General.h>
 
 #include <System/IOHelper.h> // todo: refactor into String module
 
-#ifdef PLATFORM_FAMILY_WINDOWS
+#if defined(PLATFORM_FAMILY_WINDOWS)
 #	include <System/Win32/LibraryImpl.h>
 #elif defined(PLATFORM_FAMILY_UNIX)
 #	include <System/Unix/LibraryImpl.h>
@@ -46,9 +47,12 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define LIBRARY_NAME_SIZE			0xFFUL
+#define LIBRARY_NAME_SIZE			UINTEGER_SUFFIX(0xFF)
 
-typedef char						LibraryNameInternalType[LIBRARY_NAME_SIZE];
+////////////////////////////////////////////////////////////
+// Type definitions
+////////////////////////////////////////////////////////////
+typedef char                    LibraryNameInternalType[LIBRARY_NAME_SIZE];
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -76,15 +80,17 @@ const char * LibraryExtension()
 ////////////////////////////////////////////////////////////
 /// Loads a library returning the handle to it
 ////////////////////////////////////////////////////////////
-LibraryType * LibraryLoad(LibraryNameType Name, LibraryFlagsType Flags)
+struct LibraryType * LibraryLoad(LibraryNameType Name, LibraryFlagsType Flags)
 {
 	if (Name != NULL)
 	{
-		LibraryType * Library = MemoryAllocate(sizeof(struct LibraryType));
+		struct LibraryType * Library = MemoryAllocate(sizeof(struct LibraryType));
 
 		if (Library)
 		{
-			if (LibraryLoadImpl(&Library->Impl, Name, Flags))
+		    Library->Impl = LibraryLoadImpl(Name, Flags);
+
+			if (Library->Impl)
 			{
 				// strncpy(Library->Name, Name, LIBRARY_NAME_SIZE);
 				strcpy(Library->Name, Name);
@@ -106,11 +112,11 @@ LibraryType * LibraryLoad(LibraryNameType Name, LibraryFlagsType Flags)
 ////////////////////////////////////////////////////////////
 /// Unloads a library by its handle
 ////////////////////////////////////////////////////////////
-void LibraryUnload(LibraryType * Library)
+void LibraryUnload(struct LibraryType * Library)
 {
 	if (Library)
 	{
-		LibraryUnloadImpl(&Library->Impl);
+		LibraryUnloadImpl(Library->Impl);
 
 		MemoryDeallocate(Library);
 	}
@@ -119,7 +125,7 @@ void LibraryUnload(LibraryType * Library)
 ////////////////////////////////////////////////////////////
 /// Get the library name
 ////////////////////////////////////////////////////////////
-LibraryNameType LibraryName(LibraryType * Library)
+LibraryNameType LibraryName(struct LibraryType * Library)
 {
 	return Library->Name;
 }
@@ -127,11 +133,11 @@ LibraryNameType LibraryName(LibraryType * Library)
 ////////////////////////////////////////////////////////////
 /// Get a symbol from library
 ////////////////////////////////////////////////////////////
-bool LibrarySymbol(LibraryType * Library, LibrarySymbolNameType Name, LibrarySymbolType * Address)
+bool LibrarySymbol(struct LibraryType * Library, LibrarySymbolNameType Name, LibrarySymbolType * Address)
 {
 	if (Library)
 	{
-		return LibrarySymbolImpl(&Library->Impl, Name, Address);
+		return LibrarySymbolImpl(Library->Impl, Name, Address);
 	}
 
 	return false;
