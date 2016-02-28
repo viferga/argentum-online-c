@@ -53,12 +53,9 @@ Vagrant.configure(2) do |config|
 
   config.vm.provision "shell", inline: <<-SHELL
     sudo apt-get -y update
-    sudo apt-get -y upgrade
+    #sudo apt-get -y upgrade
 
-    export DEBIAN_FRONTEND=noninteractive
-    sudo -E apt-get -q -y install mysql-server
+    sh /argentum-online-c-server/data/mysql/setupmysql.sh
 
-    mysql -u root -e "CREATE DATABASE IF NOT EXISTS aocdb;"
-    mysql -u root aocdb < /argentum-online-c-server/data/aocdb.sql
    SHELL
 end
