@@ -1,0 +1,263 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\..\src\DataBase\Default.c" />
+    <ClCompile Include="..\..\..\..\src\DataBase\MySQL\ConnectorMySQL.c" />
+    <ClCompile Include="..\..\..\..\src\DataBase\MySQL\QueryMySQL.c" />
+    <ClCompile Include="..\..\..\..\src\DataBase\MySQL\StoredProcedureMySQL.c" />
+    <ClCompile Include="..\..\..\..\src\DataBase\StoredProcedure.c" />
+    <ClCompile Include="..\..\..\..\src\DataBase\StoredProcedureArgument.c" />
+    <ClCompile Include="..\..\..\..\src\DataType\BinaryTree.c" />
+    <ClCompile Include="..\..\..\..\src\DataType\BitSet.c" />
+    <ClCompile Include="..\..\..\..\src\DataType\Hash.c" />
+    <ClCompile Include="..\..\..\..\src\DataType\HashMap.c" />
+    <ClCompile Include="..\..\..\..\src\DataType\List.c" />
+    <ClCompile Include="..\..\..\..\src\DataType\Operator.c" />
+    <ClCompile Include="..\..\..\..\src\DataType\QueueFixed.c" />
+    <ClCompile Include="..\..\..\..\src\DataType\Set.c" />
+    <ClCompile Include="..\..\..\..\src\DataType\VectorType.c" />
+    <ClCompile Include="..\..\..\..\src\Portability\Casting.c" />
+    <ClCompile Include="..\..\..\..\src\Portability\Endianness.c" />
+    <ClCompile Include="..\..\..\..\src\System\Error.c" />
+    <ClCompile Include="..\..\..\..\src\System\Library.c" />
+    <ClCompile Include="..\..\..\..\src\System\Log.c" />
+    <ClCompile Include="..\..\..\..\src\System\MD5.c" />
+    <ClCompile Include="..\..\..\..\src\System\Pack.c" />
+    <ClCompile Include="..\..\..\..\src\System\Timer.c" />
+    <ClCompile Include="..\..\..\..\src\System\TimerManager.c" />
+    <ClCompile Include="..\..\..\..\src\System\Win32\Condition.c" />
+    <ClCompile Include="..\..\..\..\src\System\Win32\IOHelper.c" />
+    <ClCompile Include="..\..\..\..\src\System\Win32\LibraryImpl.c" />
+    <ClCompile Include="..\..\..\..\src\System\Win32\Mutex.c" />
+    <ClCompile Include="..\..\..\..\src\System\Win32\Platform.c" />
+    <ClCompile Include="..\..\..\..\src\System\Win32\Thread.c" />
+    <ClCompile Include="..\..\..\..\src\System\Win32\ThreadLocal.c" />
+    <ClCompile Include="..\..\..\src\DataBase\StoredProcedure\main.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\..\..\src\DataBase\Connector.h" />
+    <ClInclude Include="..\..\..\..\src\DataBase\Default.h" />
+    <ClInclude Include="..\..\..\..\src\DataBase\MySQL\General.h" />
+    <ClInclude Include="..\..\..\..\src\DataBase\Query.h" />
+    <ClInclude Include="..\..\..\..\src\DataBase\StoredProcedure.h" />
+    <ClInclude Include="..\..\..\..\src\DataBase\StoredProcedureArgument.h" />
+    <ClInclude Include="..\..\..\..\src\DataType\BinaryTree.h" />
+    <ClInclude Include="..\..\..\..\src\DataType\BitSet.h" />
+    <ClInclude Include="..\..\..\..\src\DataType\General.h" />
+    <ClInclude Include="..\..\..\..\src\DataType\Hash.h" />
+    <ClInclude Include="..\..\..\..\src\DataType\HashMap.h" />
+    <ClInclude Include="..\..\..\..\src\DataType\List.h" />
+    <ClInclude Include="..\..\..\..\src\DataType\Operator.h" />
+    <ClInclude Include="..\..\..\..\src\DataType\QueueFixed.h" />
+    <ClInclude Include="..\..\..\..\src\DataType\Set.h" />
+    <ClInclude Include="..\..\..\..\src\DataType\Vector.h" />
+    <ClInclude Include="..\..\..\..\src\Portability\Architecture.h" />
+    <ClInclude Include="..\..\..\..\src\Portability\Assembly.h" />
+    <ClInclude Include="..\..\..\..\src\Portability\Assertion.h" />
+    <ClInclude Include="..\..\..\..\src\Portability\CallingConvention.h" />
+    <ClInclude Include="..\..\..\..\src\Portability\Casting.h" />
+    <ClInclude Include="..\..\..\..\src\Portability\Compiler.h" />
+    <ClInclude Include="..\..\..\..\src\Portability\Debug.h" />
+    <ClInclude Include="..\..\..\..\src\Portability\Endianness.h" />
+    <ClInclude Include="..\..\..\..\src\Portability\Extern.h" />
+    <ClInclude Include="..\..\..\..\src\Portability\ExternBegin.h" />
+    <ClInclude Include="..\..\..\..\src\Portability\ExternEnd.h" />
+    <ClInclude Include="..\..\..\..\src\Portability\General.h" />
+    <ClInclude Include="..\..\..\..\src\Portability\Language.h" />
+    <ClInclude Include="..\..\..\..\src\Portability\Platform.h" />
+    <ClInclude Include="..\..\..\..\src\Portability\Qualifier.h" />
+    <ClInclude Include="..\..\..\..\src\Portability\Thread.h" />
+    <ClInclude Include="..\..\..\..\src\Portability\Type.h" />
+    <ClInclude Include="..\..\..\..\src\Portability\VariableArguments.h" />
+    <ClInclude Include="..\..\..\..\src\Preprocessor\Arguments.h" />
+    <ClInclude Include="..\..\..\..\src\Preprocessor\Bit.h" />
+    <ClInclude Include="..\..\..\..\src\Preprocessor\Boolean.h" />
+    <ClInclude Include="..\..\..\..\src\Preprocessor\Comma.h" />
+    <ClInclude Include="..\..\..\..\src\Preprocessor\Comparison.h" />
+    <ClInclude Include="..\..\..\..\src\Preprocessor\Complement.h" />
+    <ClInclude Include="..\..\..\..\src\Preprocessor\Concatenation.h" />
+    <ClInclude Include="..\..\..\..\src\Preprocessor\Detection.h" />
+    <ClInclude Include="..\..\..\..\src\Preprocessor\Empty.h" />
+    <ClInclude Include="..\..\..\..\src\Preprocessor\For.h" />
+    <ClInclude Include="..\..\..\..\src\Preprocessor\General.h" />
+    <ClInclude Include="..\..\..\..\src\Preprocessor\If.h" />
+    <ClInclude Include="..\..\..\..\src\Preprocessor\Recursion.h" />
+    <ClInclude Include="..\..\..\..\src\Preprocessor\Repeat.h" />
+    <ClInclude Include="..\..\..\..\src\Preprocessor\Serial.h" />
+    <ClInclude Include="..\..\..\..\src\Preprocessor\Stringify.h" />
+    <ClInclude Include="..\..\..\..\src\Preprocessor\Tuple.h" />
+    <ClInclude Include="..\..\..\..\src\System\Condition.h" />
+    <ClInclude Include="..\..\..\..\src\System\Error.h" />
+    <ClInclude Include="..\..\..\..\src\System\IOHelper.h" />
+    <ClInclude Include="..\..\..\..\src\System\Library.h" />
+    <ClInclude Include="..\..\..\..\src\System\Log.h" />
+    <ClInclude Include="..\..\..\..\src\System\MD5.h" />
+    <ClInclude Include="..\..\..\..\src\System\Mutex.h" />
+    <ClInclude Include="..\..\..\..\src\System\Pack.h" />
+    <ClInclude Include="..\..\..\..\src\System\Platform.h" />
+    <ClInclude Include="..\..\..\..\src\System\Thread.h" />
+    <ClInclude Include="..\..\..\..\src\System\ThreadLocal.h" />
+    <ClInclude Include="..\..\..\..\src\System\Timer.h" />
+    <ClInclude Include="..\..\..\..\src\System\TimerManager.h" />
+    <ClInclude Include="..\..\..\..\src\System\Win32\LibraryImpl.h" />
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{F8468A12-483B-4515-B12E-A8F3B122DDEF}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>StoredProcedure</RootNamespace>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v120</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v120</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v120</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v120</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <LinkIncremental>true</LinkIncremental>
+    <OutDir>..\..\..\bin\DataBase\StoredProcedure\debug\</OutDir>
+    <IntDir>..\..\..\bin\DataBase\StoredProcedure\debug\</IntDir>
+    <IncludePath>..\..\..\..\src;..\..\..\src\DataBase\StoredProcedure;$(VC_IncludePath);$(WindowsSDK_IncludePath);</IncludePath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <IncludePath>..\..\..\..\src;..\..\..\src\DataBase\StoredProcedure;$(VC_IncludePath);$(WindowsSDK_IncludePath);</IncludePath>
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <LinkIncremental>false</LinkIncremental>
+    <OutDir>..\..\..\bin\DataBase\StoredProcedure\release\</OutDir>
+    <IntDir>..\..\..\bin\DataBase\StoredProcedure\release\</IntDir>
+    <IncludePath>..\..\..\..\src;..\..\..\src\DataBase\StoredProcedure;$(VC_IncludePath);$(WindowsSDK_IncludePath);</IncludePath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <IncludePath>..\..\..\..\src;..\..\..\src\DataBase\StoredProcedure;$(VC_IncludePath);$(WindowsSDK_IncludePath);</IncludePath>
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <PrecompiledHeader>
+      </PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <CompileAs>CompileAsC</CompileAs>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>libmysql.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <TargetMachine>MachineX86</TargetMachine>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <PrecompiledHeader>
+      </PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <CompileAs>CompileAsC</CompileAs>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>libmysql.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <PrecompiledHeader>
+      </PrecompiledHeader>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <CompileAs>CompileAsC</CompileAs>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <AdditionalDependencies>libmysql.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <TargetMachine>MachineX86</TargetMachine>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <PrecompiledHeader>
+      </PrecompiledHeader>
+      <Optimization>MaxSpeed</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <CompileAs>CompileAsC</CompileAs>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <AdditionalDependencies>libmysql.lib;kernel32.lib;user32.lib;gdi32.lib;winspool.lib;comdlg32.lib;advapi32.lib;shell32.lib;ole32.lib;oleaut32.lib;uuid.lib;odbc32.lib;odbccp32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

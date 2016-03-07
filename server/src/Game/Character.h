@@ -74,17 +74,17 @@ void CharacterDestroy(struct CharacterData * Character);
 ////////////////////////////////////////////////////////////
 /// Get size of a character
 ////////////////////////////////////////////////////////////
-uint32 CharacterGetSize(uint32 Type);
+uinteger CharacterGetSize(uinteger Type);
 
 ////////////////////////////////////////////////////////////
 /// Convert gamelogic character to database character
 ////////////////////////////////////////////////////////////
-void CharacterToDBCharacter(struct CharacterData * Character, struct DBCharacterData * DBCharacter, uint32 Type);
+void CharacterToDBCharacter(struct CharacterData * Character, struct DBCharacterData * DBCharacter, uinteger Type);
 
 ////////////////////////////////////////////////////////////
 /// Convert database character to gamelogic character
 ////////////////////////////////////////////////////////////
-void DBCharacterToCharacter(struct DBCharacterData * DBCharacter, struct CharacterData * Character, uint32 Type);
+void DBCharacterToCharacter(struct DBCharacterData * DBCharacter, struct CharacterData * Character, uinteger Type);
 
 
 #endif // GAME_CHARACTER_H

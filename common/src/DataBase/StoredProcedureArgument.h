@@ -37,6 +37,7 @@
 ////////////////////////////////////////////////////////////
 #define STORED_PROCEDURE_ARGUMENT_SIZE			UINTEGER_SUFFIX(0xFF)
 #define STORED_PROCEDURE_ARGUMENT_STRING_SIZE	UINTEGER_SUFFIX(0xFF)
+#define STORED_PROCEDURE_ARGUMENT_BLOB_SIZE		UINTEGER_SUFFIX(0xFF)
 
 ////////////////////////////////////////////////////////////
 // Enumerations
@@ -172,7 +173,7 @@ enum StoredProcedureArgumentTypeId
 /// Property of an argument by value (implementation)
 ////////////////////////////////////////////////////////////
 #define StoredProcedureArgumentPropertyValueImpl(Property, Tuple) \
-	PREPROCESSOR_CONCAT(Property, Tuple)
+	Property Tuple
 
 ////////////////////////////////////////////////////////////
 /// Property of an argument by value
@@ -275,7 +276,7 @@ enum StoredProcedureArgumentTypeId
 ////////////////////////////////////////////////////////////
 /// Macro for retrieve an argument list by tuples (ref)
 ///
-/// StoredProcedureArgumentSetBuildValue(ArgumentList,
+/// StoredProcedureArgumentGetBuildValue(ArgumentList,
 ///		(STORED_PROCEDURE_FLOAT, MyFloatPtr),
 ///		(STORED_PROCEDURE_LONG, MyLongPtr),
 ///		(STORED_PROCEDURE_STRING, MyStringPtr));
@@ -287,7 +288,7 @@ enum StoredProcedureArgumentTypeId
 ////////////////////////////////////////////////////////////
 /// Macro for retrieve an argument list by tuples (value)
 ///
-/// StoredProcedureArgumentSetBuildRef(ArgumentList,
+/// StoredProcedureArgumentGetBuildRef(ArgumentList,
 ///		(STORED_PROCEDURE_FLOAT, MyFloat),
 ///		(STORED_PROCEDURE_LONG, MyLong)
 ///		(STORED_PROCEDURE_STRING, MyStringPtr, Length));
@@ -318,7 +319,7 @@ enum StoredProcedureArgumentTypeId
 #define StoredProcedureArgumentBuild(Build, Arguments, ...) \
 	do \
 	{ \
-		StoredProcedureArgumentCreate(&Arguments, PREPROCESSOR_CONCAT(Build, TypeOf)(), PREPROCESSOR_ARGS_COUNT(__VA_ARGS__)); \
+		Arguments = StoredProcedureArgumentCreate(PREPROCESSOR_CONCAT(Build, TypeOf)(), PREPROCESSOR_ARGS_COUNT(__VA_ARGS__)); \
 		\
 		Build(&Arguments, __VA_ARGS__); \
 	} while (0)
@@ -327,26 +328,32 @@ enum StoredProcedureArgumentTypeId
 // Forward declarations
 ////////////////////////////////////////////////////////////
 union StoredProcedureArgumentDataValueType;
+struct StoredProcedureArgumentType;
+struct StoredProcedureArgumentListType;
 
 ////////////////////////////////////////////////////////////
 // Type definitions
 ////////////////////////////////////////////////////////////
 typedef void * StoredProcedureArgumentDataRefType;
 typedef union StoredProcedureArgumentDataValueType StoredProcedureArgumentDataValueType;
+typedef unsigned long StoredProcedureArgumentSizeType;
+typedef unsigned long StoredProcedureArgumentLengthType;
+typedef struct StoredProcedureArgumentType * StoredProcedureArgument;
+typedef struct StoredProcedureArgumentListType * StoredProcedureArgumentList;
 
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
 struct StoredProcedureArgumentDataStringType
 {
+	StoredProcedureArgumentLengthType Length;
 	char * Ptr;
-	uinteger Length;
 };
 
 struct StoredProcedureArgumentDataBlobType
 {
+	StoredProcedureArgumentLengthType Size;
 	int8 * Ptr;
-	uinteger Size;
 };
 
 union StoredProcedureArgumentDataValueType
@@ -361,28 +368,9 @@ union StoredProcedureArgumentDataValueType
 	struct StoredProcedureArgumentDataBlobType Blob;
 };
 
-union StoredProcedureArgumentDataType
-{
-	StoredProcedureArgumentDataValueType		Value;			//< Data type value
-	StoredProcedureArgumentDataRefType			Ref;			//< Data type pointer
-};
-
-struct StoredProcedureArgumentType
-{
-	enum StoredProcedureArgumentTypeId			Type;			//< Type id
-	union StoredProcedureArgumentDataType		Data;			//< Data representation
-};
-
-struct StoredProcedureArgumentListType
-{
-	struct StoredProcedureArgumentType *		List;			//< Argument list pointer
-	enum StoredProcedureArgumentPassing			Passing;		//< Argument passing mechanism for all argument list
-	uinteger									Size;			//< Argument size
-};
-
 struct StoredProcedureArgumentBuilder
 {
-	struct StoredProcedureArgumentListType *	Arguments;		//< Argument list pointer
+	StoredProcedureArgumentList					Arguments;		//< Argument list pointer
 	uinteger									Count;			//< Argument count iterator
 };
 
@@ -391,44 +379,74 @@ struct StoredProcedureArgumentBuilder
 ////////////////////////////////////////////////////////////
 
 /////////////////////////////////////////////////////////////
+/// Initialize a stored procedure argument value
+/////////////////////////////////////////////////////////////
+void * StoredProcedureArgumentValueInitialize(union StoredProcedureArgumentDataValueType * Value, enum StoredProcedureArgumentTypeId Type);
+
+/////////////////////////////////////////////////////////////
 /// Return size of an argument type
 /////////////////////////////////////////////////////////////
-uinteger StoredProcedureArgumentSizeOf(enum StoredProcedureArgumentTypeId ArgumentType);
+StoredProcedureArgumentSizeType StoredProcedureArgumentSizeOf(enum StoredProcedureArgumentTypeId ArgumentType);
+
+/////////////////////////////////////////////////////////////
+/// Return length of an argument type if any
+/////////////////////////////////////////////////////////////
+StoredProcedureArgumentLengthType * StoredProcedureArgumenValueLength(union StoredProcedureArgumentDataValueType * Value, enum StoredProcedureArgumentTypeId Type);
 
 /////////////////////////////////////////////////////////////
 /// Create stored procedure argument list
 /////////////////////////////////////////////////////////////
-void StoredProcedureArgumentCreate(struct StoredProcedureArgumentListType * Arguments, enum StoredProcedureArgumentPassing Passing, uinteger Size);
+StoredProcedureArgumentList StoredProcedureArgumentCreate(enum StoredProcedureArgumentPassing Passing, uinteger Size);
+
+/////////////////////////////////////////////////////////////
+/// Copy stored procedure argument list
+/////////////////////////////////////////////////////////////
+StoredProcedureArgumentList StoredProcedureArgumentCopy(StoredProcedureArgumentList Arguments);
+
+/////////////////////////////////////////////////////////////
+/// Get procedure argument list size
+/////////////////////////////////////////////////////////////
+uinteger StoredProcedureArgumentSize(StoredProcedureArgumentList Arguments);
+
+/////////////////////////////////////////////////////////////
+/// Get argument type from procedure argument list
+/////////////////////////////////////////////////////////////
+enum StoredProcedureArgumentTypeId StoredProcedureArgumentListGetType(StoredProcedureArgumentList Arguments, uinteger Parameter);
+
+/////////////////////////////////////////////////////////////
+/// Set argument type from procedure argument list
+/////////////////////////////////////////////////////////////
+void StoredProcedureArgumentListSetType(StoredProcedureArgumentList Arguments, uinteger Parameter, enum StoredProcedureArgumentTypeId Type);
 
 /////////////////////////////////////////////////////////////
 /// Destroy stored procedure argument list
 /////////////////////////////////////////////////////////////
-void StoredProcedureArgumentDestroy(struct StoredProcedureArgumentListType * Arguments);
+void StoredProcedureArgumentDestroy(StoredProcedureArgumentList Arguments);
 
 /////////////////////////////////////////////////////////////
 /// Set stored procedure argument list by reference
 /////////////////////////////////////////////////////////////
-void StoredProcedureArgumentSetRef(struct StoredProcedureArgumentListType * Arguments, uinteger Parameter, enum StoredProcedureArgumentTypeId Type, StoredProcedureArgumentDataRefType Data);
+void StoredProcedureArgumentSetRef(StoredProcedureArgumentList Arguments, uinteger Parameter, enum StoredProcedureArgumentTypeId Type, StoredProcedureArgumentDataRefType Data);
 
 /////////////////////////////////////////////////////////////
 /// Set stored procedure argument list by value
 /////////////////////////////////////////////////////////////
-void StoredProcedureArgumentSetValue(struct StoredProcedureArgumentListType * Arguments, uinteger Parameter, enum StoredProcedureArgumentTypeId Type, StoredProcedureArgumentDataValueType * Data);
+void StoredProcedureArgumentSetValue(StoredProcedureArgumentList Arguments, uinteger Parameter, enum StoredProcedureArgumentTypeId Type, StoredProcedureArgumentDataValueType * Data);
 
 /////////////////////////////////////////////////////////////
 /// Get stored procedure argument list by reference
 /////////////////////////////////////////////////////////////
-StoredProcedureArgumentDataRefType StoredProcedureArgumentGetRef(struct StoredProcedureArgumentListType * Arguments, uinteger Parameter, enum StoredProcedureArgumentTypeId Type);
+StoredProcedureArgumentDataRefType StoredProcedureArgumentGetRef(StoredProcedureArgumentList Arguments, uinteger Parameter, enum StoredProcedureArgumentTypeId Type);
 
 /////////////////////////////////////////////////////////////
 /// Get stored procedure argument list by value
 /////////////////////////////////////////////////////////////
-StoredProcedureArgumentDataValueType * StoredProcedureArgumentGetValue(struct StoredProcedureArgumentListType * Arguments, uinteger Parameter, enum StoredProcedureArgumentTypeId Type);
+StoredProcedureArgumentDataValueType * StoredProcedureArgumentGetValue(StoredProcedureArgumentList Arguments, uinteger Parameter, enum StoredProcedureArgumentTypeId Type);
 
 /////////////////////////////////////////////////////////////
 /// Create builder for stored procedure argument list
 /////////////////////////////////////////////////////////////
-void StoredProcedureArgumentBuildCreate(struct StoredProcedureArgumentBuilder * Builder, struct StoredProcedureArgumentListType * Arguments);
+void StoredProcedureArgumentBuildCreate(struct StoredProcedureArgumentBuilder * Builder, StoredProcedureArgumentList Arguments);
 
 /////////////////////////////////////////////////////////////
 /// Build set callback for stored procedure argument list by ref

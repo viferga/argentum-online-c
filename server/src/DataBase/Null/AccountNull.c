@@ -115,14 +115,14 @@ bool DBAccountCheckLogged(struct DBAccountData * Account, bool * Logged)
 ////////////////////////////////////////////////////////////
 ///	Count the number of players associated to account
 ////////////////////////////////////////////////////////////
-uint32 DBAccountGetPlayersSize(struct DBAccountData * Account)
+uinteger DBAccountGetPlayersSize(struct DBAccountData * Account)
 {
 	if (Account)
 	{
-		return 1;
+		return UINTEGER_SUFFIX(1);
 	}
 
-	return 0;
+	return UINTEGER_SUFFIX(0);
 }
 
 ////////////////////////////////////////////////////////////

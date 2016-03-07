@@ -55,6 +55,9 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/DataBase/Query.h" />
+		<Unit filename="../../common/src/DataBase/StoredProcedure.c">
+			<Option compilerVar="CC" />
+		</Unit>
 		<Unit filename="../../common/src/DataBase/StoredProcedureArgument.c">
 			<Option compilerVar="CC" />
 		</Unit>

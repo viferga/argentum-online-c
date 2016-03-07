@@ -35,8 +35,8 @@
 /// Internal methods
 ////////////////////////////////////////////////////////////
 static void MD5Transform(uint32 State[4], unsigned char Block[64]);
-static void Encode(unsigned char * Output, uint32 * Input, unsigned int Len);
-static void Decode(uint32 * Output, unsigned char * Input, unsigned int Len);
+static void Encode(unsigned char * Output, uint32 * Input, uinteger Len);
+static void Decode(uint32 * Output, unsigned char * Input, uinteger Len);
 
 static unsigned char Padding[64] = {
   0x80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -101,12 +101,12 @@ void MD5Init(struct MD5Context * Context)
 /// operation, processing another message block, and updating the
 /// context
 ////////////////////////////////////////////////////////////
-void MD5Update(struct MD5Context * Context, unsigned char * Input, unsigned int InputLen)
+void MD5Update(struct MD5Context * Context, unsigned char * Input, uinteger InputLen)
 {
-	unsigned int i, Index, PartLen;
+	uinteger i, Index, PartLen;
 
 	// Compute number of bytes mod 64
-	Index = (unsigned int)((Context->Count[0] >> 3) & 0x3F);
+	Index = (uinteger)((Context->Count[0] >> 3) & 0x3F);
 
 	// Update number of bits
 	if ((Context->Count[0] += ((uint32)InputLen << 3)) < ((uint32)InputLen << 3))
@@ -143,7 +143,7 @@ void MD5Update(struct MD5Context * Context, unsigned char * Input, unsigned int 
 void MD5Final(unsigned char Digest[16], struct MD5Context * Context)
 {
 	unsigned char Bits[8];
-	unsigned int Index, PadLen;
+	uinteger Index, PadLen;
 
 	// Save number of Bits
 	Encode(Bits, Context->Count, 8);
@@ -151,6 +151,7 @@ void MD5Final(unsigned char Digest[16], struct MD5Context * Context)
 	// Pad out to 56 mod 64.
 	Index = (unsigned int)((Context->Count[0] >> 3) & 0x3f);
 	PadLen = (Index < 56) ? (56 - Index) : (120 - Index);
+
 	MD5Update(Context, Padding, PadLen);
 
 	// Append length (before padding)
@@ -258,7 +259,7 @@ static void MD5Transform(uint32 State[4], unsigned char Block[64])
 /// Encodes Input (uint32) into output (unsigned char)
 /// Assumes len is a multiple of 4
 ////////////////////////////////////////////////////////////
-static void Encode(unsigned char * Output, uint32 * Input, unsigned int Len)
+static void Encode(unsigned char * Output, uint32 * Input, uinteger Len)
 {
 	unsigned int i, j;
 
@@ -275,7 +276,7 @@ static void Encode(unsigned char * Output, uint32 * Input, unsigned int Len)
 /// Decodes Input (unsigned char) into output (uint32)
 /// Assumes len is a multiple of 4
 ////////////////////////////////////////////////////////////
-static void Decode(uint32 * Output, unsigned char * Input, unsigned int Len)
+static void Decode(uint32 * Output, unsigned char * Input, uinteger Len)
 {
 	unsigned int i, j;
 
@@ -290,7 +291,7 @@ static void Decode(uint32 * Output, unsigned char * Input, unsigned int Len)
 void MD5File(char * File, unsigned char Digest[16])
 {
 	FILE * FileData;
-	int Bytes;
+	size_t Bytes;
 	struct MD5Context Context;
 	unsigned char Buffer[1024];
 
@@ -322,7 +323,7 @@ void MD5File(char * File, unsigned char Digest[16])
 void MD5String(unsigned char * String, unsigned char Digest[16])
 {
 	struct MD5Context Context;
-	unsigned int Len = strlen((char*)String);
+	uinteger Len = strlen((char*)String);
 
 	// Initialize Context
 	MD5Init(&Context);

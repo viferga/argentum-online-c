@@ -69,7 +69,7 @@
 			<Add option="-lpthread" />
 			<Add option="-lm" />
 			<Add option="-ldl" />
-			<Add option="-Wl -rdynamic" />
+			<Add option="-rdynamic" />
 		</Linker>
 		<Unit filename="../../common/src/DataBase/Connector.h" />
 		<Unit filename="../../common/src/DataBase/Default.c">
@@ -87,6 +87,9 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/DataBase/Query.h" />
+		<Unit filename="../../common/src/DataBase/StoredProcedure.c">
+			<Option compilerVar="CC" />
+		</Unit>
 		<Unit filename="../../common/src/DataBase/StoredProcedure.h" />
 		<Unit filename="../../common/src/DataBase/StoredProcedureArgument.c">
 			<Option compilerVar="CC" />

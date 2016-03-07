@@ -38,7 +38,7 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define STORED_PROCEDURE_PROTOTYPE_SIZE		UINTEGER_SUFFIX(0xFF)
+#define STORED_PROCEDURE_PROTOTYPE_SIZE		UINTEGER_SUFFIX(0x03FF)
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -116,9 +116,11 @@ enum StoredProcedureArgumentTypeId StoredProcedureMySQLDataType(enum enum_field_
 		case MYSQL_TYPE_TIME :
 			return STORED_PROCEDURE_TIME;
 
+		case MYSQL_TYPE_VARCHAR :
 		case MYSQL_TYPE_STRING :
+		case MYSQL_TYPE_VAR_STRING :
 			return STORED_PROCEDURE_STRING;
-
+			
 		case MYSQL_TYPE_BLOB :
 			return STORED_PROCEDURE_BLOB;
 
@@ -143,7 +145,7 @@ void StoredProcedureMySQLGeneratePrototypeArgs(uinteger ArgCount, char * Prototy
 		{
 			uinteger Arg, Iterator;
 
-			for (Arg = 0, Iterator = 0; Arg < ArgCount && Iterator < PrototypeSize; ++ArgCount, Iterator += 3)
+			for (Arg = 0, Iterator = 0; Arg < ArgCount && Iterator < PrototypeSize; ++Arg, Iterator += 3)
 			{
 				PrototypeArgs[Iterator] = '?';
 				PrototypeArgs[Iterator + 1] = ',';
@@ -206,19 +208,17 @@ void StoredProcedureMySQLError(MYSQL_STMT * Statement, const char * Tag)
 /////////////////////////////////////////////////////////////
 /// Create a procedure call to the database
 /////////////////////////////////////////////////////////////
-bool StoredProcedureCreate(const char * Prototype, const char * Body)
+bool StoredProcedureCreate(const char * Name, const char * Prototype, const char * Body)
 {
-	// Create procedure call by its prototype and body
-	void * Result = Query(
-		"CREATE PROCEDURE %s "
-		"BEGIN"
-		" "
-		"%s"
-		" "
-		"END",
-		Prototype, Body);
+	QueryResultType Result;
 
-	if (Result)
+	// Create procedure call by its prototype and body
+	if (Query(&Result,
+		"CREATE PROCEDURE %s(%s) "
+		"BEGIN "
+		"%s "
+		"END",
+		Name, Prototype, Body))
 	{
 		// Release the query
 		QueryRelease(Result);
@@ -230,14 +230,14 @@ bool StoredProcedureCreate(const char * Prototype, const char * Body)
 }
 
 /////////////////////////////////////////////////////////////
-/// Destroy a procedure call to the database
+/// Destroy a procedure call from the database
 /////////////////////////////////////////////////////////////
 bool StoredProcedureDestroy(const char * Name)
 {
-	// Drop procedure call by name
-	void * Result = Query("DROP PROCEDURE IF EXISTS %s", Name);
+	QueryResultType Result;
 
-	if (Result)
+	// Drop procedure call by name
+	if (Query(&Result, "DROP PROCEDURE IF EXISTS %s", Name))
 	{
 		// Release the query
 		QueryRelease(Result);
@@ -256,12 +256,12 @@ bool StoredProcedurePrepare(struct StoredProcedureType * StoredProcedure)
 	if (StoredProcedure && StoredProcedure->Impl && StoredProcedure->Impl->Statement)
 	{
 		char Prototype[STORED_PROCEDURE_PROTOTYPE_SIZE];
-		uinteger PrototypeLength = 0;
+		uinteger PrototypeLength;
 
 		// Generate prototype name
 		StoredProcedureMySQLGeneratePrototypeCall(
 			StoredProcedure->Name,
-			StoredProcedure->Prototype.Size,
+			StoredProcedureArgumentSize(StoredProcedure->Prototype),
 			Prototype,
 			STORED_PROCEDURE_PROTOTYPE_SIZE,
 			&PrototypeLength);
@@ -269,7 +269,9 @@ bool StoredProcedurePrepare(struct StoredProcedureType * StoredProcedure)
 		// Prepare the MySQL stored procedure call
 		if (PrototypeLength > 0)
 		{
-			if (mysql_stmt_prepare(StoredProcedure->Impl->Statement, Prototype, PrototypeLength))
+			unsigned long Length = (unsigned long)PrototypeLength;
+
+			if (mysql_stmt_prepare(StoredProcedure->Impl->Statement, Prototype, Length))
 			{
 				// Show error
 				StoredProcedureMySQLError(StoredProcedure->Impl->Statement, "StoredProcedurePrepare");
@@ -300,10 +302,10 @@ bool StoredProcedureInitialize(struct StoredProcedureType * StoredProcedure, con
 		StoredProcedure->Fetch = Fetch;
 
 		// Initialize argument list
-		StoredProcedureArgumentCreate(&StoredProcedure->Prototype, STORED_PROCEDURE_BY_REFERENCE, ArgumentCount);
+		StoredProcedure->Prototype = StoredProcedureArgumentCreate(STORED_PROCEDURE_BY_REFERENCE, ArgumentCount);
 
 		// Initialize result set
-		StoredProcedure->Result = VectorNewT(struct StoredProcedureArgumentListType);
+		StoredProcedure->Result = VectorNewT(StoredProcedureArgumentList);
 
 		if (Statement)
 		{
@@ -312,20 +314,22 @@ bool StoredProcedureInitialize(struct StoredProcedureType * StoredProcedure, con
 
 			if (StoredProcedure->Impl)
 			{
+				uinteger ArgsSize = StoredProcedureArgumentSize(StoredProcedure->Prototype);
+
 				// Initialize implementation
 				StoredProcedure->Impl->Statement = Statement;
 
 				// Initialize implementation arguments
 				StoredProcedure->Impl->Parameters = NULL;
 
-				if (StoredProcedure->Prototype.Size > 0)
+				if (ArgsSize > UINTEGER_SUFFIX(0))
 				{
-					StoredProcedure->Impl->Parameters = (MYSQL_BIND *)MemoryAllocate(sizeof(MYSQL_BIND) * StoredProcedure->Prototype.Size);
+					StoredProcedure->Impl->Parameters = (MYSQL_BIND *)MemoryAllocate(sizeof(MYSQL_BIND) * ArgsSize);
 
 					if (StoredProcedure->Impl->Parameters)
 					{
 						// Initialize arguments
-						StoredProcedureInitializeMySQLArgs(StoredProcedure->Impl->Parameters, StoredProcedure->Prototype.Size);
+						StoredProcedureInitializeMySQLArgs(StoredProcedure->Impl->Parameters, ArgsSize);
 					}
 				}
 
@@ -347,43 +351,48 @@ bool StoredProcedureInitialize(struct StoredProcedureType * StoredProcedure, con
 /////////////////////////////////////////////////////////////
 bool StoredProcedureBind(struct StoredProcedureType * StoredProcedure)
 {
-	if (StoredProcedure && StoredProcedure->Impl && StoredProcedure->Impl->Statement)
+	if (StoredProcedure && StoredProcedure->Impl && StoredProcedure->Impl->Statement && StoredProcedure->Prototype)
 	{
-		if (StoredProcedure->Prototype.List)
+		if (StoredProcedureArgumentSize(StoredProcedure->Prototype) > UINTEGER_SUFFIX(0))
 		{
-			uinteger i;
+			uinteger Parameter;
 
 			// Convert parameters to MySQL implementation
-			for (i = 0; i < StoredProcedure->Prototype.Size; ++i)
+			for (Parameter = 0; Parameter < StoredProcedureArgumentSize(StoredProcedure->Prototype); ++Parameter)
 			{
-				enum StoredProcedureArgumentTypeId Type = StoredProcedure->Prototype.List[i].Type;
-				StoredProcedureArgumentDataRefType Reference = StoredProcedure->Prototype.List[i].Data.Ref;
+				enum StoredProcedureArgumentTypeId Type = StoredProcedureArgumentListGetType(StoredProcedure->Prototype, Parameter);
+				StoredProcedureArgumentDataRefType Reference = StoredProcedureArgumentGetRef(StoredProcedure->Prototype, Parameter, Type);
 
 				if (Type < STORED_PROCEDURE_COUNT && Reference != NULL)
 				{
-					StoredProcedure->Impl->Parameters[i].buffer_type = StoredProcedureMySQLBufferType(Type);
-					StoredProcedure->Impl->Parameters[i].buffer = (void *)Reference;
+					StoredProcedure->Impl->Parameters[Parameter].buffer_type = StoredProcedureMySQLBufferType(Type);
+					StoredProcedure->Impl->Parameters[Parameter].buffer = (void *)Reference;
 
+					// TODO: REVIEW THIS!!!
 					// TODO: make a function for retrieving sizes?
-					StoredProcedure->Impl->Parameters[i].buffer_length = (Type == STORED_PROCEDURE_STRING) ? STORED_PROCEDURE_ARGUMENT_STRING_SIZE : UINTEGER_SUFFIX(0);
+					StoredProcedure->Impl->Parameters[Parameter].buffer_length = (Type == STORED_PROCEDURE_STRING) ? STORED_PROCEDURE_ARGUMENT_STRING_SIZE : UINTEGER_SUFFIX(0);
 				}
 			}
 
-			// Bind MySQL implementation parameters
-			if (mysql_stmt_bind_param(StoredProcedure->Impl->Statement, StoredProcedure->Impl->Parameters))
+			// Prepare stored procedure
+			if (StoredProcedurePrepare(StoredProcedure))
 			{
-				// Show error if any
-				StoredProcedureMySQLError(StoredProcedure->Impl->Statement, "StoredProcedureBind");
+				// Bind MySQL implementation parameters
+				if (mysql_stmt_bind_param(StoredProcedure->Impl->Statement, StoredProcedure->Impl->Parameters))
+				{
+					// Show error if any
+					StoredProcedureMySQLError(StoredProcedure->Impl->Statement, "StoredProcedureBind");
 
-				return false;
+					return false;
+				}
+
+				return true;
 			}
 		}
 		else
 		{
 			// TODO: what happens if stored procedure has no arguments?
 		}
-
-		return true;
 	}
 
 	return false;
@@ -416,60 +425,68 @@ void StoredProcedureRetrieve(struct StoredProcedureType * StoredProcedure)
 
 						if (Result)
 						{
-							struct StoredProcedureArgumentListType * Arguments;
-
-							// Initialize parameters
-							StoredProcedureInitializeMySQLArgs(Result, FieldSize);
-
-							// Create a new argument list
-							VectorPushBackEmpty(StoredProcedure->Result);
-
-							// Get argument list
-							Arguments = (struct StoredProcedureArgumentListType *)VectorBack(StoredProcedure->Result);
+							// Initialize argument list
+							StoredProcedureArgumentList Arguments = StoredProcedureArgumentCreate(STORED_PROCEDURE_BY_VALUE, FieldSize);
 
 							if (Arguments)
 							{
-								uinteger i;
+								uinteger Parameter;
 
-								// Initialize argument list
-								StoredProcedureArgumentCreate(Arguments, STORED_PROCEDURE_BY_VALUE, FieldSize);
+								// Initialize parameters
+								StoredProcedureInitializeMySQLArgs(Result, FieldSize);
 
 								// Set up and bind result set output buffers
-								for (i = 0; i < FieldSize; ++i)
+								for (Parameter = 0; Parameter < FieldSize; ++Parameter)
 								{
-									// Set current parameter type in argument
-									Arguments->List[i].Type = StoredProcedureMySQLDataType(Fields[i].type);
+									// Set current parameter type from MySQL type
+									enum StoredProcedureArgumentTypeId Type = StoredProcedureMySQLDataType(Fields[Parameter].type);
 
-									// Bind result field
-									Result[i].buffer_type = Fields[i].type;
-									Result[i].buffer = StoredProcedureArgumentGetValue(Arguments, i, Arguments->List[i].Type);
-									Result[i].buffer_length = StoredProcedureArgumentSizeOf(Arguments->List[i].Type);
+									// Set argument type
+									StoredProcedureArgumentListSetType(Arguments, Parameter, Type);
+
+									if (Type < STORED_PROCEDURE_COUNT)
+									{
+										// Get current value
+										StoredProcedureArgumentDataValueType * Value = StoredProcedureArgumentGetValue(Arguments, Parameter, Type);
+
+										// Initialize current value
+										void * Buffer = StoredProcedureArgumentValueInitialize(Value, Type);
+
+										if (Buffer)
+										{
+											// Bind result field
+											Result[Parameter].buffer_type = Fields[Parameter].type;
+											Result[Parameter].buffer = (void *)Buffer;
+											Result[Parameter].buffer_length = StoredProcedureArgumentSizeOf(Type);
+											Result[Parameter].length = StoredProcedureArgumenValueLength(Value, Type);
+										}
+									}
 								}
-							}
 
-							// Bind result set
-							if (mysql_stmt_bind_result(StoredProcedure->Impl->Statement, Result))
-							{
-								// Show error if any
-								StoredProcedureMySQLError(StoredProcedure->Impl->Statement, "StoredProcedureRetrieve");
-
-								// Clear result set
-								MemoryDeallocate(Result);
-
-								return;
-							}
-
-							// Fetch result
-							while (mysql_stmt_fetch(StoredProcedure->Impl->Statement) == 0)
-							{
-								uinteger i;
-
-								for (i = 0; i < FieldSize; ++i)
+								// Bind result set
+								if (mysql_stmt_bind_result(StoredProcedure->Impl->Statement, Result))
 								{
-									StoredProcedureArgumentDataValueType * Value = StoredProcedureArgumentGetValue(Arguments, i, Arguments->List[i].Type);
+									// Show error if any
+									StoredProcedureMySQLError(StoredProcedure->Impl->Statement, "StoredProcedureRetrieve");
 
-									// ...
+									// Clear result set
+									MemoryDeallocate(Result);
+
+									return;
 								}
+
+								// Fetch results
+								while (mysql_stmt_fetch(StoredProcedure->Impl->Statement) == 0)
+								{
+									// Copy argument from binding
+									StoredProcedureArgumentList Copy = StoredProcedureArgumentCopy(Arguments);
+
+									// Insert copy into result set
+									VectorPushBack(StoredProcedure->Result, &Copy);
+								}
+
+								// Destroy arguments
+								StoredProcedureArgumentDestroy(Arguments);
 							}
 
 							// Release result set parameters
@@ -482,7 +499,7 @@ void StoredProcedureRetrieve(struct StoredProcedureType * StoredProcedure)
 				}
 			}
 
-		} while (0); //(mysql_stmt_next_result(StoredProcedure->Impl->Statement) > 0);
+		} while (mysql_stmt_next_result(StoredProcedure->Impl->Statement) > 0);
 	}
 }
 
@@ -504,6 +521,15 @@ bool StoredProcedureCall(struct StoredProcedureType * StoredProcedure)
 
 				return false;
 			}
+
+			// Retreive results
+			StoredProcedureRetrieve(StoredProcedure);
+
+			// Execute fetch callback
+			StoredProcedureFetch(StoredProcedure);
+
+			// Clear result set
+			StoredProcedureClear(StoredProcedure);
 
 			return true;
 		}
@@ -539,27 +565,13 @@ void StoredProcedureRelease(struct StoredProcedureType * StoredProcedure)
 		}
 
 		// Clear prototype argument list
-		StoredProcedureArgumentDestroy(&StoredProcedure->Prototype);
+		StoredProcedureArgumentDestroy(StoredProcedure->Prototype);
 
 		// Clear result set
-		if (StoredProcedure->Result)
-		{
-			if (VectorSize(StoredProcedure->Result) > UINTEGER_SUFFIX(0))
-			{
-				uinteger i;
+		StoredProcedureClear(StoredProcedure);
 
-				for (i = 0; i < VectorSize(StoredProcedure->Result); ++i)
-				{
-					struct StoredProcedureArgumentListType * Set = (struct StoredProcedureArgumentListType *)VectorAt(StoredProcedure->Result, i);
-
-					// Destroy argument list set
-					StoredProcedureArgumentDestroy(Set);
-				}
-			}
-
-			// Destroy vector
-			VectorDestroy(StoredProcedure->Result);
-		}
+		// Destroy result set vector
+		VectorDestroy(StoredProcedure->Result);
 
 		// Reset stored procedure properties
 		StoredProcedure->Fetch = NULL;

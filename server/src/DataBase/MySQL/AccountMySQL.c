@@ -52,9 +52,10 @@
 ////////////////////////////////////////////////////////////
 bool DBAccountExist(struct DBAccountData * Account)
 {
-	void * Result = Query("SELECT id FROM `%s` WHERE name='%s'", DB_ACCOUNT_TABLE_DEFAULT, Account->Name);
-
-	if (Result)
+	QueryResultType Result;
+	
+	// Make the query
+	if (Query(&Result, "SELECT id FROM `%s` WHERE name='%s'", DB_ACCOUNT_TABLE_DEFAULT, Account->Name))
 	{
 		// Release the query
 		QueryRelease(Result);
@@ -69,12 +70,12 @@ bool DBAccountExist(struct DBAccountData * Account)
 ///	Get data from account
 ////////////////////////////////////////////////////////////
 bool DBAccountGetDataByName(struct DBAccountData * Account, char * Name)
-{	
-	void * Result = Query("SELECT * FROM `%s` WHERE name='%s'", DB_ACCOUNT_TABLE_DEFAULT, Name);
-
-	if (Result)
+{
+	QueryResultType Result;
+	
+	if (Query(&Result, "SELECT * FROM `%s` WHERE name='%s'", DB_ACCOUNT_TABLE_DEFAULT, Name))
 	{
-		void * Row = QueryGetRow(Result);
+		QueryRowType Row = QueryGetRow(Result);
 
 		if (Row)
 		{
@@ -112,50 +113,46 @@ bool DBAccountGetDataByName(struct DBAccountData * Account, char * Name)
 ////////////////////////////////////////////////////////////
 bool DBAccountSetLogged(struct DBAccountData * Account, bool Logged)
 {
-	// Make the query to database
-    void * Result = Query("UPDATE `%s` SET online='%d' WHERE id='%d'", DB_ACCOUNT_TABLE_DEFAULT, Logged, Account->Id);
+	QueryResultType Result;
 
-	// Release query and return the result
-    if (Result)
+	// Make the query to database
+	if (Query(&Result, "UPDATE `%s` SET online='%d' WHERE id='%d'", DB_ACCOUNT_TABLE_DEFAULT, Logged, Account->Id))
 	{
+		// Release query and return the result
 		QueryRelease(Result);
 
 		return true;
 	}
-	else
-	{
-		QueryRelease(Result);
 
-		return false;
-	}
+	return false;
 }
-
 
 ////////////////////////////////////////////////////////////
 ///	Get logged field from account
 ////////////////////////////////////////////////////////////
 bool DBAccountCheckLogged(struct DBAccountData * Account, bool * Logged)
 {
-    void * Result = Query("SELECT * FROM `%s` WHERE id='%d'", DB_ACCOUNT_TABLE_DEFAULT, Account->Id);
-
-    if (Result)
+	QueryResultType Result;
+    
+	if (Query(&Result, "SELECT * FROM `%s` WHERE id='%d'", DB_ACCOUNT_TABLE_DEFAULT, Account->Id))
     {
 		// Get the row selected
-        void * Row = QueryGetRow(Result);
+        QueryRowType Row = QueryGetRow(Result);
 
         if (Row)
         {
 			// Get value and release the query
             QueryGetField(Row, DB_ACCOUNT_FIELD_ONLINE, QUERY_FIELD_TYPE_BOOL, Logged);
-            
+
+			// Release the query
 			QueryRelease(Result);
 
             return true;
         }
-    }
 
-	// Release the query
-	QueryRelease(Result);
+		// Release the query
+		QueryRelease(Result);
+    }
 
 	// Set logged flag to false
 	*Logged = false;
@@ -166,29 +163,32 @@ bool DBAccountCheckLogged(struct DBAccountData * Account, bool * Logged)
 ////////////////////////////////////////////////////////////
 ///	Count the number of players associated to account
 ////////////////////////////////////////////////////////////
-uint32 DBAccountGetPlayersSize(struct DBAccountData * Account)
+uinteger DBAccountGetPlayersSize(struct DBAccountData * Account)
 {
-	void * Result = Query("SELECT COUNT(*) FROM `%s` WHERE account_id='%d'", DB_PLAYER_TABLE_DEFAULT, Account->Id);
+	QueryResultType Result;
 
-	if (Result)
+	uinteger PlayerSize = UINT32_SUFFIX(0);
+
+	if (Query(&Result, "SELECT COUNT(*) FROM `%s` WHERE account_id='%d'", DB_PLAYER_TABLE_DEFAULT, Account->Id))
 	{
-		void * Row = QueryGetRow(Result);
+		QueryRowType Row = QueryGetRow(Result);
 
 		if (Row)
 		{
 			uint32 Count;
 
+			// Get player size
 			QueryGetField(Row, 0, QUERY_FIELD_TYPE_UINT32, &Count);
 
-			QueryRelease(Result);
-
-			return Count;
+			// Set size
+			PlayerSize = Count;
 		}
+
+		// Release query result
+		QueryRelease(Result);
 	}
 
-	QueryRelease(Result);
-
-	return 0;
+	return PlayerSize;
 }
 
 ////////////////////////////////////////////////////////////
@@ -196,11 +196,11 @@ uint32 DBAccountGetPlayersSize(struct DBAccountData * Account)
 ////////////////////////////////////////////////////////////
 bool DBAccountGetPlayers(struct DBAccountData * Account, Vector DBPlayerList)
 {
-	void * Result = Query("SELECT * FROM `%s` WHERE account_id='%d'", DB_PLAYER_TABLE_DEFAULT, Account->Id);
+	QueryResultType Result;
 
-	if (Result)
+	if (Query(&Result, "SELECT * FROM `%s` WHERE account_id='%d'", DB_PLAYER_TABLE_DEFAULT, Account->Id))
 	{
-		void * Row = QueryGetRow(Result);
+		QueryRowType Row = QueryGetRow(Result);
 
 		while (Row != NULL)
 		{
@@ -226,13 +226,8 @@ bool DBAccountGetPlayers(struct DBAccountData * Account, Vector DBPlayerList)
 
 		return true;
 	}
-	else
-	{
-		// Release query
-		QueryRelease(Result);
 
-		return false;
-	}
+	return false;
 }
 
 ////////////////////////////////////////////////////////////

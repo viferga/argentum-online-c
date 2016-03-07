@@ -35,14 +35,19 @@
 /////////////////////////////////////////////////////////////
 /// Makes a query to the database
 /////////////////////////////////////////////////////////////
-void * Query(char * Query, ...)
+bool Query(QueryResultType * Result, char * Body, ...)
 {
 	struct DataBase * DB = DataBaseGetDefault();
 
 	// Check if the database is avaible
 	if (DB && DB->Connection)
 	{
-		return NULL;
+		if (Result)
+		{
+			*Result = NULL;
+		}
+
+		return true;
 	}
 
 	// Show error
@@ -55,7 +60,7 @@ void * Query(char * Query, ...)
 /// Get the next result of a query and releases the previous
 ///	in case of multiple queries
 /////////////////////////////////////////////////////////////
-void * QueryGetNextResult(void * Result)
+QueryResultType QueryGetNextResult(QueryResultType Result)
 {
 	struct DataBase * DB = DataBaseGetDefault();
 
@@ -71,28 +76,28 @@ void * QueryGetNextResult(void * Result)
 /////////////////////////////////////////////////////////////
 /// Get the number of rows of the last query result
 /////////////////////////////////////////////////////////////
-uint32 QueryRowCount(void * Result)
+uinteger QueryRowCount(QueryResultType Result)
 {
 	struct DataBase * DB = DataBaseGetDefault();
 
 	// Check if the database is avaible and the query is valid
-	if (DB && DB->Connection && Result)
+	if (DB && DB->Connection)
 	{
-		return 0;
+		return UINTEGER_SUFFIX(0);
 	}
 
-	return 0;
+	return UINTEGER_SUFFIX(0);
 }
 
 /////////////////////////////////////////////////////////////
 /// Get a row from the last query result
 /////////////////////////////////////////////////////////////
-void * QueryGetRow(void * Result)
+QueryRowType QueryGetRow(QueryResultType Result)
 {
 	struct DataBase * DB = DataBaseGetDefault();
 
 	// Check if the database is avaible and the query is valid
-	if (DB && DB->Connection && Result)
+	if (DB && DB->Connection)
 	{
 		return NULL;
 	}
@@ -106,23 +111,23 @@ void * QueryGetRow(void * Result)
 /////////////////////////////////////////////////////////////
 /// Get the number of colums of the last query result
 /////////////////////////////////////////////////////////////
-uint32 QueryFieldCount(void * Result)
+uinteger QueryFieldCount(QueryResultType Result)
 {
 	struct DataBase * DB = DataBaseGetDefault();
 
 	// Check if the database is avaible and the query is valid
-	if (DB && DB->Connection && Result)
+	if (DB && DB->Connection)
 	{
-		return 0;
+		return UINTEGER_SUFFIX(0);
 	}
 
-	return 0;
+	return UINTEGER_SUFFIX(0);
 }
 
 /////////////////////////////////////////////////////////////
 /// Get the number of colums of the last query result
 /////////////////////////////////////////////////////////////
-void QueryGetField(void * Row, uint32 Field, uint32 Type, void * Dest)
+void QueryGetField(QueryRowType Row, uinteger Field, uinteger Type, QueryFieldType Dest)
 {
 	switch (Type)
 	{
@@ -134,7 +139,7 @@ void QueryGetField(void * Row, uint32 Field, uint32 Type, void * Dest)
 
 		case QUERY_FIELD_TYPE_INT32 :
 		{
-			int32 * Value = (int32*)Dest;
+			int32 * Value = (int32 *)Dest;
 
 			*Value = 0;
 			break;
@@ -142,7 +147,7 @@ void QueryGetField(void * Row, uint32 Field, uint32 Type, void * Dest)
 
 		case QUERY_FIELD_TYPE_UINT32 :
 		{
-			uint32 * Value = (uint32*)Dest;
+			uint32 * Value = (uint32 *)Dest;
 
 			*Value = 0;
 			break;
@@ -150,7 +155,7 @@ void QueryGetField(void * Row, uint32 Field, uint32 Type, void * Dest)
 
 		case QUERY_FIELD_TYPE_BOOL :
 		{
-			bool * Boolean = (bool*)Dest;
+			bool * Boolean = (bool *)Dest;
 
 			*Boolean = false;
 			break;
@@ -158,7 +163,7 @@ void QueryGetField(void * Row, uint32 Field, uint32 Type, void * Dest)
 
 		case QUERY_FIELD_TYPE_FLOAT :
 		{
-			float * Float = (float*)Dest;
+			float * Float = (float *)Dest;
 
 			*Float = 0.0f;
 			break;
@@ -169,7 +174,7 @@ void QueryGetField(void * Row, uint32 Field, uint32 Type, void * Dest)
 /////////////////////////////////////////////////////////////
 /// Release a query
 /////////////////////////////////////////////////////////////
-void QueryRelease(void * Result)
+void QueryRelease(QueryResultType Result)
 {
 	// Nothing
 }

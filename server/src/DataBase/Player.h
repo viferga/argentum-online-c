@@ -47,6 +47,7 @@
 ////////////////////////////////////////////////////////////
 #include <DataType/Vector.h>
 #include <Math/Geometry/Vector.h>
+#include <DataBase/Query.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -249,7 +250,7 @@ bool DBPlayerLoadById(struct DBCharacterData * Character, uinteger Index);
 ////////////////////////////////////////////////////////////
 /// Load the player from row of database
 ////////////////////////////////////////////////////////////
-bool DBPlayerLoadByRow(void * Row, struct DBCharacterData * Character);
+bool DBPlayerLoadByRow(QueryRowType Row, struct DBCharacterData * Character);
 
 ////////////////////////////////////////////////////////////
 /// Disconnect the player (store it in database)

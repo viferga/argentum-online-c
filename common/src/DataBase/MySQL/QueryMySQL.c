@@ -26,6 +26,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include <Portability/Platform.h>
 #include <DataBase/MySQL/General.h>
 #include <DataBase/Query.h>
 #include <DataBase/Default.h>
@@ -46,7 +47,7 @@ void QueryError(struct DataBase * DB, char * Tag, bool Reconnect)
 				"Error in %s: The program couldn't make a query. %s [ID: %d]. Trying to reconnect",
 				Tag,
 				mysql_error((MYSQL*)DB->Connection),
-				mysql_error((MYSQL*)DB->Connection));
+				mysql_errno((MYSQL*)DB->Connection));
 
 			// Reconnect
 			DataBaseReconnect();
@@ -58,7 +59,7 @@ void QueryError(struct DataBase * DB, char * Tag, bool Reconnect)
 				"Error in %s: The program couldn't make a query. %s [ID: %d]",
 				Tag,
 				mysql_error((MYSQL*)DB->Connection),
-				mysql_error((MYSQL*)DB->Connection));
+				mysql_errno((MYSQL*)DB->Connection));
 		}
 	}
 	else
@@ -71,26 +72,26 @@ void QueryError(struct DataBase * DB, char * Tag, bool Reconnect)
 /////////////////////////////////////////////////////////////
 /// Makes a query to the database
 /////////////////////////////////////////////////////////////
-void * Query(char * Query, ...)
+bool Query(QueryResultType * Result, char * Body, ...)
 {
 	struct DataBase * DB = DataBaseGetDefault();
 
 	// Check if the database is avaible
 	if (DB && DB->Connection)
 	{
-		char QueryFormated[0xFF];
+		char QueryFormated[QUERY_STRING_LENGTH];
 
 		// Argument list
 		va_list ArgList;
 
 		// Initialize the argument list
-		va_start(ArgList, Query);
+		va_start(ArgList, Body);
 
 		// sprintf arguments on string
-		#if PLATFORM_TYPE == PLATFORM_WINDOWS && COMPILER_TYPE == COMPILER_MSVC
-			vsprintf_s(QueryFormated, 0xFF, Query, ArgList);
+		#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT && COMPILER_TYPE == COMPILER_MSVC
+			vsprintf_s(QueryFormated, QUERY_STRING_LENGTH, Body, ArgList);
 		#else
-			vsprintf(QueryFormated, Query, ArgList);
+			vsnprintf(QueryFormated, QUERY_STRING_LENGTH, Body, ArgList);
 		#endif
 
 		// Destroy argument list
@@ -102,53 +103,68 @@ void * Query(char * Query, ...)
 			// Show error
 			QueryError(DB, "Query", true);
 
-			return NULL;
+			// On error
+			if (Result)
+			{
+				// Retreive result
+				*Result = NULL;
+			}
+
+			return false;
 		}
 
 		// Make the query
 		if (!mysql_query((MYSQL*)DB->Connection, QueryFormated))
 		{
-			MYSQL_RES * Result = mysql_store_result((MYSQL*)DB->Connection);
+			// On success
+			if (Result)
+			{
+				// Retreive result
+				*Result = (QueryResultType)mysql_store_result((MYSQL*)DB->Connection);
+			}
 
-			//if (Result != NULL && mysql_num_rows(Result))
-			//{
-				return (void*)Result;
-			//}
+			return true;
 		}
+	}
+
+	// On error
+	if (Result)
+	{
+		*Result = NULL;
 	}
 
 	// Show error
 	QueryError(DB, "Query", false);
 
-	// Close it
-	mysql_close((MYSQL*)DB->Connection);
+	// Close it (todo: generates memory leak on database singleton)
+	// DBConnectorDestroy(DB);
 
-	return NULL;
+	return false;
 }
 
 /////////////////////////////////////////////////////////////
 /// Get the next result of a query and releases the previous
 ///	in case of multiple queries
 /////////////////////////////////////////////////////////////
-void * QueryGetNextResult(void * Result)
+QueryResultType QueryGetNextResult(QueryResultType Result)
 {
-	struct DataBase * DB = DataBaseGetDefault();
-
-	// Check if the database is avaible
-	if (DB && DB->Connection)
+	if (Result)
 	{
-		// Release the previous query
-		mysql_free_result((MYSQL_RES*)Result);
+		struct DataBase * DB = DataBaseGetDefault();
 
-		// Get next result
-		if (!mysql_next_result((MYSQL*)DB->Connection))
+		// Check if the database is avaible
+		if (DB && DB->Connection)
 		{
-			// Store it
-			MYSQL_RES * Result = mysql_store_result((MYSQL*)DB->Connection);
+			// Release the previous query
+			mysql_free_result((MYSQL_RES *)Result);
 
-			if (Result != NULL && mysql_num_rows(Result))
+			// Get next result
+			if (!mysql_next_result((MYSQL *)DB->Connection))
 			{
-				return (void*)Result;
+				// Store it
+				MYSQL_RES * NextResult = mysql_store_result((MYSQL*)DB->Connection);
+
+				return (QueryResultType)NextResult;
 			}
 		}
 	}
@@ -159,37 +175,43 @@ void * QueryGetNextResult(void * Result)
 /////////////////////////////////////////////////////////////
 /// Get the number of rows of the last query result
 /////////////////////////////////////////////////////////////
-uint32 QueryRowCount(void * Result)
+uinteger QueryRowCount(QueryResultType Result)
 {
-	struct DataBase * DB = DataBaseGetDefault();
-
-	// Check if the database is avaible and the query is valid
-	if (DB && DB->Connection && Result)
+	if (Result)
 	{
-		return (uint32)mysql_num_rows(Result);
+		struct DataBase * DB = DataBaseGetDefault();
+
+		// Check if the database is avaible and the query is valid
+		if (DB && DB->Connection)
+		{
+			return (uinteger)mysql_num_rows((MYSQL_RES *)Result);
+		}
 	}
 
-	return 0;
+	return UINTEGER_SUFFIX(0);
 }
 
 /////////////////////////////////////////////////////////////
 /// Get a row from the last query result
 /////////////////////////////////////////////////////////////
-void * QueryGetRow(void * Result)
+QueryRowType QueryGetRow(QueryResultType Result)
 {
-	struct DataBase * DB = DataBaseGetDefault();
-
-	// Check if the database is avaible and the query is valid
-	if (DB && DB->Connection && Result)
+	if (Result)
 	{
-		// Get the row
-		MYSQL_ROW Row = mysql_fetch_row((MYSQL_RES*)Result);
+		struct DataBase * DB = DataBaseGetDefault();
 
-		return (void*)Row;
+		// Check if the database is avaible and the query is valid
+		if (DB && DB->Connection)
+		{
+			// Get the row
+			MYSQL_ROW Row = mysql_fetch_row((MYSQL_RES *)Result);
+
+			return (QueryRowType)Row;
+		}
+
+		// Show the error
+		QueryError(DB, "QueryGetRow", false);
 	}
-
-	// Show the error
-	QueryError(DB, "QueryGetRow", false);
 
 	return NULL;
 }
@@ -197,23 +219,26 @@ void * QueryGetRow(void * Result)
 /////////////////////////////////////////////////////////////
 /// Get the number of colums of the last query result
 /////////////////////////////////////////////////////////////
-uint32 QueryFieldCount(void * Result)
+uinteger QueryFieldCount(QueryResultType Result)
 {
-	struct DataBase * DB = DataBaseGetDefault();
-
-	// Check if the database is avaible and the query is valid
-	if (DB && DB->Connection && Result)
+	if (Result)
 	{
-		return (uint32)mysql_num_fields(Result);
+		struct DataBase * DB = DataBaseGetDefault();
+
+		// Check if the database is avaible and the query is valid
+		if (DB && DB->Connection)
+		{
+			return (uint32)mysql_num_fields(Result);
+		}
 	}
 
-	return 0;
+	return UINTEGER_SUFFIX(0);
 }
 
 /////////////////////////////////////////////////////////////
 /// Get the number of colums of the last query result
 /////////////////////////////////////////////////////////////
-void QueryGetField(void * Row, uint32 Field, uint32 Type, void * Dest)
+void QueryGetField(QueryRowType Row, uinteger Field, uinteger Type, QueryFieldType Dest)
 {
 	switch (Type)
 	{
@@ -225,7 +250,7 @@ void QueryGetField(void * Row, uint32 Field, uint32 Type, void * Dest)
 
 		case QUERY_FIELD_TYPE_INT32 :
 		{
-			int32 * Value = (int32*)Dest;
+			int32 * Value = (int32 *)Dest;
 
 			*Value = (int32)atoi(((MYSQL_ROW)Row)[Field]);
 			break;
@@ -233,7 +258,7 @@ void QueryGetField(void * Row, uint32 Field, uint32 Type, void * Dest)
 
 		case QUERY_FIELD_TYPE_UINT32 :
 		{
-			uint32 * Value = (uint32*)Dest;
+			uint32 * Value = (uint32 *)Dest;
 
 			*Value = (uint32)strtoul(((MYSQL_ROW)Row)[Field], NULL, 10);
 			break;
@@ -241,7 +266,7 @@ void QueryGetField(void * Row, uint32 Field, uint32 Type, void * Dest)
 
 		case QUERY_FIELD_TYPE_BOOL :
 		{
-			bool * Boolean = (bool*)Dest;
+			bool * Boolean = (bool *)Dest;
 
 			*Boolean = (bool)(atoi(((MYSQL_ROW)Row)[Field]));
 			break;
@@ -249,7 +274,7 @@ void QueryGetField(void * Row, uint32 Field, uint32 Type, void * Dest)
 
 		case QUERY_FIELD_TYPE_FLOAT :
 		{
-			float * Float = (float*)Dest;
+			float * Float = (float *)Dest;
 
 			*Float = (float)atof(((MYSQL_ROW)Row)[Field]);
 			break;
@@ -260,14 +285,17 @@ void QueryGetField(void * Row, uint32 Field, uint32 Type, void * Dest)
 /////////////////////////////////////////////////////////////
 /// Release a query
 /////////////////////////////////////////////////////////////
-void QueryRelease(void * Result)
+void QueryRelease(QueryResultType Result)
 {
-	struct DataBase * DB = DataBaseGetDefault();
-
-	// Check if the database is avaible and the query is valid
-	if (DB && DB->Connection && Result)
+	if (Result)
 	{
-		// Free it
-		mysql_free_result((MYSQL_RES*)Result);
+		struct DataBase * DB = DataBaseGetDefault();
+
+		// Check if the database is avaible and the query is valid
+		if (DB && DB->Connection)
+		{
+			// Free it
+			mysql_free_result((MYSQL_RES *)Result);
+		}
 	}
 }

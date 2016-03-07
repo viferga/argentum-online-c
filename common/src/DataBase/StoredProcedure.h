@@ -50,11 +50,17 @@ typedef void (*StoredProcedureFetchCallback)(struct StoredProcedureArgumentBuild
 struct StoredProcedureType
 {
 	char const *								Name;			//< Stored procedure name
-	struct StoredProcedureArgumentListType		Prototype;		//< Function prototype arguments (passed by reference)
+	StoredProcedureArgumentList					Prototype;		//< Function prototype arguments (passed by reference)
 	Vector										Result;			//< Function result set (passed by value)
 	StoredProcedureFetchCallback				Fetch;			//< Fetch callback (executed on success)
 	struct StoredProcedureImplType *			Impl;			//< Stored procedure technology implementation
 };
+
+////////////////////////////////////////////////////////////
+// Macros
+////////////////////////////////////////////////////////////
+#define StoredProcedurePrototypeBind(StoredProcedure, ...) \
+	StoredProcedureArgumentSetBuildRef(StoredProcedurePrototype(StoredProcedure), __VA_ARGS__)
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -63,10 +69,10 @@ struct StoredProcedureType
 /////////////////////////////////////////////////////////////
 /// Create a procedure call to the database
 /////////////////////////////////////////////////////////////
-bool StoredProcedureCreate(const char * Prototype, const char * Body);
+bool StoredProcedureCreate(const char * Name, const char * Prototype, const char * Body);
 
 /////////////////////////////////////////////////////////////
-/// Destroy a procedure call to the database
+/// Destroy a procedure call from the database
 /////////////////////////////////////////////////////////////
 bool StoredProcedureDestroy(const char * Name);
 
@@ -74,6 +80,21 @@ bool StoredProcedureDestroy(const char * Name);
 /// Initialize and prepare a stored procedure call
 /////////////////////////////////////////////////////////////
 bool StoredProcedureInitialize(struct StoredProcedureType * StoredProcedure, const char * Name, uinteger ArgumentCount, StoredProcedureFetchCallback Fetch);
+
+/////////////////////////////////////////////////////////////
+/// Get stored procedure prototype
+/////////////////////////////////////////////////////////////
+StoredProcedureArgumentList StoredProcedurePrototype(struct StoredProcedureType * StoredProcedure);
+
+/////////////////////////////////////////////////////////////
+/// Clear stored procedure result set
+/////////////////////////////////////////////////////////////
+void StoredProcedureClear(struct StoredProcedureType * StoredProcedure);
+
+/////////////////////////////////////////////////////////////
+/// Execute stored procedure fetch callback
+/////////////////////////////////////////////////////////////
+void StoredProcedureFetch(struct StoredProcedureType * StoredProcedure);
 
 /////////////////////////////////////////////////////////////
 /// Binds parameters to a procedure call

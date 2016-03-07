@@ -43,7 +43,6 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <DataBase/Player.h>
-#include <DataBase/Query.h>
 
 ////////////////////////////////////////////////////////////
 /// Load all players from database
@@ -90,7 +89,7 @@ bool DBPlayerLoadById(struct DBCharacterData * Character, uinteger Index)
 ////////////////////////////////////////////////////////////
 /// Load the player from row of database
 ////////////////////////////////////////////////////////////
-bool DBPlayerLoadByRow(void * Row, struct DBCharacterData * Character)
+bool DBPlayerLoadByRow(QueryRowType Row, struct DBCharacterData * Character)
 {
 	if (Row)
 	{
@@ -203,16 +202,14 @@ void DBPlayerActive(struct DBCharacterData * Character)
 {
 	struct DBPlayerData * DBPlayer = &Character->Attributes.Player;
 
+	QueryResultType Result;
+
 	// Make the query to database
-    void * Result = Query("UPDATE `%s` SET active='%d' WHERE name='%s'", DB_PLAYER_TABLE_DEFAULT, DBPlayer->Active, DBPlayer->Name);
-
-	// Release query and return the result
-    if (!Result)
+	if (Query(&Result, "UPDATE `%s` SET active='%d' WHERE name='%s'", DB_PLAYER_TABLE_DEFAULT, DBPlayer->Active, DBPlayer->Name))
 	{
-		// Error
+		// Release query
+		QueryRelease(Result);
 	}
-
-	QueryRelease(Result);
 }
 
 ////////////////////////////////////////////////////////////
@@ -222,9 +219,9 @@ bool DBPlayerExist(struct DBCharacterData * Character)
 {
 	struct DBPlayerData * DBPlayer = &Character->Attributes.Player;
 
-	void * Result = Query("SELECT id FROM `%s` WHERE name='%s'", DB_PLAYER_TABLE_DEFAULT, DBPlayer->Name);
+	QueryResultType Result;
 
-	if (Result)
+	if (Query(&Result, "SELECT id FROM `%s` WHERE name='%s'", DB_PLAYER_TABLE_DEFAULT, DBPlayer->Name))
 	{
 		// Release the query
 		QueryRelease(Result);

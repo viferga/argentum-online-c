@@ -43,7 +43,6 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <DataBase/Player.h>
-#include <DataBase/Query.h>
 
 ////////////////////////////////////////////////////////////
 /// Load all players from database
@@ -90,7 +89,7 @@ bool DBPlayerLoadById(struct DBCharacterData * Character, uinteger Index)
 ////////////////////////////////////////////////////////////
 /// Load the player from row of database
 ////////////////////////////////////////////////////////////
-bool DBPlayerLoadByRow(void * Row, struct DBCharacterData * Character)
+bool DBPlayerLoadByRow(QueryRowType Row, struct DBCharacterData * Character)
 {
 	if (Character)
 	{

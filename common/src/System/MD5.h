@@ -52,7 +52,7 @@ void MD5Init(struct MD5Context * Context);
 /// operation, processing another message block, and updating the
 /// context
 ////////////////////////////////////////////////////////////
-void MD5Update(struct MD5Context * Context, unsigned char * Input, unsigned int Len);
+void MD5Update(struct MD5Context * Context, unsigned char * Input, uinteger Len);
 
 ////////////////////////////////////////////////////////////
 /// MD5 finalization. Ends an MD5 message-digest operation, writing the
