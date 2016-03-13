@@ -120,7 +120,7 @@ enum StoredProcedureArgumentTypeId StoredProcedureMySQLDataType(enum enum_field_
 		case MYSQL_TYPE_STRING :
 		case MYSQL_TYPE_VAR_STRING :
 			return STORED_PROCEDURE_STRING;
-			
+
 		case MYSQL_TYPE_BLOB :
 			return STORED_PROCEDURE_BLOB;
 
@@ -174,7 +174,14 @@ void StoredProcedureMySQLGeneratePrototypeCall(const char * Name, uinteger ArgCo
 		StoredProcedureMySQLGeneratePrototypeArgs(ArgCount, PrototypeArguments, PrototypeSize);
 
 		// Format the prototype
-		sprintf(Prototype, "CALL %s(%s)", Name, PrototypeArguments);
+		if(ArgCount > 0)
+		{
+			sprintf(Prototype, "CALL %s(%s)", Name, PrototypeArguments);
+		}
+		else
+		{
+			sprintf(Prototype, "CALL %s()", Name);
+		}
 
 		// Retreive the prototype length
 		*PrototypeLength = strlen(Prototype);
@@ -391,7 +398,11 @@ bool StoredProcedureBind(struct StoredProcedureType * StoredProcedure)
 		}
 		else
 		{
-			// TODO: what happens if stored procedure has no arguments?
+			// Prepare stored procedure
+			if (StoredProcedurePrepare(StoredProcedure))
+			{
+				return true;
+			}
 		}
 	}
 
@@ -513,6 +524,7 @@ bool StoredProcedureCall(struct StoredProcedureType * StoredProcedure)
 		// Bind stored procedure parameters
 		if (StoredProcedureBind(StoredProcedure))
 		{
+
 			// Execute stored procedure call
 			if (mysql_stmt_execute(StoredProcedure->Impl->Statement))
 			{
