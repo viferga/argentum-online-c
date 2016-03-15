@@ -29,9 +29,9 @@
 //  Licensed under the Apache License, Version 2.0 (the "License");
 //  you may not use this file except in compliance with the License.
 //  You may obtain a copy of the License at
-//  
+//
 //      http://www.apache.org/licenses/LICENSE-2.0
-//  
+//
 //  Unless required by applicable law or agreed to in writing, software
 //  distributed under the License is distributed on an "AS IS" BASIS,
 //  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -46,6 +46,7 @@
 #include <Config.h>
 #include <Game/Console.h>
 #include <Memory/General.h>
+#include <DataBase/Account.h>
 
 ////////////////////////////////////////////////////////////
 // Member data
@@ -60,11 +61,11 @@ bool	CmdListSorted;	///< Console command list array sorting value
 ////////////////////////////////////////////////////////////
 void Shutdown()
 {
-	MutexLock(&ConsoleMutex);
+    MutexLock(&ConsoleMutex);
 
-	ConsoleRun = false;
+    ConsoleRun = false;
 
-	MutexUnlock(&ConsoleMutex);
+    MutexUnlock(&ConsoleMutex);
 }
 
 ////////////////////////////////////////////////////////////
@@ -72,42 +73,42 @@ void Shutdown()
 ////////////////////////////////////////////////////////////
 bool ConsoleInitialize()
 {
-	int32 i, CommandSize;
-	char Section[0xFF];
+    int32 i, CommandSize;
+    char Section[0xFF];
 
-	struct Dictionary * Data = ParserLoad(COMMAND_LIST_PATH);
+    struct Dictionary * Data = ParserLoad(COMMAND_LIST_PATH);
 
-	if (Data == NULL)
-	{
-		MessageError("ConsoleInitialize", "Error when the program tried to load the command list: %s", COMMAND_LIST_PATH);
-		return false;
-	}
+    if (Data == NULL)
+    {
+        MessageError("ConsoleInitialize", "Error when the program tried to load the command list: %s", COMMAND_LIST_PATH);
+        return false;
+    }
 
-	CommandSize = ParserGetInt(Data, "INIT:CmdSize", -1);
+    CommandSize = ParserGetInt(Data, "INIT:CmdSize", -1);
 
-	// Load the command list
-	for (i = 0; i < CommandSize; i++)
-	{
-		sprintf(Section, "CMDLST:%d", i);
-		CommandList[i].Index = i;
-		strcpy(CommandList[i].Data, ParserGetString(Data, Section, NULL));
-	}
+    // Load the command list
+    for (i = 0; i < CommandSize; i++)
+    {
+        sprintf(Section, "CMDLST:%d", i);
+        CommandList[i].Index = i;
+        strcpy(CommandList[i].Data, ParserGetString(Data, Section, NULL));
+    }
 
-	ParserFreeDict(Data);
+    ParserFreeDict(Data);
 
-	// Set switch
-	ConsoleRun = true;
+    // Set switch
+    ConsoleRun = true;
 
-	// Set sorted value
-	CmdListSorted = false;
+    // Set sorted value
+    CmdListSorted = false;
 
-	// Initialize the mutex
-	MutexInitialize(&ConsoleMutex);
+    // Initialize the mutex
+    MutexInitialize(&ConsoleMutex);
 
-	// Run the thread
-	ThreadLaunch(&ConsoleThread, (FuncType)&ConsoleRoutine, NULL);
+    // Run the thread
+    ThreadLaunch(&ConsoleThread, (FuncType)&ConsoleRoutine, NULL);
 
-	return true;
+    return true;
 }
 
 ////////////////////////////////////////////////////////////
@@ -115,8 +116,8 @@ bool ConsoleInitialize()
 ////////////////////////////////////////////////////////////
 static int32 ConsoleCommandCompare(const void * p1, const void * p2)
 {
-	if (p1 == NULL || p2 == NULL)
-		return CONSOLE_ERROR;
+    if (p1 == NULL || p2 == NULL)
+        return CONSOLE_ERROR;
 
     return strcmp( (const char*)p1, (const char*)p2 );
 }
@@ -126,7 +127,7 @@ static int32 ConsoleCommandCompare(const void * p1, const void * p2)
 ////////////////////////////////////////////////////////////
 int32 ConsoleParseCommand(char * BufferCommand)
 {
-	struct CommandData * Command;
+    struct CommandData * Command;
 
     if (!CmdListSorted)
     {
@@ -144,32 +145,32 @@ int32 ConsoleParseCommand(char * BufferCommand)
 ////////////////////////////////////////////////////////////
 void ConsoleParseArguments(struct CommandData * Command, char * Arguments)
 {
-	uint32 i, j;
-	uint32 LastPos = 0;
+    uint32 i, j;
+    uint32 LastPos = 0;
 
-	for (i = 0; i < CONSOLE_COMMAND_ARG_SIZE; i++)
-	{
-		for (j = LastPos; j < CONSOLE_BUFFER_SIZE; j++)
-		{
-			if ( (Arguments[j] == ':') || (Arguments[j] == NULLCHAR) )
-			{
-				if (LastPos == 0)
-				{
-					MemoryCopy(Command->Arguments[i], &Arguments[0], j);
-					Command->Arguments[i][j] = NULLCHAR;
-				}
-				else
-				{
-					MemoryCopy(Command->Arguments[i], &Arguments[LastPos], (j - LastPos));
-					Command->Arguments[i][j] = NULLCHAR;
-				}
+    for (i = 0; i < CONSOLE_COMMAND_ARG_SIZE; i++)
+    {
+        for (j = LastPos; j < CONSOLE_BUFFER_SIZE; j++)
+        {
+            if ( (Arguments[j] == ':') || (Arguments[j] == NULLCHAR) )
+            {
+                if (LastPos == 0)
+                {
+                    MemoryCopy(Command->Arguments[i], &Arguments[0], j);
+                    Command->Arguments[i][j] = NULLCHAR;
+                }
+                else
+                {
+                    MemoryCopy(Command->Arguments[i], &Arguments[LastPos], (j - LastPos));
+                    Command->Arguments[i][j] = NULLCHAR;
+                }
 
-				LastPos = (j + 1);
+                LastPos = (j + 1);
 
-				break;
-			}
-		}
-	}
+                break;
+            }
+        }
+    }
 }
 
 ////////////////////////////////////////////////////////////
@@ -177,41 +178,41 @@ void ConsoleParseArguments(struct CommandData * Command, char * Arguments)
 ////////////////////////////////////////////////////////////
 int32 ConsoleParseBuffer(char * Buffer)
 {
-	char Command[CONSOLE_BUFFER_SIZE];
-	int32 i;
+    char Command[CONSOLE_BUFFER_SIZE];
+    int32 i;
 
-	for (i = 0; i < CONSOLE_BUFFER_SIZE; i++)
-	{
-		if (Buffer[i] == NULLCHAR)
-		{
-			return ConsoleParseCommand(Buffer);
-		}
+    for (i = 0; i < CONSOLE_BUFFER_SIZE; i++)
+    {
+        if (Buffer[i] == NULLCHAR)
+        {
+            return ConsoleParseCommand(Buffer);
+        }
 
-		if (Buffer[i] == ':')
-		{
-			int32 CommandID;
+        if (Buffer[i] == ':')
+        {
+            int32 CommandID;
 
-			// Copy command
-			MemoryCopy(Command, Buffer, i);
+            // Copy command
+            MemoryCopy(Command, Buffer, i);
 
-			// Set finally null char
-			Command[i] = NULLCHAR;
+            // Set finally null char
+            Command[i] = NULLCHAR;
 
-			// Copy arguments
-			MemoryCopy(&Buffer[0], &Buffer[i+1], strlen(Buffer - i));
+            // Copy arguments
+            MemoryCopy(&Buffer[0], &Buffer[i+1], strlen(Buffer - i));
 
-			// Parse command
-			CommandID = ConsoleParseCommand(Command);
+            // Parse command
+            CommandID = ConsoleParseCommand(Command);
 
-			// Parse arguments
-			ConsoleParseArguments(&CommandList[CommandID], Buffer);
+            // Parse arguments
+            ConsoleParseArguments(&CommandList[CommandID], Buffer);
 
-			// Return ID
-			return CommandID;
-		}
-	}
+            // Return ID
+            return CommandID;
+        }
+    }
 
-	return CONSOLE_ERROR;
+    return CONSOLE_ERROR;
 }
 
 ////////////////////////////////////////////////////////////
@@ -219,49 +220,66 @@ int32 ConsoleParseBuffer(char * Buffer)
 ////////////////////////////////////////////////////////////
 void ConsoleRoutine()
 {
-	char Buffer[CONSOLE_BUFFER_SIZE];
+    char Buffer[CONSOLE_BUFFER_SIZE];
 
-	while (ConsoleRun)
-	{
-		printf("Server>");
+    while (ConsoleRun)
+    {
+        printf("Server>");
 
-		#if PLATFORM_TYPE == PLATFORM_WINDOWS && COMPILER_TYPE == COMPILER_MSVC
-			scanf_s("%s", Buffer, CONSOLE_BUFFER_SIZE);
-		#else
-			scanf("%s", Buffer);
-		#endif
+#if PLATFORM_TYPE == PLATFORM_WINDOWS && COMPILER_TYPE == COMPILER_MSVC
+        scanf_s("%s", Buffer, CONSOLE_BUFFER_SIZE);
+#else
+        scanf("%s", Buffer);
+#endif
 
-		switch (ConsoleParseBuffer(Buffer))
-		{
-			case CONSOLE_CMD_HELP :
-				printf("Command console help :\n");
-				printf("     time	: show info about server time\n");
-				printf("     credits	: show credits of server\n");
-				printf("     exit	: close the application\n");
-				break;
+        switch (ConsoleParseBuffer(Buffer))
+        {
+        case CONSOLE_CMD_HELP :
+            printf("Command console help :\n");
+            printf("     time	: show info about server time\n");
+            printf("     credits	: show credits of server\n");
+            printf("     exit	: close the application\n");
+            break;
 
-			case CONSOLE_CMD_TIME :
-				printf("Server time (todo) : 00:00:00\n");
-				break;
+        case CONSOLE_CMD_TIME :
+            printf("Server time (todo) : 00:00:00\n");
+            break;
 
-			case CONSOLE_CMD_CREDITS :
-				printf("Copyright (C) 2009-2016 " APPLICATION_COMPANY "\n");
-				printf(APPLICATION_NAME " - Version " APPLICATION_VERSION "\n");
-				break;
+        case CONSOLE_CMD_CREDITS :
+            printf("Copyright (C) 2009-2016 " APPLICATION_COMPANY "\n");
+            printf(APPLICATION_NAME " - Version " APPLICATION_VERSION "\n");
+            break;
 
-			case CONSOLE_CMD_EXIT :
-				printf("Closing, wait...\n");
-				AppSetRun(false);
-				Shutdown();
-				break;
+        case CONSOLE_CMD_TEST :
 
-			case CONSOLE_ERROR :
-				MessageError("ConsoleRoutine", "Error when the program tried to manage the command: %s", Buffer);
-				break;
+            StoredProcedureDestroy("AccountExists");
+            StoredProcedureCreate("AccountExists", "IN p_AccountId INT",
+            "DECLARE o_Return INT DEFAULT 1212; SELECT o_Return + 1;"); // Without the +1 segfault
 
-			default : break;
-		}
-	}
+            AccountStoredProcedureInitialize();
+
+            // Mock data
+            struct DBAccountData Account;
+
+            DBAccountExist(&Account);
+
+            AccountStoredProcedureRelease();
+            break;
+
+        case CONSOLE_CMD_EXIT :
+            printf("Closing, wait...\n");
+            AppSetRun(false);
+            Shutdown();
+            break;
+
+        case CONSOLE_ERROR :
+            MessageError("ConsoleRoutine", "Error when the program tried to manage the command: %s", Buffer);
+            break;
+
+        default :
+            break;
+        }
+    }
 }
 
 ////////////////////////////////////////////////////////////
@@ -269,9 +287,9 @@ void ConsoleRoutine()
 ////////////////////////////////////////////////////////////
 void ConsoleDestroy()
 {
-	Shutdown();
+    Shutdown();
 
-	ThreadWait(&ConsoleThread);
+    ThreadWait(&ConsoleThread);
 
-	MutexDestroy(&ConsoleMutex);
+    MutexDestroy(&ConsoleMutex);
 }
