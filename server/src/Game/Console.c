@@ -234,50 +234,65 @@ void ConsoleRoutine()
 
         switch (ConsoleParseBuffer(Buffer))
         {
-        case CONSOLE_CMD_HELP :
-            printf("Command console help :\n");
-            printf("     time	: show info about server time\n");
-            printf("     credits	: show credits of server\n");
-            printf("     exit	: close the application\n");
-            break;
+            case CONSOLE_CMD_HELP :
+            {
+                printf("Command console help :\n");
+                printf("     time	: show info about server time\n");
+                printf("     credits	: show credits of server\n");
+                printf("     exit	: close the application\n");
 
-        case CONSOLE_CMD_TIME :
-            printf("Server time (todo) : 00:00:00\n");
-            break;
+                break;
+            }
 
-        case CONSOLE_CMD_CREDITS :
-            printf("Copyright (C) 2009-2016 " APPLICATION_COMPANY "\n");
-            printf(APPLICATION_NAME " - Version " APPLICATION_VERSION "\n");
-            break;
+            case CONSOLE_CMD_TIME :
+            {
+                printf("Server time (todo) : 00:00:00\n");
 
-        case CONSOLE_CMD_TEST :
+                break;
+            }
 
-            StoredProcedureDestroy("AccountExists");
-            StoredProcedureCreate("AccountExists", "IN p_AccountId INT",
-            "DECLARE o_Return INT DEFAULT 1212; SELECT o_Return + 1;"); // Without the +1 segfault
+            case CONSOLE_CMD_CREDITS :
+            {
+                printf("Copyright (C) 2009-2016 " APPLICATION_COMPANY "\n");
+                printf(APPLICATION_NAME " - Version " APPLICATION_VERSION "\n");
 
-            AccountStoredProcedureInitialize();
+                break;
+            }
 
-            // Mock data
-            struct DBAccountData Account;
+            case CONSOLE_CMD_TEST :
+            {
+                // Mock data
+                struct DBAccountData Account;
 
-            DBAccountExist(&Account);
+                StoredProcedureDestroy("AccountExists");
 
-            AccountStoredProcedureRelease();
-            break;
+                StoredProcedureCreate("AccountExists", "IN p_AccountId INT",
+                "DECLARE o_Return INT DEFAULT 1212; SELECT o_Return + 1;"); // Without the +1 segfault
 
-        case CONSOLE_CMD_EXIT :
-            printf("Closing, wait...\n");
-            AppSetRun(false);
-            Shutdown();
-            break;
+                AccountStoredProcedureInitialize();
 
-        case CONSOLE_ERROR :
-            MessageError("ConsoleRoutine", "Error when the program tried to manage the command: %s", Buffer);
-            break;
+                DBAccountExist(&Account);
 
-        default :
-            break;
+                AccountStoredProcedureRelease();
+                break;
+            }
+
+            case CONSOLE_CMD_EXIT :
+            {
+                printf("Closing, wait...\n");
+                AppSetRun(false);
+                Shutdown();
+                break;
+            }
+
+            case CONSOLE_ERROR :
+            {
+                MessageError("ConsoleRoutine", "Error when the program tried to manage the command: %s", Buffer);
+                break;
+            }
+
+            default :
+                break;
         }
     }
 }

@@ -47,15 +47,17 @@
 #include <DataBase/Player.h>
 #include <DataBase/StoredProcedure.h>
 
+#include <System/IOHelper.h> // todo: remove this
+
 ////////////////////////////////////////////////////////////
 ///	Get an account stored procedure
 ////////////////////////////////////////////////////////////
-struct StoredProcedureType * AccountStoredProcedureGet(uinteger StoredProcedureId)
+struct StoredProcedureType * AccountStoredProcedureGet(enum AccountStoredProcedureId StoredProcedureId)
 {
-    static struct StoredProcedureType StoredProcedureArray[ACCOUNT_STORED_PROCEDURE_SIZE];
-
     if (StoredProcedureId < ACCOUNT_STORED_PROCEDURE_SIZE)
     {
+        static struct StoredProcedureType StoredProcedureArray[ACCOUNT_STORED_PROCEDURE_SIZE] = {{0}};
+
         return &StoredProcedureArray[StoredProcedureId];
     }
 
@@ -82,7 +84,7 @@ void DBAccountExistFetchCallback(struct StoredProcedureArgumentBuilder * Builder
                                                  (STORED_PROCEDURE_LONG_LONG, AccountId)
                                                 );
 
-            printf("Account ID -> %i\n", AccountId);
+            printf("Account ID -> %ld\n", AccountId);
         }
     }
 }
@@ -93,17 +95,15 @@ void DBAccountExistFetchCallback(struct StoredProcedureArgumentBuilder * Builder
 ////////////////////////////////////////////////////////////
 bool AccountStoredProcedureInitialize()
 {
-
-    char ProcedureName[] = "AccountExists";
-
-    if(!StoredProcedureInitialize(AccountStoredProcedureGet(ACCOUNT_STORED_PROCEDURE_EXISTS), ProcedureName, 1, &DBAccountExistFetchCallback))
+    if(!StoredProcedureInitialize(AccountStoredProcedureGet(ACCOUNT_STORED_PROCEDURE_EXISTS), "AccountExists", 1, &DBAccountExistFetchCallback))
     {
-        MessageError("AccountStoredProcedure", "Error initializing the procedure: %s", ProcedureName);
+        MessageError("AccountStoredProcedure", "Error initializing the procedure: %s", "AccountExist");
         return false;
     }
 
     printf("Account stored procedures initialized.\n");
 
+    return true;
 }
 
 ////////////////////////////////////////////////////////////
@@ -127,7 +127,7 @@ bool DBAccountExist(struct DBAccountData * Account)
 {
     //char AccountName[15]; // Uncomment this if you dont reach the call correctly...
 
-    uinteger AccountId = 1;
+    int64 AccountId = 1;
 
     StoredProcedurePrototypeBind(AccountStoredProcedureGet(ACCOUNT_STORED_PROCEDURE_EXISTS),
                                  (STORED_PROCEDURE_LONG_LONG, &AccountId));
@@ -136,7 +136,7 @@ bool DBAccountExist(struct DBAccountData * Account)
     // Make the call
     if (StoredProcedureCall(AccountStoredProcedureGet(ACCOUNT_STORED_PROCEDURE_EXISTS)))
     {
-        printf("Stored procedure called successfully %i \n", AccountId);
+        printf("Stored procedure called successfully %ld \n", AccountId);
         return true;
     }
 
