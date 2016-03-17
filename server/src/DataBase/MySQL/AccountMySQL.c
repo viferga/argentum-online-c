@@ -75,16 +75,16 @@ void DBAccountExistFetchCallback(struct StoredProcedureArgumentBuilder * Builder
 
         for (Result = 0; Result < Size; ++Result)
         {
-            int64 AccountId;
+            int32 AccountId;
 
             StoredProcedureArgumentList Arguments = BuilderList[Result].Arguments;
 
             // Retreive result set
             StoredProcedureArgumentGetBuildValue(Arguments,
-                                                 (STORED_PROCEDURE_LONG_LONG, AccountId)
+                                                 (STORED_PROCEDURE_LONG, AccountId)
                                                 );
 
-            printf("Account ID -> %ld\n", AccountId);
+            printf("Account ID -> %d\n", AccountId);
         }
     }
 }
@@ -125,18 +125,16 @@ void AccountStoredProcedureRelease()
 ////////////////////////////////////////////////////////////
 bool DBAccountExist(struct DBAccountData * Account)
 {
-    //char AccountName[15]; // Uncomment this if you dont reach the call correctly...
-
-    int64 AccountId = 1;
+    int32 AccountId = 1;
 
     StoredProcedurePrototypeBind(AccountStoredProcedureGet(ACCOUNT_STORED_PROCEDURE_EXISTS),
-                                 (STORED_PROCEDURE_LONG_LONG, &AccountId));
+                                 (STORED_PROCEDURE_LONG, &AccountId));
 
 
     // Make the call
     if (StoredProcedureCall(AccountStoredProcedureGet(ACCOUNT_STORED_PROCEDURE_EXISTS)))
     {
-        printf("Stored procedure called successfully %ld \n", AccountId);
+        printf("Stored procedure called successfully %d \n", AccountId);
         return true;
     }
 
