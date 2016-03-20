@@ -69,26 +69,38 @@ struct StoredProcedureType * AccountStoredProcedureGet(enum AccountStoredProcedu
 ////////////////////////////////////////////////////////////
 void DBAccountExistFetchCallback(struct StoredProcedureArgumentBuilder * BuilderList, uinteger Size)
 {
+
+    if (BuilderList && Size > UINTEGER_SUFFIX(0))
+    {
+        int64 Exists;
+
+        StoredProcedureArgumentList Arguments = BuilderList[0].Arguments;
+
+        StoredProcedureArgumentGetBuildValue(Arguments,
+                                            (STORED_PROCEDURE_LONG_LONG, Exists)
+                                            );
+
+        printf("Account exists ? Zero or One ? -> %d\n", Exists);
+
+    }
+}
+
+////////////////////////////////////////////////////////////
+/// DBAccountGetDataByEmail stored procedure callback
+////////////////////////////////////////////////////////////
+void DBAccountGetDataByEmailFetchCallback(struct StoredProcedureArgumentBuilder * BuilderList, uinteger Size)
+{
     if (BuilderList && Size > UINTEGER_SUFFIX(0))
     {
         uinteger Result;
 
         for (Result = 0; Result < Size; ++Result)
         {
-            int32 AccountId;
 
-            StoredProcedureArgumentList Arguments = BuilderList[Result].Arguments;
-
-            // Retreive result set
-            StoredProcedureArgumentGetBuildValue(Arguments,
-                                                 (STORED_PROCEDURE_LONG, AccountId)
-                                                );
-
-            printf("Account ID -> %d\n", AccountId);
         }
     }
-}
 
+}
 
 ////////////////////////////////////////////////////////////
 ///	Initialize all account stored procedures
@@ -97,11 +109,9 @@ bool AccountStoredProcedureInitialize()
 {
     if(!StoredProcedureInitialize(AccountStoredProcedureGet(ACCOUNT_STORED_PROCEDURE_EXISTS), "AccountExists", 1, &DBAccountExistFetchCallback))
     {
-        MessageError("AccountStoredProcedure", "Error initializing the procedure: %s", "AccountExist");
+        MessageError("AccountStoredProcedure", "Error initializing the procedure: %s", "AccountExists");
         return false;
     }
-
-    printf("Account stored procedures initialized.\n");
 
     return true;
 }
@@ -113,7 +123,6 @@ void AccountStoredProcedureRelease()
 {
     uinteger Procedure;
 
-    // Release all the account stored procedures
     for (Procedure = 0; Procedure < ACCOUNT_STORED_PROCEDURE_SIZE; ++Procedure)
     {
         StoredProcedureRelease(AccountStoredProcedureGet(Procedure));
@@ -125,16 +134,13 @@ void AccountStoredProcedureRelease()
 ////////////////////////////////////////////////////////////
 bool DBAccountExist(struct DBAccountData * Account)
 {
-    int32 AccountId = 1;
+    uint64 AccountId = 1;
 
     StoredProcedurePrototypeBind(AccountStoredProcedureGet(ACCOUNT_STORED_PROCEDURE_EXISTS),
-                                 (STORED_PROCEDURE_LONG, &AccountId));
+                                 (STORED_PROCEDURE_LONG_LONG, &AccountId));
 
-
-    // Make the call
     if (StoredProcedureCall(AccountStoredProcedureGet(ACCOUNT_STORED_PROCEDURE_EXISTS)))
     {
-        printf("Stored procedure called successfully %d \n", AccountId);
         return true;
     }
 
@@ -144,39 +150,12 @@ bool DBAccountExist(struct DBAccountData * Account)
 ////////////////////////////////////////////////////////////
 ///	Get data from account
 ////////////////////////////////////////////////////////////
-bool DBAccountGetDataByName(struct DBAccountData * Account, char * Name)
+bool DBAccountGetDataByEmail(struct DBAccountData * Account, char * Email)
 {
-    QueryResultType Result;
 
-    if (Query(&Result, "SELECT * FROM `%s` WHERE name='%s'", DB_ACCOUNT_TABLE_DEFAULT, Name))
-    {
-        QueryRowType Row = QueryGetRow(Result);
-
-        if (Row)
-        {
-            // Get account data
-            QueryGetField(Row, DB_ACCOUNT_FIELD_ID, QUERY_FIELD_TYPE_UINT32, &Account->Id);
-            QueryGetField(Row, DB_ACCOUNT_FIELD_NAME, QUERY_FIELD_TYPE_STR, Account->Name);
-            QueryGetField(Row, DB_ACCOUNT_FIELD_PASSWORD, QUERY_FIELD_TYPE_STR, Account->Password);
-            QueryGetField(Row, DB_ACCOUNT_FIELD_EMAIL, QUERY_FIELD_TYPE_STR, Account->Email);
-            QueryGetField(Row, DB_ACCOUNT_FIELD_ONLINE, QUERY_FIELD_TYPE_BOOL, &Account->Online);
-
-            // Release query
-            QueryRelease(Result);
-
-            return true;
-        }
-        else
-        {
-            // Release query
-            QueryRelease(Result);
-
-            return false;
-        }
-
-    }
-
-    return false;
+    StoredProcedurePrototypeBind(AccountStoredProcedureGet(ACCOUNT_STORED_PROCEDURE_GETBYEMAIL),
+                                 (STORED_PROCEDURE_STRING, &Email));
+    return true;
 }
 
 ////////////////////////////////////////////////////////////
@@ -184,16 +163,8 @@ bool DBAccountGetDataByName(struct DBAccountData * Account, char * Name)
 ////////////////////////////////////////////////////////////
 bool DBAccountSetLogged(struct DBAccountData * Account, bool Logged)
 {
-    QueryResultType Result;
-
-    // Make the query to database
-    if (Query(&Result, "UPDATE `%s` SET online='%d' WHERE id='%d'", DB_ACCOUNT_TABLE_DEFAULT, Logged, Account->Id))
-    {
-        // Release query and return the result
-        QueryRelease(Result);
-
-        return true;
-    }
+    StoredProcedurePrototypeBind(AccountStoredProcedureGet(ACCOUNT_STORED_PROCEDURE_SETCLIENTONLINE),
+                                 (STORED_PROCEDURE_TINY, &Logged));
 
     return false;
 }
@@ -203,27 +174,8 @@ bool DBAccountSetLogged(struct DBAccountData * Account, bool Logged)
 ////////////////////////////////////////////////////////////
 bool DBAccountCheckLogged(struct DBAccountData * Account, bool * Logged)
 {
-    QueryResultType Result;
-
-    if (Query(&Result, "SELECT * FROM `%s` WHERE id='%d'", DB_ACCOUNT_TABLE_DEFAULT, Account->Id))
-    {
-        // Get the row selected
-        QueryRowType Row = QueryGetRow(Result);
-
-        if (Row)
-        {
-            // Get value and release the query
-            QueryGetField(Row, DB_ACCOUNT_FIELD_ONLINE, QUERY_FIELD_TYPE_BOOL, Logged);
-
-            // Release the query
-            QueryRelease(Result);
-
-            return true;
-        }
-
-        // Release the query
-        QueryRelease(Result);
-    }
+    StoredProcedurePrototypeBind(AccountStoredProcedureGet(ACCOUNT_STORED_PROCEDURE_GETCLIENTONLINE),
+                                 (STORED_PROCEDURE_LONG_LONG, &Account->Id));
 
     // Set logged flag to false
     *Logged = false;
@@ -236,29 +188,10 @@ bool DBAccountCheckLogged(struct DBAccountData * Account, bool * Logged)
 ////////////////////////////////////////////////////////////
 uinteger DBAccountGetPlayersSize(struct DBAccountData * Account)
 {
-    QueryResultType Result;
+    uinteger PlayerSize;
 
-    uinteger PlayerSize = UINT32_SUFFIX(0);
-
-    if (Query(&Result, "SELECT COUNT(*) FROM `%s` WHERE account_id='%d'", DB_PLAYER_TABLE_DEFAULT, Account->Id))
-    {
-        QueryRowType Row = QueryGetRow(Result);
-
-        if (Row)
-        {
-            uint32 Count;
-
-            // Get player size
-            QueryGetField(Row, 0, QUERY_FIELD_TYPE_UINT32, &Count);
-
-            // Set size
-            PlayerSize = Count;
-        }
-
-        // Release query result
-        QueryRelease(Result);
-    }
-
+    StoredProcedurePrototypeBind(AccountStoredProcedureGet(ACCOUNT_STORED_PROCEDURE_GETCLIENTONLINE),
+                                 (STORED_PROCEDURE_LONG_LONG, &Account->Id));
     return PlayerSize;
 }
 

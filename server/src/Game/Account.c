@@ -29,9 +29,9 @@
 //  Licensed under the Apache License, Version 2.0 (the "License");
 //  you may not use this file except in compliance with the License.
 //  You may obtain a copy of the License at
-//  
+//
 //      http://www.apache.org/licenses/LICENSE-2.0
-//  
+//
 //  Unless required by applicable law or agreed to in writing, software
 //  distributed under the License is distributed on an "AS IS" BASIS,
 //  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -110,12 +110,12 @@ bool AccountCheckLogged(struct AccountData * Account)
 ////////////////////////////////////////////////////////////
 ///	Login an account
 ////////////////////////////////////////////////////////////
-uint32 AccountLogin(struct AccountData * Account, char * Name, char * Password)
+uint32 AccountLogin(struct AccountData * Account, char * Email, char * Password)
 {
 	struct DBAccountData DBAccount;
 
 	// Get account from database
-	if (DBAccountGetDataByName(&DBAccount, Name))
+	if (DBAccountGetDataByEmail(&DBAccount, Email))
 	{
 		// Convert account to database object
 		DBAccountToAccount(&DBAccount, Account);

@@ -29,9 +29,9 @@
 //  Licensed under the Apache License, Version 2.0 (the "License");
 //  you may not use this file except in compliance with the License.
 //  You may obtain a copy of the License at
-//  
+//
 //      http://www.apache.org/licenses/LICENSE-2.0
-//  
+//
 //  Unless required by applicable law or agreed to in writing, software
 //  distributed under the License is distributed on an "AS IS" BASIS,
 //  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -51,7 +51,7 @@
 ////////////////////////////////////////////////////////////
 // Member Data
 ////////////////////////////////////////////////////////////
-struct AccountData 
+struct AccountData
 {
 	uint32		Id;									///< Account id
 	char		Name[ACCOUNT_NAME_MAX_SIZE];		///< Account name
@@ -92,7 +92,7 @@ bool AccountCheckLogged(struct AccountData * Account);
 ////////////////////////////////////////////////////////////
 ///	Login account
 ////////////////////////////////////////////////////////////
-uint32 AccountLogin(struct AccountData * Account, char * Name, char * Password);
+uint32 AccountLogin(struct AccountData * Account, char * Email, char * Password);
 
 ////////////////////////////////////////////////////////////
 ///	Logout an account

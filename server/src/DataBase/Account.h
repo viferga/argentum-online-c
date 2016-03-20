@@ -69,7 +69,11 @@
 
 enum AccountStoredProcedureId
 {
-	ACCOUNT_STORED_PROCEDURE_EXISTS	= 0x00,
+	ACCOUNT_STORED_PROCEDURE_EXISTS	                = 0x00,
+	ACCOUNT_STORED_PROCEDURE_GETBYEMAIL	            = 0x01,
+	ACCOUNT_STORED_PROCEDURE_GETCLIENTONLINE	    = 0x02,
+	ACCOUNT_STORED_PROCEDURE_SETCLIENTONLINE    	= 0x03,
+	ACCOUNT_STORED_PROCEDURE_GETCHARACTERCOUNT	    = 0x04,
 
 	ACCOUNT_STORED_PROCEDURE_SIZE
 };
@@ -113,7 +117,7 @@ bool DBAccountExist(struct DBAccountData * Account);
 ////////////////////////////////////////////////////////////
 ///	Get data from account
 ////////////////////////////////////////////////////////////
-bool DBAccountGetDataByName(struct DBAccountData * Account, char * Name);
+bool DBAccountGetDataByEmail(struct DBAccountData * Account, char * Email);
 
 ////////////////////////////////////////////////////////////
 ///	Set logged field from account

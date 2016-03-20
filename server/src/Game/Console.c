@@ -264,17 +264,12 @@ void ConsoleRoutine()
                 // Mock data
                 struct DBAccountData Account;
 
-                StoredProcedureDestroy("AccountExists");
-
-                StoredProcedureCreate("AccountExists", "IN p_AccountId INT",
-                "DECLARE o_Return INT DEFAULT 1212; SELECT o_Return;"); // Without the +1 segfault
-
-                // + 1 => LONG_LONG
-                // without + 1 => LONG
-
                 AccountStoredProcedureInitialize();
 
-                DBAccountExist(&Account);
+                if(DBAccountExist(&Account))
+                {
+                    printf("Exists\n");
+                }
 
                 AccountStoredProcedureRelease();
                 break;
