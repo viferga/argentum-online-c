@@ -29,9 +29,9 @@
 //  Licensed under the Apache License, Version 2.0 (the "License");
 //  you may not use this file except in compliance with the License.
 //  You may obtain a copy of the License at
-//  
+//
 //      http://www.apache.org/licenses/LICENSE-2.0
-//  
+//
 //  Unless required by applicable law or agreed to in writing, software
 //  distributed under the License is distributed on an "AS IS" BASIS,
 //  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -46,6 +46,15 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Game/CharacterDef.h>
+
+////////////////////////////////////////////////////////////
+// Forward declarations
+////////////////////////////////////////////////////////////
+struct DBCharacterData;
+
+////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
 /// Initialize the character
@@ -65,17 +74,17 @@ void CharacterDestroy(struct CharacterData * Character);
 ////////////////////////////////////////////////////////////
 /// Get size of a character
 ////////////////////////////////////////////////////////////
-uint32 CharacterGetSize(uint32 Type);
+uinteger CharacterGetSize(uinteger Type);
 
 ////////////////////////////////////////////////////////////
 /// Convert gamelogic character to database character
 ////////////////////////////////////////////////////////////
-void CharacterToDBCharacter(struct CharacterData * Character, struct DBCharacterData * DBCharacter, uint32 Type);
+void CharacterToDBCharacter(struct CharacterData * Character, struct DBCharacterData * DBCharacter, uinteger Type);
 
 ////////////////////////////////////////////////////////////
 /// Convert database character to gamelogic character
 ////////////////////////////////////////////////////////////
-void DBCharacterToCharacter(struct DBCharacterData * DBCharacter, struct CharacterData * Character, uint32 Type);
+void DBCharacterToCharacter(struct DBCharacterData * DBCharacter, struct CharacterData * Character, uinteger Type);
 
 
 #endif // GAME_CHARACTER_H

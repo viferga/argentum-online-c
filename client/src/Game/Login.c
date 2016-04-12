@@ -29,9 +29,9 @@
 //  Licensed under the Apache License, Version 2.0 (the "License");
 //  you may not use this file except in compliance with the License.
 //  You may obtain a copy of the License at
-//  
+//
 //      http://www.apache.org/licenses/LICENSE-2.0
-//  
+//
 //  Unless required by applicable law or agreed to in writing, software
 //  distributed under the License is distributed on an "AS IS" BASIS,
 //  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -133,7 +133,7 @@ void LoginExit_ButtonReleased(struct MouseButtonEvent * ButtonEvent)
 ////////////////////////////////////////////////////////////
 void LoginOpen()
 {
-	if (LoginWindow->hStatus == GUI_WINDOW_CLOSED)
+	if (LoginWindow && LoginWindow->hStatus == GUI_WINDOW_CLOSED)
 	{
 		// Play sound
 		SoundBufferPlay(LOGIN_SOUND_THEME, false, 0.0f, 0.0f, 0.0f);
@@ -159,7 +159,7 @@ void LoginRender()
 ////////////////////////////////////////////////////////////
 void LoginClose()
 {
-	if (LoginWindow->hStatus == GUI_WINDOW_OPENED)
+	if (LoginWindow && LoginWindow->hStatus == GUI_WINDOW_OPENED)
 	{
 		// Stop sound
 		SoundBufferStopByFile(LOGIN_SOUND_THEME);
@@ -218,7 +218,7 @@ void ListPlayers_ButtonReleased(struct MouseButtonEvent * ButtonEvent)
 ////////////////////////////////////////////////////////////
 void AccountOpen()
 {
-	if (AccountWindow->hStatus == GUI_WINDOW_CLOSED)
+	if (AccountWindow && AccountWindow->hStatus == GUI_WINDOW_CLOSED)
 	{
 		uinteger i;
 
@@ -259,7 +259,7 @@ void AccountLoginPlayer()
 {
 	// Get current player logged
 	UserGetData()->Account.PlayerLogged = AccountList->Attributes.List.ItemSelected;
-	
+
 	PacketSendLoginPlayer();
 }
 
@@ -276,7 +276,7 @@ void AccountClose()
 ////////////////////////////////////////////////////////////
 void AccountUnload()
 {
-	if (AccountWindow->hStatus == GUI_WINDOW_OPENED)
+	if (AccountWindow && AccountWindow->hStatus == GUI_WINDOW_OPENED)
 	{
 		// Close the window
 		GuiCloseWindow(AccountWindow);
@@ -291,14 +291,14 @@ void AccountUnload()
 ////////////////////////////////////////////////////////////
 void AccountExit()
 {
-	if (AccountWindow->hStatus == GUI_WINDOW_OPENED)
+	if (AccountWindow && AccountWindow->hStatus == GUI_WINDOW_OPENED)
 	{
 		// Clear account list
 		GuiListClear(&AccountList->Attributes.List);
 
 		// Close the window
 		GuiCloseWindow(AccountWindow);
-			
+
 		// Go back to login panel
 		GameSetStatus(GAME_LOGIN);
 	}

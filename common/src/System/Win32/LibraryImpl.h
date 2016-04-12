@@ -29,27 +29,7 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
-#include <Portability/Type.h>
-
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-
-////////////////////////////////////////////////////////////
-// Definitions
-////////////////////////////////////////////////////////////
-typedef struct LibraryImplType		LibraryImplType;
-typedef const char *				LibraryNameType;
-typedef uinteger					LibraryFlagsType;
-typedef const char *				LibrarySymbolNameType;
-typedef void *						LibrarySymbolType;
-
-////////////////////////////////////////////////////////////
-// Member data
-////////////////////////////////////////////////////////////
-struct LibraryImplType
-{
-	HANDLE Handle;
-};
+#include <System/Library.h>
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -63,16 +43,16 @@ const char * LibraryExtensionImpl();
 ////////////////////////////////////////////////////////////
 /// Loads a library returning the handle to it in Win32 platform
 ////////////////////////////////////////////////////////////
-bool LibraryLoadImpl(LibraryImplType * Impl, LibraryNameType Name, LibraryFlagsType Flags);
+LibraryImplType LibraryLoadImpl(LibraryNameType Name, LibraryFlagsType Flags);
 
 ////////////////////////////////////////////////////////////
 /// Unloads a library by its handle in Win32 platform
 ////////////////////////////////////////////////////////////
-bool LibraryUnloadImpl(LibraryImplType * Impl);
+bool LibraryUnloadImpl(LibraryImplType Impl);
 
 ////////////////////////////////////////////////////////////
 /// Get a symbol from library in Win32 platform
 ////////////////////////////////////////////////////////////
-bool LibrarySymbolImpl(LibraryImplType * Impl, LibrarySymbolNameType Name, LibrarySymbolType * Address);
+bool LibrarySymbolImpl(LibraryImplType Impl, LibrarySymbolNameType Name, LibrarySymbolType * Address);
 
 #endif // SYSTEM_WIN32_LIBRARY_IMPL_H

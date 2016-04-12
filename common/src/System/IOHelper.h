@@ -107,6 +107,9 @@ uint32 IOHelperReadFieldEx(char * Destination, uint32 DestSize, char * Source, u
 	#define sscanf		IOHelperSscan
 	#define exvsnprintf	IOHelperVsprintf
 
+	#undef strdup
+	#define strdup		_strdup
+
 #endif
 
 #endif // SYSTEM_IO_HELPER_H

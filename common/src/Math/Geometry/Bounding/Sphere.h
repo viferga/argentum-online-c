@@ -41,6 +41,11 @@
 #define BOUNDING_SPHERE_OVERLAP	0x02
 
 ////////////////////////////////////////////////////////////
+// Forward declarations
+////////////////////////////////////////////////////////////
+struct BoundingBox;
+
+////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
 struct BoundingSphere
@@ -101,7 +106,7 @@ bool BoundingSphereCollision(struct BoundingSphere * Sphere, struct BoundingSphe
 ////////////////////////////////////////////////////////////
 /// Check if a bounding sphere is colliding with a box
 ////////////////////////////////////////////////////////////
-uint32 BoundingSphereCollisionBox(struct BoundingSphere * Sphere, struct BoundingBox * Box);
+uinteger BoundingSphereCollisionBox(struct BoundingSphere * Sphere, struct BoundingBox * Box);
 
 ////////////////////////////////////////////////////////////
 /// Check if a bounding sphere is colliding with a point
@@ -111,6 +116,6 @@ bool BoundingSphereCollisionPoint(struct BoundingSphere * Sphere, struct Vector3
 ////////////////////////////////////////////////////////////
 /// Check if a bounding sphere is colliding with a polygon
 ////////////////////////////////////////////////////////////
-bool BoundingSphereCollisionPolygon(struct BoundingSphere * Sphere, struct PlaneType * PlaneEquation, struct Vector3f * Vertices, uint32 Count);
+bool BoundingSphereCollisionPolygon(struct BoundingSphere * Sphere, struct PlaneType * PlaneEquation, struct Vector3f * Vertices, uinteger Count);
 
 #endif // MATH_GEOMETRY_BOUNDINGVOLUME_SPHERE_H

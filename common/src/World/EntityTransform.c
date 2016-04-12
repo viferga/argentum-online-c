@@ -400,7 +400,6 @@ void EntityTransformUpdateElapsed(struct EntityType * Entity, struct Vector3f * 
 
 	struct ComponentType * Physics = EntityComponentPhysics(Entity);
 	struct ComponentPhysicsData * PhysicsData = ComponentDataPhysics(Physics);
-	struct ComponentPhysicsType * PhysicsType = ComponentTypePhysics(Physics);
 
 	// TODO: move to physics
 	Vector3fSet(VelocityElapsed,
@@ -409,7 +408,7 @@ void EntityTransformUpdateElapsed(struct EntityType * Entity, struct Vector3f * 
 		PhysicsData->Velocity.z * ElapsedTime);
 
 	// Clear velocity for this frame
-	PhysicsType->Velocity(Entity, &Vector3fNull);
+	Vector3fSetNull(&PhysicsData->Velocity);
 
 	Vector3fSet(EulerOrientElapsed,
 		TransformData->EulerOrient.x * ElapsedTime,

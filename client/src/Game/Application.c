@@ -63,8 +63,7 @@
 #include <Graphics/VideoRender.h>
 #include <Graphics/Index.h>
 
-#include <Audio/OpenALHelper.h> 	///< Audio includes
-#include <Audio/SoundManager.h>
+#include <Audio/SoundManager.h>     ///< Audio includes
 
 #include <Game/Configuration.h>		///< Game includes
 #include <Game/Language.h>
@@ -91,9 +90,9 @@
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
-uint32				GameStatus		= GAME_DESTROY;	///< Game status controller
-Mutex				GameStatusMutex;                ///< Game status mutex
-Thread				GameEventsThread;               ///< Game event update thread
+uinteger			GameStatus		= GAME_DESTROY;	///< Game status controller
+//Mutex				GameStatusMutex;                ///< Game status mutex
+//Thread			GameEventsThread;               ///< Game event update thread
 struct Timer		GameTimer;						///< Game timer (todo: remove this)
 
 ////////////////////////////////////////////////////////////
@@ -104,13 +103,14 @@ bool GameInitialize()
 	struct VideoMode		DefaultMode;
 	struct WindowSettings	Settings;
 
-	TimerReset(&GameTimer);
+	// Initialize game timer
+	TimerClear(&GameTimer);
 
 	// Initialize math library
 	MathInitialize();
 
 	// Initialize the game status mutex
-	MutexInitialize(&GameStatusMutex);
+	//MutexInitialize(&GameStatusMutex);
 
 	// Set status of the game
 	GameSetStatus(GAME_INITIALIZE);
@@ -127,10 +127,10 @@ bool GameInitialize()
 	CPUInitialize();
 
 	// Create the window handle
-	//DefaultMode.Width = 1024;
-	//DefaultMode.Height = 768;
-	DefaultMode.Width = 1152;
-	DefaultMode.Height = 864;
+	DefaultMode.Width = 1024;
+	DefaultMode.Height = 768;
+	//DefaultMode.Width = 1152;
+	//DefaultMode.Height = 864;
 	//DefaultMode.Width = 1920;
 	//DefaultMode.Height = 1080;
 	DefaultMode.BitsPerPixel = ConfigGet()->BitsPerPixel;
@@ -212,25 +212,22 @@ bool GameInitialize()
 	}
 
 	// Set status to intro
-	#if COMPILE_TYPE == RELEASE_MODE
-		GameSetStatus(GAME_INTRO);
-	#else
-		//GameSetStatus(GAME_LOGIN);
+	//GameSetStatus(GAME_INTRO);
 
-		GameSetStatus(GAME_RUN);
-		{
-			// Initialize scene
-			if (!SceneManagerCreate(0))
-				return false;
+	//GameSetStatus(GAME_LOGIN);
 
-			// Initialize user entity (todo: temporary, must go on packet entity creation)
-			UserGetData()->Entity = 0; // use 0 as hardcoded value
-		}
+	GameSetStatus(GAME_RUN);
+	{
+		// Initialize scene
+		if (!SceneManagerCreate(0))
+			return false;
 
-	#endif
+		// Initialize user entity (todo: temporary, must go on packet entity creation)
+		UserGetData()->Entity = 0; // use 0 as hardcoded value
+	}
 
     // Launch the event thread
-    ThreadLaunch(&GameEventsThread, (FuncType)&GameEvents, NULL);
+    //ThreadLaunch(&GameEventsThread, (FuncType)&GameEvents, NULL);
 
 	return true;
 }
@@ -314,6 +311,9 @@ void GameEvents()
 						// Update scene player entity
 						SceneModelUpdate(Scene, UserGetData()->Entity, &Velocity, &Orientation, &Rotation, ElapsedTime);
 
+						// Update scene point entities
+						ScenePointsUpdate(Scene, &Velocity, &Orientation, &Rotation, ElapsedTime);
+
 						// Update scene campera entity
 						SceneCameraUpdate(Scene, UserGetData()->Entity, ElapsedTime);
 
@@ -348,7 +348,8 @@ void GameEvents()
 		#if COMPILE_TYPE == DEBUG_MODE
 		//	SystemSleep(5);
 		#endif
-    } while (StatusController != GAME_DESTROY);
+	//} while (StatusController != GAME_DESTROY);
+	} while (0);
 }
 
 ////////////////////////////////////////////////////////////
@@ -371,15 +372,11 @@ void GameRun()
 		{
 			case GAME_INTRO :
 			{
-				// Set orthogonal projection
-				DeviceSetMatrixOrthogonal(DeviceGet());
+				// Show intro
+				IntroShow();
 
-				DeviceBegin(DeviceGet());
-					DeviceSetState(DeviceGet(), DEVICE_RENDERING_2D);
-
-					// Show intro
-					IntroShow();
-				DeviceEnd(DeviceGet());
+				// Set game status
+				GameSetStatus(GAME_LOGIN);
 
 				break;
 			}
@@ -466,6 +463,8 @@ void GameRun()
 		// Process input events
 		WindowProcessEvents();
 
+		GameEvents();
+
 		#if COMPILE_TYPE == DEBUG_MODE
 		//	SystemSleep(5);
 		#endif
@@ -528,7 +527,7 @@ bool GameDestroy()
 	CPUDestroy();
 
 	// Destroy game mutex
-	MutexDestroy(&GameStatusMutex);
+	//MutexDestroy(&GameStatusMutex);
 
 	return true;
 }
@@ -561,6 +560,9 @@ void GameSetStatus(uint32 StatusController)
 			// Open main menu
 			MainMenuOpen();
 
+			// Reset game timer
+			TimerReset(&GameTimer);
+
 			break;
 
 		case GAME_DESTROY :
@@ -571,11 +573,11 @@ void GameSetStatus(uint32 StatusController)
 	}
 
 	// Set the status
-    MutexLock(&GameStatusMutex);
+    //MutexLock(&GameStatusMutex);
 
 	GameStatus = StatusController;
 
-	MutexUnlock(&GameStatusMutex);
+	//MutexUnlock(&GameStatusMutex);
 }
 
 ////////////////////////////////////////////////////////////
@@ -583,9 +585,9 @@ void GameSetStatus(uint32 StatusController)
 ////////////////////////////////////////////////////////////
 void GameGetStatus(uint32 * StatusController)
 {
-    MutexLock(&GameStatusMutex);
+    //MutexLock(&GameStatusMutex);
 
     *StatusController = GameStatus;
 
-    MutexUnlock(&GameStatusMutex);
+    //MutexUnlock(&GameStatusMutex);
 }

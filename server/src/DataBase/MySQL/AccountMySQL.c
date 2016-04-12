@@ -1,7 +1,7 @@
 /////////////////////////////////////////////////////////////////////////////
 //  Argentum Online C by Parra Studios
 //
-//	Copyright (C) 2009-2015 Vicente Eduardo Ferrer García (vic798@gmail.com)
+//	Copyright (C) 2009-2015 Vicente Eduardo Ferrer GarcÃ­a (vic798@gmail.com)
 //
 //	A cross-platform mmorpg which keeps the original essence of
 //	Argentum Online as combats, magics, guilds, although it has new
@@ -29,9 +29,9 @@
 //  Licensed under the Apache License, Version 2.0 (the "License");
 //  you may not use this file except in compliance with the License.
 //  You may obtain a copy of the License at
-//  
+//
 //      http://www.apache.org/licenses/LICENSE-2.0
-//  
+//
 //  Unless required by applicable law or agreed to in writing, software
 //  distributed under the License is distributed on an "AS IS" BASIS,
 //  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -45,66 +45,117 @@
 #include <DataBase/Account.h>
 #include <Game/Account.h>
 #include <DataBase/Player.h>
-#include <DataBase/Query.h>
+#include <DataBase/StoredProcedure.h>
+
+#include <System/IOHelper.h> // todo: remove this
 
 ////////////////////////////////////////////////////////////
-///	Check if the account exist in the database
+///	Get an account stored procedure
+////////////////////////////////////////////////////////////
+struct StoredProcedureType * AccountStoredProcedureGet(enum AccountStoredProcedureId StoredProcedureId)
+{
+    if (StoredProcedureId < ACCOUNT_STORED_PROCEDURE_SIZE)
+    {
+        static struct StoredProcedureType StoredProcedureArray[ACCOUNT_STORED_PROCEDURE_SIZE] = {{0}};
+
+        return &StoredProcedureArray[StoredProcedureId];
+    }
+
+    return NULL;
+}
+
+////////////////////////////////////////////////////////////
+/// DBAccountExist stored procedure callback
+////////////////////////////////////////////////////////////
+void DBAccountExistFetchCallback(struct StoredProcedureArgumentBuilder * BuilderList, uinteger Size)
+{
+
+    if (BuilderList && Size > UINTEGER_SUFFIX(0))
+    {
+        int64 Exists;
+
+        StoredProcedureArgumentList Arguments = BuilderList[0].Arguments;
+
+        StoredProcedureArgumentGetBuildValue(Arguments,
+                                            (STORED_PROCEDURE_LONG_LONG, Exists)
+                                            );
+
+        printf("Account exists ? Zero or One ? -> %d\n", Exists);
+
+    }
+}
+
+////////////////////////////////////////////////////////////
+/// DBAccountGetDataByEmail stored procedure callback
+////////////////////////////////////////////////////////////
+void DBAccountGetDataByEmailFetchCallback(struct StoredProcedureArgumentBuilder * BuilderList, uinteger Size)
+{
+    if (BuilderList && Size > UINTEGER_SUFFIX(0))
+    {
+        uinteger Result;
+
+        for (Result = 0; Result < Size; ++Result)
+        {
+
+        }
+    }
+
+}
+
+////////////////////////////////////////////////////////////
+///	Initialize all account stored procedures
+////////////////////////////////////////////////////////////
+bool AccountStoredProcedureInitialize()
+{
+    if(!StoredProcedureInitialize(AccountStoredProcedureGet(ACCOUNT_STORED_PROCEDURE_EXISTS), "AccountExists", 1, &DBAccountExistFetchCallback))
+    {
+        MessageError("AccountStoredProcedure", "Error initializing the procedure: %s", "AccountExists");
+        return false;
+    }
+
+    return true;
+}
+
+////////////////////////////////////////////////////////////
+///	Release all account stored procedures
+////////////////////////////////////////////////////////////
+void AccountStoredProcedureRelease()
+{
+    uinteger Procedure;
+
+    for (Procedure = 0; Procedure < ACCOUNT_STORED_PROCEDURE_SIZE; ++Procedure)
+    {
+        StoredProcedureRelease(AccountStoredProcedureGet(Procedure));
+    }
+}
+
+////////////////////////////////////////////////////////////
+///	Check if the account exists in the database
 ////////////////////////////////////////////////////////////
 bool DBAccountExist(struct DBAccountData * Account)
 {
-	void * Result = Query("SELECT id FROM `%s` WHERE name='%s'", DB_ACCOUNT_TABLE_DEFAULT, Account->Name);
+    uint64 AccountId = 1;
 
-	if (Result)
-	{
-		// Release the query
-		QueryRelease(Result);
+    StoredProcedurePrototypeBind(AccountStoredProcedureGet(ACCOUNT_STORED_PROCEDURE_EXISTS),
+                                 (STORED_PROCEDURE_LONG_LONG, &AccountId));
 
-		return true;
-	}
+    if (StoredProcedureCall(AccountStoredProcedureGet(ACCOUNT_STORED_PROCEDURE_EXISTS)))
+    {
+        return true;
+    }
 
-	return false;
+    return false;
 }
 
 ////////////////////////////////////////////////////////////
 ///	Get data from account
 ////////////////////////////////////////////////////////////
-bool DBAccountGetDataByName(struct DBAccountData * Account, char * Name)
-{	
-	void * Result = Query("SELECT * FROM `%s` WHERE name='%s'", DB_ACCOUNT_TABLE_DEFAULT, Name);
+bool DBAccountGetDataByEmail(struct DBAccountData * Account, char * Email)
+{
 
-	if (Result)
-	{
-		void * Row = QueryGetRow(Result);
-
-		if (Row)
-		{
-			// Get account data
-			QueryGetField(Row, DB_ACCOUNT_FIELD_ID, QUERY_FIELD_TYPE_UINT32, &Account->Id);
-			QueryGetField(Row, DB_ACCOUNT_FIELD_NAME, QUERY_FIELD_TYPE_STR, Account->Name);
-			QueryGetField(Row, DB_ACCOUNT_FIELD_PASSWORD, QUERY_FIELD_TYPE_STR, Account->Password);
-			QueryGetField(Row, DB_ACCOUNT_FIELD_EMAIL, QUERY_FIELD_TYPE_STR, Account->Email);
-			QueryGetField(Row, DB_ACCOUNT_FIELD_IP, QUERY_FIELD_TYPE_STR, Account->Ip);
-			QueryGetField(Row, DB_ACCOUNT_FIELD_BAN, QUERY_FIELD_TYPE_BOOL, &Account->Banned);
-			QueryGetField(Row, DB_ACCOUNT_FIELD_ONLINE, QUERY_FIELD_TYPE_BOOL, &Account->Online);
-			QueryGetField(Row, DB_ACCOUNT_FIELD_ACTIVE, QUERY_FIELD_TYPE_BOOL, &Account->Active);
-			QueryGetField(Row, DB_ACCOUNT_FIELD_CODEACTIVE, QUERY_FIELD_TYPE_STR, Account->CodeActive);
-
-			// Release query
-			QueryRelease(Result);
-
-			return true;
-		}
-		else
-		{
-			// Release query
-			QueryRelease(Result);
-
-			return false;
-		}
-
-	}
-
-	return false;
+    StoredProcedurePrototypeBind(AccountStoredProcedureGet(ACCOUNT_STORED_PROCEDURE_GETBYEMAIL),
+                                 (STORED_PROCEDURE_STRING, &Email));
+    return true;
 }
 
 ////////////////////////////////////////////////////////////
@@ -112,83 +163,36 @@ bool DBAccountGetDataByName(struct DBAccountData * Account, char * Name)
 ////////////////////////////////////////////////////////////
 bool DBAccountSetLogged(struct DBAccountData * Account, bool Logged)
 {
-	// Make the query to database
-    void * Result = Query("UPDATE `%s` SET online='%d' WHERE id='%d'", DB_ACCOUNT_TABLE_DEFAULT, Logged, Account->Id);
+    StoredProcedurePrototypeBind(AccountStoredProcedureGet(ACCOUNT_STORED_PROCEDURE_SETCLIENTONLINE),
+                                 (STORED_PROCEDURE_TINY, &Logged));
 
-	// Release query and return the result
-    if (Result)
-	{
-		QueryRelease(Result);
-
-		return true;
-	}
-	else
-	{
-		QueryRelease(Result);
-
-		return false;
-	}
+    return false;
 }
-
 
 ////////////////////////////////////////////////////////////
 ///	Get logged field from account
 ////////////////////////////////////////////////////////////
 bool DBAccountCheckLogged(struct DBAccountData * Account, bool * Logged)
 {
-    void * Result = Query("SELECT * FROM `%s` WHERE id='%d'", DB_ACCOUNT_TABLE_DEFAULT, Account->Id);
+    StoredProcedurePrototypeBind(AccountStoredProcedureGet(ACCOUNT_STORED_PROCEDURE_GETCLIENTONLINE),
+                                 (STORED_PROCEDURE_LONG_LONG, &Account->Id));
 
-    if (Result)
-    {
-		// Get the row selected
-        void * Row = QueryGetRow(Result);
+    // Set logged flag to false
+    *Logged = false;
 
-        if (Row)
-        {
-			// Get value and release the query
-            QueryGetField(Row, DB_ACCOUNT_FIELD_ONLINE, QUERY_FIELD_TYPE_BOOL, Logged);
-            
-			QueryRelease(Result);
-
-            return true;
-        }
-    }
-
-	// Release the query
-	QueryRelease(Result);
-
-	// Set logged flag to false
-	*Logged = false;
-
-	return false;
+    return false;
 }
 
 ////////////////////////////////////////////////////////////
 ///	Count the number of players associated to account
 ////////////////////////////////////////////////////////////
-uint32 DBAccountGetPlayersSize(struct DBAccountData * Account)
+uinteger DBAccountGetPlayersSize(struct DBAccountData * Account)
 {
-	void * Result = Query("SELECT COUNT(*) FROM `%s` WHERE account_id='%d'", DB_PLAYER_TABLE_DEFAULT, Account->Id);
+    uinteger PlayerSize = 0;
 
-	if (Result)
-	{
-		void * Row = QueryGetRow(Result);
-
-		if (Row)
-		{
-			uint32 Count;
-
-			QueryGetField(Row, 0, QUERY_FIELD_TYPE_UINT32, &Count);
-
-			QueryRelease(Result);
-
-			return Count;
-		}
-	}
-
-	QueryRelease(Result);
-
-	return 0;
+    StoredProcedurePrototypeBind(AccountStoredProcedureGet(ACCOUNT_STORED_PROCEDURE_GETCLIENTONLINE),
+                                 (STORED_PROCEDURE_LONG_LONG, &Account->Id));
+    return PlayerSize;
 }
 
 ////////////////////////////////////////////////////////////
@@ -196,43 +200,38 @@ uint32 DBAccountGetPlayersSize(struct DBAccountData * Account)
 ////////////////////////////////////////////////////////////
 bool DBAccountGetPlayers(struct DBAccountData * Account, Vector DBPlayerList)
 {
-	void * Result = Query("SELECT * FROM `%s` WHERE account_id='%d'", DB_PLAYER_TABLE_DEFAULT, Account->Id);
+    QueryResultType Result;
 
-	if (Result)
-	{
-		void * Row = QueryGetRow(Result);
+    if (Query(&Result, "SELECT * FROM `%s` WHERE account_id='%d'", DB_PLAYER_TABLE_DEFAULT, Account->Id))
+    {
+        QueryRowType Row = QueryGetRow(Result);
 
-		while (Row != NULL)
-		{
-			struct DBCharacterData * DBCharacter;
+        while (Row != NULL)
+        {
+            struct DBCharacterData * DBCharacter;
 
-			// Insert empty field into list
-			VectorPushBackEmpty(DBPlayerList);
+            // Insert empty field into list
+            VectorPushBackEmpty(DBPlayerList);
 
-			DBCharacter = (struct DBCharacterData*)VectorBack(DBPlayerList);
+            DBCharacter = (struct DBCharacterData*)VectorBack(DBPlayerList);
 
-			// Initialize database object
-			DBCharacterInitialize(DBCharacter);
+            // Initialize database object
+            DBCharacterInitialize(DBCharacter);
 
-			// Load player by row
-			DBPlayerLoadByRow(Row, DBCharacter);
+            // Load player by row
+            DBPlayerLoadByRow(Row, DBCharacter);
 
-			// Go to next row
-			Row = QueryGetRow(Result);
-		}
+            // Go to next row
+            Row = QueryGetRow(Result);
+        }
 
-		// Release query
-		QueryRelease(Result);
+        // Release query
+        QueryRelease(Result);
 
-		return true;
-	}
-	else
-	{
-		// Release query
-		QueryRelease(Result);
+        return true;
+    }
 
-		return false;
-	}
+    return false;
 }
 
 ////////////////////////////////////////////////////////////
@@ -240,15 +239,15 @@ bool DBAccountGetPlayers(struct DBAccountData * Account, Vector DBPlayerList)
 ////////////////////////////////////////////////////////////
 void DBAccountToAccount(struct DBAccountData * DBAccount, struct AccountData * Account)
 {
-	Account->Id			= DBAccount->Id;
-	Account->Banned		= DBAccount->Banned;
-	Account->Logged		= DBAccount->Online;
-	Account->Active		= DBAccount->Active;
+    Account->Id			= DBAccount->Id;
+    Account->Banned		= DBAccount->Banned;
+    Account->Logged		= DBAccount->Online;
+    Account->Active		= DBAccount->Active;
 
-	strcpy(Account->Name, DBAccount->Name);
-	strcpy(Account->Password, DBAccount->Password);
-	strcpy(Account->Email, DBAccount->Email);
+    strcpy(Account->Name, DBAccount->Name);
+    strcpy(Account->Password, DBAccount->Password);
+    strcpy(Account->Email, DBAccount->Email);
 
-	Account->PlayerLogged = ACCOUNT_PLAYER_NO_LOGGED;
-	Account->PlayersReference = VectorNew(sizeof(uinteger));
+    Account->PlayerLogged = ACCOUNT_PLAYER_NO_LOGGED;
+    Account->PlayersReference = VectorNew(sizeof(uinteger));
 }

@@ -35,6 +35,10 @@
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
 /// Compare two C strings
 ////////////////////////////////////////////////////////////
 OperatorType CompareCallbackCString(void * Left, void * Right)
@@ -58,16 +62,28 @@ OperatorType CompareCallbackCString(void * Left, void * Right)
 }
 
 ////////////////////////////////////////////////////////////
-/// Compare function list
+/// Compare two unsigned integers
 ////////////////////////////////////////////////////////////
-CompareCallback CompareFuncList[COMPARE_FUNC_SIZE] =
+OperatorType CompareCallbackUnsignedInteger(void * Left, void * Right)
 {
-	ArrayInit(COMPARE_FUNC_CSTRING, &CompareCallbackCString)
-};
+	uinteger LeftUInt = *((uinteger *)Left);
+	uinteger RightUInt = *((uinteger *)Right);
 
-////////////////////////////////////////////////////////////
-// Methods
-////////////////////////////////////////////////////////////
+	if (LeftUInt == RightUInt)
+	{
+		return OPERATOR_EQUAL;
+	}
+	else if (LeftUInt > RightUInt)
+	{
+		return OPERATOR_GREATER;
+	}
+	else if (LeftUInt < RightUInt)
+	{
+		return OPERATOR_LESS;
+	}
+
+	return OPERATOR_NOT_EQUAL;
+}
 
 ////////////////////////////////////////////////////////////
 /// Get default comparison functions
@@ -76,6 +92,12 @@ CompareCallback CompareGetCallback(uinteger CompareFuncId)
 {
 	if (CompareFuncId < COMPARE_FUNC_SIZE)
 	{
+		static const CompareCallback CompareFuncList[COMPARE_FUNC_SIZE] =
+		{
+			ArrayInit(COMPARE_FUNC_CSTRING, &CompareCallbackCString),
+			ArrayInit(COMPARE_FUNC_UINTEGER, &CompareCallbackUnsignedInteger)
+		};
+
 		return CompareFuncList[CompareFuncId];
 	}
 

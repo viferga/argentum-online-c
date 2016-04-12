@@ -44,6 +44,19 @@
 ////////////////////////////////////////////////////////////
 #include <Game/Application.h>
 
+#include <Network/Protocol.h>		///< Network includes (must be first because of Win32)
+
+#include <System/Platform.h>		///< Platform SO includes
+#include <System/Thread.h>
+#include <System/Mutex.h>
+#include <System/CPUInfo.h>
+
+#include <Math/General.h>			///< Math includes
+
+#include <Game/User.h>				///< Game includes
+
+#include <World/SceneManager.h>		///< World includes
+
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
@@ -61,10 +74,16 @@ bool ApplicationInitialize()
 	// Start it
 	AppSetRun(false);
 
+	// Initialize math library
+	MathInitialize();
+
 	// Platform Initialize
 	#if PLATFORM_TYPE == PLATFORM_MACOS
 		InitializeWorkingDirectory(); // Specific in MacOS
 	#endif
+		
+	// Get the CPU features
+	CPUInitialize();
 
 	// Initialize database
 	if (!DataBaseInitialize())
@@ -88,6 +107,16 @@ bool ApplicationInitialize()
 
 	// Initialize players
 	PlayerManagerInitialize();
+
+	// World initialization block
+	{
+		// Create entity system
+		EntitySystemInitialize();
+
+		// Initialize scene
+		if (!SceneManagerCreate(0))
+			return false;
+	}
 
 	// Run it
 	AppSetRun(true);
@@ -114,6 +143,17 @@ void ApplicationRun()
 ////////////////////////////////////////////////////////////
 bool ApplicationDestroy()
 {
+	// World destruction block
+	{
+		// Destroy scene
+		SceneManagerDestroy(0);
+
+		// ...
+
+		// Destroy entity system
+		EntitySystemDestroy();
+	}
+
 	// Destroy players
 	PlayerManagerDestroy();
 
@@ -133,6 +173,9 @@ bool ApplicationDestroy()
 	// Destroy database
 	if (!DataBaseDestroy())
 		return false;
+
+	// Destroy cpu queries
+	CPUDestroy();
 
 	// Destroy mutex
 	MutexDestroy(&AppMutex);

@@ -39,14 +39,14 @@ struct DataBase * DataBaseDefault = NULL;
 bool DataBaseInitialize()
 {
 	// Create it
-	DataBaseDefault = ConnectorCreate(DATABASE_DEFAULT_SERVER,
-									  DATABASE_DEFAULT_USER,
-									  DATABASE_DEFAULT_PASSWORD,
-									  DATABASE_DEFAULT_NAME,
-									  DATABASE_DEFAULT_PORT);
+	DataBaseDefault = DBConnectorCreate(DATABASE_DEFAULT_SERVER,
+										DATABASE_DEFAULT_USER,
+										DATABASE_DEFAULT_PASSWORD,
+										DATABASE_DEFAULT_NAME,
+										DATABASE_DEFAULT_PORT);
 
 	// Initialize
-	return (DataBaseDefault && ConnectorInitialize(DataBaseDefault));
+	return (DataBaseDefault && DBConnectorInitialize(DataBaseDefault));
 }
 
 /////////////////////////////////////////////////////////////
@@ -60,7 +60,7 @@ bool DataBaseReconnect()
 	}
 
 	// Reset connector
-	return ConnectorReset(DataBaseDefault);
+	return DBConnectorReset(DataBaseDefault);
 }
 
 /////////////////////////////////////////////////////////////
@@ -68,7 +68,7 @@ bool DataBaseReconnect()
 /////////////////////////////////////////////////////////////
 bool DataBaseDestroy()
 {
-	return ConnectorDestroy(DataBaseDefault);
+	return DBConnectorDestroy(DataBaseDefault);
 }
 
 /////////////////////////////////////////////////////////////

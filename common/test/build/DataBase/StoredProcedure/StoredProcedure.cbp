@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_project_file>
+	<FileVersion major="1" minor="6" />
+	<Project>
+		<Option title="StoredProcedure" />
+		<Option pch_mode="2" />
+		<Option compiler="gcc" />
+		<Build>
+			<Target title="debug_x86">
+				<Option output="../../../bin/DataBase/StoredProcedure/debug/StoredProcedure" prefix_auto="1" extension_auto="1" />
+				<Option object_output="../../../bin/DataBase/StoredProcedure/obj/debug" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-g" />
+				</Compiler>
+				<Linker>
+					<Add option="-L/usr/lib/mysql -lmysqlclient" />
+				</Linker>
+			</Target>
+			<Target title="release_x86">
+				<Option output="../../../bin/DataBase/StoredProcedure/release/StoredProcedure" prefix_auto="1" extension_auto="1" />
+				<Option object_output="../../../bin/DataBase/StoredProcedure/obj/release/" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-O2" />
+				</Compiler>
+				<Linker>
+					<Add option="-s" />
+					<Add option="-L/usr/lib/mysql -lmysqlclient" />
+				</Linker>
+			</Target>
+			<Target title="release_x64">
+				<Option output="../../../bin/DataBase/StoredProcedure/release/StoredProcedure" prefix_auto="1" extension_auto="1" />
+				<Option object_output="../../../bin/DataBase/StoredProcedure/obj/release/" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-O2" />
+				</Compiler>
+				<Linker>
+					<Add option="-s" />
+					<Add option="-L/usr/lib64/mysql -lmysqlclient" />
+				</Linker>
+			</Target>
+			<Target title="debug_x64">
+				<Option output="../../../bin/DataBase/StoredProcedure/debug/StoredProcedure" prefix_auto="1" extension_auto="1" />
+				<Option object_output="../../../bin/DataBase/StoredProcedure/obj/debug" />
+				<Option type="1" />
+				<Option compiler="gcc" />
+				<Compiler>
+					<Add option="-g" />
+				</Compiler>
+				<Linker>
+					<Add option="-L/usr/lib64/mysql -lmysqlclient" />
+				</Linker>
+			</Target>
+		</Build>
+		<Compiler>
+			<Add option="-Wall" />
+			<Add directory="../../../../src" />
+			<Add directory="/usr/include" />
+			<Add directory="/usr/include/mysql" />
+		</Compiler>
+		<Linker>
+			<Add option="-lpthread" />
+			<Add option="-ldl" />
+		</Linker>
+		<Unit filename="../../../../src/DataBase/Connector.h" />
+		<Unit filename="../../../../src/DataBase/Default.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/DataBase/Default.h" />
+		<Unit filename="../../../../src/DataBase/MySQL/ConnectorMySQL.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/DataBase/MySQL/General.h" />
+		<Unit filename="../../../../src/DataBase/MySQL/QueryMySQL.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/DataBase/MySQL/StoredProcedureMySQL.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/DataBase/Query.h" />
+		<Unit filename="../../../../src/DataBase/StoredProcedure.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/DataBase/StoredProcedure.h" />
+		<Unit filename="../../../../src/DataBase/StoredProcedureArgument.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/DataBase/StoredProcedureArgument.h" />
+		<Unit filename="../../../../src/DataType/BinaryTree.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/DataType/BinaryTree.h" />
+		<Unit filename="../../../../src/DataType/BitSet.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/DataType/BitSet.h" />
+		<Unit filename="../../../../src/DataType/General.h" />
+		<Unit filename="../../../../src/DataType/Hash.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/DataType/Hash.h" />
+		<Unit filename="../../../../src/DataType/HashMap.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/DataType/HashMap.h" />
+		<Unit filename="../../../../src/DataType/List.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/DataType/List.h" />
+		<Unit filename="../../../../src/DataType/Operator.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/DataType/Operator.h" />
+		<Unit filename="../../../../src/DataType/QueueFixed.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/DataType/QueueFixed.h" />
+		<Unit filename="../../../../src/DataType/Set.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/DataType/Set.h" />
+		<Unit filename="../../../../src/DataType/String/Dictionary.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/DataType/String/Dictionary.h" />
+		<Unit filename="../../../../src/DataType/String/Lexer.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/DataType/String/Lexer.h" />
+		<Unit filename="../../../../src/DataType/String/Parser.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/DataType/String/Parser.h" />
+		<Unit filename="../../../../src/DataType/String/String.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/DataType/String/String.h" />
+		<Unit filename="../../../../src/DataType/String/bstrlib.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/DataType/String/bstrlib.h" />
+		<Unit filename="../../../../src/DataType/Vector.h" />
+		<Unit filename="../../../../src/DataType/VectorType.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/Portability/Architecture.h" />
+		<Unit filename="../../../../src/Portability/Assembly.h" />
+		<Unit filename="../../../../src/Portability/Assertion.h" />
+		<Unit filename="../../../../src/Portability/CallingConvention.h" />
+		<Unit filename="../../../../src/Portability/Casting.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/Portability/Casting.h" />
+		<Unit filename="../../../../src/Portability/Compiler.h" />
+		<Unit filename="../../../../src/Portability/Debug.h" />
+		<Unit filename="../../../../src/Portability/Endianness.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/Portability/Endianness.h" />
+		<Unit filename="../../../../src/Portability/Extern.h" />
+		<Unit filename="../../../../src/Portability/ExternBegin.h" />
+		<Unit filename="../../../../src/Portability/ExternEnd.h" />
+		<Unit filename="../../../../src/Portability/General.h" />
+		<Unit filename="../../../../src/Portability/Language.h" />
+		<Unit filename="../../../../src/Portability/Platform.h" />
+		<Unit filename="../../../../src/Portability/Qualifier.h" />
+		<Unit filename="../../../../src/Portability/Thread.h" />
+		<Unit filename="../../../../src/Portability/Type.h" />
+		<Unit filename="../../../../src/Portability/VariableArguments.h" />
+		<Unit filename="../../../../src/System/CPUInfo.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/System/CPUInfo.h" />
+		<Unit filename="../../../../src/System/Condition.h" />
+		<Unit filename="../../../../src/System/Error.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/System/Error.h" />
+		<Unit filename="../../../../src/System/IOHelper.h" />
+		<Unit filename="../../../../src/System/Library.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/System/Library.h" />
+		<Unit filename="../../../../src/System/Log.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/System/Log.h" />
+		<Unit filename="../../../../src/System/MD5.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/System/MD5.h" />
+		<Unit filename="../../../../src/System/Mutex.h" />
+		<Unit filename="../../../../src/System/Pack.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/System/Pack.h" />
+		<Unit filename="../../../../src/System/Platform.h" />
+		<Unit filename="../../../../src/System/Thread.h" />
+		<Unit filename="../../../../src/System/ThreadLocal.h" />
+		<Unit filename="../../../../src/System/Timer.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/System/Timer.h" />
+		<Unit filename="../../../../src/System/TimerManager.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/System/TimerManager.h" />
+		<Unit filename="../../../../src/System/Unix/Condition.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/System/Unix/IOHelper.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/System/Unix/LibraryImpl.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/System/Unix/LibraryImpl.h" />
+		<Unit filename="../../../../src/System/Unix/Mutex.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/System/Unix/Platform.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/System/Unix/Thread.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../../src/System/Unix/ThreadLocal.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../../src/DataBase/StoredProcedure/main.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Extensions>
+			<envvars />
+			<code_completion />
+			<lib_finder disable_auto="1" />
+			<debugger />
+		</Extensions>
+	</Project>
+</CodeBlocks_project_file>

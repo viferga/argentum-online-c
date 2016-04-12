@@ -68,7 +68,7 @@
 ////////////////////////////////////////////////////////////
 /// Identify the operating system
 ////////////////////////////////////////////////////////////
-#if (defined(linux) || defined(__linux) || defined(__linux__) || defined(__TOS_LINUX__))
+#if (defined(linux) || defined(__linux) || defined(__linux__) || defined(__gnu_linux) || defined(__gnu_linux__) || defined(__TOS_LINUX__))
 #	define PLATFORM_TYPE PLATFORM_LINUX
 #	define PLATFORM_FAMILY_UNIX
 #elif defined(__FreeBSD__)

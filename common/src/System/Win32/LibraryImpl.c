@@ -27,11 +27,23 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <System/Win32/LibraryImpl.h>
+#include <Memory/General.h>
+
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-const char LibraryExtensionImplWin32[0x05] = ".dll";
+
+
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
+struct LibraryImplHandleType
+{
+	HANDLE Handle;
+};
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -42,33 +54,74 @@ const char LibraryExtensionImplWin32[0x05] = ".dll";
 ////////////////////////////////////////////////////////////
 const char * LibraryExtensionImpl()
 {
+	static const char LibraryExtensionImplWin32[0x05] = ".dll";
+
 	return LibraryExtensionImplWin32;
 }
 
 ////////////////////////////////////////////////////////////
 /// Loads a library returning the handle to it in Win32 platform
 ////////////////////////////////////////////////////////////
-bool LibraryLoadImpl(LibraryImplType * Impl, LibraryNameType Name, LibraryFlagsType Flags)
+LibraryImplType LibraryLoadImpl(LibraryNameType Name, LibraryFlagsType Flags)
 {
-	Impl->Handle = LoadLibrary(Name);
+	struct LibraryImplHandleType * Impl = (struct LibraryImplHandleType *)MemoryAllocate(sizeof(struct LibraryImplHandleType));
 
-	return (bool)(Impl->Handle != NULL);
+	if (Impl)
+	{
+		// Load library and attach it to handle
+		Impl->Handle = LoadLibrary(Name);
+
+		// Return implementation on success
+		if (Impl->Handle)
+		{
+			return (LibraryImplType)Impl;
+		}
+
+		// Destroy implementation on error
+		MemoryDeallocate(Impl);
+	}
+
+	return NULL;
 }
 
 ////////////////////////////////////////////////////////////
 /// Unloads a library by its handle in Win32 platform
 ////////////////////////////////////////////////////////////
-bool LibraryUnloadImpl(LibraryImplType * Impl)
+bool LibraryUnloadImpl(LibraryImplType Impl)
 {
-	return (bool)(FreeLibrary(Impl->Handle) != FALSE);
+	bool Result = false;
+
+	if (Impl)
+	{
+		struct LibraryImplHandleType * ImplHandle = Impl;
+
+		// Free handle
+		if (FreeLibrary(ImplHandle->Handle) == TRUE)
+		{
+			Result = true;
+		}
+
+		// Destroy implementation
+		MemoryDeallocate(ImplHandle);
+	}
+
+	return Result;
 }
 
 ////////////////////////////////////////////////////////////
 /// Get a symbol from library in Win32 platform
 ////////////////////////////////////////////////////////////
-bool LibrarySymbolImpl(LibraryImplType * Impl, LibrarySymbolNameType Name, LibrarySymbolType * Address)
+bool LibrarySymbolImpl(LibraryImplType Impl, LibrarySymbolNameType Name, LibrarySymbolType * Address)
 {
-	*Address = GetProcAddress(Impl->Handle, Name);
+	if (Impl)
+	{
+		struct LibraryImplHandleType * ImplHandle = Impl;
 
-	return (*Address != NULL);
+		// Retreive address from symbol and handle
+		*Address = GetProcAddress(ImplHandle->Handle, Name);
+
+		return (*Address != NULL);
+	}
+
+	return false;
 }

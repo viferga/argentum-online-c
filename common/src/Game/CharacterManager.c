@@ -182,7 +182,7 @@ void CharacterManagerAddList(struct CharacterManagerType * Manager, Vector DBCha
 
 	for (i = 0; i < VectorSize(DBCharacterList); i++)
 	{
-		struct DBCharacterData * DBCharacter = (struct DBCharacterData*)VectorAt(DBCharacterList, i);
+		struct DBCharacterData * DBCharacter = (struct DBCharacterData *)VectorAt(DBCharacterList, i);
 		uinteger Position = 0;
 
 		// Insert a new empty character

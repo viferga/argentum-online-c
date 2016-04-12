@@ -105,7 +105,7 @@ void ListClear(List l)
     {
         ListNode lnAux = ln;
         ln = ln->Next;
-        ListNodeFree(l, lnAux)
+		ListNodeFree(l, lnAux);
     }
 
     l->Begin = NULL;
@@ -340,9 +340,24 @@ void ListEraseIt(List ListData, ListIterator Iterator)
 {
     ListNode Node = ListItNodeInfo(Iterator);
 	
-	Node->Prev->Next = Node->Next;
-	Node->Next->Prev = Node->Prev;
-	
+	if (Node->Prev)
+	{
+		Node->Prev->Next = Node->Next;
+	}
+	else
+	{
+		ListData->Begin = Node->Next;
+	}
+
+	if (Node->Next)
+	{
+		Node->Next->Prev = Node->Prev;
+	}
+	else
+	{
+		ListData->End = Node->Prev;
+	}
+
 	ListNodeFree(ListData, Node);
 	
 	--ListData->Size;

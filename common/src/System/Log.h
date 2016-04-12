@@ -50,13 +50,13 @@ struct LogEntryNode
 };
 
 typedef void (*LogWriteCallback)(struct LogEntryType *);
-typedef void (*LogDestroyCallback) (char *, uint32);
+typedef void (*LogDestroyCallback) (char *, uinteger);
 
 struct LogManagerType
 {
 	struct LogEntryNode *	First;				//< First node in the list
 	struct LogEntryNode *	Last;				//< Last node in the list
-	uint32					Count;				//< Number of log entries
+	uinteger				Count;				//< Number of log entries
 	LogWriteCallback		WriteCallback;		//< Log insert callback
 	LogDestroyCallback		DestroyCallback;	//< Log on destroy callback
 	//Mutex					MutexData;			//< Mutex for avoiding multiple writes
@@ -81,16 +81,16 @@ void LogManagerWrite(struct LogManagerType * LogManager, char * Title, char * De
 /// Retrieve the error in the given position
 /// @warning LogEntryType is retrieved as a reference
 ////////////////////////////////////////////////////////////
-struct LogEntryType * LogManagerRead(struct LogManagerType * LogManager, uint32 Position);
+struct LogEntryType * LogManagerRead(struct LogManagerType * LogManager, uinteger Position);
 
 ////////////////////////////////////////////////////////////
 /// Delete the error in the given Position
 ////////////////////////////////////////////////////////////
-void LogManagerDelete(struct LogManagerType * LogManager, uint32 Position);
+void LogManagerDelete(struct LogManagerType * LogManager, uinteger Position);
 
 ////////////////////////////////////////////////////////////
 /// Converts the log to a buffer
 ////////////////////////////////////////////////////////////
-void LogManagerToBuffer(struct LogManagerType * LogManager, char * Buffer, uint32 Size);
+void LogManagerToBuffer(struct LogManagerType * LogManager, char * Buffer, uinteger Size);
 
 #endif // SYSTEM_LOG_H

@@ -63,4 +63,6 @@ GLint ShaderProgramGetUniformLocation(struct ShaderProgramType * Program, const 
 
 GLint ShaderProgramGetParameter(struct ShaderProgramType * Program, GLint Parameter);
 
+void ShaderProgramBindTexture(struct ShaderProgramType * Program, const char * UniformName, GLint Index);
+
 #endif // GRAPHICS_SHADER_PROGRAM_H

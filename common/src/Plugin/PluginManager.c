@@ -43,10 +43,7 @@ bool PluginManagerCreate()
 	if (PluginManager->Loader()->Initialize())
 	{
 		// Create plugin map
-		PluginManager->ResourceList = HashMapCreate();
-
-		// Initialize as mapping of string hash
-		HashMapInitializeEx(PluginManager->ResourceList, HashGetCallback(HASH_CALLBACK_STR_ADLER32), CompareGetCallback(COMPARE_FUNC_CSTRING));
+		PluginManager->ResourceList = HashMapCreate(HashGetCallbackStringDefault(), CompareGetCallback(COMPARE_FUNC_CSTRING));
 
 		if (PluginManager->ResourceList)
 		{
@@ -71,7 +68,7 @@ PluginType * PluginManagerGet(char * Name)
 {
 	PluginManagerType * PluginManager = PluginManagerGetInstance();
 
-	return HashMapGet(PluginManager->ResourceList, (void *)Name);
+	return HashMapGet(PluginManager->ResourceList, (HashKeyData)Name);
 }
 
 ////////////////////////////////////////////////////////////
@@ -96,7 +93,7 @@ PluginType * PluginManagerAttach(char * Name)
 			if (PluginManager->Loader()->Load(Name, Plugin))
 			{
 				// Insert plugin into the map
-				if (!HashMapInsert(PluginManager->ResourceList, (void *)Name, (void *)Plugin))
+				if (!HashMapInsert(PluginManager->ResourceList, (HashKeyData)Plugin->Id, (void *)Plugin))
 				{
 					// On error, unload plugin
 					PluginManager->Loader()->Unload(Name);

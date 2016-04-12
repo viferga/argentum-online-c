@@ -79,6 +79,7 @@
 #  else
 #    define APIENTRY
 #  endif
+#  define APIENTRY_DEFINED 1
 #endif
 /*
  * End system-specific stuff.
@@ -1466,5 +1467,11 @@ GLAPI void APIENTRY glSamplePass( GLenum pass );
 #ifdef __cplusplus
 }
 #endif
+
+#if defined(APIENTRY_DEFINED)
+#	undef APIENTRY
+#endif
+
+#undef APIENTRY_DEFINED
 
 #endif /* __gl_h_ */

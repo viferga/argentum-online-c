@@ -35,13 +35,19 @@
 #endif
 
 ////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define ERROR_MESSAGE_SIZE UINTEGER_SUFFIX(0x03FF)
+#define ERROR_MESSAGE_SHOW (COMPILE_TYPE != DEBUG_MODE)
+
+////////////////////////////////////////////////////////////
 /// Show a custom msgbox error
 ////////////////////////////////////////////////////////////
 void MessageError(char * Title, char * Message, ...)
 {
 	// Output string
-	char String[0xFF], Error[0xFF];
-	FILE * f;
+	char String[ERROR_MESSAGE_SIZE], Error[ERROR_MESSAGE_SIZE];
+	FILE * File;
 
 	// Argument list
 	va_list ArgList;
@@ -51,15 +57,15 @@ void MessageError(char * Title, char * Message, ...)
 
 	// sprintf arguments on string
 	#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT && COMPILER_TYPE == COMPILER_MSVC
-		vsprintf_s(String, 0xFF, Message, ArgList);
+		vsprintf_s(String, ERROR_MESSAGE_SIZE, Message, ArgList);
 	#else
-		vsprintf(String, Message, ArgList);
+		vsnprintf(String, ERROR_MESSAGE_SIZE, Message, ArgList);
 	#endif
 
 	// Destroy argument list
 	va_end(ArgList);
 
-#if COMPILE_TYPE != DEBUG_MODE
+#if ERROR_MESSAGE_SHOW
 	// Show Message
 	#if PLATFORM_TYPE == PLATFORM_WINDOWS_NT
 
@@ -67,7 +73,7 @@ void MessageError(char * Title, char * Message, ...)
 
 	#elif PLATFORM_TYPE == PLATFORM_LINUX || PLATFORM_TYPE == PLATFORM_BSD
 
-		char Command[1024];
+		char Command[ERROR_MESSAGE_SIZE];
 
 		sprintf(Command, "xmessage -center \"%s\" \n\n\n", String);
 
@@ -91,10 +97,10 @@ void MessageError(char * Title, char * Message, ...)
 #endif
 
 	// Log
-	if (fopen(&f, ERROR_FILEPATH, "w"))
+	if (fopen(&File, ERROR_FILEPATH, "w"))
 	{
 		sprintf(Error, "Error : Section(%s) - Reason : %s\n", Title, String);
-		fputs(Error, f);
-		fclose(f);
+		fputs(Error, File);
+		fclose(File);
 	}
 }

@@ -88,7 +88,9 @@ void BoundingBoxSetNull(struct BoundingBox * Box)
 {
 	if (Box)
 	{
-		BoundingBoxSet(Box, &Vector3fNull, &Vector3fNull);
+		Vector3fSetNull(&Box->Bounds[BOUNDING_BOX_MIN]);
+		Vector3fSetNull(&Box->Bounds[BOUNDING_BOX_MAX]);
+		Vector3fSetNull(&Box->Center);
 	}
 }
 
@@ -340,6 +342,7 @@ uinteger BoundingBoxCollisionSphere(struct BoundingBox * Box, struct BoundingSph
 		} while (0)
 
 	// Calculate the square distance from sphere to box
+
 	CalculateDistance(x);
 	CalculateDistance(y);
 	CalculateDistance(z);

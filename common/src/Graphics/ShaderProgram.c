@@ -219,3 +219,17 @@ GLint ShaderProgramGetParameter(struct ShaderProgramType * Program, GLint Parame
 
 	return GL_PARAMETER_INVALID;
 }
+
+void ShaderProgramBindTexture(struct ShaderProgramType * Program, const char * UniformName, GLint Index)
+{
+	if (Program && UniformName)
+	{
+		GLint Location = ShaderProgramGetUniformLocation(Program, UniformName);
+
+		if (Location != GL_UNIFORM_LOCATION_INVALID)
+		{
+			// Bind texture
+			DeviceGetExt()->glUniform1i(Location, Index);
+		}
+	}
+}

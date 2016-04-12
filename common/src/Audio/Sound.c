@@ -34,7 +34,10 @@
 ////////////////////////////////////////////////////////////
 void SoundPlay(struct Sound * SoundData)
 {
-    ALCheck(alSourcePlay(SoundData->Source));
+	if (AudioIsAvailable() && SoundData)
+	{
+		ALCheck(alSourcePlay(SoundData->Source));
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -42,7 +45,10 @@ void SoundPlay(struct Sound * SoundData)
 ////////////////////////////////////////////////////////////
 void SoundPause(struct Sound * SoundData)
 {
-    ALCheck(alSourcePause(SoundData->Source));
+	if (AudioIsAvailable() && SoundData)
+	{
+		ALCheck(alSourcePause(SoundData->Source));
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -50,7 +56,10 @@ void SoundPause(struct Sound * SoundData)
 ////////////////////////////////////////////////////////////
 void SoundStop(struct Sound * SoundData)
 {
-    ALCheck(alSourceStop(SoundData->Source));
+	if (AudioIsAvailable() && SoundData)
+	{
+		ALCheck(alSourceStop(SoundData->Source));
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -58,8 +67,11 @@ void SoundStop(struct Sound * SoundData)
 ////////////////////////////////////////////////////////////
 void SoundLoop(struct Sound * SoundData, bool Loop)
 {
-	// Set loop
-    ALCheck(alSourcei(SoundData->Source, AL_LOOPING, Loop));
+	if (AudioIsAvailable() && SoundData)
+	{
+		// Set loop
+		ALCheck(alSourcei(SoundData->Source, AL_LOOPING, Loop));
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -67,8 +79,11 @@ void SoundLoop(struct Sound * SoundData, bool Loop)
 ////////////////////////////////////////////////////////////
 void SoundPitch(struct Sound * SoundData, float Pitch)
 {
-	// Set frequency
-    ALCheck(alSourcef(SoundData->Source, AL_PITCH, Pitch));
+	if (AudioIsAvailable() && SoundData)
+	{
+		// Set frequency
+		ALCheck(alSourcef(SoundData->Source, AL_PITCH, Pitch));
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -76,8 +91,11 @@ void SoundPitch(struct Sound * SoundData, float Pitch)
 ////////////////////////////////////////////////////////////
 void SoundVolume(struct Sound * SoundData, float Volume)
 {
-	// Set volume
-    ALCheck(alSourcef(SoundData->Source, AL_GAIN, Volume * 0.01f));
+	if (AudioIsAvailable() && SoundData)
+	{
+		// Set volume
+		ALCheck(alSourcef(SoundData->Source, AL_GAIN, Volume * 0.01f));
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -85,8 +103,11 @@ void SoundVolume(struct Sound * SoundData, float Volume)
 ////////////////////////////////////////////////////////////
 void SoundPosition(struct Sound * SoundData, float x, float y, float z)
 {
-	// Set 3D sound
-    ALCheck(alSource3f(SoundData->Source, AL_POSITION, x, y, z));
+	if (AudioIsAvailable() && SoundData)
+	{
+		// Set 3D sound
+		ALCheck(alSource3f(SoundData->Source, AL_POSITION, x, y, z));
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -94,8 +115,11 @@ void SoundPosition(struct Sound * SoundData, float x, float y, float z)
 ////////////////////////////////////////////////////////////
 void SoundRelativeToListener(struct Sound * SoundData, bool Relative)
 {
-	// Relative sound or absolute
-    ALCheck(alSourcei(SoundData->Source, AL_SOURCE_RELATIVE, Relative));
+	if (AudioIsAvailable() && SoundData)
+	{
+		// Relative sound or absolute
+		ALCheck(alSourcei(SoundData->Source, AL_SOURCE_RELATIVE, Relative));
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -103,7 +127,10 @@ void SoundRelativeToListener(struct Sound * SoundData, bool Relative)
 ////////////////////////////////////////////////////////////
 void SoundMinDistance(struct Sound * SoundData, float Distance)
 {
-    ALCheck(alSourcef(SoundData->Source, AL_REFERENCE_DISTANCE, Distance));
+	if (AudioIsAvailable() && SoundData)
+	{
+		ALCheck(alSourcef(SoundData->Source, AL_REFERENCE_DISTANCE, Distance));
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -111,7 +138,10 @@ void SoundMinDistance(struct Sound * SoundData, float Distance)
 ////////////////////////////////////////////////////////////
 void SoundAttenuation(struct Sound * SoundData, float Attenuation)
 {
-    ALCheck(alSourcef(SoundData->Source, AL_ROLLOFF_FACTOR, Attenuation));
+	if (AudioIsAvailable() && SoundData)
+	{
+		ALCheck(alSourcef(SoundData->Source, AL_ROLLOFF_FACTOR, Attenuation));
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -119,16 +149,19 @@ void SoundAttenuation(struct Sound * SoundData, float Attenuation)
 ////////////////////////////////////////////////////////////
 enum SoundState SoundStatus(struct Sound * SoundData)
 {
-    ALint Status;
-    ALCheck(alGetSourcei(SoundData->Source, AL_SOURCE_STATE, &Status));
+	if (AudioIsAvailable() && SoundData)
+	{
+		ALint Status;
+		ALCheck(alGetSourcei(SoundData->Source, AL_SOURCE_STATE, &Status));
 
-    switch (Status)
-    {
-        case AL_INITIAL :
-        case AL_STOPPED : return Stopped;
-        case AL_PAUSED :  return Paused;
-        case AL_PLAYING : return Playing;
-    }
+		switch (Status)
+		{
+			case AL_INITIAL :
+			case AL_STOPPED : return Stopped;
+			case AL_PAUSED :  return Paused;
+			case AL_PLAYING : return Playing;
+		}
+	}
 
     return Stopped;
 }

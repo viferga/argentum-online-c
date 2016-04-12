@@ -153,7 +153,7 @@ bool ApplicationInitialize()
 	#endif
 
     // Launch the event thread
-    ThreadLaunch(&ApplicationEventsThread, (FuncType)&ApplicationEvents, NULL);
+    // ThreadLaunch(&ApplicationEventsThread, (FuncType)&ApplicationEvents, NULL);
 
 	return true;
 }

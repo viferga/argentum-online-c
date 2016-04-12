@@ -29,8 +29,6 @@
 #include <Math/Geometry/Vector.h>
 #include <Math/Geometry/Matrix.h>
 
-struct Vector3f Vector3fInstance = { 0.0f, 0.0f, 0.0f };
-
 void Vector2fCopy(struct Vector2f * Dest, struct Vector2f * Src)
 {
 	if (Dest && Src)
@@ -85,6 +83,44 @@ void Vector2fSetNull(struct Vector2f * Vector)
 	}
 }
 
+void Vector3fIndentity(struct Vector3f * Vector)
+{
+	if (Vector)
+	{
+		Vector->x = Vector->y = Vector->z = 1.0f;
+	}
+}
+
+void Vector3fAxisX(struct Vector3f * Vector)
+{
+	if (Vector)
+	{
+		Vector->x = 1.0f;
+		Vector->y = 0.0f;
+		Vector->z = 0.0f;
+	}
+}
+
+void Vector3fAxisY(struct Vector3f * Vector)
+{
+	if (Vector)
+	{
+		Vector->x = 0.0f;
+		Vector->y = 1.0f;
+		Vector->z = 0.0f;
+	}
+}
+
+void Vector3fAxisZ(struct Vector3f * Vector)
+{
+	if (Vector)
+	{
+		Vector->x = 0.0f;
+		Vector->y = 0.0f;
+		Vector->z = 1.0f;
+	}
+}
+
 void Vector3fCopy(struct Vector3f * Dest, struct Vector3f * Src)
 {
 	if (Dest && Src)
@@ -105,9 +141,7 @@ bool Vector3fIsNull(struct Vector3f * Vector)
 {
 	if (Vector)
 	{
-		return (bool)(Vector->x == Vector3fNull.x &&
-			Vector->y == Vector3fNull.y &&
-			Vector->z == Vector3fNull.z);
+		return (bool)(Vector->x == 0.0f && Vector->y == 0.0f && Vector->z == 0.0f);
 	}
 
 	return false;

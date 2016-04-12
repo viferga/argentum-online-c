@@ -44,6 +44,8 @@ void OctreeRenderBoxDebug(struct OctreeType * Octree)
 		struct Vector3f * Min = &Octree->Box->Bounds[BOUNDING_BOX_MIN];
 		struct Vector3f * Max = &Octree->Box->Bounds[BOUNDING_BOX_MAX];
 
+		glColor3f(1.0f, 0.0f, 0.0f);
+
 		glLineWidth(2.0f);
 
 		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
@@ -123,54 +125,6 @@ void OctreeRenderBoxDebug(struct OctreeType * Octree)
 }
 
 ////////////////////////////////////////////////////////////
-/// Render octree in debug mode
-////////////////////////////////////////////////////////////
-void OctreeRenderDebugRecursive(struct OctreeType * Octree, struct FrustumType * Frustum)
-{
-	uinteger Result = FrustumCheckBoundingBox(Frustum, Octree->Box, FRUSTUM_OVERLAP);
-	uinteger i;
-
-	if (FrustumInside(Result) || FrustumOverlap(Result))
-	{
-		if (OctreeHasChildren(Octree))
-		{
-			glColor3f(0.0f, 0.0f, 1.0f);
-		}
-		else
-		{
-			glColor3f(1.0f, 0.0f, 0.0f);
-		}
-
-		OctreeRenderBoxDebug(Octree);
-	}
-
-	for (i = 0; i < OCTREE_CHILD_COUNT; ++i)
-	{
-		if (Octree->Child[i])
-		{
-			OctreeRenderDebugRecursive(Octree->Child[i], Frustum);
-		}
-	}
-}
-
-////////////////////////////////////////////////////////////
-/// Render octree in debug mode
-////////////////////////////////////////////////////////////
-void OctreeRenderDebug(struct OctreeType * Octree, struct FrustumType * Frustum)
-{
-	if (Octree && Frustum)
-	{
-		glLineWidth(2.0f);
-
-		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-
-		OctreeRenderDebugRecursive(Octree, Frustum);
-
-		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-	}
-}
-
-////////////////////////////////////////////////////////////
 /// Render octree from a specified camera point of view
 ////////////////////////////////////////////////////////////
 void OctreeRender(struct OctreeType * Octree, struct FrustumType * Frustum)
@@ -187,17 +141,20 @@ void OctreeRender(struct OctreeType * Octree, struct FrustumType * Frustum)
 
 				struct EntityType * EntityRef = EntityGet(EntityPairRef->Type, EntityPairRef->Id);
 
-                if (EntityCollisionComponentCollide(EntityRef, (struct ComponentCollisionData *)Frustum, COMPONENT_DATA_COLLISION_FRUSTUM))
+				// TODO: Solve this
+                //if (EntityCollisionComponentCollide(EntityRef, (struct ComponentCollisionData *)Frustum, COMPONENT_DATA_COLLISION_FRUSTUM))
 				{
 					EntityRender(EntityRef);
 				}
 			}
+
+			//OctreeRenderBoxDebug(Octree);
 		}
 		else
 		{
 			uinteger Result = FrustumCheckBoundingBox(Frustum, Octree->Box, FRUSTUM_OVERLAP);
 
-			if (FrustumInside(Result) || FrustumOverlap(Result))
+			//if (FrustumInside(Result) || FrustumOverlap(Result))
 			{
 				uinteger i;
 

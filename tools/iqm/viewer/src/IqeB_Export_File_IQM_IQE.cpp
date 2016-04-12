@@ -1336,7 +1336,7 @@ static void makebounds(framebounds &bb, Matrix3x4 *buf, Matrix3x4 *invbase, tran
  *
  */
 
-static void makeanims()
+static void makeanims(int ExportOptionFlags)
 {
 #ifdef use_again  // 10.01.2015 RR: Not used
     if(escale != 1) loopv(eposes) eposes[i].pos *= escale;
@@ -1350,58 +1350,68 @@ static void makeanims()
         }
     }
 #endif
-    int numbasejoints = eframes.length() ? eframes[0] : eposes.length();
-    if((forcejoints || meshes.length()) && joints.empty())
+
+    // Joints
+    if (ExportOptionFlags & IQE_EXPORT_OPTION_MODEL || ExportOptionFlags & IQE_EXPORT_OPTION_POSES)
     {
-        mjoints.setsize(0);
-        loopv(ejoints)
+        int numbasejoints = eframes.length() ? eframes[0] : eposes.length();
+        if((forcejoints || meshes.length()) && joints.empty())
+        {
+            mjoints.setsize(0);
+            loopv(ejoints)
+            {
+                ejoint &ej = ejoints[i];
+                joint &j = joints.add();
+                j.name = sharestring(ej.name);
+                j.parent = ej.parent;
+                if(i < numbasejoints)
+                {
+                    mjoints.add().invert(Matrix3x4(eposes[i].orient, eposes[i].pos, eposes[i].scale));
+                    loopk(3) j.pos[k] = eposes[i].pos[k];
+                    loopk(4) j.orient[k] = eposes[i].orient[k];
+                    loopk(3) j.scale[k] = eposes[i].scale[k];
+                }
+                else mjoints.add().invert(Matrix3x4(Quat(0, 0, 0, 1), Vec3(0, 0, 0), Vec3(1, 1, 1)));
+                if(ej.parent >= 0) mjoints[i] *= mjoints[ej.parent];
+            }
+        }
+    }
+
+    // Poses
+    if (ExportOptionFlags & IQE_EXPORT_OPTION_POSES)
+    {
+        if(poses.empty()) loopv(ejoints)
         {
             ejoint &ej = ejoints[i];
-            joint &j = joints.add();
-            j.name = sharestring(ej.name);
-            j.parent = ej.parent;
-            if(i < numbasejoints)
-            {
-                mjoints.add().invert(Matrix3x4(eposes[i].orient, eposes[i].pos, eposes[i].scale));
-                loopk(3) j.pos[k] = eposes[i].pos[k];
-                loopk(4) j.orient[k] = eposes[i].orient[k];
-                loopk(3) j.scale[k] = eposes[i].scale[k];
-            }
-            else mjoints.add().invert(Matrix3x4(Quat(0, 0, 0, 1), Vec3(0, 0, 0), Vec3(1, 1, 1)));
-            if(ej.parent >= 0) mjoints[i] *= mjoints[ej.parent];
+            Spose &p = poses.add();
+            p.parent = ej.parent;
         }
-    }
-    if(poses.empty()) loopv(ejoints)
-    {
-        ejoint &ej = ejoints[i];
-        Spose &p = poses.add();
-        p.parent = ej.parent;
-    }
-    if(eanims.empty()) return;
-    if(poses.empty()) return;
-    int totalframes = frames.length()/poses.length();
-    Matrix3x4 *mbuf = mpositions.length() && mblends.length() && mjoints.length() ? new Matrix3x4[poses.length()] : NULL;
-    loopv(eanims)
-    {
-        eanim &ea = eanims[i];
-        Sanim &a = anims.add();
-        a.name = sharestring(ea.name);
-        a.firstframe = totalframes;
-        a.numframes = 0;
-        a.fps = ea.fps;
-        a.flags = ea.flags;
-        for(int j = ea.startframe, end = eanims.inrange(i+1) ? eanims[i+1].startframe : eframes.length(); j < end && j <= ea.endframe; j++)
+        if(eanims.empty()) return;
+        if(poses.empty()) return;
+        int totalframes = frames.length()/poses.length();
+        Matrix3x4 *mbuf = mpositions.length() && mblends.length() && mjoints.length() ? new Matrix3x4[poses.length()] : NULL;
+        loopv(eanims)
         {
-            int offset = eframes[j], range = (eframes.inrange(j+1) ? eframes[j+1] : eposes.length()) - offset;
-            if(range <= 0) continue;
-            loopk(min(range, poses.length())) frames.add(eposes[offset + k]);
-            loopk(max(poses.length() - range, 0)) frames.add(transform(Vec3(0, 0, 0), Quat(0, 0, 0, 1), Vec3(1, 1, 1)));
-            if(mbuf) makebounds(bounds.add(), mbuf, mjoints.getbuf(), &frames[frames.length() - poses.length()]);
-            a.numframes++;
+            eanim &ea = eanims[i];
+            Sanim &a = anims.add();
+            a.name = sharestring(ea.name);
+            a.firstframe = totalframes;
+            a.numframes = 0;
+            a.fps = ea.fps;
+            a.flags = ea.flags;
+            for(int j = ea.startframe, end = eanims.inrange(i+1) ? eanims[i+1].startframe : eframes.length(); j < end && j <= ea.endframe; j++)
+            {
+                int offset = eframes[j], range = (eframes.inrange(j+1) ? eframes[j+1] : eposes.length()) - offset;
+                if(range <= 0) continue;
+                loopk(min(range, poses.length())) frames.add(eposes[offset + k]);
+                loopk(max(poses.length() - range, 0)) frames.add(transform(Vec3(0, 0, 0), Quat(0, 0, 0, 1), Vec3(1, 1, 1)));
+                if(mbuf) makebounds(bounds.add(), mbuf, mjoints.getbuf(), &frames[frames.length() - poses.length()]);
+                a.numframes++;
+            }
+            totalframes += a.numframes;
         }
-        totalframes += a.numframes;
+        if(mbuf) delete[] mbuf;
     }
-    if(mbuf) delete[] mbuf;
 }
 
 /************************************************************************************
@@ -1416,62 +1426,69 @@ static void IqmDataPrepare( IQE_model *pModel, int ExportOptionFlags)
 
   ModelToInputBuffers( pModel, ExportOptionFlags);   // transfer model to input buffers
 
-  if( emeshes.length())                    // have meshes
+  if (ExportOptionFlags & IQE_EXPORT_OPTION_MODEL)
   {
-    smoothverts();                         // smooth things
-    makemeshes( ExportOptionFlags);        // prepare output data
+      if( emeshes.length())                    // have meshes
+      {
+        smoothverts();                         // smooth things
+        makemeshes( ExportOptionFlags);        // prepare output data
+      }
   }
-  makeanims();
+
+  makeanims(ExportOptionFlags);
 
   // animations
 
-  framesize = 0;
-  animdata.setsize(0);
+  if (ExportOptionFlags & IQE_EXPORT_OPTION_POSES)
+  {
+      framesize = 0;
+      animdata.setsize(0);
 
-    if(frames.length()) loopv(poses)
-    {
-        Spose &j = poses[i];
-        loopk(10) { j.offset[k] = 1e16f; j.scale[k] = -1e16f; }
-    }
-    loopv(frames)
-    {
-        Spose &j = poses[i%poses.length()];
-        transform &f = frames[i];
-        loopk(3)
+        if(frames.length()) loopv(poses)
         {
-            j.offset[k] = min(j.offset[k], float(f.pos[k]));
-            j.scale[k] = max(j.scale[k], float(f.pos[k]));
+            Spose &j = poses[i];
+            loopk(10) { j.offset[k] = 1e16f; j.scale[k] = -1e16f; }
         }
-        loopk(4)
+        loopv(frames)
         {
-            j.offset[3+k] = min(j.offset[3+k], float(f.orient[k]));
-            j.scale[3+k] = max(j.scale[3+k], float(f.orient[k]));
+            Spose &j = poses[i%poses.length()];
+            transform &f = frames[i];
+            loopk(3)
+            {
+                j.offset[k] = min(j.offset[k], float(f.pos[k]));
+                j.scale[k] = max(j.scale[k], float(f.pos[k]));
+            }
+            loopk(4)
+            {
+                j.offset[3+k] = min(j.offset[3+k], float(f.orient[k]));
+                j.scale[3+k] = max(j.scale[3+k], float(f.orient[k]));
+            }
+            loopk(3)
+            {
+                j.offset[7+k] = min(j.offset[7+k], float(f.scale[k]));
+                j.scale[7+k] = max(j.scale[7+k], float(f.scale[k]));
+            }
         }
-        loopk(3)
+        loopv(poses)
         {
-            j.offset[7+k] = min(j.offset[7+k], float(f.scale[k]));
-            j.scale[7+k] = max(j.scale[7+k], float(f.scale[k]));
+            Spose &j = poses[i];
+            loopk(10)
+            {
+                j.scale[k] -= j.offset[k];
+                if(j.scale[k] >= 1e-10f) { framesize++; j.scale[k] /= 0xFFFF; j.flags |= 1<<k; }
+                else j.scale[k] = 0.0f;
+            }
         }
-    }
-    loopv(poses)
-    {
-        Spose &j = poses[i];
-        loopk(10)
-        {
-            j.scale[k] -= j.offset[k];
-            if(j.scale[k] >= 1e-10f) { framesize++; j.scale[k] /= 0xFFFF; j.flags |= 1<<k; }
-            else j.scale[k] = 0.0f;
-        }
-    }
 
-    loopv(frames)
-    {
-        Spose &j = poses[i%poses.length()];
-        transform &f = frames[i];
-        loopk(3) if(j.flags & (0x01<<k)) animdata.add(QUANTIZE(f.pos[k], j.offset[k], j.scale[k]));
-        loopk(4) if(j.flags & (0x08<<k)) animdata.add(QUANTIZE(f.orient[k], j.offset[3+k], j.scale[3+k]));
-        loopk(3) if(j.flags & (0x80<<k)) animdata.add(QUANTIZE(f.scale[k], j.offset[7+k], j.scale[7+k]));
-    }
+        loopv(frames)
+        {
+            Spose &j = poses[i%poses.length()];
+            transform &f = frames[i];
+            loopk(3) if(j.flags & (0x01<<k)) animdata.add(QUANTIZE(f.pos[k], j.offset[k], j.scale[k]));
+            loopk(4) if(j.flags & (0x08<<k)) animdata.add(QUANTIZE(f.orient[k], j.offset[3+k], j.scale[3+k]));
+            loopk(3) if(j.flags & (0x80<<k)) animdata.add(QUANTIZE(f.scale[k], j.offset[7+k], j.scale[7+k]));
+        }
+  }
 
     while(vdata.length()%4) vdata.add(0);
     while(stringdata.length()%4) stringdata.add('\0');

@@ -115,16 +115,16 @@
 /// Metadata implicit null types
 ////////////////////////////////////////////////////////////
 #define METADATA_TYPE_NULL_BOOLEAN				false
-#define METADATA_TYPE_NULL_UINT8				0x00U
-#define METADATA_TYPE_NULL_INT8					0x00
-#define METADATA_TYPE_NULL_UINT16				0x0000U
-#define METADATA_TYPE_NULL_INT16				0x0000
-#define METADATA_TYPE_NULL_UINT32				0x00000000U
-#define METADATA_TYPE_NULL_INT32				0x00000000
-#define METADATA_TYPE_NULL_UINT64				0x0000000000000000U
-#define METADATA_TYPE_NULL_INT64				0x0000000000000000
-#define METADATA_TYPE_NULL_FLOAT				0.0f
-#define METADATA_TYPE_NULL_DOUBLE				0.0
+#define METADATA_TYPE_NULL_UINT8				UINT8_SUFFIX(0x00)
+#define METADATA_TYPE_NULL_INT8					INT8_SUFFIX(0x00)
+#define METADATA_TYPE_NULL_UINT16				UINT16_SUFFIX(0x0000)
+#define METADATA_TYPE_NULL_INT16				INT16_SUFFIX(0x0000)
+#define METADATA_TYPE_NULL_UINT32				UINT32_SUFFIX(0x00000000)
+#define METADATA_TYPE_NULL_INT32				INT32_SUFFIX(0x00000000)
+#define METADATA_TYPE_NULL_UINT64				UINT64_SUFFIX(0x0000000000000000)
+#define METADATA_TYPE_NULL_INT64				INT64_SUFFIX(0x0000000000000000)
+#define METADATA_TYPE_NULL_FLOAT				FLOAT_SUFFIX(0.0)
+#define METADATA_TYPE_NULL_DOUBLE				DOUBLE_SUFFIX(0.0)
 
 ////////////////////////////////////////////////////////////
 /// Metadata type sizes
@@ -156,14 +156,14 @@ enum MetadataTypeNameInfo
 
 	METADATA_TYPE_ID_SIZE,
 
-	METADATA_TYPE_ID_INVALID = 0xFFFFFFFFUL
+	METADATA_TYPE_ID_INVALID = UINTEGER_MAX_RANGE
 };
 
 ////////////////////////////////////////////////////////////
 // Type definitions
 ////////////////////////////////////////////////////////////
-typedef uint32 MetadataType;
-typedef uint32 MetadataTypeSize;
+typedef uinteger MetadataType;
+typedef uinteger MetadataTypeSize;
 
 ////////////////////////////////////////////////////////////
 // Methods

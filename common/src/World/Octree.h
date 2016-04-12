@@ -48,6 +48,7 @@
 ////////////////////////////////////////////////////////////
 struct OctreeType
 {
+	uinteger				Id;
 	struct OctreeType *		Parent;
 	struct OctreeType *		Child[OCTREE_CHILD_COUNT];
 	List					EntityIdRefList;
@@ -80,7 +81,7 @@ struct OctreeType * OctreeReset(struct OctreeType * Octree);
 ////////////////////////////////////////////////////////////
 /// Initialize an octree specifieng it's properties
 ////////////////////////////////////////////////////////////
-struct OctreeType * OctreeInitialize(struct OctreeType * Octree, struct OctreeType * Parent,
+struct OctreeType * OctreeInitialize(struct OctreeType * Octree, uinteger Id, struct OctreeType * Parent,
 									 struct BoundingBox * Box, uinteger Depth, uinteger Type);
 
 ////////////////////////////////////////////////////////////
@@ -97,6 +98,11 @@ void OctreeUpdate(struct OctreeType * Octree, float ElapsedTime);
 /// Check if octree node has children nodes
 ////////////////////////////////////////////////////////////
 bool OctreeHasChildren(struct OctreeType * Octree);
+
+////////////////////////////////////////////////////////////
+/// Check if octree node has a parent node
+////////////////////////////////////////////////////////////
+bool OctreeHasParent(struct OctreeType * Octree);
 
 ////////////////////////////////////////////////////////////
 /// Moves all entities into its children

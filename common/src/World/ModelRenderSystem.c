@@ -27,27 +27,147 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <World/ModelRenderSystem.h>
+#include <Graphics/MeshManager.h>
+
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
+struct ModelRenderSystemType
+{
+	struct MeshManagerType MeshManager;
+	//struct SkinManagerType SkinManager;
+};
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
-/// Return model render system instance
+/// Initialize model render system
 ////////////////////////////////////////////////////////////
-struct EntitySystemType * ModelRenderSystemSingleton()
+bool ModelRenderSystemInitialize(struct EntitySystemType * EntitySystem)
 {
-	static struct EntitySystemType ModelRenderSystem =
+	if (EntitySystem)
 	{
-		TypeInit(Type, ENTITY_TYPE_COUNT),
-		TypeInit(Factory, NULL)
-	};
+		struct ModelRenderSystemType * ModelRenderSystem = NULL;
 
-	if (ModelRenderSystem.Type != ENTITY_TYPE_MODEL && ModelRenderSystem.Factory == NULL)
-	{
-		EntityBaseSystemInitialize(&ModelRenderSystem, ENTITY_TYPE_MODEL);
+		// Initialize entity system
+		EntityBaseSystemInitialize(EntitySystem, ENTITY_TYPE_MODEL);
+
+		// Initialize entity render implementation
+		ModelRenderSystem = (struct ModelRenderSystemType *)MemoryAllocate(sizeof(struct ModelRenderSystemType));
+
+		if (ModelRenderSystem)
+		{
+			// Initialize mesh manager
+			if (MeshManagerInitialize(&ModelRenderSystem->MeshManager))
+			{
+				// Set model render system implementation
+				EntitySystem->Impl = ModelRenderSystem;
+
+				return true;
+			}
+
+			/*
+			MeshManagerInitialize:
+
+			// Initialize model render vectors
+			ModelRenderSystem->ModelMeshList = VectorNewT(EntityIdType);
+
+			if (ModelRenderSystem->ModelMeshList)
+			{
+				ModelRenderSystem->ModelSkinList = VectorNewT(EntityIdType);
+
+				if (ModelRenderSystem->ModelSkinList)
+				{
+					return true;
+				}
+
+				// Destroy mesh list if skin has not been allocated
+				VectorDestroy(ModelRenderSystem->ModelMeshList);
+			}
+			*/
+
+			// Destroy model render system on vector allocation errors
+			MemoryDeallocate(ModelRenderSystem);
+		}
 	}
 
-	return &ModelRenderSystem;
+	return false;
 }
 
+////////////////////////////////////////////////////////////
+/// Destroy model render system
+////////////////////////////////////////////////////////////
+void ModelRenderSystemDestroy(struct EntitySystemType * EntitySystem)
+{
+	if (EntitySystem)
+	{
+		// Destroy implementation
+		if (EntitySystem->Impl)
+		{
+			struct ModelRenderSystemType * ModelRenderSystem = EntitySystem->Impl;
+
+			// Destroy mesh manager
+			MeshManagerDestroy(&ModelRenderSystem->MeshManager);
+
+			/*
+			// Destroy model vectors
+			VectorDestroy(ModelRenderSystem->ModelMeshList);
+			VectorDestroy(ModelRenderSystem->ModelSkinList);
+			*/
+		}
+
+		// Destroy entity system
+		EntityBaseSystemDestroy(EntitySystem);
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Insert model into render system
+////////////////////////////////////////////////////////////
+void ModelRenderSystemInsert(struct EntitySystemType * EntitySystem, EntityIdType EntityId)
+{
+	if (EntitySystem && EntityId != ENTITY_INDEX_INVALID)
+	{
+		// Get entity
+		struct EntityType * Entity = EntityGet(ENTITY_TYPE_MODEL, EntityId);
+
+
+	}
+}
+
+////////////////////////////////////////////////////////////
+/// Remove model from render system
+////////////////////////////////////////////////////////////
+void ModelRenderSystemRemove(struct EntitySystemType * EntitySystem, EntityIdType EntityId)
+{
+
+}
+
+////////////////////////////////////////////////////////////
+/// Render model in the render system
+////////////////////////////////////////////////////////////
+void ModelRenderSystemRender(struct EntitySystemType * EntitySystem, EntityIdType EntityId)
+{
+
+}
+
+////////////////////////////////////////////////////////////
+/// Render all models in the render system
+////////////////////////////////////////////////////////////
+void ModelRenderSystemRenderAll(struct EntitySystemType * EntitySystem)
+{
+
+}
+
+////////////////////////////////////////////////////////////
+/// Commit all model list into render system
+////////////////////////////////////////////////////////////
+void ModelRenderSystemCommit(struct EntitySystemType * EntitySystem)
+{
+	if (EntitySystem && EntitySystem->Impl)
+	{
+		struct ModelRenderSystemType * ModelRenderSystem = EntitySystem->Impl;
+	}
+}

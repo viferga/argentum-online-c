@@ -41,18 +41,21 @@
 #define OPERATOR_LESS_EQUAL		OPERATOR_LESS | OPERATOR_EQUAL
 #define OPERATOR_GREATER_EQUAL	OPERATOR_GREATER | OPERATOR_EQUAL
 
-#define COMPARE_FUNC_CSTRING	0x00
+////////////////////////////////////////////////////////////
+// Enumerations
+////////////////////////////////////////////////////////////
+enum CompareFunctionIdType
+{
+	COMPARE_FUNC_CSTRING = 0x00,
+	COMPARE_FUNC_UINTEGER = 0x01,
 
-// ..
-
-#define COMPARE_FUNC_SIZE		0x01
+	COMPARE_FUNC_SIZE
+};
 
 ////////////////////////////////////////////////////////////
 /// Generic operator type macro
 ////////////////////////////////////////////////////////////
-#ifndef OperatorType
-	typedef uinteger OperatorType;
-#endif
+typedef uinteger OperatorType;
 
 ////////////////////////////////////////////////////////////
 /// A comparison callback must return any type defined before
@@ -66,7 +69,7 @@
 ///		// ComplexStructA > ComplexStructB
 ///	}
 ////////////////////////////////////////////////////////////
-typedef OperatorType(*CompareCallback)(void *, void *);
+typedef OperatorType (*CompareCallback)(void *, void *);
 
 ////////////////////////////////////////////////////////////
 // Methods

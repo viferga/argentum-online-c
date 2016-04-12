@@ -227,6 +227,10 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/Graphics/Mesh.h" />
+		<Unit filename="../../common/src/Graphics/MeshManager.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/Graphics/MeshManager.h" />
 		<Unit filename="../../common/src/Graphics/Primitives.h" />
 		<Unit filename="../../common/src/Graphics/Shader.c">
 			<Option compilerVar="CC" />
@@ -244,6 +248,10 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="../../common/src/Graphics/ShaderProgram.h" />
+		<Unit filename="../../common/src/Graphics/Skin.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/Graphics/Skin.h" />
 		<Unit filename="../../common/src/Graphics/Skinning.c">
 			<Option compilerVar="CC" />
 		</Unit>

@@ -7,8 +7,8 @@
 		<Option compiler="gcc" />
 		<Build>
 			<Target title="debug">
-				<Option output="..\bin\debug\Server" prefix_auto="1" extension_auto="1" />
-				<Option object_output="..\obj\debug\" />
+				<Option output="../bin/debug/Server" prefix_auto="1" extension_auto="1" />
+				<Option object_output="../obj/debug/" />
 				<Option type="1" />
 				<Option compiler="gcc" />
 				<Compiler>
@@ -16,8 +16,8 @@
 				</Compiler>
 			</Target>
 			<Target title="release">
-				<Option output="..\bin\release\Server" prefix_auto="1" extension_auto="1" />
-				<Option object_output="..\obj\release\" />
+				<Option output="../bin/release/Server" prefix_auto="1" extension_auto="1" />
+				<Option object_output="../obj/release/" />
 				<Option type="1" />
 				<Option compiler="gcc" />
 				<Compiler>
@@ -31,9 +31,9 @@
 		<Compiler>
 			<Add option="-Wall" />
 			<Add option="`mysql_config --cflags`" />
-			<Add directory="..\include" />
-			<Add directory="..\..\common\src" />
-			<Add directory="..\src" />
+			<Add directory="../include" />
+			<Add directory="../../common/src" />
+			<Add directory="../src" />
 		</Compiler>
 		<Linker>
 			<Add option="-lws2_32 -lwsock32" />
@@ -41,224 +41,626 @@
 			<Add option="-lm" />
 			<Add option="-lmysql" />
 		</Linker>
-		<Unit filename="..\..\common\src\Database\Connector.h" />
-		<Unit filename="..\..\common\src\Database\Default.c">
+		<Unit filename="../../common/src/DataBase/Connector.h" />
+		<Unit filename="../../common/src/DataBase/Default.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\Database\Default.h" />
-		<Unit filename="..\..\common\src\Database\MySQL\ConnectorMySQL.c">
+		<Unit filename="../../common/src/DataBase/Default.h" />
+		<Unit filename="../../common/src/DataBase/MySQL/ConnectorMySQL.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\Database\MySQL\General.h" />
-		<Unit filename="..\..\common\src\Database\MySQL\QueryMySQL.c">
+		<Unit filename="../../common/src/DataBase/MySQL/General.h" />
+		<Unit filename="../../common/src/DataBase/MySQL/QueryMySQL.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\Database\Query.h" />
-		<Unit filename="..\..\common\src\Debug.h" />
-		<Unit filename="..\..\common\src\Game\RealTime.c">
+		<Unit filename="../../common/src/DataBase/Query.h" />
+		<Unit filename="../../common/src/DataBase/StoredProcedure.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\Game\RealTime.h" />
-		<Unit filename="..\..\common\src\Math\General.c">
+		<Unit filename="../../common/src/DataType/BinaryTree.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\Math\General.h" />
-		<Unit filename="..\..\common\src\Math\Geometry\Bounding\Box.c">
+		<Unit filename="../../common/src/DataType/BinaryTree.h" />
+		<Unit filename="../../common/src/DataType/BitSet.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\Math\Geometry\Bounding\Box.h" />
-		<Unit filename="..\..\common\src\Math\Geometry\Bounding\Frustum.c">
+		<Unit filename="../../common/src/DataType/BitSet.h" />
+		<Unit filename="../../common/src/DataType/General.h" />
+		<Unit filename="../../common/src/DataType/Hash.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\Math\Geometry\Bounding\Frustum.h" />
-		<Unit filename="..\..\common\src\Math\Geometry\Bounding\Quad.c">
+		<Unit filename="../../common/src/DataType/Hash.h" />
+		<Unit filename="../../common/src/DataType/HashMap.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\Math\Geometry\Bounding\Quad.h" />
-		<Unit filename="..\..\common\src\Math\Geometry\Bounding\Sphere.c">
+		<Unit filename="../../common/src/DataType/HashMap.h" />
+		<Unit filename="../../common/src/DataType/List.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\Math\Geometry\Bounding\Sphere.h" />
-		<Unit filename="..\..\common\src\Math\Geometry\Matrix.c">
+		<Unit filename="../../common/src/DataType/List.h" />
+		<Unit filename="../../common/src/DataType/Operator.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\Math\Geometry\Matrix.h" />
-		<Unit filename="..\..\common\src\Math\Geometry\Plane.c">
+		<Unit filename="../../common/src/DataType/Operator.h" />
+		<Unit filename="../../common/src/DataType/QueueFixed.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\Math\Geometry\Plane.h" />
-		<Unit filename="..\..\common\src\Math\Geometry\Quaternion.c">
+		<Unit filename="../../common/src/DataType/QueueFixed.h" />
+		<Unit filename="../../common/src/DataType/Set.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\Math\Geometry\Quaternion.h" />
-		<Unit filename="..\..\common\src\Math\Geometry\Rect.c">
+		<Unit filename="../../common/src/DataType/Set.h" />
+		<Unit filename="../../common/src/DataType/String/Dictionary.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\Math\Geometry\Rect.h" />
-		<Unit filename="..\..\common\src\Math\Geometry\Triangle.h" />
-		<Unit filename="..\..\common\src\Math\Geometry\Vector.c">
+		<Unit filename="../../common/src/DataType/String/Dictionary.h" />
+		<Unit filename="../../common/src/DataType/String/Lexer.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\Math\Geometry\Vector.h" />
-		<Unit filename="..\..\common\src\Network\Socket.c">
+		<Unit filename="../../common/src/DataType/String/Lexer.h" />
+		<Unit filename="../../common/src/DataType/String/Parser.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\Network\Socket.h" />
-		<Unit filename="..\..\common\src\Network\SocketHelper.h" />
-		<Unit filename="..\..\common\src\Network\Win32\SocketHelper.c">
+		<Unit filename="../../common/src/DataType/String/Parser.h" />
+		<Unit filename="../../common/src/DataType/String/String.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\Platform.h" />
-		<Unit filename="..\..\common\src\System\CPUInfo.c">
+		<Unit filename="../../common/src/DataType/String/String.h" />
+		<Unit filename="../../common/src/DataType/String/bstrlib.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\System\CPUInfo.h" />
-		<Unit filename="..\..\common\src\System\Condition.h" />
-		<Unit filename="..\..\common\src\System\DataTypes\BinaryTree.c">
+		<Unit filename="../../common/src/DataType/String/bstrlib.h" />
+		<Unit filename="../../common/src/DataType/Vector.h" />
+		<Unit filename="../../common/src/DataType/VectorType.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\System\DataTypes\BinaryTree.h" />
-		<Unit filename="..\..\common\src\System\DataTypes\Bitset.c">
+		<Unit filename="../../common/src/Game/AccountDef.h" />
+		<Unit filename="../../common/src/Game/CharacterDef.h" />
+		<Unit filename="../../common/src/Game/CharacterManager.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\System\DataTypes\Bitset.h" />
-		<Unit filename="..\..\common\src\System\DataTypes\List.c">
+		<Unit filename="../../common/src/Game/CharacterManager.h" />
+		<Unit filename="../../common/src/Game/Movement.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\System\DataTypes\List.h" />
-		<Unit filename="..\..\common\src\System\DataTypes\Operator.h" />
-		<Unit filename="..\..\common\src\System\Dictionary.c">
+		<Unit filename="../../common/src/Game/Movement.h" />
+		<Unit filename="../../common/src/Game/NpcDef.h" />
+		<Unit filename="../../common/src/Game/PlayerDef.h" />
+		<Unit filename="../../common/src/Game/RealTime.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\System\Dictionary.h" />
-		<Unit filename="..\..\common\src\System\Error.c">
+		<Unit filename="../../common/src/Game/RealTime.h" />
+		<Unit filename="../../common/src/Game/Tick.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\System\Error.h" />
-		<Unit filename="..\..\common\src\System\IOHelper.h" />
-		<Unit filename="..\..\common\src\System\MD5.c">
+		<Unit filename="../../common/src/Game/Tick.h" />
+		<Unit filename="../../common/src/Math/General.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\System\MD5.h" />
-		<Unit filename="..\..\common\src\System\MemoryPool.c">
+		<Unit filename="../../common/src/Math/General.h" />
+		<Unit filename="../../common/src/Math/Geometry/Bounding/Box.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\System\MemoryPool.h" />
-		<Unit filename="..\..\common\src\System\Memory\Allocator.c">
+		<Unit filename="../../common/src/Math/Geometry/Bounding/Box.h" />
+		<Unit filename="../../common/src/Math/Geometry/Bounding/Frustum.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\System\Memory\Allocator.h" />
-		<Unit filename="..\..\common\src\System\Memory\General.h" />
-		<Unit filename="..\..\common\src\System\Memory\Pool.c">
+		<Unit filename="../../common/src/Math/Geometry/Bounding/Frustum.h" />
+		<Unit filename="../../common/src/Math/Geometry/Bounding/Quad.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\System\Memory\Pool.h" />
-		<Unit filename="..\..\common\src\System\Mutex.h" />
-		<Unit filename="..\..\common\src\System\Pack.c">
+		<Unit filename="../../common/src/Math/Geometry/Bounding/Quad.h" />
+		<Unit filename="../../common/src/Math/Geometry/Bounding/Sphere.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\System\Pack.h" />
-		<Unit filename="..\..\common\src\System\Parser.c">
+		<Unit filename="../../common/src/Math/Geometry/Bounding/Sphere.h" />
+		<Unit filename="../../common/src/Math/Geometry/Matrix.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\System\Parser.h" />
-		<Unit filename="..\..\common\src\System\Platform.h" />
-		<Unit filename="..\..\common\src\System\String\Lexer.c">
+		<Unit filename="../../common/src/Math/Geometry/Matrix.h" />
+		<Unit filename="../../common/src/Math/Geometry/Plane.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\System\String\Lexer.h" />
-		<Unit filename="..\..\common\src\System\String\bstrlib.c">
+		<Unit filename="../../common/src/Math/Geometry/Plane.h" />
+		<Unit filename="../../common/src/Math/Geometry/Projection.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\System\String\bstrlib.h" />
-		<Unit filename="..\..\common\src\System\Thread.h" />
-		<Unit filename="..\..\common\src\System\ThreadLocal.h" />
-		<Unit filename="..\..\common\src\System\Timer.c">
+		<Unit filename="../../common/src/Math/Geometry/Projection.h" />
+		<Unit filename="../../common/src/Math/Geometry/Quaternion.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\System\Timer.h" />
-		<Unit filename="..\..\common\src\System\TimerManager.c">
+		<Unit filename="../../common/src/Math/Geometry/Quaternion.h" />
+		<Unit filename="../../common/src/Math/Geometry/Ray.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\System\TimerManager.h" />
-		<Unit filename="..\..\common\src\System\Win32\Condition.c">
+		<Unit filename="../../common/src/Math/Geometry/Ray.h" />
+		<Unit filename="../../common/src/Math/Geometry/Rect.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\System\Win32\IOHelper.c">
+		<Unit filename="../../common/src/Math/Geometry/Rect.h" />
+		<Unit filename="../../common/src/Math/Geometry/Triangle.h" />
+		<Unit filename="../../common/src/Math/Geometry/Vector.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\System\Win32\Mutex.c">
+		<Unit filename="../../common/src/Math/Geometry/Vector.h" />
+		<Unit filename="../../common/src/Memory/Alignment.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\System\Win32\Platform.c">
+		<Unit filename="../../common/src/Memory/Alignment.h" />
+		<Unit filename="../../common/src/Memory/Allocator.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\System\Win32\Thread.c">
+		<Unit filename="../../common/src/Memory/Allocator.h" />
+		<Unit filename="../../common/src/Memory/General.h" />
+		<Unit filename="../../common/src/Memory/Pool.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\System\Win32\ThreadLocal.c">
+		<Unit filename="../../common/src/Memory/Pool.h" />
+		<Unit filename="../../common/src/MetaData/Bind.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\..\common\src\Types.h" />
-		<Unit filename="..\src\Config.h" />
-		<Unit filename="..\src\Database\Account.h" />
-		<Unit filename="..\src\Database\Character.h" />
-		<Unit filename="..\src\Database\MySQL\AccountMySQL.c">
+		<Unit filename="../../common/src/MetaData/Bind.h" />
+		<Unit filename="../../common/src/MetaData/Copy.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\src\Database\MySQL\CharacterMySQL.c">
+		<Unit filename="../../common/src/MetaData/Copy.h" />
+		<Unit filename="../../common/src/MetaData/Function.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\src\Database\MySQL\NpcMySQL.c">
+		<Unit filename="../../common/src/MetaData/Function.h" />
+		<Unit filename="../../common/src/MetaData/General.h" />
+		<Unit filename="../../common/src/MetaData/MetaManager.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\src\Database\MySQL\PlayerMySQL.c">
+		<Unit filename="../../common/src/MetaData/MetaManager.h" />
+		<Unit filename="../../common/src/MetaData/MetaManagerImpl.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\src\Database\Npc.h" />
-		<Unit filename="..\src\Database\Player.h" />
-		<Unit filename="..\src\Game\Account.c">
+		<Unit filename="../../common/src/MetaData/MetaManagerImpl.h" />
+		<Unit filename="../../common/src/MetaData/Object.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\src\Game\Account.h" />
-		<Unit filename="..\src\Game\Application.c">
+		<Unit filename="../../common/src/MetaData/Object.h" />
+		<Unit filename="../../common/src/MetaData/Parameter.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\src\Game\Application.h" />
-		<Unit filename="..\src\Game\Character.c">
+		<Unit filename="../../common/src/MetaData/Parameter.h" />
+		<Unit filename="../../common/src/MetaData/Reference.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\src\Game\Character.h" />
-		<Unit filename="..\src\Game\Console.c">
+		<Unit filename="../../common/src/MetaData/Reference.h" />
+		<Unit filename="../../common/src/MetaData/Runtime.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\src\Game\Console.h" />
-		<Unit filename="..\src\Game\Npc.c">
+		<Unit filename="../../common/src/MetaData/Runtime.h" />
+		<Unit filename="../../common/src/MetaData/Scope.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\src\Game\Npc.h" />
-		<Unit filename="..\src\Game\Player.c">
+		<Unit filename="../../common/src/MetaData/Scope.h" />
+		<Unit filename="../../common/src/MetaData/Storage.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\src\Game\Player.h" />
-		<Unit filename="..\src\Game\User.c">
+		<Unit filename="../../common/src/MetaData/Storage.h" />
+		<Unit filename="../../common/src/MetaData/Type.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\src\Game\User.h" />
-		<Unit filename="..\src\Game\Weather.c">
+		<Unit filename="../../common/src/MetaData/Type.h" />
+		<Unit filename="../../common/src/MetaData/Value.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\src\Game\Weather.h" />
-		<Unit filename="..\src\Network\Protocol.c">
+		<Unit filename="../../common/src/MetaData/Value.h" />
+		<Unit filename="../../common/src/Network/ProtocolDef.h" />
+		<Unit filename="../../common/src/Network/Socket.c">
 			<Option compilerVar="CC" />
 		</Unit>
-		<Unit filename="..\src\Network\Protocol.h" />
-		<Unit filename="..\src\main.c">
+		<Unit filename="../../common/src/Network/Socket.h" />
+		<Unit filename="../../common/src/Network/SocketHelper.h" />
+		<Unit filename="../../common/src/Network/Win32/SocketHelper.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/Plugin/Connector.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/Plugin/Connector.h" />
+		<Unit filename="../../common/src/Plugin/Exports.h" />
+		<Unit filename="../../common/src/Plugin/General.h" />
+		<Unit filename="../../common/src/Plugin/Plugin.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/Plugin/Plugin.h" />
+		<Unit filename="../../common/src/Plugin/PluginInterface.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/Plugin/PluginInterface.h" />
+		<Unit filename="../../common/src/Plugin/PluginLoader.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/Plugin/PluginLoader.h" />
+		<Unit filename="../../common/src/Plugin/PluginLoaderImpl.h" />
+		<Unit filename="../../common/src/Plugin/PluginLoaderImplLibrary.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/Plugin/PluginLoaderImplLibrary.h" />
+		<Unit filename="../../common/src/Plugin/PluginLoaderImplScript.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/Plugin/PluginLoaderImplScript.h" />
+		<Unit filename="../../common/src/Plugin/PluginManager.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/Plugin/PluginManager.h" />
+		<Unit filename="../../common/src/Plugin/Provider.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/Plugin/Provider.h" />
+		<Unit filename="../../common/src/Portability/Architecture.h" />
+		<Unit filename="../../common/src/Portability/Assembly.h" />
+		<Unit filename="../../common/src/Portability/Assertion.h" />
+		<Unit filename="../../common/src/Portability/CallingConvention.h" />
+		<Unit filename="../../common/src/Portability/Casting.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/Portability/Casting.h" />
+		<Unit filename="../../common/src/Portability/Compiler.h" />
+		<Unit filename="../../common/src/Portability/Debug.h" />
+		<Unit filename="../../common/src/Portability/Endianness.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/Portability/Endianness.h" />
+		<Unit filename="../../common/src/Portability/Extern.h" />
+		<Unit filename="../../common/src/Portability/ExternBegin.h" />
+		<Unit filename="../../common/src/Portability/ExternEnd.h" />
+		<Unit filename="../../common/src/Portability/General.h" />
+		<Unit filename="../../common/src/Portability/Language.h" />
+		<Unit filename="../../common/src/Portability/Platform.h" />
+		<Unit filename="../../common/src/Portability/Qualifier.h" />
+		<Unit filename="../../common/src/Portability/Thread.h" />
+		<Unit filename="../../common/src/Portability/Type.h" />
+		<Unit filename="../../common/src/Portability/VariableArguments.h" />
+		<Unit filename="../../common/src/Preprocessor/Arguments.h" />
+		<Unit filename="../../common/src/Preprocessor/Bit.h" />
+		<Unit filename="../../common/src/Preprocessor/Boolean.h" />
+		<Unit filename="../../common/src/Preprocessor/Comma.h" />
+		<Unit filename="../../common/src/Preprocessor/Comparison.h" />
+		<Unit filename="../../common/src/Preprocessor/Complement.h" />
+		<Unit filename="../../common/src/Preprocessor/Concatenation.h" />
+		<Unit filename="../../common/src/Preprocessor/Detection.h" />
+		<Unit filename="../../common/src/Preprocessor/Empty.h" />
+		<Unit filename="../../common/src/Preprocessor/For.h" />
+		<Unit filename="../../common/src/Preprocessor/General.h" />
+		<Unit filename="../../common/src/Preprocessor/If.h" />
+		<Unit filename="../../common/src/Preprocessor/Recursion.h" />
+		<Unit filename="../../common/src/Preprocessor/Repeat.h" />
+		<Unit filename="../../common/src/Preprocessor/Serial.h" />
+		<Unit filename="../../common/src/Preprocessor/Stringify.h" />
+		<Unit filename="../../common/src/Preprocessor/Tuple.h" />
+		<Unit filename="../../common/src/System/CPUInfo.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/System/CPUInfo.h" />
+		<Unit filename="../../common/src/System/Condition.h" />
+		<Unit filename="../../common/src/System/Error.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/System/Error.h" />
+		<Unit filename="../../common/src/System/IOHelper.h" />
+		<Unit filename="../../common/src/System/Library.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/System/Library.h" />
+		<Unit filename="../../common/src/System/Log.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/System/Log.h" />
+		<Unit filename="../../common/src/System/MD5.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/System/MD5.h" />
+		<Unit filename="../../common/src/System/Mutex.h" />
+		<Unit filename="../../common/src/System/Pack.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/System/Pack.h" />
+		<Unit filename="../../common/src/System/Platform.h" />
+		<Unit filename="../../common/src/System/Thread.h" />
+		<Unit filename="../../common/src/System/ThreadLocal.h" />
+		<Unit filename="../../common/src/System/Timer.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/System/Timer.h" />
+		<Unit filename="../../common/src/System/TimerManager.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/System/TimerManager.h" />
+		<Unit filename="../../common/src/System/Win32/Condition.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/System/Win32/IOHelper.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/System/Win32/LibraryImpl.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/System/Win32/LibraryImpl.h" />
+		<Unit filename="../../common/src/System/Win32/Mutex.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/System/Win32/Platform.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/System/Win32/Thread.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/System/Win32/ThreadLocal.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/System/Win32/vsscanf.win.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/Build.h" />
+		<Unit filename="../../common/src/World/Camera.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/Camera.h" />
+		<Unit filename="../../common/src/World/CameraBase.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/CameraBase.h" />
+		<Unit filename="../../common/src/World/CameraCollision.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/CameraCollision.h" />
+		<Unit filename="../../common/src/World/CameraFactory.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/CameraFactory.h" />
+		<Unit filename="../../common/src/World/CameraPhysics.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/CameraPhysics.h" />
+		<Unit filename="../../common/src/World/CameraTransform.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/CameraTransform.h" />
+		<Unit filename="../../common/src/World/Component.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/Component.h" />
+		<Unit filename="../../common/src/World/Entity.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/Entity.h" />
+		<Unit filename="../../common/src/World/EntityBase.h" />
+		<Unit filename="../../common/src/World/EntityCollision.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/EntityCollision.h" />
+		<Unit filename="../../common/src/World/EntityFactory.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/EntityFactory.h" />
+		<Unit filename="../../common/src/World/EntityIndex.h" />
+		<Unit filename="../../common/src/World/EntityManager.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/EntityManager.h" />
+		<Unit filename="../../common/src/World/EntityPhysics.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/EntityPhysics.h" />
+		<Unit filename="../../common/src/World/EntitySystem.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/EntitySystem.h" />
+		<Unit filename="../../common/src/World/EntityTransform.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/EntityTransform.h" />
+		<Unit filename="../../common/src/World/General.h" />
+		<Unit filename="../../common/src/World/Light.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/Light.h" />
+		<Unit filename="../../common/src/World/LightManager.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/LightManager.h" />
+		<Unit filename="../../common/src/World/Model.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/Model.h" />
+		<Unit filename="../../common/src/World/ModelBase.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/ModelBase.h" />
+		<Unit filename="../../common/src/World/ModelCollision.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/ModelCollision.h" />
+		<Unit filename="../../common/src/World/ModelFactory.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/ModelFactory.h" />
+		<Unit filename="../../common/src/World/ModelLoader.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/ModelLoader.h" />
+		<Unit filename="../../common/src/World/ModelManager.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/ModelManager.h" />
+		<Unit filename="../../common/src/World/ModelPhysics.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/ModelPhysics.h" />
+		<Unit filename="../../common/src/World/ModelResource.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/ModelResource.h" />
+		<Unit filename="../../common/src/World/ModelTransform.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/ModelTransform.h" />
+		<Unit filename="../../common/src/World/Octree.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/Octree.h" />
+		<Unit filename="../../common/src/World/Particle.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/Particle.h" />
+		<Unit filename="../../common/src/World/ParticleEmitter.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/ParticleEmitter.h" />
+		<Unit filename="../../common/src/World/Patch.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/Patch.h" />
+		<Unit filename="../../common/src/World/Point.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/Point.h" />
+		<Unit filename="../../common/src/World/PointBase.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/PointBase.h" />
+		<Unit filename="../../common/src/World/PointCollision.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/PointCollision.h" />
+		<Unit filename="../../common/src/World/PointFactory.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/PointFactory.h" />
+		<Unit filename="../../common/src/World/PointPhysics.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/PointPhysics.h" />
+		<Unit filename="../../common/src/World/PointTransform.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/PointTransform.h" />
+		<Unit filename="../../common/src/World/Scene.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/Scene.h" />
+		<Unit filename="../../common/src/World/SceneCollision.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/SceneCollision.h" />
+		<Unit filename="../../common/src/World/SceneLoader.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/SceneLoader.h" />
+		<Unit filename="../../common/src/World/SceneManager.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/SceneManager.h" />
+		<Unit filename="../../common/src/World/Terrain.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/Terrain.h" />
+		<Unit filename="../../common/src/World/TerrainBase.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/TerrainBase.h" />
+		<Unit filename="../../common/src/World/TerrainCollision.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/TerrainCollision.h" />
+		<Unit filename="../../common/src/World/TerrainFactory.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/TerrainFactory.h" />
+		<Unit filename="../../common/src/World/TerrainLoader.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/TerrainLoader.h" />
+		<Unit filename="../../common/src/World/TerrainManager.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/TerrainManager.h" />
+		<Unit filename="../../common/src/World/TerrainPhysics.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/TerrainPhysics.h" />
+		<Unit filename="../../common/src/World/TerrainTransform.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/TerrainTransform.h" />
+		<Unit filename="../../common/src/World/Trigger.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../../common/src/World/Trigger.h" />
+		<Unit filename="../src/Config.h" />
+		<Unit filename="../src/DataBase/Account.h" />
+		<Unit filename="../src/DataBase/Character.h" />
+		<Unit filename="../src/DataBase/MySQL/AccountMySQL.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../src/DataBase/MySQL/CharacterMySQL.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../src/DataBase/MySQL/NpcMySQL.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../src/DataBase/MySQL/PlayerMySQL.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../src/DataBase/Npc.h" />
+		<Unit filename="../src/DataBase/Player.h" />
+		<Unit filename="../src/Game/Account.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../src/Game/Account.h" />
+		<Unit filename="../src/Game/Application.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../src/Game/Application.h" />
+		<Unit filename="../src/Game/Character.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../src/Game/Character.h" />
+		<Unit filename="../src/Game/Console.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../src/Game/Console.h" />
+		<Unit filename="../src/Game/Npc.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../src/Game/Npc.h" />
+		<Unit filename="../src/Game/NpcManager.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../src/Game/NpcManager.h" />
+		<Unit filename="../src/Game/Player.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../src/Game/Player.h" />
+		<Unit filename="../src/Game/PlayerManager.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../src/Game/PlayerManager.h" />
+		<Unit filename="../src/Game/User.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../src/Game/User.h" />
+		<Unit filename="../src/Game/Weather.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../src/Game/Weather.h" />
+		<Unit filename="../src/Network/Protocol.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="../src/Network/Protocol.h" />
+		<Unit filename="../src/main.c">
 			<Option compilerVar="CC" />
 		</Unit>
 		<Extensions>
 			<code_completion />
 			<debugger />
+			<envvars />
 		</Extensions>
 	</Project>
 </CodeBlocks_project_file>

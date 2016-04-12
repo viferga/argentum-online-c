@@ -948,7 +948,7 @@ MetadataManagerType MetadataManagerGlobalInstance()
 		TypeInit(ReferenceDestroy, &MetadataManagerReferenceDestroy),
 
 		// Parameter block
-		TypeInit(ParameterSignature, MetadataParameterSignature),
+		TypeInit(ParameterSignature, &MetadataParameterSignatureInitialize),
 
 		TypeInit(ParameterListSignature, &MetadataManagerParameterListSignature),
 

@@ -288,6 +288,15 @@ uint32 CharacterMove(uint32 Previous, uint8 Key, bool Pressed)
 		return MoveInvalid;
 	}
 
+	// Reset automata
+	if (CharacterMovementIs(Previous, MoveInvalid))
+	{
+		if (Key == MOVEMENT_KEY_NONE)
+		{
+			return MoveNot;
+		}
+	}
+
 	return MoveInvalid;
 }
 

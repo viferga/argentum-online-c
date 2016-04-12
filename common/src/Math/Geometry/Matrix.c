@@ -81,6 +81,24 @@ void Matrix3fFromQuaternionScale(struct Matrix3f * Matrix, struct Quaternion * Q
 	}
 }
 
+void Matrix3fFromAdjointTranspose(struct Matrix3f * Dest, struct Matrix34f * Src)
+{
+	if (Dest && Src)
+	{
+		Dest->m[0][0] = Src->m[1][1] * Src->m[2][2] - Src->m[1][2] * Src->m[2][1];
+		Dest->m[0][1] = Src->m[1][2] * Src->m[2][0] - Src->m[1][0] * Src->m[2][2];
+		Dest->m[0][2] = Src->m[1][0] * Src->m[2][1] - Src->m[1][1] * Src->m[2][0];
+
+		Dest->m[1][0] = Src->m[2][1] * Src->m[0][2] - Src->m[2][2] * Src->m[0][1];
+		Dest->m[1][1] = Src->m[2][2] * Src->m[0][0] - Src->m[2][0] * Src->m[0][2];
+		Dest->m[1][2] = Src->m[2][0] * Src->m[0][1] - Src->m[2][1] * Src->m[0][0];
+
+		Dest->m[2][0] = Src->m[0][1] * Src->m[1][2] - Src->m[0][2] * Src->m[1][1];
+		Dest->m[2][1] = Src->m[0][2] * Src->m[1][0] - Src->m[0][0] * Src->m[1][2];
+		Dest->m[2][2] = Src->m[0][0] * Src->m[1][1] - Src->m[0][1] * Src->m[1][0];
+	}
+}
+
 float Matrix3fDeterminant(struct Matrix3f * Matrix)
 {
     if (Matrix)
@@ -133,6 +151,45 @@ void Matrix3fRotationVector(struct Matrix3f * Matrix, struct Vector3f * Vector, 
 	Matrix->m[2][2] = (InvCos * zz) + Cos;
 }
 
+void Matrix3fTransform(struct Matrix3f * Matrix, struct Vector3f * Vector, struct Vector3f * Result)
+{
+	if (Matrix && Vector && Result)
+	{
+		uinteger i, j;
+
+		// Reset result
+		Vector3fSetNull(Result);
+
+		// Calculate transform
+		for (i = 0; i < 3; ++i)
+		{
+			for (j = 0; j < 3; ++j)
+			{
+				Result->v[i] += (Matrix->m[i][j] * Vector->v[j]);
+			}
+		}
+	}
+}
+
+void Matrix3fTransposedTransform(struct Matrix3f * Matrix, struct Vector3f * Vector, struct Vector3f * Result)
+{
+	if (Matrix && Vector && Result)
+	{
+		uinteger i, j;
+
+		// Reset result
+		Vector3fSetNull(Result);
+
+		for (i = 0; i < 3; ++i)
+		{
+			for (j = 0; j < 3; ++j)
+			{
+				Result->v[i] += Matrix->m[j][i] * Vector->v[j];
+			}
+		}
+	}
+}
+
 void Matrix34fCopy(struct Matrix34f * Dest, struct Matrix34f * Source)
 {
 	if (Dest && Source)
@@ -163,23 +220,65 @@ void Matrix34fFromQuaternionRotation(struct Matrix34f * Matrix, struct Quaternio
 
 void Matrix34fFromMatrixRotation(struct Matrix34f * Matrix, struct Matrix3f * Rotation, struct Vector3f * Translation)
 {
-    if (Matrix && Rotation && Translation)
-    {
-        Matrix->m[0][0] = Rotation->m[0][0];
-        Matrix->m[0][1] = Rotation->m[0][1];
-        Matrix->m[0][2] = Rotation->m[0][2];
-        Matrix->m[0][3] = Translation->x;
+	if (Matrix && Rotation && Translation)
+	{
+		Matrix->m[0][0] = Rotation->m[0][0];
+		Matrix->m[0][1] = Rotation->m[0][1];
+		Matrix->m[0][2] = Rotation->m[0][2];
+		Matrix->m[0][3] = Translation->x;
 
-        Matrix->m[1][0] = Rotation->m[1][0];
-        Matrix->m[1][1] = Rotation->m[1][1];
-        Matrix->m[1][2] = Rotation->m[1][2];
-        Matrix->m[1][3] = Translation->y;
+		Matrix->m[1][0] = Rotation->m[1][0];
+		Matrix->m[1][1] = Rotation->m[1][1];
+		Matrix->m[1][2] = Rotation->m[1][2];
+		Matrix->m[1][3] = Translation->y;
 
-        Matrix->m[2][0] = Rotation->m[2][0];
-        Matrix->m[2][1] = Rotation->m[2][1];
-        Matrix->m[2][2] = Rotation->m[2][2];
-        Matrix->m[2][3] = Translation->z;
-    }
+		Matrix->m[2][0] = Rotation->m[2][0];
+		Matrix->m[2][1] = Rotation->m[2][1];
+		Matrix->m[2][2] = Rotation->m[2][2];
+		Matrix->m[2][3] = Translation->z;
+	}
+}
+
+void Matrix34fAdd(struct Matrix34f * Matrix, struct Matrix34f * A, struct Matrix34f * B)
+{
+	if (Matrix && A && B)
+	{
+		Matrix->m[0][0] = A->m[0][0] + B->m[0][0];
+		Matrix->m[0][1] = A->m[0][1] + B->m[0][1];
+		Matrix->m[0][2] = A->m[0][2] + B->m[0][2];
+		Matrix->m[0][3] = A->m[0][3] + B->m[0][3];
+
+		Matrix->m[1][0] = A->m[1][0] + B->m[1][0];
+		Matrix->m[1][1] = A->m[1][1] + B->m[1][1];
+		Matrix->m[1][2] = A->m[1][2] + B->m[1][2];
+		Matrix->m[1][3] = A->m[1][3] + B->m[1][3];
+
+		Matrix->m[2][0] = A->m[2][0] + B->m[2][0];
+		Matrix->m[2][1] = A->m[2][1] + B->m[2][1];
+		Matrix->m[2][2] = A->m[2][2] + B->m[2][2];
+		Matrix->m[2][3] = A->m[2][3] + B->m[2][3];
+	}
+}
+
+void Matrix34fScale(struct Matrix34f * Dest, struct Matrix34f * Src, float Scale)
+{
+	if (Dest && Src && Scale != 0.0f)
+	{
+		Dest->m[0][0] = Src->m[0][0] * Scale;
+		Dest->m[0][1] = Src->m[0][1] * Scale;
+		Dest->m[0][2] = Src->m[0][2] * Scale;
+		Dest->m[0][3] = Src->m[0][3] * Scale;
+
+		Dest->m[1][0] = Src->m[1][0] * Scale;
+		Dest->m[1][1] = Src->m[1][1] * Scale;
+		Dest->m[1][2] = Src->m[1][2] * Scale;
+		Dest->m[1][3] = Src->m[1][3] * Scale;
+
+		Dest->m[2][0] = Src->m[2][0] * Scale;
+		Dest->m[2][1] = Src->m[2][1] * Scale;
+		Dest->m[2][2] = Src->m[2][2] * Scale;
+		Dest->m[2][3] = Src->m[2][3] * Scale;
+	}
 }
 
 void Matrix34fMultiply(struct Matrix34f * Matrix, struct Matrix34f * A, struct Matrix34f * B)
@@ -240,6 +339,46 @@ void Matrix34fInvert(struct Matrix34f * Result, struct Matrix34f * Matrix)
 			Result->m[i][1] = InverseRotationVector.y;
 			Result->m[i][2] = InverseRotationVector.z;
 			Result->m[i][3] = -Vector3fDot(&InverseRotationVector, &Translation);
+		}
+	}
+}
+
+void Matrix34fTransform(struct Matrix34f * Matrix, struct Vector3f * Vector, struct Vector3f * Result)
+{
+	if (Matrix && Vector && Result)
+	{
+		uinteger i, j;
+
+		// Set result
+		Vector3fSet(Result, Matrix->m[0][3], Matrix->m[1][3], Matrix->m[2][3]);
+
+		// Calculate transform
+		for (i = 0; i < 3; ++i)
+		{
+			for (j = 0; j < 3; ++j)
+			{
+				Result->v[i] += (Matrix->m[i][j] * Vector->v[j]);
+			}
+		}
+	}
+}
+
+void Matrix34fTransformNormal(struct Matrix34f * Matrix, struct Vector3f * Vector, struct Vector3f * Result)
+{
+	if (Matrix && Vector && Result)
+	{
+		uinteger i, j;
+
+		// Reset result
+		Vector3fSetNull(Result);
+
+		// Calculate transform
+		for (i = 0; i < 3; ++i)
+		{
+			for (j = 0; j < 3; ++j)
+			{
+				Result->v[i] += (Matrix->m[i][j] * Vector->v[j]);
+			}
 		}
 	}
 }

@@ -42,7 +42,7 @@ void LogManagerDestroyEvent(struct LogManagerType * LogManager)
 	{
 		struct LogEntryNode * Iterator = LogManager->First;
 		char * Buffer = NULL;
-		uint32 BufferLen = 0;
+		uinteger BufferLen = 0;
 
 		// Get the length of the buffer
 		while (Iterator != NULL)
@@ -55,7 +55,7 @@ void LogManagerDestroyEvent(struct LogManagerType * LogManager)
 		}
 
 		// MemoryAllocate the buffer
-		Buffer = (char*)MemoryAllocate(sizeof(char) * BufferLen);
+		Buffer = (char *)MemoryAllocate(sizeof(char) * BufferLen);
 
 		// Copy contents to buffer
 		LogManagerToBuffer(LogManager, Buffer, BufferLen);
@@ -180,12 +180,12 @@ void LogManagerWrite(struct LogManagerType * LogManager, char * Title, char * De
 ////////////////////////////////////////////////////////////
 /// Retrieve the error in the given position
 ////////////////////////////////////////////////////////////
-struct LogEntryType * LogManagerRead(struct LogManagerType * LogManager, uint32 Position)
+struct LogEntryType * LogManagerRead(struct LogManagerType * LogManager, uinteger Position)
 {
 	if (LogManager && LogManager->First && Position < LogManager->Count)
 	{
 		struct LogEntryNode * Iterator = LogManager->First;
-		uint32 i;
+		uinteger i;
 
 		// Skip to the position in the list
 		for (i = 0; i < Position && Iterator != NULL; i++, Iterator = Iterator->Next);
@@ -199,12 +199,12 @@ struct LogEntryType * LogManagerRead(struct LogManagerType * LogManager, uint32 
 ////////////////////////////////////////////////////////////
 /// Delete the error in the given Position
 ////////////////////////////////////////////////////////////
-void LogManagerDelete(struct LogManagerType * LogManager, uint32 Position)
+void LogManagerDelete(struct LogManagerType * LogManager, uinteger Position)
 {
 	if (LogManager && LogManager->First && Position < LogManager->Count)
 	{
 		struct LogEntryNode * Iterator = LogManager->First;
-		uint32 i;
+		uinteger i;
 
 		// Skip to the position in the list
 		for (i = 0; i < Position && Iterator != NULL; i++, Iterator = Iterator->Next);
@@ -260,12 +260,12 @@ void LogManagerDelete(struct LogManagerType * LogManager, uint32 Position)
 ////////////////////////////////////////////////////////////
 /// Converts the log to a buffer
 ////////////////////////////////////////////////////////////
-void LogManagerToBuffer(struct LogManagerType * LogManager, char * Buffer, uint32 Size)
+void LogManagerToBuffer(struct LogManagerType * LogManager, char * Buffer, uinteger Size)
 {
 	if (LogManager && LogManager->First)
 	{
 		struct LogEntryNode * Iterator = LogManager->First;
-		uint32 Count = 0;
+		uinteger Count = 0;
 
 		while (Iterator != NULL && Count < Size)
 		{

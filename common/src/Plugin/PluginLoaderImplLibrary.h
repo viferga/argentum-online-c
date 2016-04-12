@@ -63,7 +63,7 @@ bool PluginLoaderImplLibraryLoadPath(struct PluginLoaderImplType * PluginLoaderI
 ////////////////////////////////////////////////////////////
 /// Register library from plugin loader to plugin handle
 ////////////////////////////////////////////////////////////
-bool PluginLoaderImplLibraryRegister(struct PluginLoaderImplType * PluginLoaderImpl, PluginLoaderImplResourceType Impl, PluginType * Plugin);
+bool PluginLoaderImplLibraryRegister(struct PluginLoaderImplType * PluginLoaderImpl, PluginLoaderImplResourceType Impl, struct PluginType * Plugin);
 
 ////////////////////////////////////////////////////////////
 /// Unload a plugin from library plugin loader

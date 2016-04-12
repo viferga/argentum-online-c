@@ -38,7 +38,7 @@
 #define DATABASE_DEFAULT_USER		"root"
 #define DATABASE_DEFAULT_PASSWORD	"root"
 #define DATABASE_DEFAULT_NAME		"aocdb"
-#define DATABASE_DEFAULT_PORT		3306   
+#define DATABASE_DEFAULT_PORT		3306
 
 /////////////////////////////////////////////////////////////
 /// Initialize a default database

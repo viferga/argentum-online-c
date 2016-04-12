@@ -474,7 +474,7 @@ union ClientToServerPacketData
 
 	MEMORY_PACK_DISABLE()
 
-    char 							Buffer[NETWORK_PACKET_LENGTH];
+    uint8 							Buffer[NETWORK_PACKET_LENGTH];
 };
 
 
@@ -525,7 +525,7 @@ union ServerToClientPacketData
 
 	MEMORY_PACK_DISABLE()
 
-    char 							Buffer[NETWORK_PACKET_LENGTH];
+    uint8 							Buffer[NETWORK_PACKET_LENGTH];
 };
 
 // todo: fails in linux, solve it

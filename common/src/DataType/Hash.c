@@ -28,57 +28,69 @@
 ////////////////////////////////////////////////////////////
 #include <DataType/Hash.h>
 
+#include <Portability/Architecture.h>
+#include <Portability/Endianness.h>
+
 ////////////////////////////////////////////////////////////
-// Definitions
+// Forward declarations
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
 /// Default hash function for a uint32 (pointer)
 ////////////////////////////////////////////////////////////
-HashData HashCallbackUInt32Default(HashValueData Key);
+HashData HashCallbackUInt32(HashKeyData Key);
+
+////////////////////////////////////////////////////////////
+/// Default hash function for a uint64 (pointer)
+////////////////////////////////////////////////////////////
+HashData HashCallbackUInt64(HashKeyData Key);
 
 ////////////////////////////////////////////////////////////
 /// SDBM hash function algorithm for strings
 ////////////////////////////////////////////////////////////
-HashData HashCallbackStrSDBM(HashValueData Key);
+HashData HashCallbackStrSDBM(HashKeyData Key);
 
 ////////////////////////////////////////////////////////////
 /// DJB2 hash function algorithm for strings
 ////////////////////////////////////////////////////////////
-HashData HashCallbackStrDJB2(HashValueData Key);
+HashData HashCallbackStrDJB2(HashKeyData Key);
 
 ////////////////////////////////////////////////////////////
 /// Alder32 hash function algorithm for strings
 ////////////////////////////////////////////////////////////
-HashData HashCallbackStrAlder32(HashValueData Key);
-
-////////////////////////////////////////////////////////////
-/// Hash callback table definition
-////////////////////////////////////////////////////////////
-const struct HashCallbackTableType
-{
-	HashCallback Callback[HASH_CALLBACK_SIZE];
-}
-HashCallbackTable =
-{
-	ExprInit(Callback,
-		ArrayInit(HASH_CALLBACK_UINT32_DEFAULT, &HashCallbackUInt32Default),
-		ArrayInit(HASH_CALLBACK_STR_SDBM, &HashCallbackStrSDBM),
-		ArrayInit(HASH_CALLBACK_STR_DJB2, &HashCallbackStrDJB2),
-		ArrayInit(HASH_CALLBACK_STR_ADLER32, &HashCallbackStrAlder32),
-	)
-};
+HashData HashCallbackStrAlder32(HashKeyData Key);
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
 
 ////////////////////////////////////////////////////////////
-/// Get default hash function
+/// Get default hash integer function
 ////////////////////////////////////////////////////////////
-HashCallback HashGetCallbackDefault()
+HashCallback HashGetCallbackUnsignedIntegerDefault()
 {
-	return &HashCallbackUInt32Default;
+	#if ARCH_FAMILY == ARCHITECTURE_32
+
+	return &HashCallbackUInt32;
+	
+	#elif ARCH_FAMILY == ARCHITECTURE_64
+
+	
+	return &HashCallbackUInt64;
+
+	#else
+	
+	return NULL;
+
+	#endif
+}
+
+////////////////////////////////////////////////////////////
+/// Get default hash string function
+////////////////////////////////////////////////////////////
+HashCallback HashGetCallbackStringDefault()
+{
+	return &HashCallbackStrSDBM;
 }
 
 ////////////////////////////////////////////////////////////
@@ -88,7 +100,17 @@ HashCallback HashGetCallback(HashCallbackId Id)
 {
 	if (Id < HASH_CALLBACK_SIZE)
 	{
-		return HashCallbackTable.Callback[Id];
+		// Hash callback table definition
+		static const HashCallback HashCallbackTable[HASH_CALLBACK_SIZE] =
+		{
+			ArrayInit(HASH_CALLBACK_UINT32, &HashCallbackUInt32),
+			ArrayInit(HASH_CALLBACK_UINT64, &HashCallbackUInt64),
+			ArrayInit(HASH_CALLBACK_STR_SDBM, &HashCallbackStrSDBM),
+			ArrayInit(HASH_CALLBACK_STR_DJB2, &HashCallbackStrDJB2),
+			ArrayInit(HASH_CALLBACK_STR_ADLER32, &HashCallbackStrAlder32)
+		};
+
+		return HashCallbackTable[Id];
 	}
 
 	return NULL;
@@ -97,61 +119,130 @@ HashCallback HashGetCallback(HashCallbackId Id)
 ////////////////////////////////////////////////////////////
 /// Default hash function for a uint32 (pointer)
 ////////////////////////////////////////////////////////////
-HashData HashCallbackUInt32Default(HashValueData Key)
+HashData HashCallbackUInt32(HashKeyData Key)
 {
-	HashData Address = (uint32)Key;
+	if (Key)
+	{
+		uint32 UInt32 = *((uint32 *)Key);
+		
+		// Convert to little endian
+		UInt32 = EndiannessFromHostUInt32(UInt32, ENDIAN_LITTLE);
 
-	return (HashData)((13 * Address) ^ (Address >> 15));
+		// Generate hash
+		UInt32 = ((UInt32 >> 16) ^ UInt32) * UINT32_SUFFIX(0x045D9F3B);
+		UInt32 = ((UInt32 >> 16) ^ UInt32) * UINT32_SUFFIX(0x045D9F3B);
+		UInt32 = (UInt32 >> 16) ^ UInt32;
+
+		return (HashData)(UInt32);
+	}
+
+	return HASH_INVALID;
+}
+
+////////////////////////////////////////////////////////////
+/// Default hash function for a uint64 (pointer)
+////////////////////////////////////////////////////////////
+HashData HashCallbackUInt64(HashKeyData Key)
+{
+	if (Key)
+	{
+		uint64 UInt64 = *((uint64 *)Key);
+
+		// Convert to little endian
+		UInt64 = EndiannessFromHostUInt64(UInt64, ENDIAN_LITTLE);
+
+		// Generate hash
+		UInt64 = UInt64 * UINT64_SUFFIX(0x369DEA0F31A53F85) + UINT64_SUFFIX(0x255992D382208B61);
+
+		UInt64 ^= UInt64 >> 21;
+		UInt64 ^= UInt64 << 37;
+		UInt64 ^= UInt64 >> 4;
+
+		UInt64 *= UINT64_SUFFIX(0x422E19E1D95D2F0D);
+
+		UInt64 ^= UInt64 << 20;
+		UInt64 ^= UInt64 >> 41;
+		UInt64 ^= UInt64 << 5;
+
+		return (HashData)(UInt64);
+	}
+
+	return HASH_INVALID;
 }
 
 ////////////////////////////////////////////////////////////
 /// SDBM hash function algorithm for strings
 ////////////////////////////////////////////////////////////
-HashData HashCallbackStrSDBM(HashValueData Key)
+HashData HashCallbackStrSDBM(HashKeyData Key)
 {
-	uint8 * Word = (uint8 *)Key;
-	HashData Address = 0;
-	uinteger i;
+	uint8 * Word = (uint8 *)(Key);
 
-	for (i = 0; Word[i] != NULLCHAR; ++i)
+	if (Word)
 	{
-		Address = (HashData)(Word[i] + (Address << 6) + (Address << 16) - Address);
+		HashData Hash = UINTEGER_SUFFIX(0x00);
+
+		while (*Word != NULLCHAR)
+		{
+			Hash = (HashData)(*Word + (Hash << 6) + (Hash << 16) - Hash);
+
+			++Word;
+		}
+
+		return Hash;
 	}
 
-	return Address;
+	return HASH_INVALID;
 }
 
 ////////////////////////////////////////////////////////////
 /// DJB2 hash function algorithm for strings
 ////////////////////////////////////////////////////////////
-HashData HashCallbackStrDJB2(HashValueData Key)
+HashData HashCallbackStrDJB2(HashKeyData Key)
 {
-	uint8 * Word = (uint8 *)Key;
-	HashData Address = 0x1505;
-	uinteger i;
+	uint8 * Word = (uint8 *)(Key);
 
-	for (i = 0; Word[i] != NULLCHAR; ++i)
+	if (Word)
 	{
-		Address = (HashData)(((Address << 5) + Address) + Word[i]);
+		HashData Hash = UINTEGER_SUFFIX(0x1505);
+
+		while (*Word != NULLCHAR)
+		{
+			Hash = (HashData)(((Hash << 5) + Hash) + *Word);
+
+			++Word;
+		}
+
+		return Hash;
 	}
 
-	return Address;
+	return HASH_INVALID;
 }
 
 ////////////////////////////////////////////////////////////
 /// Alder32 hash function algorithm for strings
 ////////////////////////////////////////////////////////////
-HashData HashCallbackStrAlder32(HashValueData Key)
+HashData HashCallbackStrAlder32(HashKeyData Key)
 {
-	uint8 * Word = (uint8 *)Key;
-	HashData Address1 = 0x01, Address2 = 0x00;
-	uinteger i;
+	uint8 * Word = (uint8 *)(Key);
 
-	for (i = 0; Word[i] != NULLCHAR; ++i)
+	if (Word)
 	{
-		Address1 = (HashData)((Address1 + Word[i]) % 0xFFF1);
-		Address2 = (HashData)((Address1 + Address2) % 0xFFF1);
+		HashData Hash[2] =
+		{
+			ArrayInit(0, UINTEGER_SUFFIX(0x01)),
+			ArrayInit(1, UINTEGER_SUFFIX(0x00))
+		};
+
+		while (*Word != NULLCHAR)
+		{
+			Hash[0] = (HashData)((Hash[0] + *Word) % UINTEGER_SUFFIX(0xFFF1));
+			Hash[1] = (HashData)((Hash[0] + Hash[1]) % UINTEGER_SUFFIX(0xFFF1));
+
+			++Word;
+		}
+
+		return (HashData)((Hash[1] << 16) | Hash[0]);
 	}
 
-	return (HashData)((Address2 << 16) | Address1);
+	return HASH_INVALID;
 }

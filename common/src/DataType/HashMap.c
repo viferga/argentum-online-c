@@ -27,6 +27,40 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <DataType/HashMap.h>
+#include <Memory/General.h>
+
+////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define HASH_MAP_MAX_LOAD_FACTOR	0.75f
+#define HASH_MAP_MID_LOAD_FACTOR	0.40f
+#define HASH_MAP_MIN_LOAD_FACTOR	0.0f
+#define HASH_MAP_MIN_BUCKETS_SIZE	UINTEGER_SUFFIX(16)
+
+////////////////////////////////////////////////////////////
+// Member data
+////////////////////////////////////////////////////////////
+struct HashMapPairType
+{
+	HashKeyData					Key;
+	void *						Data;
+};
+
+struct HashMapNodeType
+{
+	struct HashMapPairType		Pair;
+	HashData					Hash;
+	struct HashMapNodeType *	Next;
+};
+
+struct HashMapType
+{
+	uinteger					Size;
+	uinteger					BucketsSize;
+	struct HashMapNodeType **	Buckets;
+	HashCallback				HashFunc;
+	CompareCallback				CompareFunc;
+};
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -35,15 +69,17 @@
 ////////////////////////////////////////////////////////////
 /// Find a node by key and hash on a hash map
 ////////////////////////////////////////////////////////////
-struct HashMapNodeType * HashMapFindNode(struct HashMapType * HashMap, void * Key, uint32 Hash)
+struct HashMapNodeType * HashMapFindNode(HashMap Map, HashKeyData Key, HashData Hash)
 {
-	struct HashMapNodeType * Node;
+	uinteger Bucket = Hash % Map->BucketsSize;
 
-	if (HashMap->CompareFunc)
+	if (Map->CompareFunc)
 	{
-		for (Node = HashMap->Buckets[Hash % HashMap->BucketsSize]; Node != NULL; Node = Node->Next)
+		struct HashMapNodeType * Node;
+
+		for (Node = Map->Buckets[Bucket]; Node != NULL; Node = Node->Next)
 		{
-			if (Node->Hash == Hash && (HashMap->CompareFunc(Node->Pair.Key, Key) & OPERATOR_EQUAL))
+			if (Node->Hash == Hash && (Map->CompareFunc(Node->Pair.Key, Key) & OPERATOR_EQUAL))
 			{
 				return Node;
 			}
@@ -51,7 +87,9 @@ struct HashMapNodeType * HashMapFindNode(struct HashMapType * HashMap, void * Ke
 	}
 	else
 	{
-		for (Node = HashMap->Buckets[Hash % HashMap->BucketsSize]; Node != NULL; Node = Node->Next)
+		struct HashMapNodeType * Node;
+
+		for (Node = Map->Buckets[Hash % Map->BucketsSize]; Node != NULL; Node = Node->Next)
 		{
 			if (Node->Hash == Hash)
 			{
@@ -66,23 +104,23 @@ struct HashMapNodeType * HashMapFindNode(struct HashMapType * HashMap, void * Ke
 ////////////////////////////////////////////////////////////
 /// Create a hash map
 ////////////////////////////////////////////////////////////
-struct HashMapType * HashMapCreate()
+HashMap HashMapCreate(HashCallback HashFunc, CompareCallback CompareFunc)
 {
-	struct HashMapType * HashMap = (struct HashMapType *)MemoryAllocate(sizeof(struct HashMapType));
+	HashMap Map = (struct HashMapType *)MemoryAllocate(sizeof(struct HashMapType));
 
-	if (HashMap)
+	if (Map)
 	{
-		HashMap->Buckets = NULL;
+		Map->Buckets = NULL;
 
-		HashMap->BucketsSize = 0;
+		Map->BucketsSize = 0;
 
-		if (HashMapInitialize(HashMap, HashGetCallbackDefault()))
+		if (HashMapInitialize(Map, HashFunc, CompareFunc))
 		{
-			return HashMap;
+			return Map;
 		}
 		else
 		{
-			MemoryDeallocate(HashMap);
+			MemoryDeallocate(Map);
 
 			return NULL;
 		}
@@ -92,33 +130,25 @@ struct HashMapType * HashMapCreate()
 }
 
 ////////////////////////////////////////////////////////////
-/// Create a hash map with custom hash function
-////////////////////////////////////////////////////////////
-bool HashMapInitialize(struct HashMapType * HashMap, HashCallback HashFunc)
-{
-	return HashMapInitializeEx(HashMap, HashFunc, NULL);
-}
-
-////////////////////////////////////////////////////////////
 /// Create a hash map with custom hash and compare functions
 ////////////////////////////////////////////////////////////
-bool HashMapInitializeEx(struct HashMapType * HashMap, HashCallback HashFunc, CompareCallback CompareFunc)
+bool HashMapInitialize(HashMap Map, HashCallback HashFunc, CompareCallback CompareFunc)
 {
-    if (HashMap && HashFunc)
+    if (Map && HashFunc)
 	{
-		if (HashMap->Buckets == NULL && HashMap->BucketsSize == 0)
+		if (Map->Buckets == NULL && Map->BucketsSize == 0)
 		{
 			uinteger BucketsMemSize = sizeof(struct HashMapNodeType *) * HASH_MAP_MIN_BUCKETS_SIZE;
 
-			HashMap->BucketsSize = HASH_MAP_MIN_BUCKETS_SIZE;
+			Map->BucketsSize = HASH_MAP_MIN_BUCKETS_SIZE;
 
-			HashMap->Size = 0;
+			Map->Size = 0;
 
-			HashMap->Buckets = (struct HashMapNodeType **)MemoryAllocate(BucketsMemSize);
-			
-			if (HashMap->Buckets)
+			Map->Buckets = (struct HashMapNodeType **)MemoryAllocate(BucketsMemSize);
+
+			if (Map->Buckets)
 			{
-				MemorySet(HashMap->Buckets, 0, BucketsMemSize);
+				MemorySet(Map->Buckets, 0, BucketsMemSize);
 			}
 			else
 			{
@@ -127,9 +157,9 @@ bool HashMapInitializeEx(struct HashMapType * HashMap, HashCallback HashFunc, Co
 			}
 		}
 
-        HashMap->HashFunc = HashFunc;
+        Map->HashFunc = HashFunc;
 
-        HashMap->CompareFunc = CompareFunc;
+        Map->CompareFunc = CompareFunc;
 
         return true;
     }
@@ -140,34 +170,34 @@ bool HashMapInitializeEx(struct HashMapType * HashMap, HashCallback HashFunc, Co
 ////////////////////////////////////////////////////////////
 /// Destroy a hash map
 ////////////////////////////////////////////////////////////
-void HashMapDestroy(struct HashMapType * HashMap)
+void HashMapDestroy(HashMap Map)
 {
-	if (HashMap)
+	if (Map)
 	{
 		// Clear all entries
-        HashMapClear(HashMap);
+        HashMapClear(Map);
 
 		// Deallocate table
-        MemoryDeallocate(HashMap->Buckets);
+        MemoryDeallocate(Map->Buckets);
 
 		// Deallocate map
-		MemoryDeallocate(HashMap);
+		MemoryDeallocate(Map);
     }
 }
 
 ////////////////////////////////////////////////////////////
 /// Insert data by key into a hash map
 ////////////////////////////////////////////////////////////
-bool HashMapInsert(struct HashMapType * HashMap, void * Key, void * Data)
+bool HashMapInsert(HashMap Map, HashKeyData Key, void * Data)
 {
-	uint32 Hash = HashMap->HashFunc(Key);
+	HashData Hash = Map->HashFunc(Key);
 
 	// On invalid hash, never insert it
 	if (Hash != HASH_MAP_HASH_INVALID)
 	{
-		uint32 Bucket = Hash % HashMap->BucketsSize;
+		uinteger Bucket = Hash % Map->BucketsSize;
 
-		struct HashMapNodeType * Node = HashMapFindNode(HashMap, Key, Hash);
+		struct HashMapNodeType * Node = HashMapFindNode(Map, Key, Hash);
 
 		if (Node != NULL)
 		{
@@ -184,13 +214,13 @@ bool HashMapInsert(struct HashMapType * HashMap, void * Key, void * Data)
 			Node->Pair.Key = Key;
 			Node->Pair.Data = Data;
 			Node->Hash = Hash;
-			Node->Next = HashMap->Buckets[Bucket];
+			Node->Next = Map->Buckets[Bucket];
 
-			HashMap->Buckets[Bucket] = Node;
+			Map->Buckets[Bucket] = Node;
 
-			++HashMap->Size;
+			++Map->Size;
 
-			HashMapResize(HashMap);
+			HashMapResize(Map);
 
 			return true;
 		}
@@ -202,19 +232,19 @@ bool HashMapInsert(struct HashMapType * HashMap, void * Key, void * Data)
 ////////////////////////////////////////////////////////////
 /// Remove data by key from a hash map
 ////////////////////////////////////////////////////////////
-bool HashMapRemove(struct HashMapType * HashMap, void * Key)
+bool HashMapRemove(HashMap Map, HashKeyData Key)
 {
-	uint32 Hash = HashMap->HashFunc(Key);
-	
-	uint32 Bucket = Hash % HashMap->BucketsSize;
-	
+	HashData Hash = Map->HashFunc(Key);
+
+	uinteger Bucket = Hash % Map->BucketsSize;
+
 	struct HashMapNodeType * Node, * Prev = NULL;
 
-	if (HashMap->CompareFunc)
+	if (Map->CompareFunc)
 	{
-		for (Node = HashMap->Buckets[Bucket]; Node != NULL; Prev = Node, Node = Node->Next)
+		for (Node = Map->Buckets[Bucket]; Node != NULL; Prev = Node, Node = Node->Next)
 		{
-			if (Node->Hash == Hash && (HashMap->CompareFunc(Node->Pair.Key, Key) & OPERATOR_EQUAL))
+			if (Node->Hash == Hash && (Map->CompareFunc(Node->Pair.Key, Key) & OPERATOR_EQUAL))
 			{
 				// Remove
 				if (Prev)
@@ -223,7 +253,7 @@ bool HashMapRemove(struct HashMapType * HashMap, void * Key)
 				}
 				else
 				{
-					HashMap->Buckets[Bucket] = Node->Next;
+					Map->Buckets[Bucket] = Node->Next;
 				}
 
 				// Clear node memory
@@ -235,7 +265,7 @@ bool HashMapRemove(struct HashMapType * HashMap, void * Key)
 	}
 	else
 	{
-		for (Node = HashMap->Buckets[Bucket]; Node != NULL; Prev = Node, Node = Node->Next)
+		for (Node = Map->Buckets[Bucket]; Node != NULL; Prev = Node, Node = Node->Next)
 		{
 			if (Node->Hash == Hash)
 			{
@@ -246,7 +276,7 @@ bool HashMapRemove(struct HashMapType * HashMap, void * Key)
 				}
 				else
 				{
-					HashMap->Buckets[Bucket] = Node->Next;
+					Map->Buckets[Bucket] = Node->Next;
 				}
 
 				// Clear node memory
@@ -263,11 +293,11 @@ bool HashMapRemove(struct HashMapType * HashMap, void * Key)
 ////////////////////////////////////////////////////////////
 /// Get data by key from a hash map
 ////////////////////////////////////////////////////////////
-void * HashMapGet(struct HashMapType * HashMap, void * Key)
+void * HashMapGet(HashMap Map, HashKeyData Key)
 {
-	uint32 Hash = HashMap->HashFunc(Key);
+	HashData Hash = Map->HashFunc(Key);
 
-	struct HashMapNodeType * Node = HashMapFindNode(HashMap, Key, Hash);
+	struct HashMapNodeType * Node = HashMapFindNode(Map, Key, Hash);
 
 	if (Node != NULL)
 	{
@@ -280,14 +310,14 @@ void * HashMapGet(struct HashMapType * HashMap, void * Key)
 ////////////////////////////////////////////////////////////
 /// Clear a hash map
 ////////////////////////////////////////////////////////////
-void HashMapClear(struct HashMapType * HashMap)
+void HashMapClear(HashMap Map)
 {
-	uint32 Bucket;
+	uinteger Bucket;
 	struct HashMapNodeType * Node, * Next;
-	
-	for (Bucket = 0; Bucket < HashMap->BucketsSize; ++Bucket)
+
+	for (Bucket = 0; Bucket < Map->BucketsSize; ++Bucket)
 	{
-		Node = HashMap->Buckets[Bucket];
+		Node = Map->Buckets[Bucket];
 
 		while (Node != NULL)
 		{
@@ -298,31 +328,31 @@ void HashMapClear(struct HashMapType * HashMap)
 			Node = Next;
 		}
 
-		HashMap->Buckets[Bucket] = NULL;
+		Map->Buckets[Bucket] = NULL;
 	}
 
-	HashMap->Size = 0;
+	Map->Size = 0;
 
-	HashMapResize(HashMap);
+	HashMapResize(Map);
 }
 
 ////////////////////////////////////////////////////////////
 /// Resize a hash map
 ////////////////////////////////////////////////////////////
-void HashMapResize(struct HashMapType * HashMap)
+void HashMapResize(HashMap Map)
 {
-	double LoadFactor = (double)HashMap->Size / (double)HashMap->BucketsSize;
+	double LoadFactor = (double)Map->Size / (double)Map->BucketsSize;
 
 	if (LoadFactor > HASH_MAP_MAX_LOAD_FACTOR || LoadFactor < HASH_MAP_MIN_LOAD_FACTOR)
 	{
-		uinteger NewBucketsSize = (uinteger)(HashMap->Size / HASH_MAP_MID_LOAD_FACTOR);
+		uinteger NewBucketsSize = (uinteger)(Map->Size / HASH_MAP_MID_LOAD_FACTOR);
 
 		if (NewBucketsSize < HASH_MAP_MIN_BUCKETS_SIZE)
 		{
 			NewBucketsSize = HASH_MAP_MIN_BUCKETS_SIZE;
 		}
 
-		if (NewBucketsSize != HashMap->BucketsSize)
+		if (NewBucketsSize != Map->BucketsSize)
 		{
 			uinteger NewBucketsMemSize = sizeof(struct HashMapNodeType *) * NewBucketsSize;
 			struct HashMapNodeType * Node, * Next;
@@ -334,9 +364,9 @@ void HashMapResize(struct HashMapType * HashMap)
 			{
 				MemorySet(NewBuckets, 0, NewBucketsMemSize);
 
-				for (Bucket = 0; Bucket < HashMap->BucketsSize; ++Bucket)
+				for (Bucket = 0; Bucket < Map->BucketsSize; ++Bucket)
 				{
-					Node = HashMap->Buckets[Bucket];
+					Node = Map->Buckets[Bucket];
 
 					while (Node != NULL)
 					{
@@ -363,13 +393,13 @@ void HashMapResize(struct HashMapType * HashMap)
 ////////////////////////////////////////////////////////////
 /// Initialize iteration to first bucket of a hash map
 ////////////////////////////////////////////////////////////
-bool HashMapIteratorBegin(struct HashMapIterator * Iterator, struct HashMapType * HashMap)
+bool HashMapIteratorBegin(HashMapIterator * Iterator, HashMap Map)
 {
-	if (Iterator && HashMap && HashMap->Size > 0)
+	if (Iterator && Map && Map->Size > 0)
 	{
 
-		Iterator->HashMap = HashMap;
-		Iterator->Bucket = -1;
+		Iterator->Map = Map;
+		Iterator->Bucket = 0;
 		Iterator->Node = NULL;
 
 		HashMapIteratorNext(Iterator);
@@ -383,14 +413,15 @@ bool HashMapIteratorBegin(struct HashMapIterator * Iterator, struct HashMapType 
 ////////////////////////////////////////////////////////////
 /// Skip to the next iterator of a hash map
 ////////////////////////////////////////////////////////////
-bool HashMapIteratorNext(struct HashMapIterator * Iterator)
+bool HashMapIteratorNext(HashMapIterator * Iterator)
 {
 	if (Iterator->Node == NULL)
 	{
-		while (Iterator->Bucket + 1 < Iterator->HashMap->BucketsSize && Iterator->Node == NULL)
+		do
 		{
-			Iterator->Node = Iterator->HashMap->Buckets[++Iterator->Bucket];
-		}
+			Iterator->Node = Iterator->Map->Buckets[Iterator->Bucket++];
+
+		} while (Iterator->Bucket < Iterator->Map->BucketsSize && Iterator->Node == NULL);
 	}
 	else
 	{
@@ -408,7 +439,7 @@ bool HashMapIteratorNext(struct HashMapIterator * Iterator)
 ////////////////////////////////////////////////////////////
 /// Check where iterator of a hash map is at the end
 ////////////////////////////////////////////////////////////
-bool HashMapIteratorEnd(struct HashMapIterator * Iterator)
+bool HashMapIteratorEnd(HashMapIterator * Iterator)
 {
 	return (Iterator->Node == NULL);
 }
@@ -416,7 +447,7 @@ bool HashMapIteratorEnd(struct HashMapIterator * Iterator)
 ////////////////////////////////////////////////////////////
 /// Retreive data of an iterator
 ////////////////////////////////////////////////////////////
-void * HashMapIteratorData(struct HashMapIterator * Iterator)
+void * HashMapIteratorData(HashMapIterator * Iterator)
 {
 	if (Iterator && Iterator->Node)
 	{
@@ -429,7 +460,7 @@ void * HashMapIteratorData(struct HashMapIterator * Iterator)
 ////////////////////////////////////////////////////////////
 /// Retreive key of an iterator
 ////////////////////////////////////////////////////////////
-void * HashMapIteratorKey(struct HashMapIterator * Iterator)
+void * HashMapIteratorKey(HashMapIterator * Iterator)
 {
 	if (Iterator && Iterator->Node)
 	{

@@ -40,6 +40,11 @@
 #define MATRIX_AXIS_Z	0x02
 
 ////////////////////////////////////////////////////////////
+// Forward declarations
+////////////////////////////////////////////////////////////
+struct Quaternion;
+
+////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
 struct Matrix3f
@@ -99,9 +104,15 @@ void Matrix3fFromQuaternion(struct Matrix3f * Matrix, struct Quaternion * Quat);
 
 void Matrix3fFromQuaternionScale(struct Matrix3f * Matrix, struct Quaternion * Quat, struct Vector3f * Scale);
 
+void Matrix3fFromAdjointTranspose(struct Matrix3f * Dest, struct Matrix34f * Src);
+
 float Matrix3fDeterminant(struct Matrix3f * Matrix);
 
 void Matrix3fRotationVector(struct Matrix3f * Matrix, struct Vector3f * Vector, float Radians);
+
+void Matrix3fTransform(struct Matrix3f * Matrix, struct Vector3f * Vector, struct Vector3f * Result);
+
+void Matrix3fTransposedTransform(struct Matrix3f * Matrix, struct Vector3f * Vector, struct Vector3f * Result);
 
 
 void Matrix34fCopy(struct Matrix34f * Dest, struct Matrix34f * Source);
@@ -110,9 +121,17 @@ void Matrix34fFromQuaternionRotation(struct Matrix34f * Matrix, struct Quaternio
 
 void Matrix34fFromMatrixRotation(struct Matrix34f * Matrix, struct Matrix3f * Rotation, struct Vector3f * Translation);
 
+void Matrix34fAdd(struct Matrix34f * Matrix, struct Matrix34f * A, struct Matrix34f * B);
+
+void Matrix34fScale(struct Matrix34f * Dest, struct Matrix34f * Src, float Scale);
+
 void Matrix34fMultiply(struct Matrix34f * Matrix, struct Matrix34f * A, struct Matrix34f * B);
 
 void Matrix34fInvert(struct Matrix34f * Result, struct Matrix34f * Matrix);
+
+void Matrix34fTransform(struct Matrix34f * Matrix, struct Vector3f * Vector, struct Vector3f * Result);
+
+void Matrix34fTransformNormal(struct Matrix34f * Matrix, struct Vector3f * Vector, struct Vector3f * Result);
 
 
 void Matrix4fIdentity(struct Matrix4f * Matrix);

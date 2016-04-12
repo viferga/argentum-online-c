@@ -71,7 +71,7 @@ EntityIdType EntityCreate(uinteger Type)
 
 		if (Entity)
 		{
-			Entity->Components = HashMapCreate();
+			Entity->Components = HashMapCreate(HashGetCallbackUnsignedIntegerDefault(), CompareGetCallback(COMPARE_FUNC_UINTEGER));
 
             if (Entity->Components)
             {
@@ -88,6 +88,28 @@ EntityIdType EntityCreate(uinteger Type)
 }
 
 ////////////////////////////////////////////////////////////
+/// Get entity component
+////////////////////////////////////////////////////////////
+struct ComponentType * EntityComponent(struct EntityType * Entity, uinteger DataTypeId)
+{
+	struct EntityComponentRefType * ComponentRef = HashMapGet(Entity->Components, (HashKeyData)&DataTypeId);
+
+	if (ComponentRef)
+	{
+		if (ComponentRef->Managed)
+		{
+			return EntityFactoryGetComponent(Entity->Factory, DataTypeId, ComponentRef->Component.Id);
+		}
+		else
+		{
+			return ComponentRef->Component.Ptr;
+		}
+	}
+
+	return NULL;
+}
+
+////////////////////////////////////////////////////////////
 /// Get entity from factory
 ////////////////////////////////////////////////////////////
 struct EntityType * EntityGet(uinteger Type, EntityIdType EntityId)
@@ -96,7 +118,7 @@ struct EntityType * EntityGet(uinteger Type, EntityIdType EntityId)
 	{
 		struct EntityType * Entity = SetGetValueByHash(EntityFactoryList(Type)->EntityPool, EntityId);
 
-		if (Entity->Index != ENTITY_INDEX_INVALID)
+		if (Entity && Entity->Index != ENTITY_INDEX_INVALID)
 		{
 			return Entity;
 		}
@@ -145,14 +167,14 @@ void EntityDestroy(uinteger Type, EntityIdType EntityId)
 ////////////////////////////////////////////////////////////
 /// Creates a component in the factory
 ////////////////////////////////////////////////////////////
-ComponentIdType EntityCreateComponent(struct EntityType * Entity, uint32 DataType)
+ComponentIdType EntityCreateComponent(struct EntityType * Entity, uinteger DataType)
 {
 	ComponentIdType ComponentId = COMPONENT_ID_INVALID;
 
 	if (Entity->Factory)
 	{
 		// Get pool of desired data type
-		struct ComponentPoolType * ComponentPool = (struct ComponentPoolType *)HashMapGet(Entity->Factory->ComponentMap, (void *)DataType);
+		struct ComponentPoolType * ComponentPool = (struct ComponentPoolType *)HashMapGet(Entity->Factory->ComponentMap, (HashKeyData)&DataType);
 
 		if (ComponentPool)
 		{
@@ -230,16 +252,16 @@ ComponentIdType EntityCreateComponent(struct EntityType * Entity, uint32 DataTyp
 ////////////////////////////////////////////////////////////
 /// Destroy a component of the factory
 ////////////////////////////////////////////////////////////
-bool EntityDestroyComponent(struct EntityType * Entity, uint32 DataType, ComponentIdType ComponentId)
+bool EntityDestroyComponent(struct EntityType * Entity, uinteger DataType, ComponentIdType ComponentId)
 {
 	if (Entity->Factory)
 	{
 		// Get pool of desired data type
-		struct ComponentPoolType * ComponentPool = (struct ComponentPoolType *)HashMapGet(Entity->Factory->ComponentMap, (void *)DataType);
+		struct ComponentPoolType * ComponentPool = (struct ComponentPoolType *)HashMapGet(Entity->Factory->ComponentMap, (HashKeyData)&DataType);
 
 		if (ComponentPool)
 		{
-			struct ComponentType * Component = EntityFactoryGetComponent(Entity->Factory, DataType, ComponentId);
+			struct ComponentType * Component = EntityComponent(Entity, DataType);
 
 			if (Component)
 			{
@@ -273,8 +295,6 @@ bool EntityDestroyComponent(struct EntityType * Entity, uint32 DataType, Compone
 					*DynamicComponentId = COMPONENT_ID_INVALID;
 				}
 			}
-
-
 		}
 	}
 
@@ -289,21 +309,35 @@ void EntityAttachComponent(struct EntityType * Entity, struct ComponentType * Co
 {
 	if (Entity && Component)
 	{
-		// Set entity reference
-		Component->EntityId = Entity->Index;
+		struct EntityComponentRefType * ComponentRef = (struct EntityComponentRefType *)MemoryAllocate(sizeof(struct EntityComponentRefType));
 
-		// Set entity factory reference
-		Component->EntityFactory = Entity->Factory->Type;
-
-		if (Component->Managed)
+		if (ComponentRef)
 		{
+			// Set entity reference
+			Component->EntityId = Entity->Index;
+
+			// Set entity factory reference
+			Component->EntityFactory = Entity->Factory->Type;
+
+			// Set component reference memory behavior
+			ComponentRef->Managed = Component->Managed;
+
+			// Set component reference type
+			ComponentRef->Type = Component->DataImpl.Type;
+
+			if (Component->Managed)
+			{
+				// Set component reference index
+				ComponentRef->Component.Id = Component->Index;
+			}
+			else
+			{
+				// Set component reference pointer
+				ComponentRef->Component.Ptr = Component;
+			}
+
 			// Append to component map
-			HashMapInsert(Entity->Components, (void *)Component->DataImpl.Type, (void *)Component->Index);
-		}
-		else
-		{
-			// Append to map the pointer directly
-			HashMapInsert(Entity->Components, (void *)Component->DataImpl.Type, (void *)Component);
+			HashMapInsert(Entity->Components, (HashKeyData)&ComponentRef->Type, (void *)ComponentRef);
 		}
 	}
 }
@@ -317,8 +351,16 @@ void EntityDetachComponent(struct EntityType * Entity, struct ComponentType * Co
         Entity->Index == Component->EntityId &&
         Entity->Factory && Entity->Factory->Type == Component->EntityFactory)
     {
-		// Remove from component map
-		HashMapRemove(Entity->Components, (void *)Component->DataImpl.Type);
+		struct EntityComponentRefType * ComponentRef = HashMapGet(Entity->Components, (HashKeyData)&Component->DataImpl.Type);
+
+		if (ComponentRef)
+		{
+			// Remove from component map
+			HashMapRemove(Entity->Components, (HashKeyData)&Component->DataImpl.Type);
+
+			// Destroy component reference
+			MemoryDeallocate(ComponentRef);
+		}
 
 		// Set entity reference
 		Component->EntityId = ENTITY_INDEX_INVALID;

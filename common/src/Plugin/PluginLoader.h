@@ -40,7 +40,7 @@ typedef struct PluginLoaderType
 {
 	bool (*Initialize)();
 	void (*Destroy)();
-	bool (*Load)(PluginId, PluginType *);
+	bool (*Load)(PluginId, struct PluginType *);
 	bool (*LoadPath)(const char *, List);
 	void (*Unload)(PluginId);
 	void (*Clear)();

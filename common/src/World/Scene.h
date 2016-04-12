@@ -35,6 +35,14 @@
 #include <World/EntityManager.h>
 
 ////////////////////////////////////////////////////////////
+// Definitions
+////////////////////////////////////////////////////////////
+#define SCENE_QUALITY_HIGH                  0x00
+#define SCENE_QUALITY_MEDIUM                0x01
+#define SCENE_QUALITY_LOW                   0x02
+#define SCENE_DEFAULT_QUALITY               SCENE_QUALITY_LOW
+
+////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
 struct SceneType
@@ -111,7 +119,7 @@ float SceneTerrainGetHeight(struct SceneType * Scene, EntityIdType EntityId);
 ////////////////////////////////////////////////////////////
 /// Create a model for the scene
 ////////////////////////////////////////////////////////////
-void SceneModelCreate(struct SceneType * Scene);
+void SceneModelCreate(struct SceneType * Scene, const char * Name, struct Vector3f * Position);
 
 ////////////////////////////////////////////////////////////
 /// Get the model by id in the scene
@@ -132,6 +140,12 @@ void SceneModelSetHeight(struct SceneType * Scene, EntityIdType EntityId, float 
 /// Update a model for the scene
 ////////////////////////////////////////////////////////////
 void SceneModelUpdate(struct SceneType * Scene, EntityIdType EntityId, struct Vector3f * Velocity,
+	struct Vector3f * Orientation, struct Vector3f * Rotation, float ElapsedTime);
+	
+////////////////////////////////////////////////////////////
+/// Update all points for the scene
+////////////////////////////////////////////////////////////
+void ScenePointsUpdate(struct SceneType * Scene, struct Vector3f * Velocity,
 	struct Vector3f * Orientation, struct Vector3f * Rotation, float ElapsedTime);
 
 ////////////////////////////////////////////////////////////

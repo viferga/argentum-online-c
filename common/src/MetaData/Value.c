@@ -60,7 +60,7 @@ typedef union MetadataValueImplPtr
 
 } * MetadataValueImplPtr;
 
-typedef struct MetadataValueType
+struct MetadataValueType
 {
 	MetadataStorageIndexType	Index;		///< Reference to itself
 	MetadataType				Type;		///< Type of value
@@ -69,7 +69,7 @@ typedef struct MetadataValueType
 	MetadataStorageDataSize		DataSize;	///< Size in bytes of the implementation data
 	MetadataValueDataImpl		Data;		///< Data implementation of the value
 
-} * MetadataValueTypeImpl;
+};
 
 typedef struct MetadataValueArgType
 {

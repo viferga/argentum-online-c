@@ -69,8 +69,21 @@ struct EntityFactoryType;
 ////////////////////////////////////////////////////////////
 struct EntityIdPairType
 {
-	uint32			Type;
+	uinteger		Type;
 	EntityIdType	Id;
+};
+
+struct EntityComponentRefType
+{
+	uinteger Type;
+
+	union
+	{
+		ComponentIdType Id;
+		struct ComponentType * Ptr;
+	} Component;
+
+	bool Managed;
 };
 
 struct EntityType
@@ -83,9 +96,6 @@ struct EntityType
 ////////////////////////////////////////////////////////////
 // Macros
 ////////////////////////////////////////////////////////////
-#define EntityComponent(Entity, DataTypeId) \
-	EntityFactoryGetComponent(Entity->Factory, DataTypeId, (ComponentIdType)HashMapGet(Entity->Components, (void *)DataTypeId))
-
 #define EntityComponentBase(Entity)					EntityComponent(Entity, COMPONENT_DATA_BASE)
 #define EntityComponentTransform(Entity)			EntityComponent(Entity, COMPONENT_DATA_TRANSFORM)
 #define EntityComponentCollision(Entity)			EntityComponent(Entity, COMPONENT_DATA_COLLISION)
@@ -135,6 +145,11 @@ void EntitySystemDestroy();
 EntityIdType EntityCreate(uinteger Type);
 
 ////////////////////////////////////////////////////////////
+/// Get entity component
+////////////////////////////////////////////////////////////
+struct ComponentType * EntityComponent(struct EntityType * Entity, uinteger DataTypeId);
+
+////////////////////////////////////////////////////////////
 /// Get entity from factory
 ////////////////////////////////////////////////////////////
 struct EntityType * EntityGet(uinteger Type, EntityIdType EntityId);
@@ -147,12 +162,12 @@ void EntityDestroy(uinteger Type, EntityIdType EntityId);
 ////////////////////////////////////////////////////////////
 /// Creates a component in the factory
 ////////////////////////////////////////////////////////////
-ComponentIdType EntityCreateComponent(struct EntityType * Entity, uint32 DataType);
+ComponentIdType EntityCreateComponent(struct EntityType * Entity, uinteger DataType);
 
 ////////////////////////////////////////////////////////////
 /// Destroy a component of the factory
 ////////////////////////////////////////////////////////////
-bool EntityDestroyComponent(struct EntityType * Entity, uint32 DataType, ComponentIdType ComponentId);
+bool EntityDestroyComponent(struct EntityType * Entity, uinteger DataType, ComponentIdType ComponentId);
 
 ////////////////////////////////////////////////////////////
 /// Attach component to an entity

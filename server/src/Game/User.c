@@ -43,6 +43,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Game/User.h>
+#include <Game/Movement.h>
 #include <Memory/General.h>
 
 // todo: poor design, bottleneck

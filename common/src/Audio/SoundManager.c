@@ -46,23 +46,26 @@ struct Sound	SoundData[SOUND_BUFFER_SIZE] = {{0}};	///< Sound buffer array
 ////////////////////////////////////////////////////////////
 void SoundBufferDestroy()
 {
-	int32 i = 0;
-
-	for (i = 0; i < SOUND_BUFFER_SIZE; i++)
+	if (AudioIsAvailable())
 	{
-		if (SoundData[i].Buffer != 0)
+		uinteger i;
+
+		for (i = 0; i < SOUND_BUFFER_SIZE; i++)
 		{
-			// Stop sound
-			SoundStop(&SoundData[i]);
+			if (SoundData[i].Buffer != 0)
+			{
+				// Stop sound
+				SoundStop(&SoundData[i]);
 
-			// Delete source
-			ALCheck(alDeleteSources(1, &SoundData[i].Source));
+				// Delete source
+				ALCheck(alDeleteSources(1, &SoundData[i].Source));
 
-			// Delete buffer
-			ALCheck(alDeleteBuffers(1, &SoundData[i].Buffer));
+				// Delete buffer
+				ALCheck(alDeleteBuffers(1, &SoundData[i].Buffer));
 
-			// Free data
-			MemoryDeallocate(SoundData[i].Samples);
+				// Free data
+				MemoryDeallocate(SoundData[i].Samples);
+			}
 		}
 	}
 }
@@ -72,25 +75,28 @@ void SoundBufferDestroy()
 ////////////////////////////////////////////////////////////
 void SoundBufferPlay(char * File, bool Looping, float x, float y, float z)
 {
-	struct Sound * SoundPtr = NULL;
-
-	SoundBufferLoad(&SoundPtr, File);
-
-	if (SoundPtr && SoundPtr->Buffer != 0)
+	if (AudioIsAvailable() && File)
 	{
-		if (SoundStatus(SoundPtr) == Stopped)
+		struct Sound * SoundPtr = NULL;
+
+		SoundBufferLoad(&SoundPtr, File);
+
+		if (SoundPtr && SoundPtr->Buffer != 0)
 		{
-			// Set volume
-			SoundVolume(SoundPtr, SoundGeneralVolume);
+			if (SoundStatus(SoundPtr) == Stopped)
+			{
+				// Set volume
+				SoundVolume(SoundPtr, SoundGeneralVolume);
 
-			// Set position
-			SoundPosition(SoundPtr, x, y, z);
+				// Set position
+				SoundPosition(SoundPtr, x, y, z);
 
-			// Set looping
-			SoundLoop(SoundPtr, Looping);
+				// Set looping
+				SoundLoop(SoundPtr, Looping);
 
-			// Play sound
-			SoundPlay(SoundPtr);
+				// Play sound
+				SoundPlay(SoundPtr);
+			}
 		}
 	}
 }
@@ -100,99 +106,102 @@ void SoundBufferPlay(char * File, bool Looping, float x, float y, float z)
 ////////////////////////////////////////////////////////////
 void SoundBufferLoad(struct Sound ** SoundPtr, char * File)
 {
-	float  MinorTime = 0; // Minor time means the most old file
-	uint32 Dimension = 0; // Dimension found
-	int32 i = 0;
-
-	// Search if the sound is loaded
-	for (i = 0; i < SOUND_BUFFER_SIZE; i++)
+	if (AudioIsAvailable() && SoundPtr && File)
 	{
-		if (SoundData[i].File != NULL)
+		float  MinorTime = 0; // Minor time means the most old file
+		uint32 Dimension = 0; // Dimension found
+		uinteger i;
+
+		// Search if the sound is loaded
+		for (i = 0; i < SOUND_BUFFER_SIZE; i++)
 		{
-			if (strcmp(SoundData[i].File, File) == 0)
+			if (SoundData[i].File != NULL)
 			{
-				// The sound is loaded.. just play it
-				*SoundPtr = &SoundData[i];
-				return;
-			}
-		}
-	}
-
-	// Search deallocate sound
-	for (i = 0; i < SOUND_BUFFER_SIZE; i++)
-	{
-		if (SoundData[i].Buffer == 0)
-		{
-			bool Loaded = false;
-
-			// Load sound
-			if (SOUND_FROM_MEMORY)
-			{
-				char * BufferData;
-				uint32 BufferSize;
-
-				// Load buffer from pack
-				// if (!PackLoadData(File, BufferData, &BufferSize))
-				// {
-				//	return;
-				// }
-
-				// Load buffer data from memory
-				if (SoundFileOpenReadFromMemory(&SoundData[i], BufferData, BufferSize))
+				if (strcmp(SoundData[i].File, File) == 0)
 				{
-					// Destroy data
-					MemoryDeallocate(BufferData);
-					Loaded = true;
+					// The sound is loaded.. just play it
+					*SoundPtr = &SoundData[i];
+					return;
 				}
 			}
-			else
+		}
+
+		// Search deallocate sound
+		for (i = 0; i < SOUND_BUFFER_SIZE; i++)
+		{
+			if (SoundData[i].Buffer == 0)
 			{
-				if (SoundFileOpenReadFromFile(&SoundData[i], File))
+				bool Loaded = false;
+
+				// Load sound
+				if (SOUND_FROM_MEMORY)
 				{
-					Loaded = true;
+					char * BufferData;
+					uint32 BufferSize;
+
+					// Load buffer from pack
+					// if (!PackLoadData(File, BufferData, &BufferSize))
+					// {
+					//	return;
+					// }
+
+					// Load buffer data from memory
+					if (SoundFileOpenReadFromMemory(&SoundData[i], BufferData, BufferSize))
+					{
+						// Destroy data
+						MemoryDeallocate(BufferData);
+						Loaded = true;
+					}
+				}
+				else
+				{
+					if (SoundFileOpenReadFromFile(&SoundData[i], File))
+					{
+						Loaded = true;
+					}
+				}
+
+				if (Loaded == true)
+				{
+					strcpy(SoundData[i].File, File);
+					*SoundPtr = &SoundData[i];
+					return;
 				}
 			}
+		}
 
-			if (Loaded == true)
+		// Search last used
+		for (i = 0; i < SOUND_BUFFER_SIZE; i++)
+		{
+			if (SoundStatus(&SoundData[i]) == Stopped)
 			{
-				strcpy(SoundData[i].File, File);
-				*SoundPtr = &SoundData[i];
-				return;
+				if (SoundData[i].Time < MinorTime)
+				{
+					MinorTime = SoundData[i].Time;
+					Dimension = i;
+				}
 			}
 		}
-	}
 
-	// Search last used
-	for (i = 0; i < SOUND_BUFFER_SIZE; i++)
-	{
-		if (SoundStatus(&SoundData[i]) == Stopped)
+		if (MinorTime != 0.0f)
 		{
-			if (SoundData[i].Time < MinorTime)
+			if (SoundData[Dimension].Buffer != 0)
 			{
-				MinorTime = SoundData[i].Time;
-				Dimension = i;
+				// Remove data from the previous sound
+				ALCheck(alDeleteBuffers(1, &SoundData[Dimension].Buffer));
+
+				// Delete source
+				ALCheck(alDeleteSources(1, &SoundData[Dimension].Source));
 			}
-		}
-	}
 
-	if (MinorTime != 0.0f)
-	{
-		if (SoundData[Dimension].Buffer != 0)
+			// Return last used
+			*SoundPtr = &SoundData[Dimension];
+		}
+		else
 		{
-			// Remove data from the previous sound
-			ALCheck(alDeleteBuffers(1, &SoundData[Dimension].Buffer));
-
-			// Delete source
-			ALCheck(alDeleteSources(1, &SoundData[Dimension].Source));
+			// There isn't sounds available
+			*SoundPtr = NULL;
 		}
-
-		// Return last used
-		*SoundPtr = &SoundData[Dimension];
-	}
-	else
-	{
-		// There isn't sounds available
-		*SoundPtr = NULL;
 	}
 }
 
@@ -201,14 +210,17 @@ void SoundBufferLoad(struct Sound ** SoundPtr, char * File)
 ////////////////////////////////////////////////////////////
 void SoundBufferStop()
 {
-	int32 i = 0;
-
-	for (i = 0; i < SOUND_BUFFER_SIZE; i++)
+	if (AudioIsAvailable())
 	{
-		if (SoundData[i].Buffer != 0)
+		uinteger i;
+
+		for (i = 0; i < SOUND_BUFFER_SIZE; i++)
 		{
-			// Stop sound
-			SoundStop(&SoundData[i]);
+			if (SoundData[i].Buffer != 0)
+			{
+				// Stop sound
+				SoundStop(&SoundData[i]);
+			}
 		}
 	}
 }
@@ -218,15 +230,18 @@ void SoundBufferStop()
 ////////////////////////////////////////////////////////////
 void SoundBufferStopByFile(char * File)
 {
-	int32 i = 0;
-
-	for (i = 0; i < SOUND_BUFFER_SIZE; i++)
+	if (AudioIsAvailable() && File)
 	{
-		// todo: make a map man
-		if (SoundData[i].Buffer != 0 && (strcmp(SoundData[i].File, File) == 0) && SoundStatus(&SoundData[i]) != Stopped)
+		uinteger i;
+
+		for (i = 0; i < SOUND_BUFFER_SIZE; i++)
 		{
-			// Stop sound
-			SoundStop(&SoundData[i]);
+			// todo: make a map man
+			if (SoundData[i].Buffer != 0 && (strcmp(SoundData[i].File, File) == 0) && SoundStatus(&SoundData[i]) != Stopped)
+			{
+				// Stop sound
+				SoundStop(&SoundData[i]);
+			}
 		}
 	}
 }
@@ -236,18 +251,21 @@ void SoundBufferStopByFile(char * File)
 ////////////////////////////////////////////////////////////
 void SoundBufferVolume(float Volume)
 {
-	int32 i = 0;
-
-	for (i = 0; i < SOUND_BUFFER_SIZE; i++)
+	if (AudioIsAvailable())
 	{
-		if (SoundData[i].Buffer != 0)
-		{
-			// Set volume sound
-			SoundVolume(&SoundData[i], Volume);
-		}
-	}
+		uinteger i;
 
-	SoundGeneralVolume = Volume;
+		for (i = 0; i < SOUND_BUFFER_SIZE; i++)
+		{
+			if (SoundData[i].Buffer != 0)
+			{
+				// Set volume sound
+				SoundVolume(&SoundData[i], Volume);
+			}
+		}
+
+		SoundGeneralVolume = Volume;
+	}
 }
 
 ////////////////////////////////////////////////////////////
@@ -255,5 +273,8 @@ void SoundBufferVolume(float Volume)
 ////////////////////////////////////////////////////////////
 void SoundBufferMoveListener(float x, float y, float z)
 {
+	if (AudioIsAvailable())
+	{
 
+	}
 }

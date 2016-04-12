@@ -27,6 +27,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include <Plugin/Plugin.h>
+#include <Memory/General.h>
 
 ////////////////////////////////////////////////////////////
 // Methods
@@ -35,9 +36,9 @@
 ////////////////////////////////////////////////////////////
 /// Create a plugin and initialize it
 ////////////////////////////////////////////////////////////
-PluginType * PluginCreate()
+struct PluginType * PluginCreate()
 {
-	PluginType * Plugin = MemoryAllocate(sizeof(PluginType));
+	struct PluginType * Plugin = MemoryAllocate(sizeof(struct PluginType));
 
 	if (Plugin)
 	{
@@ -53,7 +54,7 @@ PluginType * PluginCreate()
 ////////////////////////////////////////////////////////////
 /// Destroy a plugin and release its resources
 ////////////////////////////////////////////////////////////
-void PluginDestroy(PluginType * Plugin)
+void PluginDestroy(struct PluginType * Plugin)
 {
 	if (Plugin)
 	{

@@ -88,7 +88,7 @@ Vector VectorNewReserve(uinteger Size, uinteger TypeSize)
 
 // Free all the memory
 //   After that te object is unusable
-//   Ddon't apply the function twice over the same object
+//   Don't apply the function twice over the same object
 void VectorDestroy(Vector v)
 {
 	MemoryDeallocate(v->Data);

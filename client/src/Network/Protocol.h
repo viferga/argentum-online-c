@@ -29,9 +29,9 @@
 //  Licensed under the Apache License, Version 2.0 (the "License");
 //  you may not use this file except in compliance with the License.
 //  You may obtain a copy of the License at
-//  
+//
 //      http://www.apache.org/licenses/LICENSE-2.0
-//  
+//
 //  Unless required by applicable law or agreed to in writing, software
 //  distributed under the License is distributed on an "AS IS" BASIS,
 //  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -73,12 +73,12 @@
 
 struct ConnectionData
 {
-    uint32						ParserStatus;		///< Parser state
-	uint32						CurrentLength;		///< Current lenght data
+    uinteger					ParserStatus;		///< Parser state
+	uinteger					CurrentLength;		///< Current lenght data
 	union IncomingPacketData	Incoming;			///< Incoming packet data
 	union OutgoingPacketData	Outgoing;			///< Outgoing packet data
 	struct SocketData			Socket;				///< Socket data
-	uint32						State;				///< Connection status controller
+	uinteger					State;				///< Connection status controller
 	Thread						SocketThread;		///< Protocol thread proc
 	Mutex						SocketMutexData;	///< Mutex for the socket proc
 
@@ -111,7 +111,7 @@ bool ProtocolDisconnect();
 ////////////////////////////////////////////////////////////
 /// Get the client connection status
 ////////////////////////////////////////////////////////////
-uint32 ProtocolGetStatus();
+uinteger ProtocolGetStatus();
 
 ////////////////////////////////////////////////////////////
 /// Listen procediment
@@ -128,7 +128,7 @@ void ProtocolListen();
 ///
 /// \return Nothing
 ////////////////////////////////////////////////////////////
-bool ProtocolParser(uint8 * Buffer, uint32 BufferSize);
+bool ProtocolParser(uint8 * Buffer, uinteger BufferSize);
 
 ////////////////////////////////////////////////////////////
 /// Incoming data manager procediment
@@ -179,7 +179,7 @@ void PacketSendLogoutPlayer();
 ////////////////////////////////////////////////////////////
 /// Protocol packet chat public sender
 ////////////////////////////////////////////////////////////
-void PacketSendChatPublic(char * Text, uint32 Length);
+void PacketSendChatPublic(char * Text, uinteger Length);
 
 ////////////////////////////////////////////////////////////
 /// Protocol packet movement sender

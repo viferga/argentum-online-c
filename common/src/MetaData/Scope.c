@@ -59,7 +59,7 @@ struct MetadataScopeType
 {
 	MetadataScopeNameType		Name;			//< Namespace
 	MetadataStorageType			Storage;		//< Storage reference
-	HashMap						Naming;			//< Hash map for name indexing (MetadataScopeKey -> MetadataScopeNamingType)
+	HashMap						Naming;			//< Hash map for name indexing (MetadataScopeNameType -> MetadataScopeNamingType)
 };
 
 ////////////////////////////////////////////////////////////
@@ -82,52 +82,6 @@ MetadataScopeType MetadataScopeGlobalInstance()
 }
 
 ////////////////////////////////////////////////////////////
-/// Generate a hash for a naming type
-////////////////////////////////////////////////////////////
-SetHashType MetadataScopeNameHash(void * ScopeNamingPtr)
-{
-	if (ScopeNamingPtr)
-	{
-		MetadataScopeNamingType * Naming = (MetadataScopeNamingType *)ScopeNamingPtr;
-
-		HashCallback HashFunc = HashGetCallback(HASH_CALLBACK_STR_ADLER32);
-
-		return (SetHashType)HashFunc((HashValueData)Naming->Name);
-	}
-
-	return SET_HASH_INVALID;
-}
-
-////////////////////////////////////////////////////////////
-/// Generate a hash for a naming type
-////////////////////////////////////////////////////////////
-OperatorType MetadataScopeNameCompare(void * Left, void * Right)
-{
-	if (Left && Right)
-	{
-		MetadataScopeNamingType * NamingLeft = (MetadataScopeNamingType *)Left;
-		MetadataScopeNamingType * NamingRight = (MetadataScopeNamingType *)Right;
-
-		integer Result = strcmp(NamingLeft->Name, NamingRight->Name);
-
-		if (Result == 0)
-		{
-			return OPERATOR_EQUAL;
-		}
-		else if (Result > 0)
-		{
-			return OPERATOR_GREATER;
-		}
-		else if (Result < 0)
-		{
-			return OPERATOR_LESS;
-		}
-	}
-
-	return OPERATOR_NOT_EQUAL;
-}
-
-////////////////////////////////////////////////////////////
 /// Create a new scope
 ////////////////////////////////////////////////////////////
 MetadataScopeType MetadataScopeCreate(MetadataScopeName Name, MetadataStorageType Storage)
@@ -146,21 +100,13 @@ MetadataScopeType MetadataScopeCreate(MetadataScopeName Name, MetadataStorageTyp
 			MetadataScopeSetStorage(Scope, Storage);
 
 			// Initialize scope naming map
-			Scope->Naming = HashMapCreate();
-
+			Scope->Naming = HashMapCreate(HashGetCallbackStringDefault(), CompareGetCallback(COMPARE_FUNC_CSTRING));
+			
+			// Initialize naming map
 			if (Scope->Naming != NULL)
 			{
-				// Initialize naming map
-				if (HashMapInitializeEx(Scope->Naming, &MetadataScopeNameHash, &MetadataScopeNameCompare))
-				{
-					// Return scope pointer
-					return Scope;
-				}
-				else
-				{
-					// Clear naming map
-					HashMapDestroy(Scope->Naming);
-				}
+				// Return scope pointer
+				return Scope;
 			}
 
 			// Clear scope memory on set allocation error
@@ -237,7 +183,7 @@ bool MetadataScopeKeywordCreate(MetadataScopeType Scope, MetadataScopeKey Keywor
 			NamingType->ResourceType = ResourceType;
 
 			// Insert into naming list
-			if (HashMapInsert(Scope->Naming, (void *)NamingType->Name, (void *)NamingType))
+			if (HashMapInsert(Scope->Naming, (HashKeyData)NamingType->Name, (void *)NamingType))
 			{
 				return true;
 			}
@@ -260,7 +206,7 @@ MetadataStorageIndexType MetadataScopeKeywordGetIndex(MetadataScopeType Scope, M
 	if (Scope && Keyword)
 	{
 		// Get keyword from naming list
-		MetadataScopeNamingType * NamingType = (MetadataScopeNamingType *)HashMapGet(Scope->Naming, (void *)Keyword);
+		MetadataScopeNamingType * NamingType = (MetadataScopeNamingType *)HashMapGet(Scope->Naming, (HashKeyData)Keyword);
 
 		if (NamingType)
 		{
@@ -280,7 +226,7 @@ MetadataStorageResourceType MetadataScopeKeywordGetType(MetadataScopeType Scope,
 	if (Scope && Keyword)
 	{
 		// Get keyword from naming list
-		MetadataScopeNamingType * NamingType = (MetadataScopeNamingType *)HashMapGet(Scope->Naming, (void *)Keyword);
+		MetadataScopeNamingType * NamingType = (MetadataScopeNamingType *)HashMapGet(Scope->Naming, (HashKeyData)Keyword);
 
 		if (NamingType)
 		{
@@ -330,9 +276,9 @@ void MetadataScopeKeywordDestroy(MetadataScopeType Scope, MetadataScopeKey Keywo
 	if (Scope && Keyword)
 	{
 		// Get keyword from naming list
-		MetadataScopeNamingType * NamingType = (MetadataScopeNamingType *)HashMapGet(Scope->Naming, (void *)Keyword);
+		MetadataScopeNamingType * NamingType = (MetadataScopeNamingType *)HashMapGet(Scope->Naming, (HashKeyData)Keyword);
 
-		if (NamingType && HashMapRemove(Scope->Naming, (void *)Keyword))
+		if (NamingType && HashMapRemove(Scope->Naming, (HashKeyData)Keyword))
 		{
 			// Remove naming type
 			MemoryDeallocate(NamingType);

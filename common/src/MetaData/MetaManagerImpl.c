@@ -53,7 +53,7 @@ typedef struct MetadataManagerStorageBucketType
 
 } * MetadataManagerStorageBucketType;
 
-typedef struct MetadataManagerImplType
+struct MetadataManagerImplType
 {
 	HashMap							DataBase;	//< Map holding all instances of storage
 
@@ -64,28 +64,11 @@ typedef struct MetadataManagerImplType
 		MetadataScopeType			Current;	//< Current scope selected (todo: refactor into a stack datatype)
 	} Scope;
 
-} * MetadataManagerImplType;
+};
 
 ////////////////////////////////////////////////////////////
 // Methods
 ////////////////////////////////////////////////////////////
-
-////////////////////////////////////////////////////////////
-/// Generate a hash for a storage name
-////////////////////////////////////////////////////////////
-HashData MetadataManagerStorageHash(HashValueData StorageBucketPtr)
-{
-	if (StorageBucketPtr)
-	{
-		MetadataManagerStorageBucketType Bucket = (MetadataManagerStorageBucketType)StorageBucketPtr;
-
-		HashCallback HashFunc = HashGetCallback(HASH_CALLBACK_STR_ADLER32);
-
-		return HashFunc((HashValueData)Bucket->Name);
-	}
-
-	return HASH_MAP_HASH_INVALID;
-}
 
 ////////////////////////////////////////////////////////////
 /// Compare two buckets containing storage reference
@@ -134,41 +117,25 @@ bool MetadataManagerInitializeImpl(MetadataManagerImplType MetadataManagerImpl)
 			if (MetadataManagerImpl->Scope.Root)
 			{
 				// Initialize storage database
-				MetadataManagerImpl->DataBase = HashMapCreate();
+				MetadataManagerImpl->DataBase = HashMapCreate(HashGetCallbackStringDefault(), CompareGetCallback(COMPARE_FUNC_CSTRING));
 
 				if (MetadataManagerImpl->DataBase)
 				{
-					if (!HashMapInitializeEx(MetadataManagerImpl->DataBase, &MetadataManagerStorageHash, &MetadataManagerStorageCompare))
+					// Insert global storage into database
+					if (MetadataManagerStorageCreateImpl(MetadataManagerImpl, METADATA_STORAGE_GLOBAL_NAME, MetadataStorageGlobalInstance()))
 					{
-						// Destroy on error
-						MetadataManagerDestroyImpl(MetadataManagerImpl);
-
-						// Invalid database initialization
-						return false;
+						return true;
 					}
 					else
 					{
-						// Insert global storage into database
-						if (MetadataManagerStorageCreateImpl(MetadataManagerImpl, METADATA_STORAGE_GLOBAL_NAME, MetadataStorageGlobalInstance()))
-						{
-							return true;
-						}
-						else
-						{
-							// Destroy on error
-							MetadataManagerDestroyImpl(MetadataManagerImpl);
-
-							// Invalid storage insertion
-							return false;
-						}
+						// Destroy on error
+						MetadataManagerDestroyImpl(MetadataManagerImpl);
 					}
 				}
 			}
-			else
-			{
-				// Invalid scope
-				return false;
-			}
+
+			// Invalid scope
+			return false;
 		}
 
 		// Already initialized
@@ -287,7 +254,7 @@ MetadataStorageType MetadataManagerStorageGetImpl(MetadataManagerImplType Metada
 {
 	if (MetadataManagerImpl && Name)
 	{
-		MetadataManagerStorageBucketType Bucket = (MetadataManagerStorageBucketType)HashMapGet(MetadataManagerImpl->DataBase, (void *)Name);
+		MetadataManagerStorageBucketType Bucket = (MetadataManagerStorageBucketType)HashMapGet(MetadataManagerImpl->DataBase, (HashKeyData)Name);
 
 		if (Bucket)
 		{
@@ -305,12 +272,12 @@ bool MetadataManagerStorageDestroyImpl(MetadataManagerImplType MetadataManagerIm
 {
 	if (MetadataManagerImpl && Name)
 	{
-		MetadataManagerStorageBucketType Bucket = (MetadataManagerStorageBucketType)HashMapGet(MetadataManagerImpl->DataBase, (void *)Name);
+		MetadataManagerStorageBucketType Bucket = (MetadataManagerStorageBucketType)HashMapGet(MetadataManagerImpl->DataBase, (HashKeyData)Name);
 
 		if (Bucket)
 		{
 			// Remove bucket from hash map
-			bool Result = HashMapRemove(MetadataManagerImpl->DataBase, (void *)Name);
+			bool Result = HashMapRemove(MetadataManagerImpl->DataBase, (HashKeyData)Name);
 
 			// Deallocate bucket memory
 			MemoryDeallocate(Bucket);
@@ -357,8 +324,8 @@ void MetadataManagerDestroyImpl(MetadataManagerImplType MetadataManagerImpl)
 			// Destroy hash map
 			HashMapDestroy(MetadataManagerImpl->DataBase);
 		}
-		
-		
+
+
 		if (MetadataManagerImpl->Scope.Root != NULL)
 		{
 			// Clear root scope

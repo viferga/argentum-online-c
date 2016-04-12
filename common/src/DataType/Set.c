@@ -31,17 +31,16 @@
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define SET_MAX_LOAD_FACTOR		0.75
-#define SET_MID_LOAD_FACTOR		0.40
-#define SET_MIN_LOAD_FACTOR		0.0
+#define SET_MAX_LOAD_FACTOR		0.75f
+#define SET_MID_LOAD_FACTOR		0.40f
+#define SET_MIN_LOAD_FACTOR		0.0f
 #define SET_MIN_BUCKETS_SIZE	128
-#define SET_VALUE_INVALID		0xFF
 
 ////////////////////////////////////////////////////////////
 // Macros
 ////////////////////////////////////////////////////////////
 #define SetGetNodeSize(SetData)	\
-	(OffsetOf(struct SetNodeType, Value) + SetData->TypeSize)
+	(sizeof(struct SetNodeType) + SetData->TypeSize)
 
 #define SetGetBucketImpl(Buckets, Index, NodeSize) \
 	(SetNode)(((uint8 *)(Buckets)) + (NodeSize * Index))
@@ -50,21 +49,21 @@
 	SetGetBucketImpl(SetData->Buckets, Index, SetGetNodeSize(SetData))
 
 #define SetGetBucketValuePtr(Node) \
-	(void *)(&Node->Value[0])
+	(void *)((SetNode)(Node + 1))
 
 #define SetIsNodeValid(Node) \
-	(Node->Hash != SET_HASH_INVALID && Node->Value[0] != SET_VALUE_INVALID)
+	(Node->Hash != SET_HASH_INVALID)
 
 #define SetIsNodeNotValid(Node) \
-	(Node->Hash == SET_HASH_INVALID && Node->Value[0] == SET_VALUE_INVALID)
+	(Node->Hash == SET_HASH_INVALID)
 
 ////////////////////////////////////////////////////////////
 // Data structure
 ////////////////////////////////////////////////////////////
 struct SetNodeType
 {
+	SetNode			Next;			///< Next node entry
 	SetHashType		Hash;			///< Hash node key
-	uint8			Value[1];		///< Value node holds (contiguously allocated)
 };
 
 struct SetType
@@ -78,6 +77,23 @@ struct SetType
 };
 
 ////////////////////////////////////////////////////////////
+// Methods
+////////////////////////////////////////////////////////////
+
+////////////////////////////////////////////////////////////
+/// Reset a set node
+////////////////////////////////////////////////////////////
+void SetNodeReset(SetNode Node, uinteger TypeSize)
+{
+	if (Node)
+	{
+		Node->Next = NULL;
+		Node->Hash = SET_HASH_INVALID;
+		MemorySet(SetGetBucketValuePtr(Node), 0, TypeSize);
+	}
+}
+
+////////////////////////////////////////////////////////////
 ///  If is sure that the hash function cant't return the same
 ///  value for two different objects, the CompareFunc
 ///  argument can be set to NULL. In this case the hash value
@@ -87,35 +103,44 @@ struct SetType
 ///  compare if two object are equal. Only the operator
 ///  OPERATOR_EQUAL needs to be implemented by CompareFunc.
 ////////////////////////////////////////////////////////////
-
 SetNode SetFindNode(Set SetData, void * Value, SetHashType Hash)
 {
-    SetNode Node;
-
-	uinteger Bucket = Hash % SetData->BucketsSize;
-
-	if (SetData->CompareFunc && Value)
+	if (SetData && Hash != SET_HASH_INVALID)
 	{
-		Node = SetGetBucket(SetData, Bucket);
+		uinteger Bucket = Hash % SetData->BucketsSize;
 
-		if (Node->Hash == Hash && (SetData->CompareFunc(SetGetBucketValuePtr(Node), Value)))
+		if (SetData->CompareFunc && Value)
 		{
-			return Node;
+			SetNode Node;
+
+			for (Node = SetGetBucket(SetData, Bucket); Node != NULL; Node = Node->Next)
+			{
+				if (Node->Hash == Hash && (SetData->CompareFunc(SetGetBucketValuePtr(Node), Value)))
+				{
+					return Node;
+				}
+			}
 		}
-	}
-	else
-	{
-		Node = SetGetBucket(SetData, Bucket);
-
-		if (Node->Hash == Hash)
+		else
 		{
-			return Node;
+			SetNode Node;
+
+			for (Node = SetGetBucket(SetData, Bucket); Node != NULL; Node = Node->Next)
+			{
+				if (Node->Hash == Hash)
+				{
+					return Node;
+				}
+			}
 		}
 	}
 
     return NULL;
 }
 
+////////////////////////////////////////////////////////////
+/// Create a set
+////////////////////////////////////////////////////////////
 Set SetCreate(uinteger TypeSize, SetHashCallback HashFunc, CompareCallback CompareFunc)
 {
 	if (HashFunc)
@@ -142,8 +167,8 @@ Set SetCreate(uinteger TypeSize, SetHashCallback HashFunc, CompareCallback Compa
 				{
 					SetNode Bucket = SetGetBucket(SetData, i);
 
-					Bucket->Hash = SET_HASH_INVALID;
-					Bucket->Value[0] = SET_VALUE_INVALID;
+					// Reset bucket
+					SetNodeReset(Bucket, SetData->TypeSize);
 				}
 
 				SetData->Size = 0;
@@ -162,11 +187,17 @@ Set SetCreate(uinteger TypeSize, SetHashCallback HashFunc, CompareCallback Compa
     return NULL;
 }
 
+////////////////////////////////////////////////////////////
+/// Create a set without comparing function
+////////////////////////////////////////////////////////////
 Set SetCreateHashOnly(uinteger TypeSize, SetHashCallback HashFunc)
 {
     return SetCreate(TypeSize, HashFunc, NULL);
 }
 
+////////////////////////////////////////////////////////////
+/// Destroy a set
+////////////////////////////////////////////////////////////
 void SetDestroy(Set SetData)
 {
     if (SetData)
@@ -179,11 +210,17 @@ void SetDestroy(Set SetData)
     }
 }
 
+////////////////////////////////////////////////////////////
+/// Get number of elements a set contains
+////////////////////////////////////////////////////////////
 uinteger SetGetSize(Set SetData)
 {
 	return SetData->Size;
 }
 
+////////////////////////////////////////////////////////////
+/// Insert a new element into a set
+////////////////////////////////////////////////////////////
 bool SetInsert(Set SetData, void * Value)
 {
     SetHashType Hash = SetData->HashFunc(Value);
@@ -192,58 +229,146 @@ bool SetInsert(Set SetData, void * Value)
 
     SetNode Node = SetFindNode(SetData, Value, Hash);
 
-    if (Node != NULL)
-    {
-        return false;
+	if (Node == NULL)
+	{
+		SetNode NewNode;
+
+		Node = SetGetBucket(SetData, Bucket);
+
+		if (Node->Hash == SET_HASH_INVALID && Node->Next == NULL)
+		{
+			NewNode = Node;
+		}
+		else
+		{
+			NewNode = MemoryAllocate(SetGetNodeSize(SetData));
+
+			if (NewNode)
+			{
+				while (Node->Next != NULL)
+				{
+					Node = Node->Next;
+				}
+
+				// Set node reference
+				Node->Next = NewNode;
+			}
+			else
+			{
+				return false;
+			}
+		}
+
+		// Initialize new node
+		NewNode->Next = NULL;
+
+		NewNode->Hash = Hash;
+
+		MemoryCopy(SetGetBucketValuePtr(NewNode), Value, SetData->TypeSize);
+
+		++SetData->Size;
+
+		// Rehash if need
+		SetRehash(SetData);
+
+		return true;
     }
 
-	Node = SetGetBucket(SetData, Bucket);
-
-	Node->Hash = Hash;
-    
-	MemoryCopy(SetGetBucketValuePtr(Node), Value, SetData->TypeSize);
-
-    ++SetData->Size;
-
-    SetRehash(SetData);
-
-    return true;
+	return false;
 }
 
+////////////////////////////////////////////////////////////
+/// Remove an element by its hash index
+////////////////////////////////////////////////////////////
 void SetRemoveByHash(Set SetData, SetHashType Hash)
 {
-	uinteger Bucket = Hash % SetData->BucketsSize;
-
-	SetNode Node = SetFindNode(SetData, NULL, Hash);
-
-	if (Node != NULL)
+	if (SetData && Hash != SET_HASH_INVALID)
 	{
-		Node->Hash = SET_HASH_INVALID;
-		Node->Value[0] = SET_VALUE_INVALID;
+		uinteger Bucket = Hash % SetData->BucketsSize;
+
+		SetNode Node, Prev = NULL;
+
+		// Iterate through buckents and find the node
+		for (Node = SetGetBucket(SetData, Bucket); Node != NULL; Node = Node->Next)
+		{
+			if (Node->Hash == Hash)
+			{
+				break;
+			}
+
+			Prev = Node;
+		}
+
+		if (Node)
+		{
+			if (Prev == NULL)
+			{
+				// Node is the first, it cannot be deallocated
+				if (Node->Next)
+				{
+					// If there is a next, copy next to current
+					MemoryCopy(SetGetBucketValuePtr(Node), SetGetBucketValuePtr(Node->Next), SetData->TypeSize);
+					Node->Hash = Node->Next->Hash;
+
+					// Remove from list
+					Node->Next = Node->Next->Next;
+				}
+				else
+				{
+					// Otherwise, reset it
+					SetNodeReset(Node, SetData->TypeSize);
+				}
+			}
+			else
+			{
+				// Otherwise remove from list and deallocate node
+				Prev->Next = Node->Next;
+
+				MemoryDeallocate(Node);
+			}
+
+			// Decrement set size
+			--SetData->Size;
+
+			// Rehash if need
+			SetRehash(SetData);
+		}
 	}
-
-	--SetData->Size;
-
-	SetRehash(SetData);
 }
 
+////////////////////////////////////////////////////////////
+/// Clear all elements of a set
+////////////////////////////////////////////////////////////
 void SetClear(Set SetData)
 {
-	uinteger i;
-
-	for (i = 0; i < SetData->BucketsSize; ++i)
+	if (SetData)
 	{
-		SetNode Bucket = SetGetBucket(SetData, i);
+		uinteger i;
 
-		Bucket->Hash = SET_HASH_INVALID;
-		Bucket->Value[0] = SET_VALUE_INVALID;
+		for (i = 0; i < SetData->BucketsSize; ++i)
+		{
+			SetNode Next, Iterator, Bucket = SetGetBucket(SetData, i);
+
+			for (Next = NULL, Iterator = Bucket->Next; Iterator != NULL; Iterator = Next)
+			{
+				Next = Iterator->Next;
+
+				// Destroy current node
+				MemoryDeallocate(Iterator);
+			}
+
+			SetNodeReset(Bucket, SetData->TypeSize);
+		}
+
+		SetData->Size = 0;
+
+		SetRehash(SetData);
 	}
-
-    SetData->Size = 0;
-
-    SetRehash(SetData);
 }
 
+////////////////////////////////////////////////////////////
+/// Check if set contains a value
+////////////////////////////////////////////////////////////
 bool SetHasValue(Set SetData, void * Value)
 {
     SetHashType Hash = SetData->HashFunc(Value);
@@ -255,6 +380,9 @@ bool SetHasValue(Set SetData, void * Value)
     return (Node != NULL);
 }
 
+////////////////////////////////////////////////////////////
+/// Returns the value of set by its hash
+////////////////////////////////////////////////////////////
 void * SetGetValueByHash(Set SetData, SetHashType Hash)
 {
 	SetNode Node = SetFindNode(SetData, NULL, Hash);
@@ -267,9 +395,12 @@ void * SetGetValueByHash(Set SetData, SetHashType Hash)
 	return NULL;
 }
 
+////////////////////////////////////////////////////////////
+/// Reallocate if need and reindex all buckets
+////////////////////////////////////////////////////////////
 void SetRehash(Set SetData)
 {
-    double LoadFactor = (double)SetData->Size / (double)SetData->BucketsSize;
+	float LoadFactor = (float)SetData->Size / (float)SetData->BucketsSize;
 
     if (LoadFactor > SET_MAX_LOAD_FACTOR || LoadFactor < SET_MIN_LOAD_FACTOR)
     {
@@ -282,42 +413,48 @@ void SetRehash(Set SetData)
 
         if (NewBucketsSize != SetData->BucketsSize)
         {
+			// Calculate new bucket size
 			uinteger NewBucketsMemSize = SetGetNodeSize(SetData) * NewBucketsSize;
-			SetNode Node, NewNode;
-            uinteger Bucket, NewBucket;
-
-            SetNode NewBuckets = (SetNode)MemoryAllocate(NewBucketsMemSize);
+            
+			// Allocate new buckets
+			SetNode NewBuckets = (SetNode)MemoryAllocate(NewBucketsMemSize);
 
 			if (NewBuckets)
 			{
-				uinteger i;
+				uinteger Bucket;
 
-				for (i = 0; i < NewBucketsSize; ++i)
+				// Reset new buckets
+				for (Bucket = 0; Bucket < NewBucketsSize; ++Bucket)
 				{
-					SetNode Bucket = SetGetBucketImpl(NewBuckets, i, SetGetNodeSize(SetData));
+					SetNode Node = SetGetBucketImpl(NewBuckets, Bucket, SetGetNodeSize(SetData));
 
-					Bucket->Hash = SET_HASH_INVALID;
-					Bucket->Value[0] = SET_VALUE_INVALID;
+					SetNodeReset(Node, SetData->TypeSize);
 				}
 
+				// Copy and rehash old buckets into the new ones
 				for (Bucket = 0; Bucket < SetData->BucketsSize; ++Bucket)
 				{
-					Node = SetGetBucket(SetData, Bucket);
+					SetNode Node, NewNode;
 
-					if (SetIsNodeValid(Node))
+					for (Node = SetGetBucket(SetData, Bucket); Node != NULL; Node = Node->Next)
 					{
-						NewBucket = Node->Hash % NewBucketsSize;
+						if (SetIsNodeValid(Node))
+						{
+							uinteger NewBucket = Node->Hash % NewBucketsSize;
 
-						NewNode = SetGetBucketImpl(NewBuckets, NewBucket, SetGetNodeSize(SetData));
+							NewNode = SetGetBucketImpl(NewBuckets, NewBucket, SetGetNodeSize(SetData));
 
-						NewNode->Hash = Node->Hash;
+							NewNode->Hash = Node->Hash;
 
-						MemoryCopy(SetGetBucketValuePtr(NewNode), SetGetBucketValuePtr(Node), SetData->TypeSize);
+							MemoryCopy(SetGetBucketValuePtr(NewNode), SetGetBucketValuePtr(Node), SetData->TypeSize);
+						}
 					}
 				}
 
+				// Destroy old buckets
 				MemoryDeallocate(SetData->Buckets);
 
+				// Assing new buckets
 				SetData->BucketsSize = NewBucketsSize;
 				SetData->Buckets = NewBuckets;
 			}
@@ -325,69 +462,104 @@ void SetRehash(Set SetData)
     }
 }
 
-SetIterator SetIteratorBegin(Set SetData)
+////////////////////////////////////////////////////////////
+/// Set iterator begin
+////////////////////////////////////////////////////////////
+SetNode SetIteratorBegin(Set SetData, SetIterator Iterator)
 {
-	if (SetData)
+	if (SetData && Iterator)
 	{
-		return SetGetBucket(SetData, 0);
+		Iterator->SetData = SetData;
+		Iterator->Bucket = 0;
+		Iterator->Node = SetGetBucket(SetData, Iterator->Bucket);
+
+		return Iterator->Node;
 	}
 
 	return NULL;
 }
 
-SetIterator SetIteratorEnd(Set SetData)
+////////////////////////////////////////////////////////////
+/// Set iterator end
+////////////////////////////////////////////////////////////
+SetNode SetIteratorEnd(Set SetData, SetIterator Iterator)
 {
-	if (SetData)
+	if (SetData && Iterator)
 	{
-		return SetGetBucket(SetData, SetData->BucketsSize);
+		Iterator->SetData = SetData;
+		Iterator->Bucket = SetData->BucketsSize - 1;
+		Iterator->Node = SetGetBucket(SetData, Iterator->Bucket);
+
+		while (Iterator->Node->Next != NULL)
+		{
+			Iterator->Node = Iterator->Node->Next;
+		}
+
+		return Iterator->Node;
 	}
 
 	return NULL;
 }
 
-SetIterator SetIteratorNext(Set SetData, SetIterator Iterator)
+////////////////////////////////////////////////////////////
+/// Set iterator retreive next
+////////////////////////////////////////////////////////////
+SetNode SetIteratorNext(SetIterator Iterator)
 {
-	if (Iterator)
+	if (Iterator && Iterator->SetData)
 	{
+		SetNode Node = Iterator->Node;
+
 		do
 		{
-			Iterator = (SetIterator)(((uint8 *)Iterator) + SetGetNodeSize(SetData));
+			if (Node->Next == NULL)
+			{
+				uinteger Bucket = (Iterator->Bucket + 1);
 
-		} while (SetIsNodeNotValid(Iterator) && Iterator != SetIteratorEnd(SetData));
+				if (Bucket < Iterator->SetData->Size)
+				{
+					Iterator->Bucket = Bucket;
 
-		if (SetIsNodeValid(Iterator))
-		{
-			return Iterator;
-		}
+					Node = SetGetBucket(Iterator->SetData, Iterator->Bucket);
+				}
+				else
+				{
+					Node = NULL;
+				}
+			}
+			else
+			{
+				Node = Node->Next;
+			}
+
+		} while (Node && SetIsNodeNotValid(Node));
+
+		Iterator->Node = Node;
+
+		return Iterator->Node;
 	}
 
 	return NULL;
 }
 
-SetIterator SetIteratorPrev(Set SetData, SetIterator Iterator)
+////////////////////////////////////////////////////////////
+/// Set iterator retreive previous
+////////////////////////////////////////////////////////////
+SetNode SetIteratorPrev(SetIterator Iterator)
 {
-	if (Iterator)
-	{
-		do
-		{
-			Iterator = (SetIterator)(((uint8 *)Iterator) - SetGetNodeSize(SetData));
-
-		} while (SetIsNodeNotValid(Iterator) && Iterator != SetIteratorBegin(SetData));
-
-		if (SetIsNodeValid(Iterator))
-		{
-			return Iterator;
-		}
-	}
+	// TODO
 
 	return NULL;
 }
 
+////////////////////////////////////////////////////////////
+/// Set iterator retreive value
+////////////////////////////////////////////////////////////
 void * SetIteratorValue(SetIterator Iterator)
 {
-	if (Iterator && SetIsNodeValid(Iterator))
+	if (Iterator && SetIsNodeValid(Iterator->Node))
 	{
-		return SetGetBucketValuePtr(Iterator);
+		return SetGetBucketValuePtr(Iterator->Node);
 	}
 
 	return NULL;

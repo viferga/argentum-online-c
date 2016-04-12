@@ -32,15 +32,17 @@
 #include <DataType/Vector.h>
 #include <Math/Geometry/Matrix.h>
 #include <Graphics/Device.h>
+#include <Graphics/MeshManager.h>
 #include <World/ModelLoader.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////
-#define MODEL_RENDER_GL2        0x00
-#define MODEL_RENDER_GL3        0x01
+#define MODEL_RENDER_GL1        0x00
+#define MODEL_RENDER_GL2        0x01
+#define MODEL_RENDER_GL3        0x02
 
-#define MODEL_RENDER_DEFAULT    MODEL_RENDER_GL2
+#define MODEL_RENDER_DEFAULT    MODEL_RENDER_GL1
 
 #if (MODEL_RENDER_DEFAULT == MODEL_RENDER_GL2)
 
@@ -65,8 +67,21 @@
 ////////////////////////////////////////////////////////////
 // Member data
 ////////////////////////////////////////////////////////////
+struct MeshVertexType
+{
+	GLfloat Position[3];
+	GLfloat Normal[3];
+	GLfloat TexCoord[2];
+	GLubyte Color[4];
+	GLfloat Tangent[4];
+	GLubyte BlendIndex[4];
+	GLubyte BlendWeight[4];
+};
+
 struct MeshType
 {
+	MeshIdType Index;
+
     #if (MODEL_RENDER_DEFAULT == MODEL_RENDER_GL2)
 
         GLuint EBO;
@@ -85,6 +100,10 @@ struct MeshType
     GLuint TextureInvalid;
     Vector TextureList;
     Vector EntryList;
+	struct MeshVertexType * VertexList;
+	uinteger VertexListSize;
+	uint32 * IndexList;
+	uinteger IndexListSize;
 };
 
 ////////////////////////////////////////////////////////////
@@ -105,6 +124,11 @@ void MeshInitialize(struct MeshType * Mesh);
 /// Clear a basic static mesh
 ////////////////////////////////////////////////////////////
 void MeshClear(struct MeshType * Mesh);
+
+////////////////////////////////////////////////////////////
+/// Copy a instance of basic static mesh vertex list
+////////////////////////////////////////////////////////////
+struct MeshVertexType * MeshCopyVertexList(struct MeshType * Mesh);
 
 ////////////////////////////////////////////////////////////
 /// Destroy a basic static mesh

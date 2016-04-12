@@ -423,10 +423,13 @@ void CameraTransformOrientationUpdate(struct CameraComponentBaseData * BaseData,
 		if (TransformData->Pitch != 0.0f)
 		{
 			struct Quaternion Result;
+			struct Vector3f VectorAxisX;
 
 			QuaternionIdentity(&Rotation);
 
-			QuaternionFromAxisAngle(&Rotation, &Vector3fAxisX, TransformData->Pitch);
+			Vector3fAxisX(&VectorAxisX);
+
+			QuaternionFromAxisAngle(&Rotation, &VectorAxisX, TransformData->Pitch);
 			QuaternionMultQuaternion(&TransformData->Orientation, &Rotation, &Result);
 			QuaternionCopy(&TransformData->Orientation, &Result);
 		}

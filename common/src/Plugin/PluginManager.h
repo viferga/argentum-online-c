@@ -26,9 +26,9 @@
 typedef struct PluginManagerType
 {
 	bool (*Create)();								//< Initialize plugin manager instance
-	PluginType * (*Get)(char * Name);				//< Retreive a plugin from the manager
-	PluginType * (*Attach)(char * Name);			//< Attach a plugin to the manager
-	void (*Detach)(PluginType * Plugin);			//< Detach plugin from the manager
+	struct PluginType * (*Get)(char * Name);		//< Retreive a plugin from the manager
+	struct PluginType * (*Attach)(char * Name);		//< Attach a plugin to the manager
+	void (*Detach)(struct PluginType * Plugin);		//< Detach plugin from the manager
 	void (*Destroy)();								//< Destroy plugin manager instance
 	PluginLoaderType * (*Loader)();					//< Obtain plugin loader
 

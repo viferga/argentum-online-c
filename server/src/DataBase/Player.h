@@ -29,9 +29,9 @@
 //  Licensed under the Apache License, Version 2.0 (the "License");
 //  you may not use this file except in compliance with the License.
 //  You may obtain a copy of the License at
-//  
+//
 //      http://www.apache.org/licenses/LICENSE-2.0
-//  
+//
 //  Unless required by applicable law or agreed to in writing, software
 //  distributed under the License is distributed on an "AS IS" BASIS,
 //  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -47,6 +47,7 @@
 ////////////////////////////////////////////////////////////
 #include <DataType/Vector.h>
 #include <Math/Geometry/Vector.h>
+#include <DataBase/Query.h>
 
 ////////////////////////////////////////////////////////////
 // Definitions
@@ -148,6 +149,12 @@
 #define DB_PLAYER_FIELD_MINTHI			0x20
 */
 
+
+////////////////////////////////////////////////////////////
+// Forward declarations
+////////////////////////////////////////////////////////////
+struct DBCharacterData;
+
 ////////////////////////////////////////////////////////////
 // Member Data
 ////////////////////////////////////////////////////////////
@@ -159,7 +166,7 @@ struct DBPlayerData
 	bool	Active;
 	char	Desc[DB_PLAYER_DESC_MAX_SIZE];
 	bool	Ban;
-	
+
 	// Old table (todo: improve design..)
 	uint32	Class;
 	uint32	Gender;
@@ -238,12 +245,12 @@ bool DBPlayerStoreList(Vector DBPlayerList);
 ////////////////////////////////////////////////////////////
 /// Load the player from database
 ////////////////////////////////////////////////////////////
-bool DBPlayerLoadById(struct DBCharacterData * Character, uint32 Index);
+bool DBPlayerLoadById(struct DBCharacterData * Character, uinteger Index);
 
 ////////////////////////////////////////////////////////////
 /// Load the player from row of database
 ////////////////////////////////////////////////////////////
-bool DBPlayerLoadByRow(void * Row, struct DBCharacterData * Character);
+bool DBPlayerLoadByRow(QueryRowType Row, struct DBCharacterData * Character);
 
 ////////////////////////////////////////////////////////////
 /// Disconnect the player (store it in database)
