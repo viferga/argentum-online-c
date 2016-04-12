@@ -48,12 +48,54 @@
 #include <DataBase/Query.h>
 #include <Game/Account.h>
 
+
+////////////////////////////////////////////////////////////
+///	Initialize all account stored procedures
+////////////////////////////////////////////////////////////
+bool AccountStoredProcedureInitialize()
+{
+
+	return true;
+}
+
+////////////////////////////////////////////////////////////
+///	Release all account stored procedures
+////////////////////////////////////////////////////////////
+void AccountStoredProcedureRelease()
+{
+
+}
+
 ////////////////////////////////////////////////////////////
 ///	Check if the account exist in the database
 ////////////////////////////////////////////////////////////
 bool DBAccountExist(struct DBAccountData * Account)
 {
 	return true;
+}
+
+////////////////////////////////////////////////////////////
+///	Get data from account
+////////////////////////////////////////////////////////////
+bool DBAccountGetDataByEmail(struct DBAccountData * Account, char * Email)
+{
+	if (Account)
+	{
+		// Get account data
+		Account->Id = 0;
+		strcpy(Account->Name, "Parra");
+		strcpy(Account->Password, "1234");
+		strcpy(Account->Email, "null@aoc.com");
+		//strcpy(Account->Ip, "0.0.0.0");
+		Account->Banned = false;
+		Account->Online = false;
+		Account->Active = true;
+		//MemorySet(Account->CodeActive, 0, sizeof(char) * DB_ACCOUNT_CODEACTIVE_MAX_SIZE);
+
+		return true;
+	}
+
+	return false;
 }
 
 ////////////////////////////////////////////////////////////
@@ -68,11 +110,11 @@ bool DBAccountGetDataByName(struct DBAccountData * Account, char * Name)
 		strcpy(Account->Name, "Parra");
 		strcpy(Account->Password, "1234");
 		strcpy(Account->Email, "null@aoc.com");
-		strcpy(Account->Ip, "0.0.0.0");
+		//strcpy(Account->Ip, "0.0.0.0");
 		Account->Banned = false;
 		Account->Online = false;
 		Account->Active = true;
-		MemorySet(Account->CodeActive, 0, sizeof(char)* DB_ACCOUNT_CODEACTIVE_MAX_SIZE);
+		//MemorySet(Account->CodeActive, 0, sizeof(char) * DB_ACCOUNT_CODEACTIVE_MAX_SIZE);
 
 		return true;
 	}

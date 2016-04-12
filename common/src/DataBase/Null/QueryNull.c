@@ -53,7 +53,7 @@ bool Query(QueryResultType * Result, char * Body, ...)
 	// Show error
 	MessageError("Query", "Error: NULL");
 
-	return NULL;
+	return false;
 }
 
 /////////////////////////////////////////////////////////////

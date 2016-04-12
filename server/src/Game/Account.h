@@ -53,7 +53,7 @@
 ////////////////////////////////////////////////////////////
 struct AccountData
 {
-	uint32		Id;									///< Account id
+	uint64		Id;									///< Account id
 	char		Name[ACCOUNT_NAME_MAX_SIZE];		///< Account name
 	char		Password[ACCOUNT_PASS_MAX_SIZE];	///< Account password
 	char		Email[ACCOUNT_MAIL_MAX_SIZE];		///< Account email

@@ -188,7 +188,7 @@ bool DBAccountCheckLogged(struct DBAccountData * Account, bool * Logged)
 ////////////////////////////////////////////////////////////
 uinteger DBAccountGetPlayersSize(struct DBAccountData * Account)
 {
-    uinteger PlayerSize;
+    uinteger PlayerSize = 0;
 
     StoredProcedurePrototypeBind(AccountStoredProcedureGet(ACCOUNT_STORED_PROCEDURE_GETCLIENTONLINE),
                                  (STORED_PROCEDURE_LONG_LONG, &Account->Id));
