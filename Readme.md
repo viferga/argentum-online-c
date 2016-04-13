@@ -2,7 +2,7 @@
 
 # __Argentum Online C__
 ##### Copyright (C) 2009 - 2014
-##### Vicente Eduardo Ferrer García - Parra Studios (<vic798@gmail.com>)
+##### Vicente Eduardo Ferrer GarcÃ­a - Parra Studios (<vic798@gmail.com>)
 
 
 - - -
@@ -23,7 +23,7 @@ A cross-platform mmorpg which keeps the original essence of Argentum Online as c
 
 Copyright (C) 2009 - 2014
 
-Vicente Eduardo Ferrer García - Parra Studios (<vic798@gmail.com>)
+Vicente Eduardo Ferrer GarcÃ­a - Parra Studios (<vic798@gmail.com>)
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU Affero General Public License as
@@ -43,7 +43,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>
 
 Copyright (C) 2009 - 2014 Parra Studios
 
-Vicente Eduardo Ferrer García (<vic798@gmail.com>)
+Vicente Eduardo Ferrer GarcÃ­a (<vic798@gmail.com>)
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -73,3 +73,9 @@ Gulfas Morgolok (Pablo Ignacio Marquez <morgolock@speedy.com.ar>) for creating A
 
 - - -
 
+__GIT RULES__
+
+This repository use [GITFLOW](http://danielkummer.github.io/git-flow-cheatsheet/) and
+underscore naming convention for branchs
+
+- - -
