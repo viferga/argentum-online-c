@@ -1,6 +1,6 @@
 Argentum Online C
 Copyright (C) 2009 - 2014
-Vicente Eduardo Ferrer García - Parra Studios (vic798@gmail.com)
+Vicente Eduardo Ferrer GarcÃ­a - Parra Studios (vic798@gmail.com)
 
 
 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
