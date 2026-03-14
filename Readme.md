@@ -12,6 +12,13 @@
 
 A cross-platform mmorpg which keeps the original essence of Argentum Online as combats, magics, guilds, although it has new implementations as 3D graphics engine, new gameplay, and a better performance, among others.
 
+Check out Argentum Online C in video:
+
+[![Watch the video](https://img.youtube.com/vi/2Yv3nbvJP5s/0.jpg)](https://www.youtube.com/watch?v=2Yv3nbvJP5s)
+[![Watch the video](https://img.youtube.com/vi/MTQhdr1c4Yk/0.jpg)](https://www.youtube.com/watch?v=MTQhdr1c4Yk)
+[![Watch the video](https://img.youtube.com/vi/UW9FzrpLqpM/0.jpg)](https://www.youtube.com/watch?v=UW9FzrpLqpM)
+[![Watch the video](https://img.youtube.com/vi/RMW9J2SJmu8/0.jpg)](https://www.youtube.com/watch?v=RMW9J2SJmu8)
+
 
 - - -
 
